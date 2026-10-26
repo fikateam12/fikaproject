@@ -1,38 +1,35 @@
-import type { Types } from "mongoose";
-import { DEFAULT_SETTINGS, type PlatformSettings } from "../../shared/constants";
-import { SettingModel } from "../models";
+import { DEFAULT_SETTINGS, MAX_PLACES_PER_BOOKING } from "../../shared/constants";
+import { db } from "../db";
 
-// Platform settings live in the app_settings collection under one key and are cached briefly.
+// Runtime settings live in app_settings as key/value text rows that admins can change without a
+// redeploy. Keys that are not stored fall back to the defaults below. Cached briefly.
 
-const KEY = "platform";
+export interface RuntimeSettings {
+  supportPhone: string;
+  supportEmail: string;
+  maxBookingSeats: number;
+  platformFeePercent: number;
+}
+
 const TTL_MS = 15_000;
-let cache: { value: PlatformSettings; at: number } | null = null;
+let cache: { at: number; value: RuntimeSettings } | null = null;
 
-function merge(stored: Partial<PlatformSettings> | null | undefined): PlatformSettings {
-  return {
-    ...DEFAULT_SETTINGS,
-    ...(stored ?? {}),
-    channels: { ...DEFAULT_SETTINGS.channels, ...(stored?.channels ?? {}) },
-  };
-}
-
-export async function getSettings(): Promise<PlatformSettings> {
+export async function getSettings(): Promise<RuntimeSettings> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
-  const doc = await SettingModel.findOne({ key: KEY }).lean();
-  const value = merge(doc?.value as Partial<PlatformSettings> | undefined);
-  cache = { value, at: Date.now() };
+  const { rows } = await db().query<{ key: string; value: string }>("select key, value from app_settings");
+  const stored = new Map(rows.map((r) => [r.key, r.value.trim()]));
+  const num = (key: string, fallback: number) => {
+    const n = Number(stored.get(key));
+    return stored.has(key) && Number.isFinite(n) ? n : fallback;
+  };
+  const value = {
+    supportPhone: stored.get("support_phone") || DEFAULT_SETTINGS.supportPhone,
+    supportEmail: stored.get("support_email") || DEFAULT_SETTINGS.supportEmail,
+    maxBookingSeats: num("max_booking_seats", MAX_PLACES_PER_BOOKING),
+    platformFeePercent: num("platform_fee_percent", DEFAULT_SETTINGS.commissionRate * 100),
+  };
+  cache = { at: Date.now(), value };
   return value;
-}
-
-export async function updateSettings(
-  patch: Partial<PlatformSettings>,
-  userId?: Types.ObjectId | string,
-): Promise<PlatformSettings> {
-  const current = await getSettings();
-  const next = merge({ ...current, ...patch, channels: { ...current.channels, ...(patch.channels ?? {}) } });
-  await SettingModel.updateOne({ key: KEY }, { $set: { value: next, updatedBy: userId ?? null } }, { upsert: true });
-  cache = { value: next, at: Date.now() };
-  return next;
 }
 
 export function clearSettingsCache(): void {

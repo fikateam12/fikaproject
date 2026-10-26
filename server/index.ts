@@ -1,33 +1,21 @@
 import http from "node:http";
 import { createApp } from "./app";
 import { config } from "./config";
-import { connectDatabase } from "./db";
-import { startWorker } from "./jobs/worker";
+import { closeDatabase, connectDatabase } from "./db";
 import { errorFields, logger } from "./lib/logger";
-import { migrateUp, pendingMigrations } from "./migrations";
 import { closeRealtime, initRealtime } from "./realtime";
-import { generateTripsFromSchedules } from "./services/trips";
 
 async function main() {
   if (config.usingDevSecrets && !config.isProd) {
     logger.warn("JWT_SECRET / TICKET_SECRET not set: using development secrets. Set them before deploying.");
   }
-  const db = await connectDatabase();
-
-  // The local database sets itself up (indexes, bus parks, RURA fare caps). A real database (MongoDB
-  // Atlas, configured with MONGODB_URI) is only changed by `npm run db:setup`.
-  if (db.memory) await migrateUp();
-  else {
-    const pending = await pendingMigrations();
-    if (pending.length)
-      logger.warn(`Database not set up yet (${pending.length} pending migrations). Run: npm run db:setup`);
+  if (!(await connectDatabase())) {
+    logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }
-  await generateTripsFromSchedules(14);
 
   const app = createApp();
   const server = http.createServer(app);
   initRealtime(server);
-  const worker = config.jobsEnabled ? startWorker() : null;
 
   server.listen(config.port, () => {
     logger.info(`FIKA API listening on http://localhost:${config.port} (${config.env})`);
@@ -40,8 +28,7 @@ async function main() {
     logger.info(`${signal} received, shutting down…`);
     server.close();
     await closeRealtime();
-    await worker?.stop();
-    await db.stop();
+    await closeDatabase();
     process.exit(0);
   };
   process.on("SIGINT", () => void shutdown("SIGINT"));

@@ -66,7 +66,7 @@ export function verifyTicket(token: string): string | null {
   const parts = token.trim().split(".");
   if (parts.length !== 3 || parts[0] !== "FKT1") return null;
   const [, bookingId, signature] = parts;
-  if (!/^[a-f0-9]{24}$/i.test(bookingId)) return null;
+  if (!/^[\w-]{1,64}$/.test(bookingId)) return null;
   const expected = hmac(config.ticketSecret, `ticket:${bookingId}`);
   return safeEqual(signature, expected) ? bookingId : null;
 }

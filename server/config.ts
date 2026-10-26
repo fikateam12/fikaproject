@@ -42,8 +42,7 @@ const schema = z.object({
   WEB_URL: z.string().default("http://localhost:4544"),
   CORS_ORIGINS: z.string().default("http://localhost:4544,http://127.0.0.1:4544"),
   TRUST_PROXY: bool,
-  MONGODB_URI: optionalString,
-  MONGODB_DB_NAME: optionalString,
+  DATABASE_URL: optionalString,
   JWT_SECRET: optionalString,
   TICKET_SECRET: optionalString,
   ACCESS_TOKEN_TTL: z.coerce.number().int().positive().default(900),
@@ -89,10 +88,6 @@ const schema = z.object({
     .string()
     .optional()
     .transform((v) => v === undefined || v === "" || v === "1" || v.toLowerCase() === "true"),
-  JOBS_ENABLED: z
-    .string()
-    .optional()
-    .transform((v) => v === undefined || v === "" || v === "1" || v.toLowerCase() === "true"),
 });
 
 export type AppConfig = ReturnType<typeof buildConfig>;
@@ -106,7 +101,7 @@ function buildConfig(env: NodeJS.ProcessEnv) {
   const e = parsed.data;
   const isProd = e.NODE_ENV === "production";
   if (isProd) {
-    for (const key of ["MONGODB_URI", "JWT_SECRET", "TICKET_SECRET"] as const) {
+    for (const key of ["DATABASE_URL", "JWT_SECRET", "TICKET_SECRET"] as const) {
       if (!e[key]) throw new Error(`${key} is required in production`);
     }
     for (const key of ["JWT_SECRET", "TICKET_SECRET"] as const) {
@@ -127,8 +122,7 @@ function buildConfig(env: NodeJS.ProcessEnv) {
       .map((o) => o.trim().replace(/\/$/, ""))
       .filter(Boolean),
     trustProxy: e.TRUST_PROXY,
-    mongoUri: e.MONGODB_URI,
-    mongoDbName: e.MONGODB_DB_NAME,
+    databaseUrl: e.DATABASE_URL,
     jwtSecret: e.JWT_SECRET ?? DEV_SECRET,
     ticketSecret: e.TICKET_SECRET ?? `${DEV_SECRET}-tickets`,
     usingDevSecrets: !e.JWT_SECRET || !e.TICKET_SECRET,
@@ -184,7 +178,6 @@ function buildConfig(env: NodeJS.ProcessEnv) {
         forcePathStyle: e.S3_FORCE_PATH_STYLE,
       },
     },
-    jobsEnabled: e.JOBS_ENABLED,
   });
 }
 

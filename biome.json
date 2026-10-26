@@ -7,7 +7,6 @@
       "**",
       "!dist",
       "!.next",
-      "!.data",
       "!uploads",
       "!node_modules",
       "!**/*.css",

@@ -1,16 +1,34 @@
-import { Types } from "mongoose";
 import { slugify } from "../lib/crypto";
-import { FareCapModel, LocationModel } from "../models";
-import { invalidateLookups } from "../services/lookup";
 import registry from "./data/rura-tariffs.json";
 
-// Imports the RURA intercity tariff registry (537 fares on 8 corridors, carried over from the Tega
-// MVP) as locations and fare caps. Names in the source contain typos and "via" variants; they are
-// normalised here so "MUHANGAA" and "Muhanga" become one location.
+// The RURA intercity tariff registry (537 fares on 8 corridors, carried over from the Tega MVP),
+// cleaned into places and fare caps ready to load into the database. Names in the source contain
+// typos and "via" variants; they are normalised here so "MUHANGAA" and "Muhanga" become one place.
 
 interface RegistryCorridor {
   corridor: string;
   fares: { from: string; to: string; amount: number }[];
+}
+
+export interface RuraPlace {
+  slug: string;
+  name: string;
+  /** Upper-case search terms, e.g. KIGALI, NYABUGOGO. */
+  aliases: string[];
+  district: string | null;
+  province: string | null;
+  /** Major bus park rather than a roadside stop or town. */
+  isStation: boolean;
+}
+
+export interface RuraFareCap {
+  /** Place slugs. */
+  origin: string;
+  destination: string;
+  /** Some corridors have different caps depending on the road taken (e.g. Kamembe via Huye or Karongi). */
+  via: string | null;
+  capRwf: number;
+  corridor: string;
 }
 
 const TYPO_FIXES: Record<string, string> = {
@@ -64,7 +82,10 @@ function cleanCorridor(name: string): string {
   return name.replace("IGYEREKEZO", "ICYEREKEZO").replace("MUHANGAG", "MUHANGA").replace(/\s+/g, " ").trim();
 }
 
-export async function importRuraRegistry(): Promise<{ locations: number; caps: number }> {
+const slugOf = (key: string) => slugify(key === "NYABUGOGO" ? "kigali" : key === "KAMEMBE" ? "rusizi" : displayName(key));
+
+/** Every place and fare cap in the registry. Places are unique by slug; caps by origin, destination and via. */
+export function ruraRegistry(): { places: RuraPlace[]; caps: RuraFareCap[] } {
   const corridors = registry as RegistryCorridor[];
   const keys = new Set<string>();
   for (const c of corridors) {
@@ -77,62 +98,41 @@ export async function importRuraRegistry(): Promise<{ locations: number; caps: n
     }
   }
 
-  const slugOf = (key: string) => slugify(key === "NYABUGOGO" ? "kigali" : key === "KAMEMBE" ? "rusizi" : displayName(key));
-  await LocationModel.bulkWrite(
-    [...keys].map((key) => {
-      const known = KNOWN[key];
-      const slug = slugOf(key);
-      return {
-        updateOne: {
-          filter: { slug },
-          update: {
-            $setOnInsert: {
-              name: displayName(key),
-              slug,
-              aliases: [...new Set([key, ...(known?.aliases ?? [])])],
-              isStation: known?.station ?? false,
-              district: known?.district ?? null,
-              province: known?.province ?? null,
-              active: true,
-            },
-          },
-          upsert: true,
-        },
-      };
-    }),
-    { ordered: false },
-  );
-  const locations = await LocationModel.find({ slug: { $in: [...keys].map(slugOf) } }, { slug: 1 }).lean();
-  const bySlug = new Map(locations.map((l) => [l.slug, l._id]));
-  const ids = new Map<string, Types.ObjectId>();
+  // Spellings that end up with the same slug are one place; the first one seen names it.
+  const places = new Map<string, RuraPlace>();
   for (const key of keys) {
-    const id = bySlug.get(slugOf(key));
-    if (id) ids.set(key, id);
+    const slug = slugOf(key);
+    if (places.has(slug)) continue;
+    const known = KNOWN[key];
+    places.set(slug, {
+      slug,
+      name: displayName(key),
+      aliases: [...new Set([key, ...(known?.aliases ?? [])])],
+      district: known?.district ?? null,
+      province: known?.province ?? null,
+      isStation: known?.station ?? false,
+    });
   }
 
-  const ops = [];
+  // When the registry lists a route twice, the later fare wins.
+  const caps = new Map<string, RuraFareCap>();
   for (const c of corridors) {
     for (const f of c.fares) {
       const from = parsePlace(f.from);
       const to = parsePlace(f.to);
-      const originId = ids.get(from.base);
-      const destinationId = ids.get(to.base);
-      if (!originId || !destinationId || originId.equals(destinationId)) continue;
+      const origin = slugOf(from.base);
+      const destination = slugOf(to.base);
+      if (origin === destination) continue;
       const viaKey = to.via ?? from.via;
-      const viaId = viaKey ? (ids.get(viaKey) ?? null) : null;
-      ops.push({
-        updateOne: {
-          filter: { originId, destinationId, viaId },
-          update: {
-            $set: { capRwf: f.amount, source: "rura_registry", corridor: cleanCorridor(c.corridor) },
-            $setOnInsert: { effectiveFrom: new Date() },
-          },
-          upsert: true,
-        },
+      const via = viaKey ? slugOf(viaKey) : null;
+      caps.set(`${origin}|${destination}|${via ?? ""}`, {
+        origin,
+        destination,
+        via,
+        capRwf: f.amount,
+        corridor: cleanCorridor(c.corridor),
       });
     }
   }
-  if (ops.length) await FareCapModel.bulkWrite(ops, { ordered: false });
-  invalidateLookups();
-  return { locations: ids.size, caps: ops.length };
+  return { places: [...places.values()], caps: [...caps.values()] };
 }

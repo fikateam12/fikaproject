@@ -1,15 +1,11 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import mongoose from "mongoose";
 import { ZodError, type ZodType } from "zod";
-import type { Role } from "../../shared/constants";
 import { resolveLocale } from "../../shared/i18n";
 import { getTranslator } from "../../shared/i18n/catalog";
 import { config } from "../config";
 import { randomToken } from "../lib/crypto";
 import { ApiError } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
-import { UserModel } from "../models";
-import { verifyAccessToken } from "../services/tokens";
 
 // ── Request context, logging, security headers, CORS ─────────────────────────
 
@@ -26,7 +22,7 @@ export const requestLogger: RequestHandler = (req, res, next) => {
   res.on("finish", () => {
     if (req.path === "/api/v1/health") return;
     const ms = Number(process.hrtime.bigint() - started) / 1e6;
-    const fields = { status: res.statusCode, ms: Math.round(ms), user: req.user?._id?.toString(), id: req.requestId };
+    const fields = { status: res.statusCode, ms: Math.round(ms), id: req.requestId };
     if (res.statusCode >= 500) logger.error(`${req.method} ${req.originalUrl}`, fields);
     else logger.debug(`${req.method} ${req.originalUrl}`, fields);
   });
@@ -61,35 +57,6 @@ export const cors: RequestHandler = (req, res, next) => {
   }
   next();
 };
-
-// ── Authentication & role-based access control (enforced on the API, not just the UI) ──
-
-export const authenticate: RequestHandler = async (req, _res, next) => {
-  const header = req.headers.authorization;
-  if (!header?.startsWith("Bearer ")) return next();
-  const claims = await verifyAccessToken(header.slice(7));
-  if (!claims || !mongoose.isValidObjectId(claims.sub)) return next(new ApiError(401, "UNAUTHORIZED"));
-  const user = await UserModel.findById(claims.sub);
-  if (!user) return next(new ApiError(401, "UNAUTHORIZED"));
-  if (user.status === "suspended") return next(new ApiError(403, "ACCOUNT_SUSPENDED"));
-  req.user = user;
-  if (!req.headers["x-fika-locale"]) req.locale = user.language as Request["locale"];
-  next();
-};
-
-export const requireAuth: RequestHandler = (req, _res, next) => {
-  if (!req.user) return next(new ApiError(401, "UNAUTHORIZED"));
-  next();
-};
-
-export function requireRole(...roles: Role[]): RequestHandler {
-  return (req, _res, next) => {
-    if (!req.user) return next(new ApiError(401, "UNAUTHORIZED"));
-    if (!roles.includes(req.user.role as Role)) return next(new ApiError(403, "FORBIDDEN"));
-    if (req.user.role === "operator" && !req.user.operatorId) return next(new ApiError(403, "FORBIDDEN"));
-    next();
-  };
-}
 
 // ── Validation ───────────────────────────────────────────────────────────────
 
@@ -168,16 +135,14 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     res.status(err.status).json({ error: { code: err.code, message: t(`errors.${err.code}`), details: err.details } });
     return;
   }
-  if ((err as { code?: number }).code === 11000) {
-    res.status(409).json({ error: { code: "DUPLICATE", message: t("errors.DUPLICATE"), details: (err as { keyValue?: unknown }).keyValue } });
+  // PostgreSQL unique violation: report the column ("Key (email)=(…) already exists"), never the value.
+  if ((err as { code?: string }).code === "23505") {
+    const field = /^Key \(([^)]+)\)/.exec((err as { detail?: string }).detail ?? "")?.[1];
+    res.status(409).json({ error: { code: "DUPLICATE", message: t("errors.DUPLICATE"), details: field ? { field } : undefined } });
     return;
   }
   if ((err as { type?: string }).type === "entity.too.large") {
     res.status(413).json({ error: { code: "FILE_TOO_LARGE", message: t("errors.FILE_TOO_LARGE") } });
-    return;
-  }
-  if (err instanceof mongoose.Error.CastError) {
-    res.status(404).json({ error: { code: "NOT_FOUND", message: t("errors.NOT_FOUND") } });
     return;
   }
   logger.error("Unhandled API error", { id: req.requestId, path: req.originalUrl, ...errorFields(err) });

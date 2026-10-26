@@ -19,7 +19,7 @@ export const rooms = {
   parcel: (code: string) => `parcel:${code}`,
 };
 
-const PUBLIC_ROOM = /^(board:[a-f0-9]{24}|trip:[a-f0-9]{24}|parcel:FP-[0-9A-Z]{8})$/;
+const PUBLIC_ROOM = /^(board:[\w-]{1,64}|trip:[\w-]{1,64}|parcel:FP-[0-9A-Z]{8})$/;
 
 export function initRealtime(server: HttpServer): Server {
   io = new Server(server, {

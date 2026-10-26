@@ -7,8 +7,7 @@ dist/
 *.tsbuildinfo
 next-env.d.ts
 
-# local data (in-memory MongoDB persistence, uploaded files)
-.data/
+# uploaded files (local storage driver)
 uploads/
 
 # env files (commit .env.example only)
@@ -25,3 +24,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# database CA certificates (local, like .env)
+certs/

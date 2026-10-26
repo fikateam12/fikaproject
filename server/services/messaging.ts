@@ -1,7 +1,6 @@
 import nodemailer from "nodemailer";
 import { config } from "../config";
 import { errorFields, logger } from "../lib/logger";
-import { MessageLogModel } from "../models";
 
 // SMS and email delivery behind small provider interfaces. The SMS gateway is "TBD by FIKA", so
 // Africa's Talking is implemented as the first live provider and the console provider is the default.
@@ -89,40 +88,19 @@ export function isConsoleDelivery(channel: "sms" | "email"): boolean {
 }
 
 export async function sendSms(to: string, body: string): Promise<void> {
-  const provider = smsProvider();
   try {
-    const { providerRef } = await provider.send(to, body);
-    await MessageLogModel.create({ channel: "sms", to, body, provider: provider.name, status: "sent", providerRef });
+    await smsProvider().send(to, body);
   } catch (err) {
     logger.error("SMS delivery failed", { to, ...errorFields(err) });
-    await MessageLogModel.create({
-      channel: "sms",
-      to,
-      body,
-      provider: provider.name,
-      status: "failed",
-      error: err instanceof Error ? err.message : String(err),
-    });
     throw err;
   }
 }
 
 export async function sendEmail(to: string, subject: string, body: string): Promise<void> {
-  const provider = emailProvider();
   try {
-    const { providerRef } = await provider.send(to, subject, body);
-    await MessageLogModel.create({ channel: "email", to, subject, body, provider: provider.name, status: "sent", providerRef });
+    await emailProvider().send(to, subject, body);
   } catch (err) {
     logger.error("Email delivery failed", { to, ...errorFields(err) });
-    await MessageLogModel.create({
-      channel: "email",
-      to,
-      subject,
-      body,
-      provider: provider.name,
-      status: "failed",
-      error: err instanceof Error ? err.message : String(err),
-    });
     throw err;
   }
 }

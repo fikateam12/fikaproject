@@ -25,9 +25,9 @@ try {
 console.log(paint("1", "FIKA development"));
 console.log(`  web  ${paint("4", `http://localhost:${webPort}`)}`);
 console.log(`  api  ${paint("4", `http://localhost:${apiPort}/api/v1/health`)}`);
-if (!env.MONGODB_URI) {
+if (!env.DATABASE_URL) {
   console.log(
-    paint("33", "  No MONGODB_URI set: the API uses a local database (.data/mongo) with the bus parks and RURA fares.\n  Set MONGODB_URI in .env to use MongoDB Atlas."),
+    paint("33", "  No DATABASE_URL set: the API runs without a database (health check only).\n  Set DATABASE_URL in .env to your PostgreSQL connection string."),
   );
 }
 console.log("");

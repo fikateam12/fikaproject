@@ -1,0 +1,1172 @@
+{
+  "attribution": "Coordinates and districts: © OpenStreetMap contributors (ODbL 1.0), looked up with Nominatim and Overpass on 2026-10-26 and checked against the RURA fares. Stop names: RURA intercity tariff registry.",
+  "places": [
+    {
+      "slug": "karangazi",
+      "name": "Karangazi",
+      "district": "Nyagatare",
+      "lat": -1.43755,
+      "lng": 30.54757,
+      "precision": "approximate",
+      "source": "relation/1718812 (Karangazi)"
+    },
+    {
+      "slug": "kiramuruzi",
+      "name": "Kiramuruzi",
+      "district": "Gatsibo",
+      "lat": -1.82548,
+      "lng": 30.39708,
+      "precision": "approximate",
+      "source": "relation/1730284 (Kiramuruzi)"
+    },
+    {
+      "slug": "kiziguro",
+      "name": "Kiziguro",
+      "district": "Gatsibo",
+      "lat": -1.77052,
+      "lng": 30.3831,
+      "precision": "approximate",
+      "source": "relation/1730290 (Kiziguro)"
+    },
+    {
+      "slug": "kabarore",
+      "name": "Kabarore",
+      "district": "Gatsibo",
+      "lat": -1.57336,
+      "lng": 30.34265,
+      "precision": "approximate",
+      "source": "relation/1730310 (Kabarore)"
+    },
+    {
+      "slug": "bugaragara",
+      "name": "Bugaragara",
+      "district": "Nyagatare",
+      "lat": -1.29032,
+      "lng": 30.41222,
+      "precision": "approximate",
+      "source": "node/12950467315 (Bugaragara Health Centre)"
+    },
+    {
+      "slug": "rwimiyaga",
+      "name": "Rwimiyaga",
+      "district": "Nyagatare",
+      "lat": -1.25632,
+      "lng": 30.47376,
+      "precision": "approximate",
+      "source": "relation/1718847 (Rwimiyaga)"
+    },
+    {
+      "slug": "gabiro",
+      "name": "Gabiro",
+      "district": "Gatsibo",
+      "lat": -1.53518,
+      "lng": 30.40516,
+      "precision": "approximate",
+      "source": "node/2353439498 (CTC Gabiro)"
+    },
+    {
+      "slug": "matimba",
+      "name": "Matimba",
+      "district": "Nyagatare",
+      "lat": -1.11367,
+      "lng": 30.42822,
+      "precision": "approximate",
+      "source": "relation/1718823 (Matimba)"
+    },
+    {
+      "slug": "kagitumba",
+      "name": "Kagitumba",
+      "district": "Nyagatare",
+      "lat": -1.05579,
+      "lng": 30.4574,
+      "precision": "exact",
+      "source": "node/11651402112 (Kagitumba)"
+    },
+    {
+      "slug": "kayonza",
+      "name": "Kayonza",
+      "district": "Kayonza",
+      "lat": -1.90098,
+      "lng": 30.5082,
+      "precision": "exact",
+      "source": "node/2344389575 (Taxipark)"
+    },
+    {
+      "slug": "nyagatare",
+      "name": "Nyagatare",
+      "district": "Nyagatare",
+      "lat": -1.29863,
+      "lng": 30.32954,
+      "precision": "exact",
+      "source": "node/1404878862 (Nyagatare)"
+    },
+    {
+      "slug": "mimuri",
+      "name": "Mimuri",
+      "district": "Nyagatare",
+      "lat": -1.4461,
+      "lng": 30.25282,
+      "precision": "approximate",
+      "source": "node/14136440901 (BPR Bank Mimuri)"
+    },
+    {
+      "slug": "rukomo-nyagatare",
+      "name": "Rukomo (Nyagatare)",
+      "district": "Nyagatare",
+      "lat": -1.3764,
+      "lng": 30.25232,
+      "precision": "approximate",
+      "source": "relation/1718840 (Rukomo)"
+    },
+    {
+      "slug": "rwamagana",
+      "name": "Rwamagana",
+      "district": "Rwamagana",
+      "lat": -1.94859,
+      "lng": 30.42189,
+      "precision": "exact",
+      "source": "node/5261905574 ((unnamed))"
+    },
+    {
+      "slug": "kabuga",
+      "name": "Kabuga",
+      "district": "Gasabo",
+      "lat": -1.97929,
+      "lng": 30.22485,
+      "precision": "exact",
+      "source": "node/8825951079 (Kabuga)"
+    },
+    {
+      "slug": "kigali",
+      "name": "Kigali (Nyabugogo)",
+      "district": "Nyarugenge",
+      "lat": -1.94069,
+      "lng": 30.0441,
+      "precision": "exact",
+      "source": "node/11255597737 (Nyabugogo International and Long Distance Buses)"
+    },
+    {
+      "slug": "muhura",
+      "name": "Muhura",
+      "district": "Gatsibo",
+      "lat": -1.7501,
+      "lng": 30.28022,
+      "precision": "approximate",
+      "source": "relation/1730295 (Muhura)"
+    },
+    {
+      "slug": "ngarama",
+      "name": "Ngarama",
+      "district": "Gatsibo",
+      "lat": -1.53995,
+      "lng": 30.24129,
+      "precision": "approximate",
+      "source": "relation/1729834 (Ngarama)"
+    },
+    {
+      "slug": "muyumbu",
+      "name": "Muyumbu",
+      "district": "Rwamagana",
+      "lat": -1.97121,
+      "lng": 30.2453,
+      "precision": "exact",
+      "source": "way/1205866506 (GASIMA Town (Muyumbu sector))"
+    },
+    {
+      "slug": "gatore",
+      "name": "Gatore",
+      "district": "Kirehe",
+      "lat": -2.27733,
+      "lng": 30.5868,
+      "precision": "approximate",
+      "source": "relation/1716714 (Gatore)"
+    },
+    {
+      "slug": "nyakarambi-kirehe",
+      "name": "Nyakarambi (Kirehe)",
+      "district": "Kirehe",
+      "lat": -2.27594,
+      "lng": 30.67418,
+      "precision": "exact",
+      "source": "node/6263685818 (Nyakarambi Bus Station)"
+    },
+    {
+      "slug": "kabarondo",
+      "name": "Kabarondo",
+      "district": "Kayonza",
+      "lat": -2.00884,
+      "lng": 30.55898,
+      "precision": "exact",
+      "source": "way/363228704 (Kabarondo)"
+    },
+    {
+      "slug": "rwinkwayu",
+      "name": "Rwinkwayu",
+      "district": "Kayonza",
+      "lat": -1.95929,
+      "lng": 30.61518,
+      "precision": "approximate",
+      "source": "relation/1715257 (Rwinkwavu)"
+    },
+    {
+      "slug": "nyagasambu",
+      "name": "Nyagasambu",
+      "district": "Rwamagana",
+      "lat": -1.89266,
+      "lng": 30.27895,
+      "precision": "exact",
+      "source": "node/3588259952 (Nyagasambu)"
+    },
+    {
+      "slug": "ngoma-kibungo",
+      "name": "Ngoma (Kibungo)",
+      "district": "Ngoma",
+      "lat": -2.13736,
+      "lng": 30.55798,
+      "precision": "exact",
+      "source": "node/5261906002 (Taxipark)"
+    },
+    {
+      "slug": "nyankora",
+      "name": "Nyankora",
+      "district": "Kayonza",
+      "lat": -1.93194,
+      "lng": 30.6721,
+      "precision": "approximate",
+      "source": "way/306136745 (Nyankora)"
+    },
+    {
+      "slug": "rusumo",
+      "name": "Rusumo",
+      "district": "Kirehe",
+      "lat": -2.29028,
+      "lng": 30.78665,
+      "precision": "approximate",
+      "source": "node/1398177792 (Rusumo)"
+    },
+    {
+      "slug": "ntunga",
+      "name": "Ntunga",
+      "district": "Rwamagana",
+      "lat": -1.96162,
+      "lng": 30.35144,
+      "precision": "exact",
+      "source": "node/3588267700 (Ntunga)"
+    },
+    {
+      "slug": "karenge",
+      "name": "Karenge",
+      "district": "Rwamagana",
+      "lat": -2.08207,
+      "lng": 30.31969,
+      "precision": "approximate",
+      "source": "relation/1728776 (Karenge)"
+    },
+    {
+      "slug": "gasetsa",
+      "name": "Gasetsa",
+      "district": "Ngoma",
+      "lat": -2.07034,
+      "lng": 30.50817,
+      "precision": "approximate",
+      "source": "node/12950467360 (Gasetsa Health Centre)"
+    },
+    {
+      "slug": "nasho",
+      "name": "Nasho",
+      "district": "Kirehe",
+      "lat": -2.10989,
+      "lng": 30.71765,
+      "precision": "approximate",
+      "source": "relation/1727585 (Nasho)"
+    },
+    {
+      "slug": "buhabwa",
+      "name": "Buhabwa",
+      "district": "Kayonza",
+      "lat": -1.70695,
+      "lng": 30.54646,
+      "precision": "exact",
+      "source": "way/306137121 (Buhabwa)"
+    },
+    {
+      "slug": "rukara",
+      "name": "Rukara",
+      "district": "Kayonza",
+      "lat": -1.79568,
+      "lng": 30.50468,
+      "precision": "exact",
+      "source": "way/306137781 (Rukara)"
+    },
+    {
+      "slug": "mahama",
+      "name": "Mahama",
+      "district": "Kirehe",
+      "lat": -2.25881,
+      "lng": 30.82251,
+      "precision": "approximate",
+      "source": "relation/1714344 (Mahama)"
+    },
+    {
+      "slug": "ramiro",
+      "name": "Ramiro",
+      "district": "Bugesera",
+      "lat": -2.25079,
+      "lng": 30.21656,
+      "precision": "exact",
+      "source": "node/3861194088 (Ramiro)"
+    },
+    {
+      "slug": "sake",
+      "name": "Sake",
+      "district": "Ngoma",
+      "lat": -2.21886,
+      "lng": 30.38493,
+      "precision": "exact",
+      "source": "way/383929170 (Sake)"
+    },
+    {
+      "slug": "gashora",
+      "name": "Gashora",
+      "district": "Bugesera",
+      "lat": -2.20839,
+      "lng": 30.24331,
+      "precision": "approximate",
+      "source": "relation/1727940 (Gashora)"
+    },
+    {
+      "slug": "nyamata",
+      "name": "Nyamata",
+      "district": "Bugesera",
+      "lat": -2.14294,
+      "lng": 30.09004,
+      "precision": "exact",
+      "source": "node/317420019 (Sotra Bus)"
+    },
+    {
+      "slug": "nyanza-kicukiro",
+      "name": "Nyanza (Kicukiro)",
+      "district": "Kicukiro",
+      "lat": -2.00118,
+      "lng": 30.09258,
+      "precision": "exact",
+      "source": "node/1567015362 (Nyanza)"
+    },
+    {
+      "slug": "zaza",
+      "name": "Zaza",
+      "district": "Ngoma",
+      "lat": -2.14718,
+      "lng": 30.42498,
+      "precision": "approximate",
+      "source": "relation/1717055 (Zaza)"
+    },
+    {
+      "slug": "rilima",
+      "name": "Rilima",
+      "district": "Bugesera",
+      "lat": -2.15532,
+      "lng": 30.2288,
+      "precision": "approximate",
+      "source": "relation/1727703 (Rilima)"
+    },
+    {
+      "slug": "ruhuha",
+      "name": "Ruhuha",
+      "district": "Bugesera",
+      "lat": -2.31861,
+      "lng": 30.05751,
+      "precision": "approximate",
+      "source": "relation/1728614 (Ruhuha)"
+    },
+    {
+      "slug": "busoro",
+      "name": "Busoro",
+      "district": "Nyanza",
+      "lat": -2.2821,
+      "lng": 29.9399,
+      "precision": "approximate",
+      "source": "boundary (Busoro sector)"
+    },
+    {
+      "slug": "nyanza",
+      "name": "Nyanza",
+      "district": "Nyanza",
+      "lat": -2.35286,
+      "lng": 29.75147,
+      "precision": "exact",
+      "source": "node/6316524785 (Nyanza Bus Station)"
+    },
+    {
+      "slug": "nemba",
+      "name": "Nemba",
+      "district": "Bugesera",
+      "lat": -2.33984,
+      "lng": 30.21457,
+      "precision": "approximate",
+      "source": "way/516577653 (Nemba Primary School)"
+    },
+    {
+      "slug": "kamabuye",
+      "name": "Kamabuye",
+      "district": "Bugesera",
+      "lat": -2.3755,
+      "lng": 30.13985,
+      "precision": "approximate",
+      "source": "relation/1728616 (Kamabuye)"
+    },
+    {
+      "slug": "huye",
+      "name": "Huye",
+      "district": "Huye",
+      "lat": -2.59055,
+      "lng": 29.74322,
+      "precision": "exact",
+      "source": "node/10852912521 (Huye bus station)"
+    },
+    {
+      "slug": "gisagara",
+      "name": "Gisagara",
+      "district": "Gisagara",
+      "lat": -2.60212,
+      "lng": 29.83382,
+      "precision": "exact",
+      "source": "node/1396662129 (Gisagara)"
+    },
+    {
+      "slug": "gasarenda",
+      "name": "Gasarenda",
+      "district": "Nyamagabe",
+      "lat": -2.5075,
+      "lng": 29.4838,
+      "precision": "exact",
+      "source": "node/10621777086 (Gasarenda Taxis Park)"
+    },
+    {
+      "slug": "kitabi",
+      "name": "Kitabi",
+      "district": "Nyamagabe",
+      "lat": -2.52008,
+      "lng": 29.4335,
+      "precision": "approximate",
+      "source": "relation/1727317 (Kitabi)"
+    },
+    {
+      "slug": "ruhango",
+      "name": "Ruhango",
+      "district": "Ruhango",
+      "lat": -2.23261,
+      "lng": 29.78671,
+      "precision": "exact",
+      "source": "node/5891239885 (Ruhango Bus Station)"
+    },
+    {
+      "slug": "nyamagabe",
+      "name": "Nyamagabe",
+      "district": "Nyamagabe",
+      "lat": -2.47309,
+      "lng": 29.58152,
+      "precision": "exact",
+      "source": "node/4685321089 (Nyamagabe Bus station)"
+    },
+    {
+      "slug": "kamonyi-ku-masuka",
+      "name": "Kamonyi (Ku Masuka)",
+      "district": "Kamonyi",
+      "lat": -2.00249,
+      "lng": 29.90474,
+      "precision": "exact",
+      "source": "node/317585868 (Kamonyi)"
+    },
+    {
+      "slug": "manwari-kaduha",
+      "name": "Manwari - Kaduha",
+      "district": "Nyamagabe",
+      "lat": -2.33041,
+      "lng": 29.5302,
+      "precision": "approximate",
+      "source": "relation/3966161 (Kaduha)"
+    },
+    {
+      "slug": "buhanda",
+      "name": "Buhanda",
+      "district": "Ruhango",
+      "lat": -2.22891,
+      "lng": 29.66215,
+      "precision": "exact",
+      "source": "node/3946852554 (Buhanda)"
+    },
+    {
+      "slug": "muhanga",
+      "name": "Muhanga",
+      "district": "Muhanga",
+      "lat": -2.08314,
+      "lng": 29.75163,
+      "precision": "exact",
+      "source": "node/317458606 (Muhanga Car Park)"
+    },
+    {
+      "slug": "kibeho",
+      "name": "Kibeho",
+      "district": "Nyaruguru",
+      "lat": -2.6464,
+      "lng": 29.55307,
+      "precision": "exact",
+      "source": "node/1395892289 (Kibeho)"
+    },
+    {
+      "slug": "pindura",
+      "name": "Pindura",
+      "district": "Nyamasheke",
+      "lat": -2.47595,
+      "lng": 29.22763,
+      "precision": "exact",
+      "source": "node/5758344958 (Pindura)"
+    },
+    {
+      "slug": "bweeyeye",
+      "name": "Bweeyeye",
+      "district": "Rusizi",
+      "lat": -2.6178,
+      "lng": 29.2138,
+      "precision": "approximate",
+      "source": "node/12950467659 (Bweyeye Health Centre)"
+    },
+    {
+      "slug": "remera-rukoma",
+      "name": "Remera Rukoma",
+      "district": "Kamonyi",
+      "lat": -1.93327,
+      "lng": 29.91357,
+      "precision": "approximate",
+      "source": "relation/3954975 (Rukoma)"
+    },
+    {
+      "slug": "ndago",
+      "name": "Ndago",
+      "district": "Nyaruguru",
+      "lat": -2.69558,
+      "lng": 29.56945,
+      "precision": "approximate",
+      "source": "node/10621783646 (Ndago Market)"
+    },
+    {
+      "slug": "mugina",
+      "name": "Mugina",
+      "district": "Kamonyi",
+      "lat": -2.11354,
+      "lng": 29.95634,
+      "precision": "approximate",
+      "source": "relation/3952434 (Mugina)"
+    },
+    {
+      "slug": "mushubi",
+      "name": "Mushubi",
+      "district": "Nyamagabe",
+      "lat": -2.34935,
+      "lng": 29.4483,
+      "precision": "approximate",
+      "source": "relation/3966120 (Mushubi)"
+    },
+    {
+      "slug": "gakoma",
+      "name": "Gakoma",
+      "district": "Gisagara",
+      "lat": -2.4419,
+      "lng": 29.935,
+      "precision": "approximate",
+      "source": "node/1396656394 (Gakoma hospital)"
+    },
+    {
+      "slug": "save",
+      "name": "Save",
+      "district": "Gisagara",
+      "lat": -2.55084,
+      "lng": 29.79471,
+      "precision": "approximate",
+      "source": "relation/1729985 (Save)"
+    },
+    {
+      "slug": "kinazi",
+      "name": "Kinazi",
+      "district": "Ruhango",
+      "lat": -2.20956,
+      "lng": 29.92443,
+      "precision": "approximate",
+      "source": "relation/3952403 (Kinazi)"
+    },
+    {
+      "slug": "birambo",
+      "name": "Birambo",
+      "district": "Karongi",
+      "lat": -2.14477,
+      "lng": 29.52378,
+      "precision": "exact",
+      "source": "node/12043850845 (Birambo)"
+    },
+    {
+      "slug": "gikonko",
+      "name": "Gikonko",
+      "district": "Gisagara",
+      "lat": -2.47431,
+      "lng": 29.86553,
+      "precision": "approximate",
+      "source": "relation/1729997 (Gikonko)"
+    },
+    {
+      "slug": "munini",
+      "name": "Munini",
+      "district": "Nyaruguru",
+      "lat": -2.72904,
+      "lng": 29.54595,
+      "precision": "approximate",
+      "source": "relation/3963705 (Munini)"
+    },
+    {
+      "slug": "rusizi",
+      "name": "Rusizi (Kamembe)",
+      "district": "Rusizi",
+      "lat": -2.48798,
+      "lng": 28.91801,
+      "precision": "exact",
+      "source": "node/5890121585 (Rusizi Bus Station)"
+    },
+    {
+      "slug": "mugombwa",
+      "name": "Mugombwa",
+      "district": "Gisagara",
+      "lat": -2.70573,
+      "lng": 29.83869,
+      "precision": "approximate",
+      "source": "relation/1729924 (Mugombwa)"
+    },
+    {
+      "slug": "kayenzi-kamonyi",
+      "name": "Kayenzi (Kamonyi)",
+      "district": "Kamonyi",
+      "lat": -1.91019,
+      "lng": 29.83748,
+      "precision": "approximate",
+      "source": "node/1401444697 (Kayenzi)"
+    },
+    {
+      "slug": "nyabikenke",
+      "name": "Nyabikenke",
+      "district": "Muhanga",
+      "lat": -1.88272,
+      "lng": 29.77007,
+      "precision": "approximate",
+      "source": "node/12950467107 (Nyabikenke District Hospital)"
+    },
+    {
+      "slug": "cyeza",
+      "name": "Cyeza",
+      "district": "Muhanga",
+      "lat": -2.0768,
+      "lng": 29.78016,
+      "precision": "approximate",
+      "source": "relation/3952364 (Cyeza)"
+    },
+    {
+      "slug": "cyahinda",
+      "name": "Cyahinda",
+      "district": "Nyaruguru",
+      "lat": -2.74676,
+      "lng": 29.60974,
+      "precision": "approximate",
+      "source": "relation/3963651 (Cyahinda)"
+    },
+    {
+      "slug": "kaduha",
+      "name": "Kaduha",
+      "district": "Nyamagabe",
+      "lat": -2.33041,
+      "lng": 29.5302,
+      "precision": "approximate",
+      "source": "relation/3966161 (Kaduha)"
+    },
+    {
+      "slug": "byimana",
+      "name": "Byimana",
+      "district": "Ruhango",
+      "lat": -2.15053,
+      "lng": 29.75649,
+      "precision": "approximate",
+      "source": "relation/3952422 (Byimana)"
+    },
+    {
+      "slug": "nyabimata",
+      "name": "Nyabimata",
+      "district": "Nyaruguru",
+      "lat": -2.72597,
+      "lng": 29.40735,
+      "precision": "approximate",
+      "source": "relation/3963701 (Nyabimata)"
+    },
+    {
+      "slug": "ruheru",
+      "name": "Ruheru",
+      "district": "Nyaruguru",
+      "lat": -2.77483,
+      "lng": 29.4143,
+      "precision": "approximate",
+      "source": "relation/3963652 (Ruheru)"
+    },
+    {
+      "slug": "rufungo",
+      "name": "Rufungo",
+      "district": "Karongi",
+      "lat": -2.06788,
+      "lng": 29.53912,
+      "precision": "exact",
+      "source": "node/317529858 (Rufungo)"
+    },
+    {
+      "slug": "mubuga",
+      "name": "Mubuga",
+      "district": "Karongi",
+      "lat": -2.10424,
+      "lng": 29.33116,
+      "precision": "exact",
+      "source": "node/4717711458 (Mubuga)"
+    },
+    {
+      "slug": "hanika",
+      "name": "Hanika",
+      "district": "Nyamasheke",
+      "lat": -2.30396,
+      "lng": 29.18509,
+      "precision": "approximate",
+      "source": "node/1401426441 (Hanika)"
+    },
+    {
+      "slug": "kirambo",
+      "name": "Kirambo",
+      "district": "Nyamasheke",
+      "lat": -2.3099,
+      "lng": 29.14347,
+      "precision": "exact",
+      "source": "node/4719179067 (Kirambo)"
+    },
+    {
+      "slug": "tyazo",
+      "name": "Tyazo",
+      "district": "Nyamasheke",
+      "lat": -2.34378,
+      "lng": 29.24392,
+      "precision": "approximate",
+      "source": "way/1118578733 (Tyazo Center, Rusharara)"
+    },
+    {
+      "slug": "nyamasheke",
+      "name": "Nyamasheke",
+      "district": "Nyamasheke",
+      "lat": -2.3461,
+      "lng": 29.1085,
+      "precision": "approximate",
+      "source": "relation/3973070 (Kagano sector (district headquarters))"
+    },
+    {
+      "slug": "karengera",
+      "name": "Karengera",
+      "district": "Nyamasheke",
+      "lat": -2.2581,
+      "lng": 29.22251,
+      "precision": "exact",
+      "source": "node/4718287813 (Karengera)"
+    },
+    {
+      "slug": "nyange",
+      "name": "Nyange",
+      "district": "Ngororero",
+      "lat": -2.0557,
+      "lng": 29.5908,
+      "precision": "exact",
+      "source": "node/436030472 (Nyange village)"
+    },
+    {
+      "slug": "mugonero",
+      "name": "Mugonero",
+      "district": "Karongi",
+      "lat": -2.18118,
+      "lng": 29.29272,
+      "precision": "approximate",
+      "source": "node/12950467947 (Mugonero Hospital)"
+    },
+    {
+      "slug": "nyarusange",
+      "name": "Nyarusange",
+      "district": "Muhanga",
+      "lat": -2.0886,
+      "lng": 29.67744,
+      "precision": "approximate",
+      "source": "relation/3952384 (Nyarusange)"
+    },
+    {
+      "slug": "rubengera",
+      "name": "Rubengera",
+      "district": "Karongi",
+      "lat": -2.05282,
+      "lng": 29.41337,
+      "precision": "approximate",
+      "source": "relation/1820419 (Rubengera)"
+    },
+    {
+      "slug": "karongi",
+      "name": "Karongi",
+      "district": "Karongi",
+      "lat": -2.0729,
+      "lng": 29.3505,
+      "precision": "exact",
+      "source": "node/6624475287 (Karongi Bus station)"
+    },
+    {
+      "slug": "bushenge",
+      "name": "Bushenge",
+      "district": "Nyamasheke",
+      "lat": -2.42416,
+      "lng": 28.99862,
+      "precision": "approximate",
+      "source": "relation/3972681 (Bushenge)"
+    },
+    {
+      "slug": "congo-nile",
+      "name": "Congo-Nile",
+      "district": "Rutsiro",
+      "lat": -1.9678,
+      "lng": 29.3942,
+      "precision": "exact",
+      "source": "node/10621783666 (Congonil village)"
+    },
+    {
+      "slug": "mushubati",
+      "name": "Mushubati",
+      "district": "Rutsiro",
+      "lat": -1.99459,
+      "lng": 29.41283,
+      "precision": "approximate",
+      "source": "relation/3969657 (Mushubati)"
+    },
+    {
+      "slug": "bugarama",
+      "name": "Bugarama",
+      "district": "Rusizi",
+      "lat": -2.69489,
+      "lng": 29.00727,
+      "precision": "approximate",
+      "source": "relation/1708679 (Bugarama)"
+    },
+    {
+      "slug": "cimerwa",
+      "name": "Cimerwa",
+      "district": "Rusizi",
+      "lat": -2.60841,
+      "lng": 29.01781,
+      "precision": "approximate",
+      "source": "way/645623977 (Cimerwa Cement Factory)"
+    },
+    {
+      "slug": "ntendezi",
+      "name": "Ntendezi",
+      "district": "Nyamasheke",
+      "lat": -2.44897,
+      "lng": 29.04392,
+      "precision": "exact",
+      "source": "node/5758347950 (Ntendezi)"
+    },
+    {
+      "slug": "gatumba",
+      "name": "Gatumba",
+      "district": "Ngororero",
+      "lat": -1.95059,
+      "lng": 29.6307,
+      "precision": "approximate",
+      "source": "relation/2852670 (Gatumba)"
+    },
+    {
+      "slug": "ngororero",
+      "name": "Ngororero",
+      "district": "Ngororero",
+      "lat": -1.85356,
+      "lng": 29.63256,
+      "precision": "exact",
+      "source": "way/566941573 (Ngororero)"
+    },
+    {
+      "slug": "buringa",
+      "name": "Buringa",
+      "district": "Muhanga",
+      "lat": -2.00157,
+      "lng": 29.70124,
+      "precision": "approximate",
+      "source": "node/10629459370 (Buringa Market)"
+    },
+    {
+      "slug": "kabaya",
+      "name": "Kabaya",
+      "district": "Ngororero",
+      "lat": -1.74624,
+      "lng": 29.53972,
+      "precision": "approximate",
+      "source": "relation/2853861 (Kabaya)"
+    },
+    {
+      "slug": "mukamira",
+      "name": "Mukamira",
+      "district": "Nyabihu",
+      "lat": -1.61496,
+      "lng": 29.50108,
+      "precision": "approximate",
+      "source": "relation/3972608 (Mukamira)"
+    },
+    {
+      "slug": "kibangu",
+      "name": "Kibangu",
+      "district": "Muhanga",
+      "lat": -1.85928,
+      "lng": 29.69011,
+      "precision": "approximate",
+      "source": "relation/1714304 (Kibangu)"
+    },
+    {
+      "slug": "rugendabari",
+      "name": "Rugendabari",
+      "district": "Muhanga",
+      "lat": -1.94802,
+      "lng": 29.67848,
+      "precision": "approximate",
+      "source": "relation/3952170 (Rugendabari)"
+    },
+    {
+      "slug": "mahoko",
+      "name": "Mahoko",
+      "district": "Rubavu",
+      "lat": -1.69821,
+      "lng": 29.34411,
+      "precision": "exact",
+      "source": "node/436093068 (Mahoko)"
+    },
+    {
+      "slug": "rubavu",
+      "name": "Rubavu",
+      "district": "Rubavu",
+      "lat": -1.6912,
+      "lng": 29.2563,
+      "precision": "exact",
+      "source": "node/10983849805 (Big Busstation, Gisenyi)"
+    },
+    {
+      "slug": "byangabo",
+      "name": "Byangabo",
+      "district": "Musanze",
+      "lat": -1.56286,
+      "lng": 29.55131,
+      "precision": "exact",
+      "source": "node/1942591141 (Byangabo)"
+    },
+    {
+      "slug": "bugeshi",
+      "name": "Bugeshi",
+      "district": "Rubavu",
+      "lat": -1.52955,
+      "lng": 29.38751,
+      "precision": "approximate",
+      "source": "node/12950467595 (Bugeshi Health Post)"
+    },
+    {
+      "slug": "gakenke",
+      "name": "Gakenke",
+      "district": "Gakenke",
+      "lat": -1.6719,
+      "lng": 29.7908,
+      "precision": "approximate",
+      "source": "relation/1755869 (Gakenke sector)"
+    },
+    {
+      "slug": "base",
+      "name": "Base",
+      "district": "Rulindo",
+      "lat": -1.65104,
+      "lng": 29.88238,
+      "precision": "approximate",
+      "source": "relation/1793060 (Base)"
+    },
+    {
+      "slug": "musanze",
+      "name": "Musanze",
+      "district": "Musanze",
+      "lat": -1.51165,
+      "lng": 29.64172,
+      "precision": "exact",
+      "source": "way/625319614 (Musanze Bus Park)"
+    },
+    {
+      "slug": "nkomero",
+      "name": "Nkomero",
+      "district": "Rutsiro",
+      "lat": -1.89259,
+      "lng": 29.33809,
+      "precision": "exact",
+      "source": "node/12324119699 (Nkomero)"
+    },
+    {
+      "slug": "brasserie",
+      "name": "Brasserie",
+      "district": "Rubavu",
+      "lat": -1.73497,
+      "lng": 29.27832,
+      "precision": "approximate",
+      "source": "node/10621783723 (Brasserie)"
+    },
+    {
+      "slug": "gakeri",
+      "name": "Gakeri",
+      "district": "Rutsiro",
+      "lat": -1.85928,
+      "lng": 29.35901,
+      "precision": "exact",
+      "source": "node/317570422 (Gakeri)"
+    },
+    {
+      "slug": "kayove",
+      "name": "Kayove",
+      "district": "Rutsiro",
+      "lat": -1.88222,
+      "lng": 29.34973,
+      "precision": "exact",
+      "source": "node/317570423 (Kayove)"
+    },
+    {
+      "slug": "nkora",
+      "name": "Nkora",
+      "district": "Rutsiro",
+      "lat": -1.84819,
+      "lng": 29.29777,
+      "precision": "exact",
+      "source": "node/13278337589 (Nkora)"
+    },
+    {
+      "slug": "kivumu",
+      "name": "Kivumu",
+      "district": "Rutsiro",
+      "lat": -1.77894,
+      "lng": 29.31773,
+      "precision": "approximate",
+      "source": "relation/3966209 (Kivumu)"
+    },
+    {
+      "slug": "gisovu",
+      "name": "Gisovu",
+      "district": "Karongi",
+      "lat": -2.2345,
+      "lng": 29.3597,
+      "precision": "approximate",
+      "source": "node/12950468086 (Gisovu Health Centre)"
+    },
+    {
+      "slug": "kigeyo",
+      "name": "Kigeyo",
+      "district": "Rutsiro",
+      "lat": -1.79886,
+      "lng": 29.32859,
+      "precision": "approximate",
+      "source": "relation/3966208 (Kigeyo)"
+    },
+    {
+      "slug": "pfunda",
+      "name": "Pfunda",
+      "district": "Rubavu",
+      "lat": -1.71079,
+      "lng": 29.30967,
+      "precision": "exact",
+      "source": "node/4708900413 (Pfunda)"
+    }
+  ],
+  "missing": [
+    {
+      "slug": "ryabega",
+      "name": "Ryabega",
+      "hint": "Nyagatare district, near Nyagatare town"
+    },
+    {
+      "slug": "rwagitima",
+      "name": "Rwagitima",
+      "hint": "Gatsibo district"
+    },
+    {
+      "slug": "cyili",
+      "name": "Cyili",
+      "hint": "Nyabugogo – Rwamagana – Rusumo corridor"
+    },
+    {
+      "slug": "batima",
+      "name": "Batima",
+      "hint": "Bugesera district"
+    },
+    {
+      "slug": "kabukuba",
+      "name": "Kabukuba",
+      "hint": "Nyabugogo – Bugesera – Zaza corridor"
+    },
+    {
+      "slug": "gahembe",
+      "name": "Gahembe",
+      "hint": "Nyabugogo – Bugesera – Zaza corridor"
+    },
+    {
+      "slug": "mpanga",
+      "name": "Mpanga",
+      "hint": "only used as a 'via' road; the Mpanga near Nyanza is not on OpenStreetMap"
+    },
+    {
+      "slug": "rugarika",
+      "name": "Rugarika",
+      "hint": "Rugarika sector, Kamonyi district (fare from Nyabugogo 1,287 RWF)"
+    },
+    {
+      "slug": "akanyaru-haut",
+      "name": "Akanyaru (Haut)",
+      "hint": "Akanyaru border post (Huye – Burundi)"
+    },
+    {
+      "slug": "akanyaru-bas",
+      "name": "Akanyaru (Bas)",
+      "hint": "Akanyaru border post (Huye – Burundi)"
+    },
+    {
+      "slug": "agatunda",
+      "name": "Agatunda",
+      "hint": "south of Mugombwa, Gisagara district (Huye 2,970 RWF via Mugombwa)"
+    },
+    {
+      "slug": "rambura",
+      "name": "Rambura",
+      "hint": "about 3 km from Rufungo, Karongi district (fare 218 RWF)"
+    },
+    {
+      "slug": "gishyita",
+      "name": "Gishyita",
+      "hint": "Gishyita sector, Karongi district"
+    },
+    {
+      "slug": "ntango",
+      "name": "Ntango",
+      "hint": "Nyabugogo – Muhanga – Karongi – Kamembe corridor"
+    },
+    {
+      "slug": "kabali",
+      "name": "Kabali",
+      "hint": "Nyabugogo – Ngororero/Nyabihu – Rubavu corridors"
+    },
+    {
+      "slug": "kabuhanga",
+      "name": "Kabuhanga",
+      "hint": "Nyabugogo – Nyabihu – Rubavu corridor"
+    },
+    {
+      "slug": "gisiza",
+      "name": "Gisiza",
+      "hint": "near Nkomero and Congo-Nile, Rutsiro district"
+    }
+  ]
+}
