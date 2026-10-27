@@ -1,0 +1,1554 @@
+openapi: 3.0.3
+info:
+  title: FIKA API
+  version: 0.3.0
+  description: |
+    REST API of FIKA (SRS v1.0). All routes are under `/api/v1`.
+
+    **Authentication.** Sign-in returns a short-lived access token (JWT, 15 minutes) to send as
+    `Authorization: Bearer <token>`. It carries the account's role and permission scopes (SRS 2.2).
+    The refresh token is an httpOnly cookie (`fika_rt`, path `/api/v1/auth`); `POST /auth/refresh`
+    replaces it and returns a new access token.
+
+    **Errors** have the shape `{ "error": { "code", "message", "details" } }`. The message is
+    translated from `X-Fika-Locale` (`rw`, `en`, `fr`) or `Accept-Language`.
+
+    **Rate limits (SRS 8.3).** Sign-in, registration, code and password routes allow 10 attempts a
+    minute per IP address and per phone number or login; above that they answer 429 with `Retry-After`.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Development API
+  - url: http://localhost:4544/api/v1
+    description: Development, through the web app's proxy
+
+tags:
+  - name: Public
+  - name: Auth
+  - name: Account
+  - name: Admin
+    description: Master System Admin (SRS 2.1)
+  - name: Operator
+    description: Transport Operator Admin, own company only (SRS 2.1, 4.1, 4.3)
+
+paths:
+  /health:
+    get:
+      tags: [Public]
+      summary: Health check, with the database status
+      responses:
+        "200":
+          description: The API works
+          content:
+            application/json:
+              example: { ok: true, db: up, time: "2026-10-27T08:00:00.000Z" }
+        "503":
+          description: The configured database does not answer
+          content:
+            application/json:
+              example: { ok: false, db: down, time: "2026-10-27T08:00:00.000Z" }
+
+  /config:
+    get:
+      tags: [Public]
+      summary: Settings the web app needs
+      responses:
+        "200":
+          description: Public configuration
+          content:
+            application/json:
+              example:
+                brand: FIKA
+                payments: { mtn: mock, airtel: mock, cash: false }
+                locales: [en, rw, fr]
+                supportPhone: "+250 788 000 000"
+                supportEmail: support@fika.rw
+                maxPlacesPerBooking: 6
+                fareCapEnforcement: block
+
+  /locations:
+    get:
+      tags: [Public]
+      summary: Every stop, bus parks first
+      responses:
+        "200":
+          description: Stops
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Location" } }
+
+  /stations:
+    get:
+      tags: [Public]
+      summary: Active bus parks
+      responses:
+        "200":
+          description: Bus parks
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Location" } }
+
+  # ── Auth ──────────────────────────────────────────────────────────────────
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a passenger; texts a code to confirm the number
+      description: |
+        Completes an unconfirmed account with the same number (opened at a desk, by a field agent
+        or by an earlier attempt). A confirmed number answers 409 PHONE_REGISTERED.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                phone: { type: string, description: "Rwandan mobile number in any spelling (07…, +2507…)" }
+                email: { type: string, format: email, nullable: true }
+                password: { type: string, minLength: 8, maxLength: 128 }
+            example: { name: Aline Uwase, phone: "0788123456", email: aline@example.com, password: "correct horse 42" }
+      responses:
+        "201":
+          description: Code sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeSent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /auth/register/resend:
+    post:
+      tags: [Auth]
+      summary: Text another registration code (one a minute, five an hour)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneBody" }
+      responses:
+        "200":
+          description: Code sent (same answer when there is nothing to confirm)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeSent" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /auth/verify:
+    post:
+      tags: [Auth]
+      summary: Confirm the number with the texted code, which signs the passenger in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone: { type: string }
+                code: { type: string, pattern: "^\\d{6}$" }
+            example: { phone: "0788123456", code: "482913" }
+      responses:
+        "200":
+          description: Signed in; sets the refresh cookie
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/RefreshCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400":
+          description: OTP_INVALID (with attemptsLeft) or OTP_EXPIRED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: OTP_INVALID, message: That code is incorrect., details: { attemptsLeft: 3 } } }
+        "429":
+          description: OTP_TOO_MANY_ATTEMPTS (five tries per code) or RATE_LIMITED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in with a password
+      description: |
+        `account` chooses where the account lives: `user` (passengers, by phone or email), `staff`
+        (operator admins and station cashiers, by phone or email), `agent` (field agents, by phone,
+        email or agent code such as FA-00042) or `admin` (FIKA admins, by email).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                account: { type: string, enum: [user, staff, agent, admin], default: user }
+                login: { type: string, minLength: 3, maxLength: 150 }
+                password: { type: string }
+            example: { account: staff, login: operator@fika.test, password: "correct horse 42" }
+      responses:
+        "200":
+          description: Signed in; sets the refresh cookie
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/RefreshCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401":
+          description: INVALID_CREDENTIALS (the same answer for an unknown account and a wrong password)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: |
+            ACCOUNT_SUSPENDED, or PHONE_NOT_VERIFIED for a passenger who never confirmed the number
+            (a code is texted; details carry the phone number and CodeSent fields).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Swap the refresh cookie for a new access token and a new cookie
+      security: [{ refreshCookie: [] }]
+      responses:
+        "200":
+          description: New session
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/RefreshCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: ACCOUNT_SUSPENDED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: SESSION_REPLACED, another tab refreshed with the same cookie a moment ago; retry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: End the session of the refresh cookie and clear it
+      security: [{ refreshCookie: [] }]
+      responses:
+        "204": { description: Signed out }
+
+  /auth/password/forgot:
+    post:
+      tags: [Auth]
+      summary: Text a passenger a password reset code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneBody" }
+      responses:
+        "200":
+          description: The same answer whether or not the number has an account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeSent" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /auth/password/reset:
+    post:
+      tags: [Auth]
+      summary: Set a new password with the texted code; ends other sessions and signs in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code, password]
+              properties:
+                phone: { type: string }
+                code: { type: string }
+                password: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /auth/password/change:
+    post:
+      tags: [Auth]
+      summary: Change one's own password (any role); ends other sessions and opens a new one
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: New session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400":
+          description: WRONG_PASSWORD or VALIDATION_ERROR
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /me:
+    get:
+      tags: [Account]
+      summary: The signed-in account
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    patch:
+      tags: [Account]
+      summary: Passengers change their name, email or language
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2 }
+                email: { type: string, format: email, nullable: true }
+                language: { type: string, enum: [rw, en, fr] }
+      responses:
+        "200":
+          description: Updated account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  # ── Master System Admin ───────────────────────────────────────────────────
+
+  /admin/companies:
+    get:
+      tags: [Admin]
+      summary: Bus companies (scope companies.onboard)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Name or registration number }
+        - { name: status, in: query, schema: { type: string, enum: [all, active, pending, suspended], default: all } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of companies
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - properties: { items: { type: array, items: { $ref: "#/components/schemas/Company" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Admin]
+      summary: Onboard a company with its first Transport Operator Admin
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CompanyInput"
+                - type: object
+                  required: [admin]
+                  properties:
+                    admin: { $ref: "#/components/schemas/NewAccount" }
+            example:
+              name: Volcano Express
+              registrationNumber: RDB-104233
+              contactPhone: "0788000100"
+              contactEmail: office@volcano.rw
+              headquartersId: 7f1c2c7e-1d0b-4a8e-9a37-3c1f0b6f9e21
+              admin: { name: Jean Manager, email: jean@volcano.rw, phone: null, password: "first pass 2026" }
+      responses:
+        "201":
+          description: Company with its accounts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /admin/companies/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Admin]
+      summary: A company with its accounts
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Company
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Admin]
+      summary: Change a company's details
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CompanyInput" }
+      responses:
+        "200":
+          description: Company
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyDetail" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /admin/companies/{id}/suspend:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Admin]
+      summary: Suspend a company; its staff are signed out and can't sign in
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties: { reason: { type: string, minLength: 3 } }
+      responses:
+        "200":
+          description: Company
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyDetail" }
+
+  /admin/companies/{id}/reinstate:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Admin]
+      summary: Reinstate a suspended company
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Company
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyDetail" }
+
+  /admin/companies/{id}/staff:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Admin]
+      summary: A company's accounts
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Accounts
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } }
+    post:
+      tags: [Admin]
+      summary: Add an operator admin or a station cashier
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/NewAccount"
+                - type: object
+                  required: [role]
+                  properties:
+                    role: { type: string, enum: [operator_admin, station_agent] }
+                    stationId: { type: string, format: uuid, nullable: true, description: Required for station_agent }
+      responses:
+        "201":
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffMember" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /admin/staff/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Admin]
+      summary: Change or (de)activate a company account; deactivation signs it out
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StaffChanges" }
+      responses:
+        "200":
+          description: Account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffMember" }
+
+  /admin/staff/{id}/password:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Admin]
+      summary: Set a new password for a company account (signs it out everywhere)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordBody" }
+      responses:
+        "204": { description: Password set }
+
+  /admin/companies/{id}/api-keys:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Admin]
+      summary: A company's API keys (scope apikeys.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Keys, without their secret
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ApiKey" } }
+    post:
+      tags: [Admin]
+      summary: Issue an API key; the key is returned once
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties: { name: { type: string, minLength: 2, maxLength: 80 } }
+      responses:
+        "201":
+          description: The new key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IssuedApiKey" }
+
+  /admin/api-keys/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    delete:
+      tags: [Admin]
+      summary: Revoke an API key
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: The revoked key
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiKey" }
+
+  /admin/agents:
+    get:
+      tags: [Admin]
+      summary: Field agents (scope agents.manage)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Name, agent code or phone }
+        - { name: stationId, in: query, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of field agents
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - properties: { items: { type: array, items: { $ref: "#/components/schemas/FieldAgent" } } }
+    post:
+      tags: [Admin]
+      summary: Add a field agent; they get the next agent code
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password]
+              properties:
+                name: { type: string }
+                phone: { type: string }
+                email: { type: string, format: email, nullable: true }
+                homeStationId: { type: string, format: uuid, nullable: true }
+                password: { type: string, minLength: 8 }
+      responses:
+        "201":
+          description: Field agent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldAgent" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /admin/agents/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Admin]
+      summary: Change or (de)activate a field agent
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                phone: { type: string }
+                email: { type: string, nullable: true }
+                homeStationId: { type: string, format: uuid, nullable: true }
+                active: { type: boolean }
+      responses:
+        "200":
+          description: Field agent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FieldAgent" }
+
+  /admin/agents/{id}/password:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Admin]
+      summary: Set a new password for a field agent
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordBody" }
+      responses:
+        "204": { description: Password set }
+
+  /fare-caps:
+    get:
+      tags: [Admin, Operator]
+      summary: The RURA cap matrix (scope rura.view or rura.manage)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: A stop name }
+        - { name: stopId, in: query, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of caps
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - properties: { items: { type: array, items: { $ref: "#/components/schemas/RuraCap" } } }
+
+  /admin/fare-caps:
+    put:
+      tags: [Admin]
+      summary: Set the cap between two stops, either direction (scope rura.manage)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [originId, destinationId, capRwf]
+              properties:
+                originId: { type: string, format: uuid }
+                destinationId: { type: string, format: uuid }
+                viaId: { type: string, format: uuid, nullable: true, description: Only for a road-specific cap }
+                capRwf: { type: integer, minimum: 1 }
+                distanceKm: { type: number, nullable: true }
+      responses:
+        "200":
+          description: The cap, with the routes now priced above it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuraCap" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /admin/fare-caps/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Admin]
+      summary: Change a cap's amount (override of the registry value)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [capRwf]
+              properties: { capRwf: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: The cap
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuraCap" }
+
+  /admin/settings/commission:
+    get:
+      tags: [Admin]
+      summary: Platform commission (scope commission.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Commission
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Commission" }
+    put:
+      tags: [Admin]
+      summary: Set the commission to a percentage of the fare or a flat fee per ticket
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Commission" }
+            example: { model: percent, value: 5 }
+      responses:
+        "200":
+          description: Commission
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Commission" }
+
+  # ── Transport Operator Admin ──────────────────────────────────────────────
+
+  /operator/company:
+    get:
+      tags: [Operator]
+      summary: The signed-in staff member's company
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Company
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Company" }
+
+  /operator/staff:
+    get:
+      tags: [Operator]
+      summary: The company's station cashiers (scope staff.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Cashiers
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } }
+    post:
+      tags: [Operator]
+      summary: Add a station cashier at a bus park
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/NewAccount"
+                - type: object
+                  required: [stationId]
+                  properties: { stationId: { type: string, format: uuid } }
+      responses:
+        "201":
+          description: Cashier
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffMember" }
+
+  /operator/staff/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Operator]
+      summary: Change or (de)activate a cashier
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StaffChanges" }
+      responses:
+        "200":
+          description: Cashier
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffMember" }
+
+  /operator/staff/{id}/password:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Operator]
+      summary: Set a new password for a cashier
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordBody" }
+      responses:
+        "204": { description: Password set }
+
+  /operator/buses:
+    get:
+      tags: [Operator]
+      summary: The company's buses (scope fleet.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Buses
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Bus" } }
+    post:
+      tags: [Operator]
+      summary: Register a bus; its seats are numbered 01 to totalSeats
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plateNumber, totalSeats]
+              properties:
+                plateNumber: { type: string, example: RAD 123 A }
+                model: { type: string, nullable: true }
+                totalSeats: { type: integer, minimum: 1, maximum: 99 }
+      responses:
+        "201":
+          description: Bus
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bus" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /operator/buses/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Operator]
+      summary: Change a bus
+      description: The seat count of a bus that ran trips can't change; a bus with upcoming trips stays in service (409 VEHICLE_IN_USE).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plateNumber: { type: string }
+                model: { type: string, nullable: true }
+                totalSeats: { type: integer }
+                status: { type: string, enum: [active, maintenance, retired] }
+      responses:
+        "200":
+          description: Bus
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bus" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /operator/drivers:
+    get:
+      tags: [Operator]
+      summary: The company's drivers (scope fleet.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Drivers
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Driver" } }
+    post:
+      tags: [Operator]
+      summary: Add a driver
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, licenseNumber]
+              properties:
+                name: { type: string }
+                phone: { type: string }
+                licenseNumber: { type: string }
+      responses:
+        "201":
+          description: Driver
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Driver" }
+
+  /operator/drivers/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Operator]
+      summary: Change a driver
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                phone: { type: string }
+                licenseNumber: { type: string }
+                status: { type: string, enum: [available, inactive] }
+      responses:
+        "200":
+          description: Driver
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Driver" }
+
+  /operator/routes:
+    get:
+      tags: [Operator]
+      summary: The company's routes with the RURA cap that applies (scope timetables.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Routes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CompanyRoute" } }
+    post:
+      tags: [Operator]
+      summary: Create a route with its fare per seat
+      description: A fare above the RURA cap is refused with 400 FARE_ABOVE_CAP (SRS 4.3); a route without a cap with 400 FARE_CAP_MISSING.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [originId, destinationId, priceRwf, durationMinutes]
+              properties:
+                originId: { type: string, format: uuid }
+                destinationId: { type: string, format: uuid }
+                stops:
+                  type: array
+                  items:
+                    type: object
+                    required: [locationId]
+                    properties:
+                      locationId: { type: string, format: uuid }
+                      minutesFromOrigin: { type: integer, nullable: true }
+                priceRwf: { type: integer, minimum: 1 }
+                durationMinutes: { type: integer, minimum: 10 }
+                distanceKm: { type: number, nullable: true }
+      responses:
+        "201":
+          description: Route
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyRoute" }
+        "400":
+          description: FARE_ABOVE_CAP (details.capRwf), FARE_CAP_MISSING or VALIDATION_ERROR
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: FARE_ABOVE_CAP, message: Price exceeds the legal RURA cap., details: { capRwf: 2500 } } }
+
+  /operator/routes/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Operator]
+      summary: Change a route's stops, fare, duration or sale status
+      description: A new fare also applies to the route's trips that haven't left. Stopping a route with active timetables is refused (409 ROUTE_IN_USE).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                stops: { type: array, items: { type: object } }
+                priceRwf: { type: integer }
+                durationMinutes: { type: integer }
+                distanceKm: { type: number, nullable: true }
+                active: { type: boolean }
+      responses:
+        "200":
+          description: Route
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyRoute" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /operator/timetables:
+    get:
+      tags: [Operator]
+      summary: Recurring departures (scope timetables.manage)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Timetables
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Timetable" } }
+    post:
+      tags: [Operator]
+      summary: Create a timetable; its trips for the next two weeks are created at once
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [routeId, departureTime, daysOfWeek, busId, driverId]
+              properties:
+                routeId: { type: string, format: uuid }
+                departureTime: { type: string, pattern: "^\\d{2}:\\d{2}$", example: "08:00" }
+                daysOfWeek: { type: array, items: { type: integer, minimum: 1, maximum: 7 }, description: "ISO weekdays, 1 = Monday" }
+                busId: { type: string, format: uuid }
+                driverId: { type: string, format: uuid }
+      responses:
+        "201":
+          description: Timetable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Timetable" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409":
+          description: BUS_BUSY or DRIVER_BUSY (details.departureAt), or INVALID_STATE
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /operator/timetables/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch:
+      tags: [Operator]
+      summary: Change, stop or resume a timetable; its unbooked future trips are replaced
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                departureTime: { type: string }
+                daysOfWeek: { type: array, items: { type: integer } }
+                busId: { type: string, format: uuid }
+                driverId: { type: string, format: uuid }
+                active: { type: boolean }
+      responses:
+        "200":
+          description: Timetable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Timetable" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /operator/trips:
+    get:
+      tags: [Operator]
+      summary: Trips with live seat occupancy (scope timetables.manage)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date }, description: First Kigali day (today by default) }
+        - { name: days, in: query, schema: { type: integer, default: 7, minimum: 1, maximum: 31 } }
+        - { name: routeId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Trips
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
+    post:
+      tags: [Operator]
+      summary: Add an express trip outside the timetables
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [routeId, departureAt, busId, driverId]
+              properties:
+                routeId: { type: string, format: uuid }
+                departureAt: { type: string, format: date-time }
+                busId: { type: string, format: uuid }
+                driverId: { type: string, format: uuid }
+                priceRwf: { type: integer, nullable: true, description: "Defaults to the route's fare; never above the RURA cap" }
+      responses:
+        "201":
+          description: Trip
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyTrip" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /operator/trips/{id}/cancel:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Operator]
+      summary: Cancel a trip nobody booked
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties: { reason: { type: string, minLength: 3 } }
+      responses:
+        "200":
+          description: Trip
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyTrip" }
+        "409":
+          description: TRIP_HAS_BOOKINGS or INVALID_STATE
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: fika_rt
+
+  headers:
+    RefreshCookie:
+      description: "fika_rt=<refresh token>; Path=/api/v1/auth; HttpOnly; SameSite=Lax (Secure in production)"
+      schema: { type: string }
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+
+  responses:
+    BadRequest:
+      description: Invalid input (VALIDATION_ERROR lists the fields)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Please check the highlighted fields.
+              details: [{ path: phone, message: PHONE_INVALID }]
+    Unauthorized:
+      description: Missing, invalid or expired access token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: UNAUTHORIZED, message: Please sign in to continue. } }
+    Forbidden:
+      description: The token lacks the scope this route needs
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: FORBIDDEN, message: "You don't have permission to do that." } }
+    NotFound:
+      description: Not found, or not part of the caller's company
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Conflicts with existing data, e.g. DUPLICATE with details.field
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: DUPLICATE, message: This already exists., details: { field: plate_number } } }
+    TooManyRequests:
+      description: RATE_LIMITED, with details.retryAfter in seconds and a Retry-After header
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ServerError:
+      description: Unexpected error; details.requestId matches the server log
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: INTERNAL, message: Something went wrong on our side. Please try again., details: { requestId: hK3s9QpX2aE } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+
+    Page:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+
+    LocationLite:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+
+    Location:
+      allOf:
+        - $ref: "#/components/schemas/LocationLite"
+        - type: object
+          properties:
+            isStation: { type: boolean, description: A bus park }
+            district: { type: string }
+            province: { type: string }
+            aliases: { type: array, items: { type: string } }
+            active: { type: boolean }
+
+    PhoneBody:
+      type: object
+      required: [phone]
+      properties: { phone: { type: string } }
+
+    PasswordBody:
+      type: object
+      required: [password]
+      properties: { password: { type: string, minLength: 8 } }
+
+    CodeSent:
+      type: object
+      properties:
+        destination: { type: string, example: "+250 788 ••• 456" }
+        expiresIn: { type: integer, example: 600 }
+        resendIn: { type: integer, example: 60 }
+
+    Account:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [user, staff, agent, admin] }
+        role: { type: string, enum: [passenger, field_agent, station_agent, operator_admin, master_admin] }
+        name: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        verified: { type: boolean }
+        language: { type: string, enum: [rw, en, fr], nullable: true }
+        scopes: { type: array, items: { type: string }, example: [trips.search, bookings.self, parcels.track] }
+        company:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            approved: { type: boolean }
+        station: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
+        agentCode: { type: string, nullable: true, example: FA-00042 }
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, example: 900 }
+        account: { $ref: "#/components/schemas/Account" }
+
+    CompanyInput:
+      type: object
+      properties:
+        name: { type: string }
+        registrationNumber: { type: string }
+        contactPhone: { type: string }
+        contactEmail: { type: string, nullable: true }
+        headquartersId: { type: string, format: uuid, nullable: true }
+
+    Company:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        registrationNumber: { type: string }
+        contactPhone: { type: string }
+        contactEmail: { type: string, nullable: true }
+        headquarters: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
+        status: { type: string, enum: [active, pending, suspended] }
+        suspensionReason: { type: string, nullable: true }
+        approvedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        counts:
+          type: object
+          properties:
+            staff: { type: integer }
+            buses: { type: integer }
+            routes: { type: integer }
+
+    CompanyDetail:
+      allOf:
+        - $ref: "#/components/schemas/Company"
+        - type: object
+          properties:
+            staff: { type: array, items: { $ref: "#/components/schemas/StaffMember" } }
+
+    NewAccount:
+      type: object
+      required: [name, password]
+      description: A phone number or an email address is required to sign in with.
+      properties:
+        name: { type: string }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        password: { type: string, minLength: 8, description: First password; the person can change it }
+
+    StaffChanges:
+      type: object
+      properties:
+        name: { type: string }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        stationId: { type: string, format: uuid }
+        active: { type: boolean }
+
+    StaffMember:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        companyId: { type: string, format: uuid }
+        role: { type: string, enum: [operator_admin, station_agent] }
+        name: { type: string }
+        phone: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        station: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
+        active: { type: boolean }
+        lastLoginAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    FieldAgent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        agentCode: { type: string, example: FA-00042 }
+        name: { type: string }
+        phone: { type: string }
+        email: { type: string, nullable: true }
+        homeStation: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
+        active: { type: boolean }
+        lastLoginAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    RuraCap:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        origin: { $ref: "#/components/schemas/LocationLite" }
+        destination: { $ref: "#/components/schemas/LocationLite" }
+        via: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
+        capRwf: { type: number, example: 2500 }
+        distanceKm: { type: number, nullable: true }
+        source: { type: string, enum: [rura, admin, test] }
+        updatedAt: { type: string, format: date-time }
+        routes: { type: integer }
+        routesAboveCap: { type: integer }
+
+    Commission:
+      type: object
+      required: [model, value]
+      properties:
+        model: { type: string, enum: [percent, flat] }
+        value: { type: number, description: "Percent of the fare (0 to 100) or RWF per ticket" }
+
+    ApiKey:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        prefix: { type: string, example: fika_live_x7Gq2K }
+        createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: string, format: date-time, nullable: true }
+        revokedAt: { type: string, format: date-time, nullable: true }
+
+    IssuedApiKey:
+      allOf:
+        - $ref: "#/components/schemas/ApiKey"
+        - type: object
+          properties:
+            key: { type: string, description: Shown only in this response }
+
+    Bus:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        plateNumber: { type: string, example: RAD 123 A }
+        model: { type: string, nullable: true }
+        totalSeats: { type: integer, example: 29 }
+        status: { type: string, enum: [active, maintenance, retired] }
+        upcomingTrips: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    Driver:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        phone: { type: string }
+        licenseNumber: { type: string }
+        status: { type: string, enum: [available, inactive] }
+        upcomingTrips: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    CompanyRoute:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        origin: { $ref: "#/components/schemas/LocationLite" }
+        destination: { $ref: "#/components/schemas/LocationLite" }
+        stops:
+          type: array
+          items:
+            type: object
+            properties:
+              location: { $ref: "#/components/schemas/LocationLite" }
+              minutesFromOrigin: { type: integer, nullable: true }
+        priceRwf: { type: number, example: 2000 }
+        capRwf: { type: number, nullable: true, example: 2500 }
+        durationMinutes: { type: integer }
+        distanceKm: { type: number, nullable: true }
+        active: { type: boolean }
+        timetables: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    Timetable:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        route:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            origin: { $ref: "#/components/schemas/LocationLite" }
+            destination: { $ref: "#/components/schemas/LocationLite" }
+            priceRwf: { type: number }
+        departureTime: { type: string, example: "08:00" }
+        daysOfWeek: { type: array, items: { type: integer }, example: [1, 2, 3, 4, 5, 6, 7] }
+        bus:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            plateNumber: { type: string }
+            totalSeats: { type: integer }
+        driver:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        active: { type: boolean }
+
+    CompanyTrip:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        route:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            origin: { $ref: "#/components/schemas/LocationLite" }
+            destination: { $ref: "#/components/schemas/LocationLite" }
+        departureAt: { type: string, format: date-time }
+        arrivalAt: { type: string, format: date-time, nullable: true }
+        status: { type: string, enum: [scheduled, boarding, departed, arrived, cancelled] }
+        priceRwf: { type: number }
+        bus:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            plateNumber: { type: string }
+        driver:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        timetableId: { type: string, format: uuid, nullable: true }
+        seats:
+          type: object
+          properties:
+            total: { type: integer }
+            booked: { type: integer }
+            held: { type: integer }
+            available: { type: integer }
+        cancelReason: { type: string, nullable: true }

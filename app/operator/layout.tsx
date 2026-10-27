@@ -1,24 +1,25 @@
 "use client";
 
-import { Banknote, Bus, CalendarCheck, Clock, LayoutGrid, Route, Settings, TrendingUp } from "lucide-react";
+import { Bus, CalendarClock, LayoutGrid, Route, Settings, Ticket, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 
+// Transport Operator Admin portal (SRS 2.1).
+
 function OperatorFrame({ children }: { children: ReactNode }) {
   const t = useT();
   const { user } = useAuth();
   const company = user?.company;
   const items = [
-    { href: "/operator", label: t("operator.nav.dashboard"), icon: LayoutGrid },
-    { href: "/operator/routes", label: t("operator.nav.routes"), icon: Route },
-    { href: "/operator/vehicles", label: t("operator.nav.vehicles"), icon: Bus },
-    { href: "/operator/schedule", label: t("operator.nav.schedule"), icon: Clock },
-    { href: "/operator/bookings", label: t("operator.nav.bookings"), icon: CalendarCheck },
-    { href: "/operator/pricing", label: t("operator.nav.pricing"), icon: Banknote },
-    { href: "/operator/revenue", label: t("operator.nav.revenue"), icon: TrendingUp },
+    { href: "/operator", label: t("ops.nav.overview"), icon: LayoutGrid },
+    { href: "/operator/trips", label: t("ops.nav.trips"), icon: Ticket },
+    { href: "/operator/timetables", label: t("ops.nav.timetables"), icon: CalendarClock },
+    { href: "/operator/routes", label: t("ops.nav.routes"), icon: Route },
+    { href: "/operator/fleet", label: t("ops.nav.fleet"), icon: Bus },
+    { href: "/operator/staff", label: t("ops.nav.staff"), icon: Users },
   ];
   // Staff of a suspended company can't sign in at all, so only approval is left to show.
   const banner =
@@ -33,7 +34,7 @@ function OperatorFrame({ children }: { children: ReactNode }) {
       brandLabel={t("portal.operatorName")}
       root="/operator"
       items={items}
-      settings={{ href: "/operator/settings", label: t("operator.nav.settings"), icon: Settings }}
+      settings={{ href: "/operator/settings", label: t("ops.nav.settings"), icon: Settings }}
       orgName={company?.name ?? "—"}
       orgSubtitle={user?.name ?? undefined}
       banner={banner}

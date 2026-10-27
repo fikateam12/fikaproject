@@ -135,7 +135,8 @@ export const DEFAULT_SETTINGS = {
   commissionRate: 0.05,
   holdMinutes: 10,
   parcelHoldMinutes: 30,
-  fareCapEnforcement: "warn" as FareCapEnforcement,
+  /** SRS 4.3: a fare above the RURA cap is always refused. */
+  fareCapEnforcement: "block" as FareCapEnforcement,
   defaultCancellationHours: 2,
   reminderMinutesBeforeDeparture: 60,
   payoutCycleDays: 7,

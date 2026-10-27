@@ -1,22 +1,18 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
-import { Bell, LogOut, Menu as MenuIcon, Smartphone, X } from "lucide-react";
+import { KeyRound, LogOut, Menu as MenuIcon, Smartphone, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Dialog as D } from "radix-ui";
 import { type ReactNode, useState } from "react";
+import { ChangePasswordDialog } from "@/components/auth/change-password";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu, MenuItem, MenuLabel } from "@/components/ui/menu";
-import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { relativeTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
-import { useSocketEvent } from "@/lib/socket";
 import { cn } from "@/lib/utils";
-import type { NotificationDTO } from "@/shared/types";
 
 export interface NavItem {
   href: string;
@@ -85,54 +81,6 @@ function SidebarNav({
   );
 }
 
-function StaffNotifications() {
-  const t = useT();
-  const queryClient = useQueryClient();
-  const { data } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: () => apiFetch<NotificationDTO[]>("/me/notifications"),
-  });
-  useSocketEvent<NotificationDTO>(
-    "notification.new",
-    () => void queryClient.invalidateQueries({ queryKey: ["notifications"] }),
-  );
-  const unread = (data ?? []).filter((n) => !n.readAt);
-  return (
-    <Menu
-      trigger={
-        <button
-          type="button"
-          aria-label={t("common.notifications")}
-          className="relative flex size-10 items-center justify-center rounded-card border border-line bg-paper hover:bg-subtle"
-          onClick={() => {
-            if (unread.length)
-              void apiFetch("/me/notifications/read", { method: "POST", body: {} }).then(() =>
-                queryClient.invalidateQueries({ queryKey: ["notifications"] }),
-              );
-          }}
-        >
-          <Bell className="size-5" aria-hidden />
-          {unread.length ? <span className="absolute right-2 top-2 size-2 rounded-full bg-error" /> : null}
-        </button>
-      }
-    >
-      <MenuLabel>{t("common.notifications")}</MenuLabel>
-      <div className="max-h-80 w-80 overflow-y-auto">
-        {(data ?? []).slice(0, 12).map((n) => (
-          <div key={n.id} className="border-b border-line px-3 py-2.5 last:border-b-0">
-            <p className="text-sm font-semibold">{n.title}</p>
-            <p className="text-sm text-muted">{n.body}</p>
-            <p className="mt-0.5 text-xs text-faint">{relativeTime(n.createdAt, t)}</p>
-          </div>
-        ))}
-        {!data?.length ? (
-          <p className="px-3 py-4 text-sm text-muted">{t("notificationsPage.empty")}</p>
-        ) : null}
-      </div>
-    </Menu>
-  );
-}
-
 /** Operator portal and admin dashboard frame (desktop sidebar 240px, drawer on smaller screens). */
 export function PortalShell({
   brandLabel,
@@ -157,6 +105,7 @@ export function PortalShell({
   const router = useRouter();
   const { user, signOut } = useAuth();
   const [drawer, setDrawer] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const footer = (
     <div className="flex items-center gap-3">
@@ -212,7 +161,6 @@ export function PortalShell({
             <span className="font-semibold lg:hidden">FIKA</span>
           </div>
           <div className="flex items-center gap-2">
-            <StaffNotifications />
             <LanguageSwitcher />
             <Menu
               trigger={
@@ -225,12 +173,15 @@ export function PortalShell({
               <MenuItem onSelect={() => router.push("/")} icon={<Smartphone aria-hidden />}>
                 {t("portal.openApp")}
               </MenuItem>
+              <MenuItem onSelect={() => setChangingPassword(true)} icon={<KeyRound aria-hidden />}>
+                {t("portal.changePassword")}
+              </MenuItem>
               <MenuItem
                 danger
                 icon={<LogOut aria-hidden />}
                 onSelect={async () => {
                   await signOut();
-                  router.push("/auth/login");
+                  router.push("/auth/staff");
                 }}
               >
                 {t("common.signOut")}
@@ -241,6 +192,7 @@ export function PortalShell({
         {banner}
         <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">{children}</main>
       </div>
+      <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />
     </div>
   );
 }

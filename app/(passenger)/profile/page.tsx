@@ -115,7 +115,9 @@ export default function ProfilePage() {
 
   // Passengers edit their own details; staff details are managed by their company or by FIKA.
   const isPassenger = user.type === "user";
-  const staffPortal = isPassenger ? null : homeForRole(user.role);
+  // Field agents have no portal of their own yet (homeForRole sends them to the passenger app).
+  const portal = isPassenger ? null : homeForRole(user.role);
+  const staffPortal = portal === "/" ? null : portal;
 
   return (
     <PassengerShell>
@@ -203,16 +205,7 @@ export default function ProfilePage() {
             </span>
             <ChevronRight className="size-5" aria-hidden />
           </Link>
-        ) : (
-          <Link
-            href="/partners/apply"
-            className="flex items-center gap-4 rounded-2xl border border-line px-5 py-4"
-          >
-            <Briefcase className="size-5 text-muted" aria-hidden />
-            <span className="flex-1">{t("profile.partner")}</span>
-            <ChevronRight className="size-5 text-faint" aria-hidden />
-          </Link>
-        )}
+        ) : null}
         <Link href="/terms" className="flex items-center gap-4 rounded-2xl border border-line px-5 py-4">
           <FileText className="size-5 text-muted" aria-hidden />
           <span className="flex-1">{t("terms.title")}</span>

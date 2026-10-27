@@ -1,0 +1,128 @@
+# FIKA
+
+Intercity bus ticketing for Rwanda, built to the FIKA Software Requirements Specification (SRS v1.0):
+a passenger web app, portals for bus companies, station desks, field agents and FIKA administrators,
+and a REST API on PostgreSQL.
+
+| Part | Technology | Folder |
+| --- | --- | --- |
+| Web app (passenger PWA and staff portals) | Next.js 16, React 19, Tailwind CSS 4 | `app/`, `components/`, `lib/` |
+| API | Node.js, Express 5, TypeScript | `server/` |
+| Database | PostgreSQL 15 or later (developed on 18) | `server/migrations/` |
+| Code shared by both | TypeScript | `shared/` |
+
+## Prerequisites
+
+- Node.js 20.12 or later and npm
+- A PostgreSQL database you can create tables in (a local server or a hosted one such as Aiven)
+- Git
+
+## Installation
+
+```bash
+git clone <repository-url> fika
+cd fika
+npm install
+cp .env.example .env
+```
+
+Then edit `.env`. Every variable is explained in `.env.example`; at least set:
+
+- `DATABASE_URL`: your PostgreSQL connection string. Hosted databases need SSL; see the notes in
+  `.env.example` about `sslmode=verify-full` and the provider's CA certificate in `certs/`.
+- `JWT_SECRET` and `TICKET_SECRET`: long random strings (required in production).
+- `SEED_TEST_PASSWORD`: only if you load the test data below.
+
+## Database: migrations and seed data
+
+```bash
+npm run db:migrate      # creates or updates the tables (server/migrations/NNN_*.sql, in order)
+npm run db:seed         # loads Rwanda's provinces, districts, bus stops and the RURA fare caps
+npm run db:seed:test    # optional: SRS 9.1 test accounts, a test bus company, fleet and timetables
+```
+
+Migrations run in a transaction each and are recorded in `schema_migrations`, so running them again
+only applies new files. Both seed commands can be run again safely.
+
+The test data (`npm run db:seed:test`) contains these accounts, all with the password in
+`SEED_TEST_PASSWORD`. Sign in at `/auth/staff`:
+
+| Role (SRS 2.1) | Sign in with | Account type on the page |
+| --- | --- | --- |
+| Master System Admin | `admin@fika.test` | FIKA admin |
+| Transport Operator Admin | `operator@fika.test` | Bus company staff |
+| Station Desk Cashier (Nyabugogo) | `cashier@fika.test` or `0780000102` | Bus company staff |
+| FIKA Field Agent | `agent@fika.test`, `0780000103` or its agent code | FIKA field agent |
+
+It also adds "FIKA Test Express" with three buses (plates `TEST 001` to `TEST 003`, 29 and 54 seats),
+three drivers, routes from Kigali to Musanze, Rubavu and Huye, and daily timetables with two weeks of
+trips. Where RURA has no cap for one of these routes, a sample cap marked as test data is added.
+
+**Remove the test data before real passengers use the system:** `npm run db:unseed:test`.
+
+Passengers create their own accounts at `/auth/register`.
+
+## Running the app
+
+```bash
+npm run dev
+```
+
+starts the API on http://localhost:4000 (restarts when server code changes) and the web app on
+http://localhost:4544 (hot reload). The web app forwards `/api/*` to the API, so open
+http://localhost:4544 only.
+
+With `SMS_PROVIDER=console` (the default), text messages such as verification codes are printed in
+the API's output instead of being sent.
+
+For production:
+
+```bash
+npm run build
+npm start
+```
+
+## Tests and code quality
+
+```bash
+npm test             # API and database tests
+npm run typecheck    # TypeScript, web app and server
+npm run lint         # Biome lint and formatting checks
+```
+
+Tests never touch the database in `.env`: they start a private in-memory PostgreSQL (PGlite) and
+apply the migrations to it.
+
+## How the code is organised
+
+The API follows the layers of SRS 3.1:
+
+| Layer | Folder | Does |
+| --- | --- | --- |
+| Routes (controllers) | `server/routes/` | HTTP, input validation (zod), permission scopes |
+| Services | `server/services/` | business rules, transactions, audit log |
+| Models | `server/models/` | SQL queries, one file per table group |
+| Integrations | `server/integrations/` | SMS, email, mobile money, file storage |
+
+Other parts:
+
+- `server/middleware/`: request context, authentication, rate limits, errors.
+- `server/migrations/`: the schema as numbered SQL files, applied by `npm run db:migrate`.
+- `server/seed/`: reference data and test data.
+- `shared/`: types, constants, permission scopes, translations (Kinyarwanda, English, French) and
+  helpers used by both the API and the web app.
+- `tests/`: `node:test` suites run with `tsx`.
+
+### Accounts and permissions
+
+The five roles of SRS 2.1 and the permission matrix of SRS 2.2 are in `shared/permissions.ts`. Each
+sign-in returns a 15-minute access token (a JWT carrying the role's scopes) and keeps the refresh
+token in an httpOnly cookie that is replaced on every use. Routes check scopes with
+`requireScope(...)`. Accounts live in `users` (passengers), `company_staff` (operator admins and
+station cashiers), `field_agents` and `admins`.
+
+### Audit log
+
+Sensitive actions (sign-ins of staff, account changes, fare caps, prices, timetables) are written to
+`audit_logs`. Each entry stores a SHA-256 hash linked to the previous entry, and the database refuses
+to change or delete entries (SRS 8.2).
