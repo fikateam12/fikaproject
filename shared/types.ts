@@ -11,7 +11,6 @@ import type {
   ParcelStatus,
   PaymentMethod,
   PaymentState,
-  PayoutStatus,
   PlatformSettings,
   Role,
   RouteStatus,
@@ -337,6 +336,89 @@ export interface RevenueReportDTO {
   methods: (RevenueLineDTO & { method: string })[];
 }
 
+/** FIKA's view of every company's paid tickets (SRS 2.1 "Financial Clearinghouse"). */
+export interface FinanceOverviewDTO {
+  from: string;
+  to: string;
+  totals: RevenueLineDTO;
+  days: (RevenueLineDTO & { date: string })[];
+  companies: (RevenueLineDTO & { company: { id: string; name: string } })[];
+  channels: (RevenueLineDTO & { channel: string })[];
+  methods: (RevenueLineDTO & { method: string })[];
+  openDiscrepancies: number;
+  pendingRefunds: { count: number; amountRwf: number };
+}
+
+export type DiscrepancyKind =
+  | "paid_not_booked"
+  | "booked_not_paid"
+  | "amount_mismatch"
+  | "callback_conflict"
+  | "unmatched_callback"
+  | "stuck_pending";
+
+/** A mismatch the automatic Mobile Money reconciliation flagged for review (SRS 8.2). */
+export interface DiscrepancyDTO {
+  id: string;
+  kind: DiscrepancyKind;
+  paymentId: string | null;
+  bookingId: string | null;
+  bookingReference: string | null;
+  company: string | null;
+  provider: string | null;
+  amountRwf: number | null;
+  details: Record<string, unknown> | null;
+  detectedAt: string;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
+  note: string | null;
+}
+
+/** Money owed back to a passenger whose payment arrived after the seat hold (SRS 7.1). */
+export interface RefundDTO {
+  id: string;
+  paymentId: string;
+  amountRwf: number;
+  reason: string | null;
+  status: "pending" | "completed";
+  provider: string;
+  /** In full: the admin sends the money back to this number. */
+  phone: string;
+  bookingReference: string;
+  createdAt: string;
+  completedAt: string | null;
+  reference: string | null;
+  completedBy: string | null;
+}
+
+/** What FIKA owes a company for its paid tickets not settled yet (negative: the company owes FIKA). */
+export interface PartnerBalanceDTO {
+  company: { id: string; name: string };
+  payments: number;
+  /** Mobile Money FIKA collected for the company. */
+  momoRwf: number;
+  momoFeesRwf: number;
+  /** Commission on the cash tickets the company sold at its desks. */
+  cashFeesRwf: number;
+  netRwf: number;
+  since: string;
+}
+
+export interface PayoutDTO extends Omit<PartnerBalanceDTO, "since"> {
+  id: string;
+  coversUntil: string;
+  reference: string;
+  note: string | null;
+  paidAt: string;
+  paidBy: string;
+}
+
+export interface PayoutsDTO {
+  asOf: string;
+  balances: PartnerBalanceDTO[];
+  history: PayoutDTO[];
+}
+
 /** The trips a driver drove or will drive (SRS 2.1 "track driver trip logs"). */
 export interface DriverTripLogDTO {
   driver: { id: string; name: string; licenseNumber: string };
@@ -558,24 +640,6 @@ export interface FareCapListDTO {
   /** Number of caps on record (the list is filtered and capped at 300 rows). */
   total: number;
   violations: CapViolationDTO[];
-}
-
-export interface PayoutDTO {
-  id: string;
-  operator: OperatorLite;
-  periodStart: string;
-  periodEnd: string;
-  gross: number;
-  onlineGross: number;
-  cashGross: number;
-  commission: number;
-  net: number;
-  status: PayoutStatus;
-  dueDate: string;
-  processedAt: string | null;
-  bankAccountMasked: string | null;
-  reference: string | null;
-  failureReason: string | null;
 }
 
 export interface BoardItemDTO {

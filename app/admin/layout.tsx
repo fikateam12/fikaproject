@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Building2, Gauge, LayoutGrid, Settings, UserRoundCheck } from "lucide-react";
+import { Banknote, Building2, Gauge, Landmark, LayoutGrid, Settings, UserRoundCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
@@ -18,6 +18,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
     { href: "/admin/agents", label: t("backoffice.nav.agents"), icon: UserRoundCheck },
     { href: "/admin/fare-caps", label: t("backoffice.nav.fareCaps"), icon: Gauge },
     { href: "/admin/cash", label: t("backoffice.nav.cash"), icon: Banknote },
+    { href: "/admin/finance", label: t("backoffice.nav.finance"), icon: Landmark },
   ];
   return (
     <PortalShell

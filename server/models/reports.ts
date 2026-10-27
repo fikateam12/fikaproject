@@ -12,7 +12,7 @@ export interface RevenueGroupRow {
   cash_rwf: number;
 }
 
-export type RevenueGrouping = "day" | "route" | "channel" | "method";
+export type RevenueGrouping = "day" | "route" | "channel" | "method" | "company";
 
 /** How each grouping is keyed and labelled (fixed SQL, never user input). */
 const GROUPS: Record<RevenueGrouping, { key: string; label: string; order: string }> = {
@@ -24,14 +24,16 @@ const GROUPS: Record<RevenueGrouping, { key: string; label: string; order: strin
   route: { key: "r.id::text", label: "min(o.name) || ' → ' || min(d.name)", order: "gross_rwf desc" },
   channel: { key: "b.channel", label: "null", order: "gross_rwf desc" },
   method: { key: "coalesce(p.provider, 'none')", label: "null", order: "gross_rwf desc" },
+  company: { key: "r.company_id::text", label: "min(c.name)", order: "gross_rwf desc" },
 };
 
 /**
- * A company's paid bookings between two instants, grouped (SRS 2.1 "ticket revenue breakdowns").
- * Revenue counts when the booking is paid; FIKA's commission is charged on cash tickets too.
+ * A company's paid bookings between two instants, grouped (SRS 2.1 "ticket revenue breakdowns"), or
+ * every company's with companyId null. Revenue counts when the booking is paid; FIKA's commission is
+ * charged on cash tickets too.
  */
 export async function findRevenue(
-  companyId: string,
+  companyId: string | null,
   range: { from: Date; to: Date },
   by: RevenueGrouping,
   q: Queryable = db(),
@@ -49,9 +51,11 @@ export async function findRevenue(
      join routes r on r.id = t.route_id
      join locations o on o.id = r.origin_id
      join locations d on d.id = r.dest_id
+     join companies c on c.id = r.company_id
      left join payments p on p.booking_id = b.id
      left join platform_fees f on f.payment_id = p.id
-     where r.company_id = $1 and b.status = 'confirmed' and b.confirmed_at >= $2 and b.confirmed_at < $3
+     where ($1::uuid is null or r.company_id = $1) and b.status = 'confirmed'
+       and b.confirmed_at >= $2 and b.confirmed_at < $3
      group by 1
      order by ${group.order}`,
     [companyId, range.from, range.to],

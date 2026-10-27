@@ -245,9 +245,17 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
     [bookingIds],
   );
   const paymentIds = await ids(client, "select id from payments where booking_id = any($1)", [bookingIds]);
+  await client.query("delete from payment_discrepancies where payment_id = any($1) or booking_id = any($2)", [
+    paymentIds,
+    bookingIds,
+  ]);
   for (const table of ["platform_fees", "payment_refunds", "mobile_money_callbacks", "payment_audit_logs"]) {
     await client.query(`delete from ${table} where payment_id = any($1)`, [paymentIds]);
   }
+  // Payouts are append-only too; only removing test data lifts the guard, for the test company.
+  await client.query("alter table partner_payouts disable trigger partner_payouts_no_change");
+  await client.query("delete from partner_payouts where company_id = any($1)", [companyIds]);
+  await client.query("alter table partner_payouts enable trigger partner_payouts_no_change");
   await client.query("delete from payments where id = any($1)", [paymentIds]);
   await client.query(
     "delete from ticket_scans where ticket_id in (select id from tickets where booking_id = any($1))",
@@ -300,6 +308,12 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
     agentIds,
   ]);
   await client.query("delete from admin_sessions where admin_id = any($1)", [adminIds]);
+  await client.query("update payment_discrepancies set resolved_by = null where resolved_by = any($1)", [
+    adminIds,
+  ]);
+  await client.query("update payment_refunds set completed_by = null where completed_by = any($1)", [
+    adminIds,
+  ]);
   await client.query("delete from agent_activity_hours where agent_id = any($1)", [agentIds]);
   // Passengers the test agent registered stay; they only lose the link to the agent.
   await client.query(

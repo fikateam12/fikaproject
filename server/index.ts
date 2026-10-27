@@ -4,6 +4,7 @@ import { config } from "./config";
 import { closeDatabase, connectDatabase } from "./db";
 import { errorFields, logger } from "./lib/logger";
 import { closeRealtime, initRealtime } from "./realtime";
+import { reconcilePayments } from "./services/clearinghouse";
 import { expireStaleHolds, pollPendingPayments } from "./services/payments";
 import { purgeRateLimits } from "./services/rate-limits";
 import { moveTripsAlong } from "./services/reports";
@@ -48,6 +49,8 @@ async function main() {
     every(30_000, "SMS retries", retryDueSms);
     // Trips depart and arrive as their times pass, for the trip lists and driver logs (SRS 2.1).
     every(60_000, "Trip status", moveTripsAlong);
+    // Payments, provider callbacks and bookings are compared; mismatches go to the admin (SRS 8.2).
+    every(10 * 60_000, "Payment reconciliation", reconcilePayments);
   } else {
     logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }

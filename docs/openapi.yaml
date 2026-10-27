@@ -37,6 +37,8 @@ tags:
     description: The *786*X# webhook for feature phones (SRS 5)
   - name: Agent
     description: FIKA Field Agent portal - assisted registration and the agent's own results (SRS 2.1)
+  - name: Clearinghouse
+    description: FIKA's financial clearinghouse - volume, Mobile Money reconciliation, refunds, payouts (SRS 2.1, 7.1, 8.2)
 
 paths:
   /health:
@@ -1007,6 +1009,166 @@ paths:
               schema: { $ref: "#/components/schemas/AgentPassenger" }
         "409":
           description: PASSENGER_EXISTS
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /admin/finance/overview:
+    get:
+      tags: [Clearinghouse]
+      summary: Transaction volume and FIKA's revenue across companies (scope finance.clearinghouse)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date }, description: At most 92 days after from }
+      responses:
+        "200":
+          description: Overview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FinanceOverview" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /admin/finance/reconcile:
+    post:
+      tags: [Clearinghouse]
+      summary: Run the Mobile Money reconciliation now (it also runs every 10 minutes, SRS 8.2)
+      description: |
+        Compares payments, provider callbacks and bookings and flags each new mismatch once:
+        paid_not_booked, booked_not_paid, amount_mismatch, callback_conflict, unmatched_callback,
+        stuck_pending.
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: New mismatches flagged
+          content:
+            application/json:
+              schema: { type: object, properties: { flagged: { type: integer } } }
+
+  /admin/finance/discrepancies:
+    get:
+      tags: [Clearinghouse]
+      summary: Flagged mismatches, open or resolved
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, resolved], default: open } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of mismatches
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Discrepancy" } }
+
+  /admin/finance/discrepancies/{id}/resolve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Clearinghouse]
+      summary: Resolve a mismatch with a note of what was done
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties: { note: { type: string, minLength: 3, maxLength: 500 } }
+      responses:
+        "204": { description: Resolved }
+        "409":
+          description: INVALID_STATE (already resolved)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /admin/finance/refunds:
+    get:
+      tags: [Clearinghouse]
+      summary: Refunds of payments that arrived after their 60-second hold (SRS 7.1)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, completed], default: pending } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of refunds
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/Refund" } }
+
+  /admin/finance/refunds/{id}/complete:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Clearinghouse]
+      summary: Record that the money was sent back; the payment becomes refunded
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reference]
+              properties: { reference: { type: string, minLength: 3, maxLength: 100 } }
+      responses:
+        "204": { description: Recorded }
+        "409":
+          description: INVALID_STATE (already recorded)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /admin/finance/payouts:
+    get:
+      tags: [Clearinghouse]
+      summary: What each company is owed for paid tickets not settled yet, and the payouts made
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Balances and history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Payouts" }
+    post:
+      tags: [Clearinghouse]
+      summary: Record a payout settling every paid ticket of the company up to now
+      description: |
+        Net = Mobile Money collected - FIKA's commission on it - FIKA's commission on the company's
+        cash tickets (negative: the company owes FIKA). expectedNetRwf is the amount the admin saw.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [companyId, expectedNetRwf, reference]
+              properties:
+                companyId: { type: string, format: uuid }
+                expectedNetRwf: { type: integer }
+                reference: { type: string, minLength: 3, maxLength: 100 }
+                note: { type: string, nullable: true, maxLength: 500 }
+      responses:
+        "201":
+          description: Payout
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Payout" }
+        "409":
+          description: NOTHING_TO_SETTLE, or BALANCE_CHANGED (details.netRwf is the current amount)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -2544,3 +2706,114 @@ components:
               seatsBooked: { type: integer }
               boarded: { type: integer }
               cancelReason: { type: string, nullable: true }
+
+    FinanceOverview:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        totals: { $ref: "#/components/schemas/RevenueLine" }
+        days:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties: { date: { type: string, format: date } }
+        companies:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties:
+                  company: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        channels:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties: { channel: { type: string } }
+        methods:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties: { method: { type: string } }
+        openDiscrepancies: { type: integer }
+        pendingRefunds:
+          type: object
+          properties:
+            count: { type: integer }
+            amountRwf: { type: integer }
+
+    Discrepancy:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind:
+          type: string
+          enum: [paid_not_booked, booked_not_paid, amount_mismatch, callback_conflict, unmatched_callback, stuck_pending]
+        paymentId: { type: string, format: uuid, nullable: true }
+        bookingId: { type: string, format: uuid, nullable: true }
+        bookingReference: { type: string, nullable: true }
+        company: { type: string, nullable: true }
+        provider: { type: string, nullable: true }
+        amountRwf: { type: integer, nullable: true }
+        details: { type: object, nullable: true, additionalProperties: true }
+        detectedAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+        resolvedBy: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+
+    Refund:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        paymentId: { type: string, format: uuid }
+        amountRwf: { type: integer }
+        reason: { type: string, nullable: true }
+        status: { type: string, enum: [pending, completed] }
+        provider: { type: string, enum: [mtn, airtel] }
+        phone: { type: string, description: In full, to send the money back }
+        bookingReference: { type: string }
+        createdAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time, nullable: true }
+        reference: { type: string, nullable: true }
+        completedBy: { type: string, nullable: true }
+
+    PartnerBalance:
+      type: object
+      properties:
+        company: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        payments: { type: integer }
+        momoRwf: { type: integer }
+        momoFeesRwf: { type: integer }
+        cashFeesRwf: { type: integer }
+        netRwf: { type: integer, description: Negative when the company owes FIKA }
+        since: { type: string, format: date-time }
+
+    Payout:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        payments: { type: integer }
+        momoRwf: { type: integer }
+        momoFeesRwf: { type: integer }
+        cashFeesRwf: { type: integer }
+        netRwf: { type: integer }
+        coversUntil: { type: string, format: date-time }
+        reference: { type: string }
+        note: { type: string, nullable: true }
+        paidAt: { type: string, format: date-time }
+        paidBy: { type: string }
+
+    Payouts:
+      type: object
+      properties:
+        asOf: { type: string, format: date-time }
+        balances: { type: array, items: { $ref: "#/components/schemas/PartnerBalance" } }
+        history: { type: array, items: { $ref: "#/components/schemas/Payout" } }

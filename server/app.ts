@@ -14,6 +14,7 @@ import { agentRouter } from "./routes/agent";
 import { authRouter } from "./routes/auth";
 import { bookingRouter } from "./routes/booking";
 import { deskRouter } from "./routes/desk";
+import { financeRouter } from "./routes/finance";
 import { meRouter } from "./routes/me";
 import { operatorRouter } from "./routes/operator";
 import { publicRouter } from "./routes/public";
@@ -44,6 +45,7 @@ export function createApp() {
   app.use("/api/v1", bookingRouter);
   app.use("/api/v1", deskRouter);
   app.use("/api/v1", agentRouter);
+  app.use("/api/v1", financeRouter);
   app.use("/api/v1", ussdRouter);
 
   app.use(notFoundHandler);
