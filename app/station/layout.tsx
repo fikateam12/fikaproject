@@ -32,7 +32,7 @@ function StationFrame({ children }: { children: ReactNode }) {
 
 export default function StationLayout({ children }: { children: ReactNode }) {
   return (
-    <RoleGate roles={["station"]}>
+    <RoleGate roles={["station_agent"]}>
       <StationFrame>{children}</StationFrame>
     </RoleGate>
   );

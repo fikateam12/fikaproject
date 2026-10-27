@@ -18,9 +18,6 @@ publicRouter.get("/config", async (_req, res) => {
   const settings = await getSettings();
   const dto: PublicConfigDTO = {
     brand: BRAND_NAME,
-    // Accounts sign in with a password (users table): there is no Google or email-code sign-in.
-    googleEnabled: false,
-    emailOtpEnabled: false,
     // Payments are MTN or Airtel mobile money only (payments.provider).
     payments: { mtn: config.payments.mtn.mode, airtel: config.payments.airtel.mode, cash: false },
     locales: [...LOCALES],

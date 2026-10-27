@@ -2,10 +2,14 @@ import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { ZodError, type ZodType } from "zod";
 import { resolveLocale } from "../../shared/i18n";
 import { getTranslator } from "../../shared/i18n/catalog";
+import { normalizeRwPhone } from "../../shared/money";
+import type { Scope } from "../../shared/permissions";
 import { config } from "../config";
 import { randomToken } from "../lib/crypto";
-import { ApiError } from "../lib/errors";
+import { ApiError, forbidden, unauthorized } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
+import { consumeRateLimit, DEFAULT_LIMIT } from "../services/rate-limits";
+import { type AccessClaims, verifyAccessToken } from "../services/tokens";
 
 // ── Request context, logging, security headers, CORS ─────────────────────────
 
@@ -50,7 +54,7 @@ export const cors: RequestHandler = (req, res, next) => {
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,PUT,DELETE,OPTIONS");
       res.setHeader(
         "Access-Control-Allow-Headers",
-        "Authorization,Content-Type,X-Fika-Locale,X-Fika-Client,X-Webhook-Secret",
+        "Authorization,Content-Type,X-Fika-Locale,X-Idempotency-Key,X-Webhook-Secret",
       );
       res.setHeader("Access-Control-Max-Age", "600");
       res.status(204).end();
@@ -82,41 +86,70 @@ export function query<T>(req: Request): T {
   return req.valid.query as T;
 }
 
-// ── Rate limiting (in-memory sliding window; use a shared store when scaling out) ──
+// ── Authentication and permissions (SRS 2.2, 8.3) ────────────────────────────
 
-interface Bucket {
-  hits: number[];
+/** Reads the bearer access token, if any. Invalid or expired tokens leave the request anonymous. */
+export const authenticate: RequestHandler = async (req, _res, next) => {
+  const header = req.headers.authorization;
+  if (header?.startsWith("Bearer "))
+    req.auth = (await verifyAccessToken(header.slice(7).trim())) ?? undefined;
+  next();
+};
+
+export const requireAuth: RequestHandler = (req, _res, next) => {
+  next(req.auth ? undefined : unauthorized());
+};
+
+/** The signed-in account of a request that passed requireAuth or requireScope. */
+export function claimsOf(req: Request): AccessClaims {
+  if (!req.auth) throw unauthorized();
+  return req.auth;
 }
-const buckets = new Map<string, Bucket>();
-setInterval(() => {
-  const cutoff = Date.now() - 60 * 60_000;
-  for (const [key, bucket] of buckets) {
-    bucket.hits = bucket.hits.filter((t) => t > cutoff);
-    if (bucket.hits.length === 0) buckets.delete(key);
-  }
-}, 5 * 60_000).unref();
+
+/** Lets the request through when the access token carries at least one of the scopes. */
+export function requireScope(...scopes: Scope[]): RequestHandler {
+  return (req, _res, next) => {
+    if (!req.auth) return next(unauthorized());
+    next(scopes.some((scope) => req.auth?.scp.includes(scope)) ? undefined : forbidden());
+  };
+}
+
+// ── Rate limiting (SRS 8.3; counters live in PostgreSQL so every API instance shares them) ──
 
 export function rateLimit(options: {
   name: string;
-  windowMs: number;
-  max: number;
-  key?: (req: Request) => string;
+  /** What to count by; the client IP address by default. Requests without a key aren't counted. */
+  key?: (req: Request) => string | null;
+  max?: number;
+  windowMs?: number;
 }): RequestHandler {
-  return (req, res, next) => {
-    if (config.isTest) return next();
-    const id = options.key ? options.key(req) : (req.ip ?? "unknown");
-    const key = `${options.name}:${id}`;
-    const now = Date.now();
-    const bucket = buckets.get(key) ?? { hits: [] };
-    bucket.hits = bucket.hits.filter((t) => t > now - options.windowMs);
-    if (bucket.hits.length >= options.max) {
-      const retryAfter = Math.ceil((bucket.hits[0] + options.windowMs - now) / 1000);
-      res.setHeader("Retry-After", String(retryAfter));
-      return next(new ApiError(429, "RATE_LIMITED", { retryAfter }));
+  const limit = {
+    max: options.max ?? DEFAULT_LIMIT.max,
+    windowMs: options.windowMs ?? DEFAULT_LIMIT.windowMs,
+  };
+  return async (req, res, next) => {
+    const id = options.key ? options.key(req) : (req.ip ?? null);
+    if (!id) return next();
+    try {
+      const { allowed, retryAfter } = await consumeRateLimit(`${options.name}:${id}`, limit);
+      if (!allowed) {
+        res.setHeader("Retry-After", String(retryAfter));
+        return next(new ApiError(429, "RATE_LIMITED", { retryAfter }));
+      }
+    } catch (err) {
+      // Without the database the request fails further on anyway, with a clearer error.
+      logger.warn("Rate limit check failed", errorFields(err));
     }
-    bucket.hits.push(now);
-    buckets.set(key, bucket);
     next();
+  };
+}
+
+/** Counts by the phone number, email or agent code in a body field (07… and +2507… count together). */
+export function byBodyField(field: string): (req: Request) => string | null {
+  return (req) => {
+    const value = (req.body as Record<string, unknown> | undefined)?.[field];
+    if (typeof value !== "string" || !value.trim()) return null;
+    return normalizeRwPhone(value) ?? value.trim().toLowerCase().slice(0, 150);
   };
 }
 

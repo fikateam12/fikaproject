@@ -44,7 +44,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <RoleGate roles={["admin"]}>
+    <RoleGate roles={["master_admin"]}>
       <AdminFrame>{children}</AdminFrame>
     </RoleGate>
   );

@@ -13,7 +13,8 @@ import { PageLoader } from "./ui/feedback";
 export function RoleGate({ roles, children }: { roles?: Role[]; children: ReactNode }) {
   const t = useT();
   const { signOut } = useAuth();
-  const { ready, allowed, user } = useRequireAuth(roles);
+  const staffOnly = !!roles && !roles.includes("passenger");
+  const { ready, allowed, user } = useRequireAuth(roles, staffOnly ? "/auth/staff" : "/auth/login");
   if (!ready) return <PageLoader label={t("portal.loadingPortal")} />;
   if (!allowed) {
     return (

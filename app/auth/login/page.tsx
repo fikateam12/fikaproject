@@ -1,168 +1,133 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Mail, Smartphone } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Alert, PageLoader } from "@/components/ui/feedback";
-import { Field, Input, PhoneInput } from "@/components/ui/form";
-import { apiFetch } from "@/lib/api";
+import { PageLoader } from "@/components/ui/feedback";
+import { Field, Input } from "@/components/ui/form";
+import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { saveCodeFlow } from "@/lib/code-flow";
 import { errorMessage } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
-import { saveOtpFlow } from "@/lib/otp-flow";
 import { homeForRole, safeNextPath } from "@/lib/utils";
-import type { OtpRequestResponse, PublicConfigDTO } from "@/shared/types";
+import type { AuthResponse, CodeSentResponse } from "@/shared/types";
 
-function GoogleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-      <path
-        fill="#EA4335"
-        d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.8-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.1 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"
-      />
-    </svg>
-  );
+function withNext(path: string, next: string | null): string {
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path;
 }
 
 function Login() {
   const t = useT();
   const router = useRouter();
   const params = useSearchParams();
-  const { user, status } = useAuth();
+  const { user, status, signIn } = useAuth();
   const next = safeNextPath(params.get("next"));
-  const oauthError = params.get("error");
-  const [channel, setChannel] = useState<"sms" | "email">("sms");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
 
-  const config = useQuery({
-    queryKey: ["config"],
-    queryFn: () => apiFetch<PublicConfigDTO>("/config"),
-    staleTime: 300_000,
-  });
-
-  // Already signed in: go where the user was heading.
+  // Already signed in: go where the person was heading.
   useEffect(() => {
     if (status === "authenticated" && user) router.replace(next ?? homeForRole(user.role));
   }, [status, user, next, router]);
 
-  const request = useMutation({
+  const submit = useMutation({
     mutationFn: () =>
-      apiFetch<OtpRequestResponse>("/auth/otp/request", {
-        method: "POST",
-        body: channel === "sms" ? { channel, phone } : { channel, email },
-      }),
+      apiFetch<AuthResponse>("/auth/login", { method: "POST", body: { account: "user", login, password } }),
     onSuccess: (res) => {
-      saveOtpFlow({
-        channel,
-        target: channel === "sms" ? phone : email,
-        destination: res.destination,
-        devCode: res.devCode,
-        next,
-      });
-      router.push("/auth/verify");
+      signIn(res);
+      router.replace(next ?? homeForRole(res.account.role));
+    },
+    onError: (err) => {
+      // The number was never confirmed: the API texted a code, so finish that first.
+      if (err instanceof ApiError && err.code === "PHONE_NOT_VERIFIED") {
+        const sent = err.details as CodeSentResponse & { phone: string };
+        saveCodeFlow({
+          purpose: "register",
+          phone: sent.phone,
+          destination: sent.destination,
+          resendAt: Date.now() + sent.resendIn * 1000,
+          next,
+        });
+        router.push("/auth/verify");
+      }
     },
   });
+  const error =
+    submit.error && !(submit.error instanceof ApiError && submit.error.code === "PHONE_NOT_VERIFIED")
+      ? errorMessage(submit.error, t)
+      : undefined;
 
   return (
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.loginTitle")}</h1>
       <p className="mt-2 text-[15px] text-muted">{t("auth.loginSubtitle")}</p>
 
-      {oauthError ? <Alert tone="error" className="mt-6" title={t(`errors.${oauthError}`)} /> : null}
-
       <form
         className="mt-8 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
-          request.mutate();
+          submit.mutate();
         }}
       >
-        {channel === "sms" ? (
-          <Field
-            label={t("auth.phoneLabel")}
-            error={request.error ? errorMessage(request.error, t) : undefined}
-          >
-            {(p) => (
-              <PhoneInput
-                {...p}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/[^\d\s]/g, ""))}
-                placeholder={t("auth.phonePlaceholder")}
-                autoFocus
-                className="h-13"
-              />
-            )}
-          </Field>
-        ) : (
-          <Field
-            label={t("auth.emailLabel")}
-            error={request.error ? errorMessage(request.error, t) : undefined}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("auth.emailPlaceholder")}
-                autoFocus
-              />
-            )}
-          </Field>
-        )}
+        <Field label={t("auth.loginLabel")}>
+          {(p) => (
+            <Input
+              {...p}
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
+              placeholder={t("auth.loginPlaceholder")}
+              autoComplete="username"
+              autoFocus
+              className="h-13"
+            />
+          )}
+        </Field>
+        <Field label={t("auth.passwordLabel")} error={error}>
+          {(p) => (
+            <Input
+              {...p}
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-13"
+            />
+          )}
+        </Field>
+        <p className="text-right text-sm">
+          <Link href="/auth/forgot" className="font-medium underline underline-offset-4">
+            {t("auth.forgotPassword")}
+          </Link>
+        </p>
         <Button
           type="submit"
           size="xl"
           block
-          loading={request.isPending}
-          disabled={channel === "sms" ? phone.replace(/\D/g, "").length < 9 : !email.includes("@")}
+          loading={submit.isPending}
+          disabled={login.trim().length < 3 || !password}
         >
-          {t("auth.sendCode")}
+          {t("auth.signIn")}
         </Button>
       </form>
 
-      {config.data?.emailOtpEnabled !== false ? (
-        <Button
-          variant="ghost"
-          block
-          className="mt-3"
-          onClick={() => {
-            setChannel(channel === "sms" ? "email" : "sms");
-            request.reset();
-          }}
+      <p className="mt-6 text-center text-[15px] text-muted">
+        {t("auth.noAccount")}{" "}
+        <Link
+          href={withNext("/auth/register", next)}
+          className="font-semibold text-ink underline underline-offset-4"
         >
-          {channel === "sms" ? <Mail aria-hidden /> : <Smartphone aria-hidden />}
-          {channel === "sms" ? t("auth.useEmail") : t("auth.usePhone")}
-        </Button>
-      ) : null}
+          {t("auth.createAccount")}
+        </Link>
+      </p>
 
-      {config.data?.googleEnabled ? (
-        <>
-          <div className="my-6 flex items-center gap-3 text-sm text-faint">
-            <span className="h-px flex-1 bg-line" />
-            {t("common.or")}
-            <span className="h-px flex-1 bg-line" />
-          </div>
-          <Button
-            variant="outline"
-            size="lg"
-            block
-            onClick={() => {
-              window.location.href = `/api/v1/auth/google/start?next=${encodeURIComponent(next ?? "/")}`;
-            }}
-          >
-            <GoogleIcon />
-            {t("auth.continueWithGoogle")}
-          </Button>
-        </>
-      ) : null}
-
-      <p className="mt-8 text-sm text-muted">{t("auth.staffHint")}</p>
+      <p className="mt-8 text-sm text-muted">
+        <Link href={withNext("/auth/staff", next)} className="underline underline-offset-4">
+          {t("auth.staffLink")}
+        </Link>
+      </p>
       <p className="mt-3 text-sm text-muted">
         <Link href="/terms" className="underline underline-offset-4">
           {t("auth.agreement")}

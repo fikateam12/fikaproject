@@ -4,12 +4,18 @@ import { config } from "./config";
 import { closeDatabase, connectDatabase } from "./db";
 import { errorFields, logger } from "./lib/logger";
 import { closeRealtime, initRealtime } from "./realtime";
+import { purgeRateLimits } from "./services/rate-limits";
 
 async function main() {
   if (config.usingDevSecrets && !config.isProd) {
     logger.warn("JWT_SECRET / TICKET_SECRET not set: using development secrets. Set them before deploying.");
   }
-  if (!(await connectDatabase())) {
+  if (await connectDatabase()) {
+    // Rate-limit counters are only needed for their current minute.
+    setInterval(() => {
+      purgeRateLimits().catch((err) => logger.warn("Rate limit cleanup failed", errorFields(err)));
+    }, 10 * 60_000).unref();
+  } else {
     logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }
 

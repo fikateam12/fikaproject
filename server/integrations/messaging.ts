@@ -15,10 +15,15 @@ export interface EmailProvider {
   send(to: string, subject: string, text: string): Promise<{ providerRef?: string }>;
 }
 
+/** The last messages the console provider "sent", newest last (tests read verification codes here). */
+export const consoleOutbox: { to: string; message: string; at: Date }[] = [];
+
 const consoleSms: SmsProvider = {
   name: "console",
   async send(to, message) {
     logger.info(`[SMS → ${to}] ${message}`);
+    consoleOutbox.push({ to, message, at: new Date() });
+    if (consoleOutbox.length > 100) consoleOutbox.shift();
     return {};
   },
 };

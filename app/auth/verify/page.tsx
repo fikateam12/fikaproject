@@ -3,74 +3,51 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ResendCode } from "@/components/auth/resend-code";
 import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { type CodeFlow, clearCodeFlow, readCodeFlow, saveCodeFlow } from "@/lib/code-flow";
 import { errorMessage } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
-import { clearOtpFlow, type OtpFlow, readOtpFlow, saveOtpFlow } from "@/lib/otp-flow";
 import { homeForRole } from "@/lib/utils";
-import type { AuthResponse, OtpRequestResponse } from "@/shared/types";
+import type { AuthResponse, CodeSentResponse } from "@/shared/types";
 
-const RESEND_SECONDS = 30;
-
+/** Confirms a new passenger's phone number with the SMS code, which also signs them in. */
 export default function VerifyPage() {
   const t = useT();
   const router = useRouter();
   const { signIn } = useAuth();
-  const [flow, setFlow] = useState<OtpFlow | null>(null);
+  const [flow, setFlow] = useState<CodeFlow | null>(null);
   const [code, setCode] = useState("");
-  const [seconds, setSeconds] = useState(RESEND_SECONDS);
 
   useEffect(() => {
-    const f = readOtpFlow();
-    if (!f) router.replace("/auth/login");
-    else setFlow(f);
+    const saved = readCodeFlow("register");
+    if (saved) setFlow(saved);
+    else router.replace("/auth/register");
   }, [router]);
-
-  useEffect(() => {
-    if (seconds <= 0) return;
-    const timer = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [seconds]);
 
   const verify = useMutation({
     mutationFn: (value: string) =>
-      apiFetch<AuthResponse>("/auth/otp/verify", {
-        method: "POST",
-        body:
-          flow?.channel === "sms"
-            ? { channel: "sms", phone: flow.target, code: value }
-            : { channel: "email", email: flow?.target, code: value },
-      }),
+      apiFetch<AuthResponse>("/auth/verify", { method: "POST", body: { phone: flow?.phone, code: value } }),
     onSuccess: (res) => {
+      clearCodeFlow();
       signIn(res);
-      clearOtpFlow();
-      const destination = flow?.next ?? homeForRole(res.user.role);
-      if (res.isNewUser || !res.user.name)
-        router.replace(`/auth/welcome?next=${encodeURIComponent(destination)}`);
-      else router.replace(destination);
+      router.replace(flow?.next ?? homeForRole(res.account.role));
     },
     onError: () => setCode(""),
   });
 
   const resend = useMutation({
     mutationFn: () =>
-      apiFetch<OtpRequestResponse>("/auth/otp/request", {
-        method: "POST",
-        body:
-          flow?.channel === "sms"
-            ? { channel: "sms", phone: flow.target }
-            : { channel: "email", email: flow?.target },
-      }),
+      apiFetch<CodeSentResponse>("/auth/register/resend", { method: "POST", body: { phone: flow?.phone } }),
     onSuccess: (res) => {
-      if (flow) {
-        const updated = { ...flow, devCode: res.devCode, destination: res.destination };
-        saveOtpFlow(updated);
-        setFlow(updated);
-      }
-      setSeconds(RESEND_SECONDS);
+      if (!flow) return;
+      const updated = { ...flow, destination: res.destination, resendAt: Date.now() + res.resendIn * 1000 };
+      saveCodeFlow(updated);
+      setFlow(updated);
+      verify.reset();
     },
   });
 
@@ -84,7 +61,7 @@ export default function VerifyPage() {
         <button
           type="button"
           className="font-semibold text-ink underline underline-offset-4"
-          onClick={() => router.replace("/auth/login")}
+          onClick={() => router.replace("/auth/register")}
         >
           {t("auth.changeDestination")}
         </button>
@@ -112,26 +89,17 @@ export default function VerifyPage() {
             {errorMessage(verify.error, t)}
           </p>
         ) : null}
-        {flow.devCode ? (
-          <p className="rounded-card bg-warning-soft px-3 py-2 text-sm text-warning-ink">
-            {t("auth.devCodeHint", { code: flow.devCode })}
-          </p>
-        ) : null}
         <Button type="submit" size="xl" block loading={verify.isPending} disabled={code.length !== 6}>
           {t("auth.verify")}
         </Button>
       </form>
 
-      <div className="mt-6 text-center text-sm">
-        {seconds > 0 ? (
-          <span className="text-muted">{t("auth.resendIn", { seconds })}</span>
-        ) : (
-          <Button variant="link" onClick={() => resend.mutate()} loading={resend.isPending}>
-            {t("auth.resend")}
-          </Button>
-        )}
-        {resend.error ? <p className="mt-2 text-error-ink">{errorMessage(resend.error, t)}</p> : null}
-      </div>
+      <ResendCode
+        resendAt={flow.resendAt}
+        onResend={() => resend.mutate()}
+        pending={resend.isPending}
+        error={resend.error}
+      />
     </div>
   );
 }

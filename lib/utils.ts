@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Role } from "@/shared/constants";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
@@ -14,14 +15,16 @@ export function initials(name: string | null | undefined): string {
   );
 }
 
-/** Next.js navigation targets for each staff role. */
-export function homeForRole(role: string | undefined): string {
+/**
+ * Where each role works. Field agents use the passenger app until their portal (SRS 2.1) is built.
+ */
+export function homeForRole(role: Role | undefined): string {
   switch (role) {
-    case "admin":
+    case "master_admin":
       return "/admin";
-    case "operator":
+    case "operator_admin":
       return "/operator";
-    case "station":
+    case "station_agent":
       return "/station";
     default:
       return "/";

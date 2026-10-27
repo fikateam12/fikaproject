@@ -121,7 +121,12 @@ let refreshing: Promise<AuthResponse | null> | null = null;
 export function refreshSession(): Promise<AuthResponse | null> {
   refreshing ??= (async () => {
     try {
-      const res = await rawRequest("/auth/refresh", { method: "POST" });
+      let res = await rawRequest("/auth/refresh", { method: "POST" });
+      // Another tab refreshed with the same cookie a moment earlier; the browser now has its new one.
+      if (res.status === 409) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        res = await rawRequest("/auth/refresh", { method: "POST" });
+      }
       if (!res.ok) {
         setAccessToken(null);
         return null;

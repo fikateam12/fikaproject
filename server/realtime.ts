@@ -2,7 +2,7 @@ import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import { config } from "./config";
 import { logger } from "./lib/logger";
-import { verifyAccessToken } from "./services/tokens";
+import { type AccessClaims, verifyAccessToken } from "./services/tokens";
 
 // WebSocket layer (socket.io). Private rooms are joined automatically from the access token;
 // public rooms (departure boards, live trip status, parcel tracking) can be subscribed to freely.
@@ -10,8 +10,8 @@ import { verifyAccessToken } from "./services/tokens";
 let io: Server | null = null;
 
 export const rooms = {
-  user: (id: string) => `user:${id}`,
-  operator: (id: string) => `operator:${id}`,
+  account: (id: string) => `account:${id}`,
+  company: (id: string) => `company:${id}`,
   station: (id: string) => `station:${id}`,
   admin: () => "admin",
   board: (stationId: string) => `board:${stationId}`,
@@ -32,18 +32,18 @@ export function initRealtime(server: HttpServer): Server {
     const token = socket.handshake.auth?.token as string | undefined;
     if (token) {
       const claims = await verifyAccessToken(token);
-      if (claims) socket.data.user = claims;
+      if (claims) socket.data.claims = claims;
     }
     next();
   });
 
   io.on("connection", (socket: Socket) => {
-    const user = socket.data.user as Awaited<ReturnType<typeof verifyAccessToken>>;
-    if (user) {
-      socket.join(rooms.user(user.sub));
-      if (user.role === "operator" && user.op) socket.join(rooms.operator(user.op));
-      if (user.role === "station" && user.st) socket.join(rooms.station(user.st));
-      if (user.role === "admin") socket.join(rooms.admin());
+    const claims = socket.data.claims as AccessClaims | undefined;
+    if (claims) {
+      socket.join(rooms.account(claims.sub));
+      if (claims.cid) socket.join(rooms.company(claims.cid));
+      if (claims.sid) socket.join(rooms.station(claims.sid));
+      if (claims.typ === "admin") socket.join(rooms.admin());
     }
     socket.on("subscribe", (room: unknown) => {
       if (typeof room === "string" && PUBLIC_ROOM.test(room)) socket.join(room);

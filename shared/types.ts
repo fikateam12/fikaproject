@@ -1,4 +1,5 @@
 import type {
+  AccountType,
   BoardStatus,
   BookingStatus,
   CapStatus,
@@ -20,6 +21,7 @@ import type {
   UserStatus,
   VehicleStatus,
 } from "./constants";
+import type { Scope } from "./permissions";
 
 // API data transfer objects (JSON shapes returned by /api/v1). Dates are ISO strings.
 
@@ -71,13 +73,44 @@ export interface UserDTO {
   lastLoginAt: string | null;
 }
 
+/** The signed-in account, whichever of the five SRS roles it has. */
+export interface AccountDTO {
+  id: string;
+  type: AccountType;
+  role: Role;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  /** Passengers: phone number confirmed by SMS code. Staff accounts are created verified. */
+  verified: boolean;
+  /** Passengers' preferred language; null for staff, who use the language picked in the app. */
+  language: Locale | null;
+  /** Permission scopes (SRS 2.2), also signed into the access token. */
+  scopes: Scope[];
+  /** Bus company of an operator admin or station desk agent. */
+  company: { id: string; name: string; approved: boolean } | null;
+  /** Bus park of a station desk agent, or home bus park of a field agent. */
+  station: LocationLite | null;
+  /** Field agents' public ID, e.g. FA-00042 (SRS 2.1). */
+  agentCode: string | null;
+}
+
+/** Returned by every sign-in. The refresh token travels only in an httpOnly cookie. */
 export interface AuthResponse {
   accessToken: string;
+  /** Seconds until the access token expires. */
   expiresIn: number;
-  user: UserDTO;
-  isNewUser?: boolean;
-  /** Only returned to mobile clients (x-fika-client: mobile). Web clients get an httpOnly cookie. */
-  refreshToken?: string;
+  account: AccountDTO;
+}
+
+/** A verification code was sent by SMS. */
+export interface CodeSentResponse {
+  /** Masked phone number, e.g. "+250 788 ••• 456". */
+  destination: string;
+  /** Seconds until the code expires. */
+  expiresIn: number;
+  /** Seconds before another code can be requested. */
+  resendIn: number;
 }
 
 export interface OtpRequestResponse {
@@ -91,8 +124,6 @@ export interface OtpRequestResponse {
 
 export interface PublicConfigDTO {
   brand: string;
-  googleEnabled: boolean;
-  emailOtpEnabled: boolean;
   payments: { mtn: "mock" | "live"; airtel: "mock" | "live"; cash: boolean };
   locales: Locale[];
   supportPhone: string;

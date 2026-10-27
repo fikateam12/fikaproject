@@ -1,8 +1,13 @@
 import { jwtVerify, SignJWT } from "jose";
-import type { Role } from "../../shared/constants";
+import { ACCOUNT_TYPES, type AccountType, ROLES, type Role } from "../../shared/constants";
+import { isScope, type Scope } from "../../shared/permissions";
 import { config } from "../config";
+import { randomToken, sha256 } from "../lib/crypto";
 
-// Access tokens: short-lived HS256 JWTs (default 15 min), checked without a database lookup.
+// Access tokens: short-lived HS256 JWTs carrying the account, its role and its permission scopes
+// (SRS 8.3). The API checks them without a database lookup, so it stays stateless (SRS 3.1).
+// Refresh tokens: random strings prefixed with the account type, stored as SHA-256 and replaced on
+// every use (see services/auth.ts).
 
 const key = new TextEncoder().encode(config.jwtSecret);
 const ISSUER = "fika-api";
@@ -10,25 +15,22 @@ const AUDIENCE = "fika";
 
 export interface AccessClaims {
   sub: string;
+  typ: AccountType;
   role: Role;
-  op?: string;
-  st?: string;
+  scp: Scope[];
+  /** Company of a staff member. */
+  cid?: string;
+  /** Bus park of a station desk agent. */
+  sid?: string;
 }
 
-export interface TokenSubject {
-  id: string;
-  role: string;
-  operatorId?: string | null;
-  stationId?: string | null;
-}
-
-export async function signAccessToken(user: TokenSubject): Promise<string> {
-  const claims: Record<string, string> = { role: user.role };
-  if (user.operatorId) claims.op = user.operatorId;
-  if (user.stationId) claims.st = user.stationId;
-  return new SignJWT(claims)
+export async function signAccessToken(claims: AccessClaims): Promise<string> {
+  const payload: Record<string, unknown> = { typ: claims.typ, role: claims.role, scp: claims.scp };
+  if (claims.cid) payload.cid = claims.cid;
+  if (claims.sid) payload.sid = claims.sid;
+  return new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
-    .setSubject(user.id)
+    .setSubject(claims.sub)
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
     .setIssuedAt()
@@ -43,14 +45,40 @@ export async function verifyAccessToken(token: string): Promise<AccessClaims | n
       audience: AUDIENCE,
       algorithms: ["HS256"],
     });
-    if (typeof payload.sub !== "string" || typeof payload.role !== "string") return null;
+    const { sub, typ, role, scp, cid, sid } = payload;
+    if (
+      typeof sub !== "string" ||
+      !ACCOUNT_TYPES.includes(typ as AccountType) ||
+      !ROLES.includes(role as Role) ||
+      !Array.isArray(scp)
+    ) {
+      return null;
+    }
     return {
-      sub: payload.sub,
-      role: payload.role as Role,
-      op: typeof payload.op === "string" ? payload.op : undefined,
-      st: typeof payload.st === "string" ? payload.st : undefined,
+      sub,
+      typ: typ as AccountType,
+      role: role as Role,
+      scp: scp.filter(isScope),
+      cid: typeof cid === "string" ? cid : undefined,
+      sid: typeof sid === "string" ? sid : undefined,
     };
   } catch {
     return null;
   }
 }
+
+/** A new refresh token for an account type, e.g. "staff.Xk3…". */
+export function newRefreshToken(type: AccountType): string {
+  return `${type}.${randomToken(32)}`;
+}
+
+/** The account type a refresh token belongs to, or null when it is malformed. */
+export function refreshTokenType(token: string): AccountType | null {
+  const type = token.split(".")[0];
+  return ACCOUNT_TYPES.includes(type as AccountType) ? (type as AccountType) : null;
+}
+
+export const hashToken = sha256;
+
+export const REFRESH_COOKIE = "fika_rt";
+export const REFRESH_COOKIE_PATH = "/api/v1/auth";

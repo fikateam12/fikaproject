@@ -12,7 +12,6 @@ const loaders: Record<Locale, () => Promise<Messages>> = {
   en: () => import("@/shared/i18n/messages/en").then((m) => m.en),
   fr: () => import("@/shared/i18n/messages/fr").then((m) => m.fr),
   rw: () => import("@/shared/i18n/messages/rw").then((m) => m.rw),
-  sw: () => import("@/shared/i18n/messages/sw").then((m) => m.sw),
 };
 
 let englishFallback: Messages | null = null;

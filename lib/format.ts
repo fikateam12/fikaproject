@@ -3,7 +3,7 @@ import type { Translator } from "@/shared/i18n";
 
 // Locale-aware display helpers. Everything is shown in Rwanda time regardless of device settings.
 
-const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "rw-RW", sw: "sw-TZ" };
+const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "rw-RW" };
 
 function intlLocale(locale: Locale): string {
   try {

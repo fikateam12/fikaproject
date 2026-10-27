@@ -3,3 +3,5 @@
 process.env.NODE_ENV = "test";
 process.env.DATABASE_URL = `postgres://postgres@127.0.0.1:${20_000 + (process.pid % 20_000)}/postgres`;
 process.env.DATABASE_POOL_MAX = "1";
+// Each test client sends its own X-Forwarded-For address, so per-IP rate limits apply per client.
+process.env.TRUST_PROXY = "1";

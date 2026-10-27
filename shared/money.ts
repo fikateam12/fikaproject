@@ -82,6 +82,13 @@ export function formatPhone(phoneE164: string | null | undefined): string {
   return m ? `+250 ${m[1]} ${m[2]} ${m[3]}` : phoneE164;
 }
 
+/** "+250 788 ••• 456": phone numbers shown to anyone but their owner are masked (SRS 8.3). */
+export function maskPhone(phoneE164: string | null | undefined): string {
+  if (!phoneE164) return "";
+  const m = /^\+250(\d{3})\d{3}(\d{3})$/.exec(phoneE164);
+  return m ? `+250 ${m[1]} ••• ${m[2]}` : "•••";
+}
+
 /** Percentage change, rounded, or null when there is no baseline. */
 export function percentChange(current: number, previous: number): number | null {
   if (previous === 0) return current === 0 ? 0 : null;

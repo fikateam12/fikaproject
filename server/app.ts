@@ -1,6 +1,7 @@
 import express from "express";
 import { config } from "./config";
 import {
+  authenticate,
   cors,
   errorHandler,
   notFoundHandler,
@@ -8,13 +9,17 @@ import {
   requestLogger,
   securityHeaders,
 } from "./middleware";
+import { authRouter } from "./routes/auth";
+import { meRouter } from "./routes/me";
 import { publicRouter } from "./routes/public";
 
 /** Builds the Express application (also used directly by the integration tests). */
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", config.trustProxy ? 1 : false);
+  // Number of proxies in front of the API (the web app's /api proxy, a load balancer), so that
+  // req.ip is the client's address for the per-IP rate limits.
+  app.set("trust proxy", config.trustProxy || false);
 
   app.use(requestContext);
   app.use(securityHeaders);
@@ -23,8 +28,11 @@ export function createApp() {
 
   app.use(express.json({ limit: "200kb" }));
   app.use(express.urlencoded({ extended: false, limit: "200kb" }));
+  app.use(authenticate);
 
   app.use("/api/v1", publicRouter);
+  app.use("/api/v1", authRouter);
+  app.use("/api/v1", meRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

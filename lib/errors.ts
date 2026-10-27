@@ -14,6 +14,13 @@ export function errorMessage(err: unknown, t: Translator): string {
   return t("common.somethingWrong");
 }
 
+/** Whether the API rejected this form field (400 VALIDATION_ERROR lists the fields at fault). */
+export function hasFieldError(err: unknown, field: string): boolean {
+  if (!(err instanceof ApiError) || err.code !== "VALIDATION_ERROR") return false;
+  const issues = Array.isArray(err.details) ? (err.details as { path?: string }[]) : [];
+  return issues.some((issue) => issue.path === field);
+}
+
 export function toastError(err: unknown, t: Translator): void {
   toast.error(errorMessage(err, t));
 }

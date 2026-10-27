@@ -382,7 +382,7 @@ export default function OperatorSettingsPage() {
   if (operator.isLoading || !operator.data) return <PageLoader />;
   const o = operator.data;
   const writable = o.status !== "suspended" && o.status !== "rejected";
-  const canEdit = !!user?.isOperatorOwner && writable;
+  const canEdit = !!user?.scopes.includes("staff.manage") && writable;
 
   return (
     <div className="space-y-6">
@@ -391,7 +391,9 @@ export default function OperatorSettingsPage() {
         subtitle={o.name}
         actions={<StatusBadge kind="operator" status={o.status} />}
       />
-      {!user?.isOperatorOwner ? <Alert tone="info" title={t("operator.settings.ownerOnly")} /> : null}
+      {!user?.scopes.includes("staff.manage") ? (
+        <Alert tone="info" title={t("operator.settings.ownerOnly")} />
+      ) : null}
       {o.statusReason && o.status !== "approved" ? <Alert tone="warning" title={o.statusReason} /> : null}
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <div className="space-y-6">

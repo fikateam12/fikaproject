@@ -8,6 +8,14 @@ import { errorFields, logger } from "./lib/logger";
 
 let pool: pg.Pool | null = null;
 
+/** The pool, or a client inside a transaction: data models accept either. */
+export interface Queryable {
+  query<R extends pg.QueryResultRow = pg.QueryResultRow>(
+    text: string,
+    values?: unknown[],
+  ): Promise<pg.QueryResult<R>>;
+}
+
 /**
  * Opens the connection pool and checks that the database answers. Without DATABASE_URL (allowed in
  * development only) nothing is opened and false is returned.
@@ -35,6 +43,25 @@ export async function connectDatabase(): Promise<boolean> {
 export function db(): pg.Pool {
   if (!pool) throw new Error("No database connection: set DATABASE_URL in .env");
   return pool;
+}
+
+/**
+ * Runs fn in one database transaction: everything is committed together, or rolled back together
+ * if any step fails (SRS 3.2). Use the client it receives for every query of the transaction.
+ */
+export async function transaction<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+  const client = await db().connect();
+  try {
+    await client.query("begin");
+    const result = await fn(client);
+    await client.query("commit");
+    return result;
+  } catch (err) {
+    await client.query("rollback").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function databaseStatus(): Promise<"up" | "down" | "not_configured"> {

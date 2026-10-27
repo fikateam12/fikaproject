@@ -24,7 +24,7 @@ import { LOCALE_LABELS, LOCALES, type Locale, type Role } from "@/shared/constan
 import { formatPhone } from "@/shared/money";
 import type { AdminUserDTO, OperatorDTO, Paginated } from "@/shared/types";
 
-const FILTERS = ["all", "passenger", "operator", "station", "admin"] as const;
+const FILTERS = ["all", "passenger", "operator_admin", "station_agent", "master_admin"] as const;
 type Filter = (typeof FILTERS)[number];
 
 function StaffDialog({
@@ -42,7 +42,7 @@ function StaffDialog({
     name: "",
     phone: "",
     email: "",
-    role: "station" as Role,
+    role: "station_agent" as Role,
     operatorId: "",
     stationId: "",
     language: "en" as Locale,
@@ -58,7 +58,7 @@ function StaffDialog({
       name: user?.name ?? "",
       phone: "",
       email: "",
-      role: user?.role ?? "station",
+      role: user?.role ?? "station_agent",
       operatorId: user?.operator?.id ?? "",
       stationId: user?.station?.id ?? "",
       language: user?.language ?? "en",
@@ -69,8 +69,8 @@ function StaffDialog({
   const save = useMutation({
     mutationFn: () => {
       const assignment = {
-        operatorId: form.role === "operator" ? form.operatorId : undefined,
-        stationId: form.role === "station" ? form.stationId : undefined,
+        operatorId: form.role === "operator_admin" ? form.operatorId : undefined,
+        stationId: form.role === "station_agent" ? form.stationId : undefined,
       };
       return user
         ? apiFetch(`/admin/users/${user.id}`, {
@@ -96,13 +96,13 @@ function StaffDialog({
     },
   });
   const roles: Role[] = user
-    ? ["passenger", "operator", "station", "admin"]
-    : ["operator", "station", "admin"];
+    ? ["passenger", "operator_admin", "station_agent", "master_admin"]
+    : ["operator_admin", "station_agent", "master_admin"];
   const valid =
     form.name.trim().length >= 2 &&
     (user || form.phone.length >= 9 || form.email.includes("@")) &&
-    (form.role !== "operator" || !!form.operatorId) &&
-    (form.role !== "station" || !!form.stationId);
+    (form.role !== "operator_admin" || !!form.operatorId) &&
+    (form.role !== "station_agent" || !!form.stationId);
 
   return (
     <Dialog
@@ -171,7 +171,7 @@ function StaffDialog({
             )}
           </Field>
         )}
-        {form.role === "operator" ? (
+        {form.role === "operator_admin" ? (
           <Field label={t("admin.users.operator")} className="sm:col-span-2">
             {(p) => (
               <Select {...p} value={form.operatorId} onChange={(e) => set("operatorId", e.target.value)}>
@@ -185,7 +185,7 @@ function StaffDialog({
             )}
           </Field>
         ) : null}
-        {form.role === "station" ? (
+        {form.role === "station_agent" ? (
           <Field label={t("admin.users.station")} className="sm:col-span-2">
             {(p) => (
               <LocationSelect

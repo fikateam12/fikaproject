@@ -81,7 +81,6 @@ export function resolveLocale(input: string | null | undefined): Locale {
     const base = tag.split("-")[0];
     if (isLocale(base)) return base;
     if (base === "kin" || base === "ki") return "rw";
-    if (base === "swa") return "sw";
   }
   return DEFAULT_LOCALE;
 }

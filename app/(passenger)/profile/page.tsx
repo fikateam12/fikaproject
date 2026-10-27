@@ -13,101 +13,64 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { PageLoader } from "@/components/ui/feedback";
-import { Field, Input, OtpInput, Switch } from "@/components/ui/form";
+import { Field, Input } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { errorMessage, toastError } from "@/lib/errors";
+import { errorMessage, hasFieldError, toastError } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
 import { homeForRole } from "@/lib/utils";
 import { formatPhone } from "@/shared/money";
-import type { NotificationPrefs, OtpRequestResponse, UserDTO } from "@/shared/types";
+import type { AccountDTO } from "@/shared/types";
 
-function ContactDialog({
-  channel,
-  open,
-  onOpenChange,
-}: {
-  channel: "sms" | "email";
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
+function EmailDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useT();
-  const { setUser } = useAuth();
+  const { user, setUser } = useAuth();
   const [value, setValue] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState<OtpRequestResponse | null>(null);
 
-  const request = useMutation({
-    mutationFn: () =>
-      apiFetch<OtpRequestResponse>("/me/contact/request", { method: "POST", body: { channel, value } }),
-    onSuccess: setSent,
-  });
-  const verify = useMutation({
-    mutationFn: () =>
-      apiFetch<UserDTO>("/me/contact/verify", { method: "POST", body: { channel, value, code } }),
-    onSuccess: (user) => {
-      setUser(user);
+  useEffect(() => {
+    if (open) setValue(user?.email ?? "");
+  }, [open, user]);
+
+  const save = useMutation({
+    mutationFn: () => apiFetch<AccountDTO>("/me", { method: "PATCH", body: { email: value.trim() || null } }),
+    onSuccess: (account) => {
+      setUser(account);
       toast.success(t("profile.updated"));
       onOpenChange(false);
-      setSent(null);
-      setValue("");
-      setCode("");
     },
   });
-  const error = request.error ?? verify.error;
+  const error = save.error
+    ? hasFieldError(save.error, "email")
+      ? t("errors.EMAIL_INVALID")
+      : errorMessage(save.error, t)
+    : undefined;
 
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={channel === "sms" ? t("profile.phone") : t("profile.email")}
+      title={t("profile.email")}
       side="sheet"
       size="sm"
       footer={
-        sent ? (
-          <Button
-            block
-            loading={verify.isPending}
-            disabled={code.length !== 6}
-            onClick={() => verify.mutate()}
-          >
-            {t("auth.verify")}
-          </Button>
-        ) : (
-          <Button block loading={request.isPending} disabled={!value.trim()} onClick={() => request.mutate()}>
-            {t("auth.sendCode")}
-          </Button>
-        )
+        <Button block loading={save.isPending} onClick={() => save.mutate()}>
+          {t("common.save")}
+        </Button>
       }
     >
-      {sent ? (
-        <div className="space-y-4">
-          <p className="text-[15px] text-muted">
-            {t("auth.verifySubtitle", { destination: sent.destination })}
-          </p>
-          <OtpInput value={code} onChange={setCode} label={t("auth.codeLabel")} autoFocus />
-          {sent.devCode ? (
-            <p className="text-sm text-muted">{t("auth.devCodeHint", { code: sent.devCode })}</p>
-          ) : null}
-        </div>
-      ) : (
-        <Field label={channel === "sms" ? t("auth.phoneLabel") : t("auth.emailLabel")}>
-          {(p) => (
-            <Input
-              {...p}
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              type={channel === "sms" ? "tel" : "email"}
-              placeholder={channel === "sms" ? "078 812 3456" : t("auth.emailPlaceholder")}
-            />
-          )}
-        </Field>
-      )}
-      {error ? (
-        <p className="mt-3 text-sm text-error-ink" role="alert">
-          {errorMessage(error, t)}
-        </p>
-      ) : null}
+      <Field label={t("auth.emailLabel")} optional={t("auth.optional")} error={error}>
+        {(p) => (
+          <Input
+            {...p}
+            type="email"
+            autoComplete="email"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={t("auth.emailPlaceholder")}
+            autoFocus
+          />
+        )}
+      </Field>
     </Dialog>
   );
 }
@@ -118,17 +81,16 @@ export default function ProfilePage() {
   const { user, status, setUser, signOut } = useAuth();
   const [name, setName] = useState("");
   const [editingName, setEditingName] = useState(false);
-  const [contact, setContact] = useState<"sms" | "email" | null>(null);
+  const [editingEmail, setEditingEmail] = useState(false);
 
   useEffect(() => {
     if (user) setName(user.name ?? "");
   }, [user]);
 
   const update = useMutation({
-    mutationFn: (body: { name?: string; notificationPrefs?: Partial<NotificationPrefs> }) =>
-      apiFetch<UserDTO>("/me", { method: "PATCH", body }),
-    onSuccess: (u) => {
-      setUser(u);
+    mutationFn: (body: { name: string }) => apiFetch<AccountDTO>("/me", { method: "PATCH", body }),
+    onSuccess: (account) => {
+      setUser(account);
       toast.success(t("profile.updated"));
       setEditingName(false);
     },
@@ -151,8 +113,9 @@ export default function ProfilePage() {
     );
   }
 
-  const prefs = user.notificationPrefs;
-  const staffPortal = user.role !== "passenger" ? homeForRole(user.role) : null;
+  // Passengers edit their own details; staff details are managed by their company or by FIKA.
+  const isPassenger = user.type === "user";
+  const staffPortal = isPassenger ? null : homeForRole(user.role);
 
   return (
     <PassengerShell>
@@ -182,14 +145,16 @@ export default function ProfilePage() {
           ) : (
             <div className="flex items-center gap-2">
               <p className="truncate text-xl font-semibold">{user.name ?? "—"}</p>
-              <Button
-                variant="ghost"
-                size="iconSm"
-                aria-label={t("profile.editProfile")}
-                onClick={() => setEditingName(true)}
-              >
-                <Pencil aria-hidden />
-              </Button>
+              {isPassenger ? (
+                <Button
+                  variant="ghost"
+                  size="iconSm"
+                  aria-label={t("profile.editProfile")}
+                  onClick={() => setEditingName(true)}
+                >
+                  <Pencil aria-hidden />
+                </Button>
+              ) : null}
             </div>
           )}
           <p className="text-sm text-muted">{t(`statuses.role.${user.role}`)}</p>
@@ -199,21 +164,17 @@ export default function ProfilePage() {
       <section className="mt-8">
         <SectionLabel>{t("profile.personal")}</SectionLabel>
         <div className="divide-y divide-line rounded-2xl bg-canvas">
-          <button
-            type="button"
-            onClick={() => setContact("sms")}
-            className="flex w-full items-center gap-4 px-5 py-4 text-left"
-          >
+          <div className="flex w-full items-center gap-4 px-5 py-4">
             <Phone className="size-5 text-muted" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-faint">{t("profile.phone")}</span>
               <span className="block truncate text-[17px]">{formatPhone(user.phone) || "—"}</span>
             </span>
-            <ChevronRight className="size-5 text-faint" aria-hidden />
-          </button>
+          </div>
           <button
             type="button"
-            onClick={() => setContact("email")}
+            onClick={() => setEditingEmail(true)}
+            disabled={!isPassenger}
             className="flex w-full items-center gap-4 px-5 py-4 text-left"
           >
             <Mail className="size-5 text-muted" aria-hidden />
@@ -221,33 +182,12 @@ export default function ProfilePage() {
               <span className="block text-sm text-faint">{t("profile.email")}</span>
               <span className="block truncate text-[17px]">{user.email ?? "—"}</span>
             </span>
-            <ChevronRight className="size-5 text-faint" aria-hidden />
+            {isPassenger ? <ChevronRight className="size-5 text-faint" aria-hidden /> : null}
           </button>
           <div className="flex items-center justify-between gap-4 px-5 py-3">
             <span className="text-[17px]">{t("profile.language")}</span>
             <LanguageSwitcher />
           </div>
-        </div>
-      </section>
-
-      <section className="mt-8">
-        <SectionLabel>{t("profile.notificationChannels")}</SectionLabel>
-        <div className="divide-y divide-line rounded-2xl bg-canvas px-5">
-          <Switch
-            label={t("profile.sms")}
-            checked={prefs.sms}
-            onChange={(v) => update.mutate({ notificationPrefs: { sms: v } })}
-          />
-          <Switch
-            label={t("profile.emailChannel")}
-            checked={prefs.email}
-            onChange={(v) => update.mutate({ notificationPrefs: { email: v } })}
-          />
-          <Switch
-            label={t("profile.inApp")}
-            checked={prefs.inApp}
-            onChange={(v) => update.mutate({ notificationPrefs: { inApp: v } })}
-          />
         </div>
       </section>
 
@@ -259,9 +199,7 @@ export default function ProfilePage() {
           >
             <Briefcase className="size-5" aria-hidden />
             <span className="flex-1 font-semibold">
-              {t("profile.openPortal", {
-                portal: t(`profile.portals.${user.role as "operator" | "station" | "admin"}`),
-              })}
+              {t("profile.openPortal", { portal: t(`profile.portals.${user.role}`) })}
             </span>
             <ChevronRight className="size-5" aria-hidden />
           </Link>
@@ -295,11 +233,7 @@ export default function ProfilePage() {
         </Button>
       </section>
 
-      <ContactDialog
-        channel={contact ?? "sms"}
-        open={contact !== null}
-        onOpenChange={(open) => !open && setContact(null)}
-      />
+      <EmailDialog open={editingEmail} onOpenChange={setEditingEmail} />
     </PassengerShell>
   );
 }

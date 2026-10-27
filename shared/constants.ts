@@ -6,7 +6,8 @@ export const TIME_ZONE = "Africa/Kigali";
 /** Rwanda (CAT) is UTC+2 all year round (no daylight saving). */
 export const TZ_OFFSET_MINUTES = 120;
 
-export const LOCALES = ["en", "rw", "fr", "sw"] as const;
+/** Kinyarwanda, English and French (SRS v1.0 sections 5.2 and 7.2). */
+export const LOCALES = ["en", "rw", "fr"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "fika_locale";
@@ -14,12 +15,21 @@ export const LOCALE_LABELS: Record<Locale, { short: string; native: string }> = 
   en: { short: "EN", native: "English" },
   rw: { short: "RW", native: "Ikinyarwanda" },
   fr: { short: "FR", native: "Français" },
-  sw: { short: "SW", native: "Kiswahili" },
 };
 
-export const ROLES = ["passenger", "operator", "station", "admin"] as const;
+/** The five roles of SRS v1.0 section 2.1. */
+export const ROLES = ["passenger", "field_agent", "station_agent", "operator_admin", "master_admin"] as const;
 export type Role = (typeof ROLES)[number];
-export const STAFF_ROLES: readonly Role[] = ["operator", "station", "admin"];
+export const STAFF_ROLES: readonly Role[] = [
+  "field_agent",
+  "station_agent",
+  "operator_admin",
+  "master_admin",
+];
+
+/** Where an account lives: users (passengers), company_staff, field_agents or admins. */
+export const ACCOUNT_TYPES = ["user", "staff", "agent", "admin"] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 export const USER_STATUSES = ["active", "suspended", "invited"] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];

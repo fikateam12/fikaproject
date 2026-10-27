@@ -41,7 +41,13 @@ const schema = z.object({
   API_PORT: z.coerce.number().int().positive().default(4000),
   WEB_URL: z.string().default("http://localhost:4544"),
   CORS_ORIGINS: z.string().default("http://localhost:4544,http://127.0.0.1:4544"),
-  TRUST_PROXY: bool,
+  /** Number of proxies in front of the API; "true" counts as one. */
+  TRUST_PROXY: z
+    .string()
+    .optional()
+    .transform((v) =>
+      v && /^\d+$/.test(v.trim()) ? Number(v.trim()) : v?.trim().toLowerCase() === "true" ? 1 : 0,
+    ),
   DATABASE_URL: optionalString,
   DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
   JWT_SECRET: optionalString,
@@ -63,8 +69,6 @@ const schema = z.object({
   SMTP_SECURE: bool,
   SMTP_USER: optionalString,
   SMTP_PASS: optionalString,
-  GOOGLE_CLIENT_ID: optionalString,
-  GOOGLE_CLIENT_SECRET: optionalString,
   PAYMENTS_MTN_MODE: z.enum(["mock", "live"]).default("mock"),
   MTN_MOMO_BASE_URL: z.string().default("https://sandbox.momodeveloper.mtn.com"),
   MTN_MOMO_TARGET_ENV: z.string().default("sandbox"),
@@ -151,11 +155,6 @@ function buildConfig(env: NodeJS.ProcessEnv) {
         user: e.SMTP_USER,
         pass: e.SMTP_PASS,
       },
-    },
-    google: {
-      clientId: e.GOOGLE_CLIENT_ID,
-      clientSecret: e.GOOGLE_CLIENT_SECRET,
-      enabled: !!(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET),
     },
     payments: {
       mtn: {

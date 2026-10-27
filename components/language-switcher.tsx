@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { LOCALE_LABELS, LOCALES, type Locale } from "@/shared/constants";
-import type { UserDTO } from "@/shared/types";
+import type { AccountDTO } from "@/shared/types";
 import { Menu, MenuItem, MenuLabel } from "./ui/menu";
 
 export function LanguageSwitcher({ variant = "pill" }: { variant?: "pill" | "dark" }) {
@@ -15,9 +15,10 @@ export function LanguageSwitcher({ variant = "pill" }: { variant?: "pill" | "dar
 
   const choose = async (next: Locale) => {
     await setLocale(next);
-    if (user) {
+    // Passengers keep the language on their account (SMS receipts use it); staff only on this device.
+    if (user?.type === "user") {
       try {
-        setUser(await apiFetch<UserDTO>("/me", { method: "PATCH", body: { language: next } }));
+        setUser(await apiFetch<AccountDTO>("/me", { method: "PATCH", body: { language: next } }));
       } catch {
         // The choice still applies on this device.
       }

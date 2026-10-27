@@ -4,18 +4,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Role } from "@/shared/constants";
-import type { AuthResponse, UserDTO } from "@/shared/types";
+import type { AccountDTO, AuthResponse } from "@/shared/types";
 import { apiFetch, refreshSession, setAccessToken } from "./api";
 import { useI18n } from "./i18n";
 
 type Status = "loading" | "authenticated" | "anonymous";
 
 interface AuthContextValue {
-  user: UserDTO | null;
+  /** The signed-in account: a passenger, bus company staff, a field agent or a FIKA admin. */
+  user: AccountDTO | null;
   status: Status;
   signIn: (response: AuthResponse) => void;
   signOut: () => Promise<void>;
-  setUser: (user: UserDTO) => void;
+  setUser: (user: AccountDTO) => void;
   reload: () => Promise<void>;
 }
 
@@ -23,23 +24,24 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const REFRESH_EVERY_MS = 12 * 60_000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUserState] = useState<UserDTO | null>(null);
+  const [user, setUserState] = useState<AccountDTO | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const { locale, setLocale } = useI18n();
   const queryClient = useQueryClient();
 
   const applyUser = useCallback(
-    (next: UserDTO | null) => {
+    (next: AccountDTO | null) => {
       setUserState(next);
       setStatus(next ? "authenticated" : "anonymous");
-      if (next && next.language !== locale) void setLocale(next.language);
+      // Passengers keep their language on their account; staff use the one picked in the app.
+      if (next?.language && next.language !== locale) void setLocale(next.language);
     },
     [locale, setLocale],
   );
 
   const reload = useCallback(async () => {
     const session = await refreshSession();
-    applyUser(session?.user ?? null);
+    applyUser(session?.account ?? null);
   }, [applyUser]);
 
   // Restore the session from the refresh cookie on first load.
@@ -58,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(
     (response: AuthResponse) => {
       setAccessToken(response.accessToken);
-      applyUser(response.user);
+      applyUser(response.account);
     },
     [applyUser],
   );
@@ -74,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applyUser, queryClient]);
 
   const value = useMemo(
-    () => ({ user, status, signIn, signOut, setUser: (u: UserDTO) => applyUser(u), reload }),
+    () => ({ user, status, signIn, signOut, setUser: (u: AccountDTO) => applyUser(u), reload }),
     [user, status, signIn, signOut, applyUser, reload],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -87,20 +89,24 @@ export function useAuth(): AuthContextValue {
 }
 
 /**
- * Sends anonymous visitors to sign in (returning here afterwards). When `roles` is given, users
+ * Sends anonymous visitors to sign in (returning here afterwards). When `roles` is given, accounts
  * without one of them get `allowed: false` so the page can show a "no access" state. The API
- * enforces the same rules; this only drives navigation.
+ * enforces the same rules with the scopes in the access token; this only drives navigation.
+ * Staff portals pass `signInPath` to send people to the staff sign-in page.
  */
-export function useRequireAuth(roles?: Role[]): { ready: boolean; allowed: boolean; user: UserDTO | null } {
+export function useRequireAuth(
+  roles?: Role[],
+  signInPath = "/auth/login",
+): { ready: boolean; allowed: boolean; user: AccountDTO | null } {
   const { user, status } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
     if (status === "anonymous") {
       const next = typeof window !== "undefined" ? `${pathname}${window.location.search}` : pathname;
-      router.replace(`/auth/login?next=${encodeURIComponent(next)}`);
+      router.replace(`${signInPath}?next=${encodeURIComponent(next)}`);
     }
-  }, [status, router, pathname]);
+  }, [status, router, pathname, signInPath]);
   const allowed = !!user && (!roles || roles.includes(user.role));
   return { ready: status === "authenticated", allowed, user };
 }

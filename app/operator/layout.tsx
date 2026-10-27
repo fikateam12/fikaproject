@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n";
 function OperatorFrame({ children }: { children: ReactNode }) {
   const t = useT();
   const { user } = useAuth();
-  const status = user?.operator?.status;
+  const company = user?.company;
   const items = [
     { href: "/operator", label: t("operator.nav.dashboard"), icon: LayoutGrid },
     { href: "/operator/routes", label: t("operator.nav.routes"), icon: Route },
@@ -20,16 +20,12 @@ function OperatorFrame({ children }: { children: ReactNode }) {
     { href: "/operator/pricing", label: t("operator.nav.pricing"), icon: Banknote },
     { href: "/operator/revenue", label: t("operator.nav.revenue"), icon: TrendingUp },
   ];
+  // Staff of a suspended company can't sign in at all, so only approval is left to show.
   const banner =
-    status === "pending" ? (
+    company && !company.approved ? (
       <div className="border-b border-amber-200 bg-warning-soft px-4 py-3 text-sm sm:px-6 lg:px-10">
         <strong className="font-semibold text-warning-ink">{t("portal.pendingApprovalTitle")}.</strong>{" "}
         <span className="text-muted">{t("portal.pendingApprovalBody")}</span>
-      </div>
-    ) : status === "suspended" || status === "rejected" ? (
-      <div className="border-b border-red-200 bg-error-soft px-4 py-3 text-sm sm:px-6 lg:px-10">
-        <strong className="font-semibold text-error-ink">{t("portal.suspendedTitle")}.</strong>{" "}
-        <span className="text-muted">{t("portal.suspendedBody")}</span>
       </div>
     ) : null;
   return (
@@ -38,7 +34,7 @@ function OperatorFrame({ children }: { children: ReactNode }) {
       root="/operator"
       items={items}
       settings={{ href: "/operator/settings", label: t("operator.nav.settings"), icon: Settings }}
-      orgName={user?.operator?.name ?? "—"}
+      orgName={company?.name ?? "—"}
       orgSubtitle={user?.name ?? undefined}
       banner={banner}
     >
@@ -49,7 +45,7 @@ function OperatorFrame({ children }: { children: ReactNode }) {
 
 export default function OperatorLayout({ children }: { children: ReactNode }) {
   return (
-    <RoleGate roles={["operator"]}>
+    <RoleGate roles={["operator_admin"]}>
       <OperatorFrame>{children}</OperatorFrame>
     </RoleGate>
   );
