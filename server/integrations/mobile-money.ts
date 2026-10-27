@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
-import { config } from "../../config";
-import { randomCode } from "../../lib/crypto";
-import { logger } from "../../lib/logger";
+import { config } from "../config";
+import { randomCode } from "../lib/crypto";
+import { logger } from "../lib/logger";
 
 // Mobile money provider abstraction. The booking flow and the frontend only talk to this interface,
 // so switching from the mock provider to live MTN MoMo / Airtel Money needs configuration only.
