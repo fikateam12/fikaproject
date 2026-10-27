@@ -51,6 +51,15 @@ export function db(): pg.Pool {
  */
 export async function transaction<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
   const client = await db().connect();
+  // The pool stops listening for errors on a client while it is checked out. A connection that
+  // drops mid-transaction fails its query, and also emits "error", which would crash the API
+  // unless something listens; the broken client is then discarded instead of reused.
+  let broken: Error | undefined;
+  const onError = (err: Error) => {
+    broken = err;
+    logger.warn("PostgreSQL connection lost during a transaction", errorFields(err));
+  };
+  client.on("error", onError);
   try {
     await client.query("begin");
     const result = await fn(client);
@@ -60,7 +69,8 @@ export async function transaction<T>(fn: (client: pg.PoolClient) => Promise<T>):
     await client.query("rollback").catch(() => {});
     throw err;
   } finally {
-    client.release();
+    client.off("error", onError);
+    client.release(broken);
   }
 }
 

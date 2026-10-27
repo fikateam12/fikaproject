@@ -1,7 +1,7 @@
 import "./helpers/env";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { db } from "../server/db";
+import { db, transaction } from "../server/db";
 import { startTestDatabase } from "./helpers/database";
 
 let stop: () => Promise<void>;
@@ -108,5 +108,21 @@ describe("audit log", () => {
   it("refuses updates and deletes", async () => {
     await assert.rejects(db().query("update audit_logs set action = 'tampered'"), /append-only/);
     await assert.rejects(db().query("delete from audit_logs"), /append-only/);
+  });
+});
+
+describe("transactions", () => {
+  it("survive a dropped connection instead of crashing the API, and discard that connection", async () => {
+    let first: unknown;
+    const result = await transaction(async (client) => {
+      first = client;
+      // What pg emits when the database connection drops mid-transaction (e.g. ECONNRESET).
+      client.emit("error", new Error("read ECONNRESET"));
+      return "done";
+    });
+    assert.equal(result, "done");
+    await transaction(async (client) => {
+      assert.notEqual(client, first);
+    });
   });
 });
