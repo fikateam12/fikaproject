@@ -12,18 +12,24 @@ import type { TripDTO } from "@/shared/types";
 export function TimeRow({ trip, large = true, muted }: { trip: TripDTO; large?: boolean; muted?: boolean }) {
   return (
     <div className={cn("flex items-center gap-3", muted && "opacity-50")}>
-      <span className={cn("font-bold tabular tracking-tight", large ? "text-3xl" : "text-xl")}>{formatClock(trip.departureAt)}</span>
+      <span className={cn("font-bold tabular tracking-tight", large ? "text-3xl" : "text-xl")}>
+        {formatClock(trip.departureAt)}
+      </span>
       <span className="flex items-center" aria-hidden>
         <span className="h-px w-8 bg-faint" />
         <span className="size-2 rounded-full bg-ink" />
       </span>
-      <span className={cn("font-bold tabular tracking-tight", large ? "text-3xl" : "text-xl")}>{formatClock(trip.arrivalAt)}</span>
+      <span className={cn("font-bold tabular tracking-tight", large ? "text-3xl" : "text-xl")}>
+        {formatClock(trip.arrivalAt)}
+      </span>
     </div>
   );
 }
 
 export function viaLabel(trip: TripDTO, t: ReturnType<typeof useT>): string {
-  return trip.via.length ? t("common.via", { stops: trip.via.map((v) => v.name).join(", ") }) : t("common.direct");
+  return trip.via.length
+    ? t("common.via", { stops: trip.via.map((v) => v.name).join(", ") })
+    : t("common.direct");
 }
 
 function placesTone(left: number): "success" | "warning" | "error" {
@@ -31,7 +37,15 @@ function placesTone(left: number): "success" | "warning" | "error" {
   return left <= 5 ? "warning" : "success";
 }
 
-export function TripCard({ trip, travelers, onSelect }: { trip: TripDTO; travelers: number; onSelect: (trip: TripDTO) => void }) {
+export function TripCard({
+  trip,
+  travelers,
+  onSelect,
+}: {
+  trip: TripDTO;
+  travelers: number;
+  onSelect: (trip: TripDTO) => void;
+}) {
   const t = useT();
   const full = trip.placesLeft === 0;
   const notEnough = !full && trip.placesLeft < travelers;
@@ -48,7 +62,9 @@ export function TripCard({ trip, travelers, onSelect }: { trip: TripDTO; travele
           <div className="flex flex-wrap items-center gap-2">
             <p className={cn("text-[15px] font-semibold", disabled && "text-faint")}>{trip.operator.name}</p>
             {trip.boardStatus === "boarding" ? <Badge tone="success">{t("search.boarding")}</Badge> : null}
-            {trip.boardStatus === "delayed" ? <Badge tone="warning">{t("search.delayed", { minutes: trip.delayMinutes })}</Badge> : null}
+            {trip.boardStatus === "delayed" ? (
+              <Badge tone="warning">{t("search.delayed", { minutes: trip.delayMinutes })}</Badge>
+            ) : null}
           </div>
           <TimeRow trip={trip} muted={disabled} />
           <p className={cn("text-[15px]", disabled ? "text-faint" : "text-muted")}>
@@ -60,12 +76,16 @@ export function TripCard({ trip, travelers, onSelect }: { trip: TripDTO; travele
             ) : notEnough ? (
               <Dot tone="warning">{t("search.notEnoughPlaces", { count: travelers })}</Dot>
             ) : (
-              <Dot tone={placesTone(trip.placesLeft)}>{t("search.placesLeft", { count: trip.placesLeft })}</Dot>
+              <Dot tone={placesTone(trip.placesLeft)}>
+                {t("search.placesLeft", { count: trip.placesLeft })}
+              </Dot>
             )}
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <p className={cn("text-3xl font-bold tabular tracking-tight", disabled && "text-faint")}>{formatAmount(trip.priceRwf)}</p>
+          <p className={cn("text-3xl font-bold tabular tracking-tight", disabled && "text-faint")}>
+            {formatAmount(trip.priceRwf)}
+          </p>
           <p className="text-[15px] text-faint">RWF</p>
           {trip.aboveCap ? (
             <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-warning-ink">

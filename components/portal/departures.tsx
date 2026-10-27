@@ -43,7 +43,8 @@ export function DepartureRow({
         </p>
         <p className={cn("truncate text-sm", highlight ? "text-neutral-300" : "text-muted")}>
           {showOperator ? `${trip.operator.name} · ` : ""}
-          {t("common.bus")} {trip.plateNumber} · {t("operator.dashboard.placesBooked", { booked: trip.booked, total: trip.seatsTotal })}
+          {t("common.bus")} {trip.plateNumber} ·{" "}
+          {t("operator.dashboard.placesBooked", { booked: trip.booked, total: trip.seatsTotal })}
         </p>
       </div>
       {full && trip.boardStatus === "on_time" ? (

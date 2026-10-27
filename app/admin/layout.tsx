@@ -1,6 +1,15 @@
 "use client";
 
-import { Building2, FileSpreadsheet, Gauge, LayoutGrid, Route, Settings, TrendingUp, Users } from "lucide-react";
+import {
+  Building2,
+  FileSpreadsheet,
+  Gauge,
+  LayoutGrid,
+  Route,
+  Settings,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";

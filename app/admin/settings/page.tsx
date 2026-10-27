@@ -18,7 +18,12 @@ import type { LocationDTO, SettingsDTO } from "@/shared/types";
 
 const int = (v: string) => v.replace(/[^0-9]/g, "").slice(0, 5);
 
-type NumberKey = "holdMinutes" | "parcelHoldMinutes" | "defaultCancellationHours" | "reminderMinutesBeforeDeparture" | "payoutCycleDays";
+type NumberKey =
+  | "holdMinutes"
+  | "parcelHoldMinutes"
+  | "defaultCancellationHours"
+  | "reminderMinutesBeforeDeparture"
+  | "payoutCycleDays";
 const NUMBER_FIELDS: { key: NumberKey; label: string }[] = [
   { key: "holdMinutes", label: "admin.settings.holdMinutes" },
   { key: "parcelHoldMinutes", label: "admin.settings.parcelHoldMinutes" },
@@ -38,7 +43,12 @@ function PlatformSettingsForm({ settings }: { settings: SettingsDTO }) {
 
   useEffect(() => {
     setCommission(String(Math.round(settings.commissionRate * 1000) / 10));
-    setNumbers(Object.fromEntries(NUMBER_FIELDS.map((f) => [f.key, String(settings[f.key])])) as Record<NumberKey, string>);
+    setNumbers(
+      Object.fromEntries(NUMBER_FIELDS.map((f) => [f.key, String(settings[f.key])])) as Record<
+        NumberKey,
+        string
+      >,
+    );
     setEnforcement(settings.fareCapEnforcement);
     setChannels(settings.channels);
     setSupport({ supportPhone: settings.supportPhone, supportEmail: settings.supportEmail });
@@ -71,11 +81,22 @@ function PlatformSettingsForm({ settings }: { settings: SettingsDTO }) {
         <CardHeader title={t("admin.settings.business")} />
         <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field label={t("admin.settings.commissionRate")}>
-            {(p) => <Input {...p} inputMode="decimal" value={commission} onChange={(e) => setCommission(e.target.value.replace(/[^0-9.]/g, "").slice(0, 5))} />}
+            {(p) => (
+              <Input
+                {...p}
+                inputMode="decimal"
+                value={commission}
+                onChange={(e) => setCommission(e.target.value.replace(/[^0-9.]/g, "").slice(0, 5))}
+              />
+            )}
           </Field>
           <Field label={t("admin.settings.fareCapEnforcement")}>
             {(p) => (
-              <Select {...p} value={enforcement} onChange={(e) => setEnforcement(e.target.value as FareCapEnforcement)}>
+              <Select
+                {...p}
+                value={enforcement}
+                onChange={(e) => setEnforcement(e.target.value as FareCapEnforcement)}
+              >
                 <option value="warn">{t("admin.settings.warn")}</option>
                 <option value="block">{t("admin.settings.block")}</option>
               </Select>
@@ -83,7 +104,14 @@ function PlatformSettingsForm({ settings }: { settings: SettingsDTO }) {
           </Field>
           {NUMBER_FIELDS.map((f) => (
             <Field key={f.key} label={t(f.label)}>
-              {(p) => <Input {...p} inputMode="numeric" value={numbers[f.key] ?? ""} onChange={(e) => setNumbers((n) => ({ ...n, [f.key]: int(e.target.value) }))} />}
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  value={numbers[f.key] ?? ""}
+                  onChange={(e) => setNumbers((n) => ({ ...n, [f.key]: int(e.target.value) }))}
+                />
+              )}
             </Field>
           ))}
         </CardBody>
@@ -92,19 +120,44 @@ function PlatformSettingsForm({ settings }: { settings: SettingsDTO }) {
         <Card>
           <CardHeader title={t("admin.settings.channels")} />
           <CardBody className="divide-y divide-line py-2">
-            <Switch label={t("profile.sms")} checked={channels.sms} onChange={(sms) => setChannels((c) => ({ ...c, sms }))} />
-            <Switch label={t("profile.emailChannel")} checked={channels.email} onChange={(email) => setChannels((c) => ({ ...c, email }))} />
-            <Switch label={t("profile.inApp")} checked={channels.inApp} onChange={(inApp) => setChannels((c) => ({ ...c, inApp }))} />
+            <Switch
+              label={t("profile.sms")}
+              checked={channels.sms}
+              onChange={(sms) => setChannels((c) => ({ ...c, sms }))}
+            />
+            <Switch
+              label={t("profile.emailChannel")}
+              checked={channels.email}
+              onChange={(email) => setChannels((c) => ({ ...c, email }))}
+            />
+            <Switch
+              label={t("profile.inApp")}
+              checked={channels.inApp}
+              onChange={(inApp) => setChannels((c) => ({ ...c, inApp }))}
+            />
           </CardBody>
         </Card>
         <Card>
           <CardHeader title={t("admin.settings.support")} />
           <CardBody className="space-y-4">
             <Field label={t("admin.settings.supportPhone")}>
-              {(p) => <Input {...p} value={support.supportPhone} onChange={(e) => setSupport((s) => ({ ...s, supportPhone: e.target.value }))} />}
+              {(p) => (
+                <Input
+                  {...p}
+                  value={support.supportPhone}
+                  onChange={(e) => setSupport((s) => ({ ...s, supportPhone: e.target.value }))}
+                />
+              )}
             </Field>
             <Field label={t("admin.settings.supportEmail")}>
-              {(p) => <Input {...p} type="email" value={support.supportEmail} onChange={(e) => setSupport((s) => ({ ...s, supportEmail: e.target.value }))} />}
+              {(p) => (
+                <Input
+                  {...p}
+                  type="email"
+                  value={support.supportEmail}
+                  onChange={(e) => setSupport((s) => ({ ...s, supportEmail: e.target.value }))}
+                />
+              )}
             </Field>
           </CardBody>
         </Card>
@@ -117,10 +170,25 @@ function PlatformSettingsForm({ settings }: { settings: SettingsDTO }) {
   );
 }
 
-function LocationDialog({ location, open, onOpenChange }: { location: LocationDTO | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+function LocationDialog({
+  location,
+  open,
+  onOpenChange,
+}: {
+  location: LocationDTO | null;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ name: "", isStation: false, district: "", province: "", aliases: "", active: true });
+  const [form, setForm] = useState({
+    name: "",
+    isStation: false,
+    district: "",
+    province: "",
+    aliases: "",
+    active: true,
+  });
   useEffect(() => {
     if (!open) return;
     setForm({
@@ -146,7 +214,10 @@ function LocationDialog({ location, open, onOpenChange }: { location: LocationDT
           .slice(0, 10),
       };
       return location
-        ? apiFetch(`/admin/locations/${location.id}`, { method: "PATCH", body: { ...body, active: form.active } })
+        ? apiFetch(`/admin/locations/${location.id}`, {
+            method: "PATCH",
+            body: { ...body, active: form.active },
+          })
         : apiFetch("/admin/locations", { method: "POST", body });
     },
     onSuccess: () => {
@@ -169,20 +240,58 @@ function LocationDialog({ location, open, onOpenChange }: { location: LocationDT
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("admin.settings.locationName")} className="sm:col-span-2">
-          {(p) => <Input {...p} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            />
+          )}
         </Field>
         <Field label={t("admin.settings.district")} optional={t("common.optional")}>
-          {(p) => <Input {...p} value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={form.district}
+              onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
+            />
+          )}
         </Field>
         <Field label={t("admin.settings.province")} optional={t("common.optional")}>
-          {(p) => <Input {...p} value={form.province} onChange={(e) => setForm((f) => ({ ...f, province: e.target.value }))} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={form.province}
+              onChange={(e) => setForm((f) => ({ ...f, province: e.target.value }))}
+            />
+          )}
         </Field>
-        <Field label={t("admin.settings.aliases")} hint={t("admin.settings.aliasesHint")} className="sm:col-span-2">
-          {(p) => <Input {...p} value={form.aliases} onChange={(e) => setForm((f) => ({ ...f, aliases: e.target.value }))} />}
+        <Field
+          label={t("admin.settings.aliases")}
+          hint={t("admin.settings.aliasesHint")}
+          className="sm:col-span-2"
+        >
+          {(p) => (
+            <Input
+              {...p}
+              value={form.aliases}
+              onChange={(e) => setForm((f) => ({ ...f, aliases: e.target.value }))}
+            />
+          )}
         </Field>
         <div className="sm:col-span-2">
-          <Switch label={t("admin.settings.isStation")} checked={form.isStation} onChange={(isStation) => setForm((f) => ({ ...f, isStation }))} />
-          {location ? <Switch label={t("admin.settings.locationActive")} checked={form.active} onChange={(active) => setForm((f) => ({ ...f, active }))} /> : null}
+          <Switch
+            label={t("admin.settings.isStation")}
+            checked={form.isStation}
+            onChange={(isStation) => setForm((f) => ({ ...f, isStation }))}
+          />
+          {location ? (
+            <Switch
+              label={t("admin.settings.locationActive")}
+              checked={form.active}
+              onChange={(active) => setForm((f) => ({ ...f, active }))}
+            />
+          ) : null}
         </div>
       </div>
       {save.error ? <p className="mt-4 text-sm text-error-ink">{errorMessage(save.error, t)}</p> : null}
@@ -195,18 +304,30 @@ function LocationsSection() {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<LocationDTO | null>(null);
   const [open, setOpen] = useState(false);
-  const { data, isLoading, error } = useQuery({ queryKey: ["admin", "locations"], queryFn: () => apiFetch<LocationDTO[]>("/admin/locations") });
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["admin", "locations"],
+    queryFn: () => apiFetch<LocationDTO[]>("/admin/locations"),
+  });
   useEffect(() => {
     if (error) toastError(error, t);
   }, [error, t]);
   const needle = q.trim().toLowerCase();
-  const rows = (data ?? []).filter((l) => !needle || `${l.name} ${l.district ?? ""} ${l.aliases.join(" ")}`.toLowerCase().includes(needle));
+  const rows = (data ?? []).filter(
+    (l) => !needle || `${l.name} ${l.district ?? ""} ${l.aliases.join(" ")}`.toLowerCase().includes(needle),
+  );
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{t("admin.settings.locations")}</h2>
         <div className="flex w-full gap-2 sm:w-auto">
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.searchPlaceholder")} aria-label={t("common.search")} className="sm:w-64" />
+          <Input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("common.searchPlaceholder")}
+            aria-label={t("common.search")}
+            className="sm:w-64"
+          />
           <Button
             variant="outline"
             onClick={() => {
@@ -244,9 +365,19 @@ function LocationsSection() {
                     <p className="font-medium">{l.name}</p>
                     {l.isStation ? <Badge tone="dark">{t("admin.settings.busPark")}</Badge> : null}
                   </Td>
-                  <Td className="text-sm text-muted">{[l.district, l.province].filter(Boolean).join(", ") || "-"}</Td>
-                  <Td className="max-w-64 truncate font-mono text-xs text-muted">{l.aliases.join(", ") || "-"}</Td>
-                  <Td>{l.active ? <Badge tone="success">{t("statuses.route.active")}</Badge> : <Badge>{t("admin.settings.hidden")}</Badge>}</Td>
+                  <Td className="text-sm text-muted">
+                    {[l.district, l.province].filter(Boolean).join(", ") || "-"}
+                  </Td>
+                  <Td className="max-w-64 truncate font-mono text-xs text-muted">
+                    {l.aliases.join(", ") || "-"}
+                  </Td>
+                  <Td>
+                    {l.active ? (
+                      <Badge tone="success">{t("statuses.route.active")}</Badge>
+                    ) : (
+                      <Badge>{t("admin.settings.hidden")}</Badge>
+                    )}
+                  </Td>
                   <Td className="text-right">
                     <Button
                       variant="ghost"
@@ -273,7 +404,10 @@ function LocationsSection() {
 
 export default function AdminSettingsPage() {
   const { t } = useI18n();
-  const { data, isLoading } = useQuery({ queryKey: ["admin", "settings"], queryFn: () => apiFetch<SettingsDTO>("/admin/settings") });
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin", "settings"],
+    queryFn: () => apiFetch<SettingsDTO>("/admin/settings"),
+  });
   return (
     <div className="space-y-8">
       <PageHeader title={t("admin.settings.title")} subtitle={t("admin.settings.subtitle")} />

@@ -27,7 +27,13 @@ export function Badge({ tone = "neutral", className, ...props }: ComponentProps<
 }
 
 /** Coloured dot + text, as used for "12 places left" in the designs. */
-export function Dot({ tone = "success", children }: { tone?: Exclude<Tone, "dark" | "info">; children: ReactNode }) {
+export function Dot({
+  tone = "success",
+  children,
+}: {
+  tone?: Exclude<Tone, "dark" | "info">;
+  children: ReactNode;
+}) {
   const colors = {
     neutral: ["bg-faint", "text-muted"],
     success: ["bg-success", "text-success-ink"],
@@ -44,10 +50,10 @@ export function Dot({ tone = "success", children }: { tone?: Exclude<Tone, "dark
 
 export function Spinner({ className, label }: { className?: string; label?: string }) {
   return (
-    <span role="status" className="inline-flex items-center gap-2 text-muted">
+    <output className="inline-flex items-center gap-2 text-muted">
       <Loader2 className={cn("size-5 animate-spin", className)} aria-hidden />
       {label ? <span className="text-sm">{label}</span> : <span className="sr-only">Loading</span>}
-    </span>
+    </output>
   );
 }
 
@@ -78,7 +84,11 @@ export function EmptyState({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-12 text-center", className)}>
-      {icon ? <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-subtle text-muted">{icon}</div> : null}
+      {icon ? (
+        <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-subtle text-muted">
+          {icon}
+        </div>
+      ) : null}
       <p className="text-[15px] font-semibold">{title}</p>
       {body ? <p className="mt-1 max-w-sm text-sm text-muted">{body}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
@@ -88,9 +98,18 @@ export function EmptyState({
 
 const alertTones = {
   info: { box: "border-line bg-paper", icon: <Info className="size-5 text-ink" aria-hidden /> },
-  success: { box: "border-green-200 bg-success-soft", icon: <CheckCircle2 className="size-5 text-success-ink" aria-hidden /> },
-  warning: { box: "border-amber-200 bg-warning-soft", icon: <AlertTriangle className="size-5 text-warning-ink" aria-hidden /> },
-  error: { box: "border-red-200 bg-error-soft", icon: <XCircle className="size-5 text-error-ink" aria-hidden /> },
+  success: {
+    box: "border-green-200 bg-success-soft",
+    icon: <CheckCircle2 className="size-5 text-success-ink" aria-hidden />,
+  },
+  warning: {
+    box: "border-amber-200 bg-warning-soft",
+    icon: <AlertTriangle className="size-5 text-warning-ink" aria-hidden />,
+  },
+  error: {
+    box: "border-red-200 bg-error-soft",
+    icon: <XCircle className="size-5 text-error-ink" aria-hidden />,
+  },
 };
 
 export function Alert({
@@ -108,7 +127,10 @@ export function Alert({
 }) {
   const t = alertTones[tone];
   return (
-    <div className={cn("flex items-start gap-3 rounded-card border p-4", t.box, className)} role={tone === "error" ? "alert" : "status"}>
+    <div
+      className={cn("flex items-start gap-3 rounded-card border p-4", t.box, className)}
+      role={tone === "error" ? "alert" : "status"}
+    >
       <span className="mt-0.5 shrink-0">{t.icon}</span>
       <div className="min-w-0 flex-1">
         {title ? <p className="font-semibold">{title}</p> : null}

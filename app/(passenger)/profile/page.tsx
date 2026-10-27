@@ -38,11 +38,13 @@ function ContactDialog({
   const [sent, setSent] = useState<OtpRequestResponse | null>(null);
 
   const request = useMutation({
-    mutationFn: () => apiFetch<OtpRequestResponse>("/me/contact/request", { method: "POST", body: { channel, value } }),
+    mutationFn: () =>
+      apiFetch<OtpRequestResponse>("/me/contact/request", { method: "POST", body: { channel, value } }),
     onSuccess: setSent,
   });
   const verify = useMutation({
-    mutationFn: () => apiFetch<UserDTO>("/me/contact/verify", { method: "POST", body: { channel, value, code } }),
+    mutationFn: () =>
+      apiFetch<UserDTO>("/me/contact/verify", { method: "POST", body: { channel, value, code } }),
     onSuccess: (user) => {
       setUser(user);
       toast.success(t("profile.updated"));
@@ -63,7 +65,12 @@ function ContactDialog({
       size="sm"
       footer={
         sent ? (
-          <Button block loading={verify.isPending} disabled={code.length !== 6} onClick={() => verify.mutate()}>
+          <Button
+            block
+            loading={verify.isPending}
+            disabled={code.length !== 6}
+            onClick={() => verify.mutate()}
+          >
             {t("auth.verify")}
           </Button>
         ) : (
@@ -75,9 +82,13 @@ function ContactDialog({
     >
       {sent ? (
         <div className="space-y-4">
-          <p className="text-[15px] text-muted">{t("auth.verifySubtitle", { destination: sent.destination })}</p>
+          <p className="text-[15px] text-muted">
+            {t("auth.verifySubtitle", { destination: sent.destination })}
+          </p>
           <OtpInput value={code} onChange={setCode} label={t("auth.codeLabel")} autoFocus />
-          {sent.devCode ? <p className="text-sm text-muted">{t("auth.devCodeHint", { code: sent.devCode })}</p> : null}
+          {sent.devCode ? (
+            <p className="text-sm text-muted">{t("auth.devCodeHint", { code: sent.devCode })}</p>
+          ) : null}
         </div>
       ) : (
         <Field label={channel === "sms" ? t("auth.phoneLabel") : t("auth.emailLabel")}>
@@ -158,7 +169,12 @@ export default function ProfilePage() {
                 if (name.trim().length >= 2) update.mutate({ name: name.trim() });
               }}
             >
-              <Input value={name} onChange={(e) => setName(e.target.value)} aria-label={t("profile.name")} autoFocus />
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-label={t("profile.name")}
+                autoFocus
+              />
               <Button type="submit" loading={update.isPending}>
                 {t("common.save")}
               </Button>
@@ -166,7 +182,12 @@ export default function ProfilePage() {
           ) : (
             <div className="flex items-center gap-2">
               <p className="truncate text-xl font-semibold">{user.name ?? "—"}</p>
-              <Button variant="ghost" size="iconSm" aria-label={t("profile.editProfile")} onClick={() => setEditingName(true)}>
+              <Button
+                variant="ghost"
+                size="iconSm"
+                aria-label={t("profile.editProfile")}
+                onClick={() => setEditingName(true)}
+              >
                 <Pencil aria-hidden />
               </Button>
             </div>
@@ -178,7 +199,11 @@ export default function ProfilePage() {
       <section className="mt-8">
         <SectionLabel>{t("profile.personal")}</SectionLabel>
         <div className="divide-y divide-line rounded-2xl bg-canvas">
-          <button type="button" onClick={() => setContact("sms")} className="flex w-full items-center gap-4 px-5 py-4 text-left">
+          <button
+            type="button"
+            onClick={() => setContact("sms")}
+            className="flex w-full items-center gap-4 px-5 py-4 text-left"
+          >
             <Phone className="size-5 text-muted" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-faint">{t("profile.phone")}</span>
@@ -186,7 +211,11 @@ export default function ProfilePage() {
             </span>
             <ChevronRight className="size-5 text-faint" aria-hidden />
           </button>
-          <button type="button" onClick={() => setContact("email")} className="flex w-full items-center gap-4 px-5 py-4 text-left">
+          <button
+            type="button"
+            onClick={() => setContact("email")}
+            className="flex w-full items-center gap-4 px-5 py-4 text-left"
+          >
             <Mail className="size-5 text-muted" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-faint">{t("profile.email")}</span>
@@ -204,23 +233,43 @@ export default function ProfilePage() {
       <section className="mt-8">
         <SectionLabel>{t("profile.notificationChannels")}</SectionLabel>
         <div className="divide-y divide-line rounded-2xl bg-canvas px-5">
-          <Switch label={t("profile.sms")} checked={prefs.sms} onChange={(v) => update.mutate({ notificationPrefs: { sms: v } })} />
-          <Switch label={t("profile.emailChannel")} checked={prefs.email} onChange={(v) => update.mutate({ notificationPrefs: { email: v } })} />
-          <Switch label={t("profile.inApp")} checked={prefs.inApp} onChange={(v) => update.mutate({ notificationPrefs: { inApp: v } })} />
+          <Switch
+            label={t("profile.sms")}
+            checked={prefs.sms}
+            onChange={(v) => update.mutate({ notificationPrefs: { sms: v } })}
+          />
+          <Switch
+            label={t("profile.emailChannel")}
+            checked={prefs.email}
+            onChange={(v) => update.mutate({ notificationPrefs: { email: v } })}
+          />
+          <Switch
+            label={t("profile.inApp")}
+            checked={prefs.inApp}
+            onChange={(v) => update.mutate({ notificationPrefs: { inApp: v } })}
+          />
         </div>
       </section>
 
       <section className="mt-8 space-y-2">
         {staffPortal ? (
-          <Link href={staffPortal} className="flex items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-white">
+          <Link
+            href={staffPortal}
+            className="flex items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-white"
+          >
             <Briefcase className="size-5" aria-hidden />
             <span className="flex-1 font-semibold">
-              {t("profile.openPortal", { portal: t(`profile.portals.${user.role as "operator" | "station" | "admin"}`) })}
+              {t("profile.openPortal", {
+                portal: t(`profile.portals.${user.role as "operator" | "station" | "admin"}`),
+              })}
             </span>
             <ChevronRight className="size-5" aria-hidden />
           </Link>
         ) : (
-          <Link href="/partners/apply" className="flex items-center gap-4 rounded-2xl border border-line px-5 py-4">
+          <Link
+            href="/partners/apply"
+            className="flex items-center gap-4 rounded-2xl border border-line px-5 py-4"
+          >
             <Briefcase className="size-5 text-muted" aria-hidden />
             <span className="flex-1">{t("profile.partner")}</span>
             <ChevronRight className="size-5 text-faint" aria-hidden />
@@ -246,7 +295,11 @@ export default function ProfilePage() {
         </Button>
       </section>
 
-      <ContactDialog channel={contact ?? "sms"} open={contact !== null} onOpenChange={(open) => !open && setContact(null)} />
+      <ContactDialog
+        channel={contact ?? "sms"}
+        open={contact !== null}
+        onOpenChange={(open) => !open && setContact(null)}
+      />
     </PassengerShell>
   );
 }

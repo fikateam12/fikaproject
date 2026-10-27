@@ -69,7 +69,13 @@ function Notifications() {
                 const href = linkFor(n);
                 const body = (
                   <div className="flex gap-3 py-4">
-                    <span className={cn("mt-2 size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-ink")} aria-hidden />
+                    <span
+                      className={cn(
+                        "mt-2 size-2 shrink-0 rounded-full",
+                        n.readAt ? "bg-transparent" : "bg-ink",
+                      )}
+                      aria-hidden
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <p className="font-semibold">{n.title}</p>

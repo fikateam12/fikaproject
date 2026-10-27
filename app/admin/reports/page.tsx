@@ -27,7 +27,11 @@ export default function ReportsPage() {
     setBusy(type);
     try {
       const dated = !UNDATED.includes(type);
-      await downloadFile(`/admin/reports/${type}`, dated ? `fika-${type}-${from}-${to}.csv` : `fika-${type}-${today}.csv`, dated ? { from, to } : undefined);
+      await downloadFile(
+        `/admin/reports/${type}`,
+        dated ? `fika-${type}-${from}-${to}.csv` : `fika-${type}-${today}.csv`,
+        dated ? { from, to } : undefined,
+      );
     } catch (err) {
       toastError(err, t);
     } finally {
@@ -40,10 +44,29 @@ export default function ReportsPage() {
       <PageHeader title={t("admin.reports.title")} subtitle={t("admin.reports.subtitle")} />
       <Card className="flex flex-wrap items-end gap-4 p-5">
         <Field label={t("admin.reports.from")}>
-          {(p) => <Input {...p} type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} className="w-44" />}
+          {(p) => (
+            <Input
+              {...p}
+              type="date"
+              value={from}
+              max={to}
+              onChange={(e) => e.target.value && setFrom(e.target.value)}
+              className="w-44"
+            />
+          )}
         </Field>
         <Field label={t("admin.reports.to")}>
-          {(p) => <Input {...p} type="date" value={to} min={from} max={today} onChange={(e) => e.target.value && setTo(e.target.value)} className="w-44" />}
+          {(p) => (
+            <Input
+              {...p}
+              type="date"
+              value={to}
+              min={from}
+              max={today}
+              onChange={(e) => e.target.value && setTo(e.target.value)}
+              className="w-44"
+            />
+          )}
         </Field>
       </Card>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

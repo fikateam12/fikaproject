@@ -35,7 +35,11 @@ const africasTalking: SmsProvider = {
     if (at.senderId) body.set("from", at.senderId);
     const res = await fetch(url, {
       method: "POST",
-      headers: { apiKey: at.apiKey, Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        apiKey: at.apiKey,
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
       body,
     });
     if (!res.ok) throw new Error(`Africa's Talking responded ${res.status}: ${await res.text()}`);

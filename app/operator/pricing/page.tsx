@@ -24,8 +24,14 @@ export default function PricingPage() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const config = usePublicConfig();
-  const routes = useQuery({ queryKey: ["operator", "routes"], queryFn: () => apiFetch<RouteDTO[]>("/operator/routes") });
-  const operator = useQuery({ queryKey: ["operator", "me"], queryFn: () => apiFetch<OperatorDTO>("/operator/me") });
+  const routes = useQuery({
+    queryKey: ["operator", "routes"],
+    queryFn: () => apiFetch<RouteDTO[]>("/operator/routes"),
+  });
+  const operator = useQuery({
+    queryKey: ["operator", "me"],
+    queryFn: () => apiFetch<OperatorDTO>("/operator/me"),
+  });
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [parcel, setParcel] = useState({ enabled: false, perKg: "", minimum: "" });
 
@@ -46,7 +52,9 @@ export default function PricingPage() {
   const current = operator.data?.parcelPricing;
   const parcelChanged =
     !!current &&
-    (parcel.enabled !== current.enabled || Number(parcel.perKg) !== current.perKg || Number(parcel.minimum) !== current.minimum);
+    (parcel.enabled !== current.enabled ||
+      Number(parcel.perKg) !== current.perKg ||
+      Number(parcel.minimum) !== current.minimum);
   const dirty = changed.length > 0 || parcelChanged;
 
   const save = useMutation({
@@ -56,7 +64,11 @@ export default function PricingPage() {
         body: {
           routes: changed.map((r) => ({ id: r.id, priceRwf: priceOf(r) })),
           parcelPricing: parcelChanged
-            ? { enabled: parcel.enabled, perKg: Number(parcel.perKg) || 0, minimum: Number(parcel.minimum) || 0 }
+            ? {
+                enabled: parcel.enabled,
+                perKg: Number(parcel.perKg) || 0,
+                minimum: Number(parcel.minimum) || 0,
+              }
             : undefined,
         },
       }),
@@ -77,14 +89,24 @@ export default function PricingPage() {
         title={t("operator.pricing.title")}
         subtitle={t("operator.pricing.subtitle")}
         actions={
-          <Button size="lg" disabled={!dirty || invalid || blocked.length > 0} loading={save.isPending} onClick={() => save.mutate()}>
+          <Button
+            size="lg"
+            disabled={!dirty || invalid || blocked.length > 0}
+            loading={save.isPending}
+            onClick={() => save.mutate()}
+          >
             {t("common.save")}
           </Button>
         }
       />
 
       {blocked.length > 0 ? (
-        <Alert tone="error" title={t("operator.routes.priceBlocked", { cap: blocked.map((r) => formatRwf(r.capRwf ?? 0)).join(", ") })} />
+        <Alert
+          tone="error"
+          title={t("operator.routes.priceBlocked", {
+            cap: blocked.map((r) => formatRwf(r.capRwf ?? 0)).join(", "),
+          })}
+        />
       ) : null}
       {save.error ? <Alert tone="error" title={errorMessage(save.error, t)} /> : null}
 
@@ -114,7 +136,9 @@ export default function PricingPage() {
                           {r.origin.name} → {r.destination.name}
                         </p>
                         {r.via.length ? (
-                          <p className="text-sm text-muted">{t("common.via", { stops: r.via.map((v) => v.name).join(", ") })}</p>
+                          <p className="text-sm text-muted">
+                            {t("common.via", { stops: r.via.map((v) => v.name).join(", ") })}
+                          </p>
                         ) : null}
                       </Td>
                       <Td className="text-right tabular">{r.capRwf === null ? "-" : formatRwf(r.capRwf)}</Td>
@@ -128,7 +152,13 @@ export default function PricingPage() {
                             className="h-10 w-32 tabular"
                           />
                           {diff !== null && price > 0 ? (
-                            <span className={diff >= 0 ? "text-sm text-success-ink" : "text-sm font-medium text-warning-ink"}>
+                            <span
+                              className={
+                                diff >= 0
+                                  ? "text-sm text-success-ink"
+                                  : "text-sm font-medium text-warning-ink"
+                              }
+                            >
                               {diff >= 0
                                 ? t("operator.pricing.underCap", { amount: formatRwf(diff) })
                                 : t("operator.pricing.overCap", { amount: formatRwf(-diff) })}
@@ -151,7 +181,11 @@ export default function PricingPage() {
       <Card>
         <CardHeader title={t("operator.pricing.parcelPricing")} />
         <CardBody className="space-y-4">
-          <Switch label={t("operator.pricing.acceptParcels")} checked={parcel.enabled} onChange={(enabled) => setParcel((p) => ({ ...p, enabled }))} />
+          <Switch
+            label={t("operator.pricing.acceptParcels")}
+            checked={parcel.enabled}
+            onChange={(enabled) => setParcel((p) => ({ ...p, enabled }))}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("operator.pricing.perKg")}>
               {(p) => (
@@ -178,7 +212,10 @@ export default function PricingPage() {
           </div>
           {parcel.enabled && perKg > 0 ? (
             <p className="text-sm text-muted">
-              {t("operator.pricing.example", { kg: EXAMPLE_KG, price: formatRwf(parcelPrice(EXAMPLE_KG, perKg, minimum)) })}
+              {t("operator.pricing.example", {
+                kg: EXAMPLE_KG,
+                price: formatRwf(parcelPrice(EXAMPLE_KG, perKg, minimum)),
+              })}
             </p>
           ) : null}
         </CardBody>

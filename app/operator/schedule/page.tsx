@@ -46,10 +46,18 @@ function DaysPicker({ value, onChange }: { value: number[]; onChange: (days: num
         ))}
       </div>
       <div className="flex gap-3 text-sm">
-        <button type="button" className="underline underline-offset-4" onClick={() => onChange([0, 1, 2, 3, 4, 5, 6])}>
+        <button
+          type="button"
+          className="underline underline-offset-4"
+          onClick={() => onChange([0, 1, 2, 3, 4, 5, 6])}
+        >
           {t("operator.schedule.everyDay")}
         </button>
-        <button type="button" className="underline underline-offset-4" onClick={() => onChange([1, 2, 3, 4, 5])}>
+        <button
+          type="button"
+          className="underline underline-offset-4"
+          onClick={() => onChange([1, 2, 3, 4, 5])}
+        >
           {t("operator.schedule.weekdays")}
         </button>
       </div>
@@ -57,9 +65,14 @@ function DaysPicker({ value, onChange }: { value: number[]; onChange: (days: num
   );
 }
 
-function daysLabel(days: number[], locale: ReturnType<typeof useI18n>["locale"], t: ReturnType<typeof useI18n>["t"]): string {
+function daysLabel(
+  days: number[],
+  locale: ReturnType<typeof useI18n>["locale"],
+  t: ReturnType<typeof useI18n>["t"],
+): string {
   if (days.length === 7) return t("operator.schedule.everyDay");
-  if (days.length === 5 && [1, 2, 3, 4, 5].every((d) => days.includes(d))) return t("operator.schedule.weekdays");
+  if (days.length === 5 && [1, 2, 3, 4, 5].every((d) => days.includes(d)))
+    return t("operator.schedule.weekdays");
   return WEEK.filter((d) => days.includes(d))
     .map((d) => weekdayShort(d, locale))
     .join(", ");
@@ -96,8 +109,14 @@ function ScheduleDialog({
   const save = useMutation({
     mutationFn: () =>
       schedule
-        ? apiFetch(`/operator/schedules/${schedule.id}`, { method: "PATCH", body: { vehicleId, departureTime: time, daysOfWeek: days } })
-        : apiFetch("/operator/schedules", { method: "POST", body: { routeId, vehicleId, departureTime: time, daysOfWeek: days } }),
+        ? apiFetch(`/operator/schedules/${schedule.id}`, {
+            method: "PATCH",
+            body: { vehicleId, departureTime: time, daysOfWeek: days },
+          })
+        : apiFetch("/operator/schedules", {
+            method: "POST",
+            body: { routeId, vehicleId, departureTime: time, daysOfWeek: days },
+          }),
     onSuccess: () => {
       toast.success(t("operator.schedule.created"));
       void queryClient.invalidateQueries({ queryKey: ["operator", "schedules"] });
@@ -116,7 +135,11 @@ function ScheduleDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button loading={save.isPending} disabled={!routeId || !vehicleId || !time || days.length === 0} onClick={() => save.mutate()}>
+          <Button
+            loading={save.isPending}
+            disabled={!routeId || !vehicleId || !time || days.length === 0}
+            onClick={() => save.mutate()}
+          >
             {t("common.save")}
           </Button>
         </>
@@ -161,11 +184,20 @@ function ScheduleDialog({
   );
 }
 
-function TripActions({ trip, onDelay, onCancel }: { trip: StationTripDTO; onDelay: () => void; onCancel: () => void }) {
+function TripActions({
+  trip,
+  onDelay,
+  onCancel,
+}: {
+  trip: StationTripDTO;
+  onDelay: () => void;
+  onCancel: () => void;
+}) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const update = useMutation({
-    mutationFn: (status: string) => apiFetch(`/operator/trips/${trip.id}`, { method: "PATCH", body: { status } }),
+    mutationFn: (status: string) =>
+      apiFetch(`/operator/trips/${trip.id}`, { method: "PATCH", body: { status } }),
     onSuccess: () => {
       toast.success(t("operator.schedule.tripUpdated"));
       void queryClient.invalidateQueries({ queryKey: ["operator", "trips"] });
@@ -181,11 +213,15 @@ function TripActions({ trip, onDelay, onCancel }: { trip: StationTripDTO; onDela
         </Button>
       }
     >
-      {trip.status === "scheduled" ? <MenuItem onSelect={() => update.mutate("boarding")}>{t("operator.schedule.markBoarding")}</MenuItem> : null}
+      {trip.status === "scheduled" ? (
+        <MenuItem onSelect={() => update.mutate("boarding")}>{t("operator.schedule.markBoarding")}</MenuItem>
+      ) : null}
       {trip.status === "scheduled" || trip.status === "boarding" ? (
         <MenuItem onSelect={() => update.mutate("departed")}>{t("operator.schedule.markDeparted")}</MenuItem>
       ) : null}
-      {trip.status === "departed" ? <MenuItem onSelect={() => update.mutate("arrived")}>{t("operator.schedule.markArrived")}</MenuItem> : null}
+      {trip.status === "departed" ? (
+        <MenuItem onSelect={() => update.mutate("arrived")}>{t("operator.schedule.markArrived")}</MenuItem>
+      ) : null}
       {trip.status === "scheduled" || trip.status === "boarding" ? (
         <>
           <MenuItem onSelect={onDelay}>{t("operator.schedule.reportDelay")}</MenuItem>
@@ -213,17 +249,30 @@ function Schedule() {
   const [deleteFor, setDeleteFor] = useState<ScheduleDTO | null>(null);
   const [newTrip, setNewTrip] = useState({ routeId: "", vehicleId: "", time: "12:00" });
 
-  const schedules = useQuery({ queryKey: ["operator", "schedules"], queryFn: () => apiFetch<ScheduleDTO[]>("/operator/schedules") });
-  const routes = useQuery({ queryKey: ["operator", "routes"], queryFn: () => apiFetch<RouteDTO[]>("/operator/routes") });
-  const vehicles = useQuery({ queryKey: ["operator", "vehicles"], queryFn: () => apiFetch<VehicleDTO[]>("/operator/vehicles") });
+  const schedules = useQuery({
+    queryKey: ["operator", "schedules"],
+    queryFn: () => apiFetch<ScheduleDTO[]>("/operator/schedules"),
+  });
+  const routes = useQuery({
+    queryKey: ["operator", "routes"],
+    queryFn: () => apiFetch<RouteDTO[]>("/operator/routes"),
+  });
+  const vehicles = useQuery({
+    queryKey: ["operator", "vehicles"],
+    queryFn: () => apiFetch<VehicleDTO[]>("/operator/vehicles"),
+  });
   const trips = useQuery({
     queryKey: ["operator", "trips", date],
     queryFn: () => apiFetch<StationTripDTO[]>("/operator/trips", { query: { date } }),
   });
-  useSocketEvent("trip.updated", () => void queryClient.invalidateQueries({ queryKey: ["operator", "trips"] }));
+  useSocketEvent(
+    "trip.updated",
+    () => void queryClient.invalidateQueries({ queryKey: ["operator", "trips"] }),
+  );
 
   const toggle = useMutation({
-    mutationFn: (s: ScheduleDTO) => apiFetch(`/operator/schedules/${s.id}`, { method: "PATCH", body: { active: !s.active } }),
+    mutationFn: (s: ScheduleDTO) =>
+      apiFetch(`/operator/schedules/${s.id}`, { method: "PATCH", body: { active: !s.active } }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["operator", "schedules"] });
       void queryClient.invalidateQueries({ queryKey: ["operator", "trips"] });
@@ -247,7 +296,11 @@ function Schedule() {
     },
   });
   const setTripDelay = useMutation({
-    mutationFn: () => apiFetch(`/operator/trips/${delayFor?.id}`, { method: "PATCH", body: { delayMinutes: Number(delay) || 0 } }),
+    mutationFn: () =>
+      apiFetch(`/operator/trips/${delayFor?.id}`, {
+        method: "PATCH",
+        body: { delayMinutes: Number(delay) || 0 },
+      }),
     onSuccess: () => {
       setDelayFor(null);
       void queryClient.invalidateQueries({ queryKey: ["operator", "trips"] });
@@ -255,7 +308,8 @@ function Schedule() {
     onError: (err) => toastError(err, t),
   });
   const cancelTrip = useMutation({
-    mutationFn: () => apiFetch(`/operator/trips/${cancelFor?.id}`, { method: "PATCH", body: { status: "cancelled" } }),
+    mutationFn: () =>
+      apiFetch(`/operator/trips/${cancelFor?.id}`, { method: "PATCH", body: { status: "cancelled" } }),
     onSuccess: () => {
       setCancelFor(null);
       void queryClient.invalidateQueries({ queryKey: ["operator", "trips"] });
@@ -288,7 +342,10 @@ function Schedule() {
         <h2 className="text-lg font-semibold">{t("operator.schedule.departures")}</h2>
         <TableCard>
           {!schedules.data?.length ? (
-            <EmptyState icon={<CalendarClock className="size-5" />} title={t("operator.schedule.noSchedules")} />
+            <EmptyState
+              icon={<CalendarClock className="size-5" />}
+              title={t("operator.schedule.noSchedules")}
+            />
           ) : (
             <Table>
               <thead>
@@ -313,7 +370,11 @@ function Schedule() {
                     <Td className="text-sm text-muted">{daysLabel(s.daysOfWeek, locale, t)}</Td>
                     <Td className="font-mono text-sm">{s.vehicle.plateNumber}</Td>
                     <Td>
-                      <Switch label={<span className="sr-only">{t("operator.schedule.active")}</span>} checked={s.active} onChange={() => toggle.mutate(s)} />
+                      <Switch
+                        label={<span className="sr-only">{t("operator.schedule.active")}</span>}
+                        checked={s.active}
+                        onChange={() => toggle.mutate(s)}
+                      />
                     </Td>
                     <Td className="text-right">
                       <Menu
@@ -351,7 +412,13 @@ function Schedule() {
           title={t("operator.schedule.trips")}
           action={
             <div className="flex items-center gap-2">
-              <Input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label={t("common.date")} className="h-10 w-40" />
+              <Input
+                type="date"
+                value={date}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                aria-label={t("common.date")}
+                className="h-10 w-40"
+              />
               <Button variant="outline" onClick={() => setTripOpen(true)}>
                 <Plus aria-hidden />
                 <span className="hidden sm:inline">{t("operator.schedule.addTrip")}</span>
@@ -369,7 +436,10 @@ function Schedule() {
               {trips.data.map((trip) => (
                 <li
                   key={trip.id}
-                  className={cn("flex flex-wrap items-center gap-4 rounded-card bg-canvas p-3", highlight === trip.id && "ring-2 ring-ink")}
+                  className={cn(
+                    "flex flex-wrap items-center gap-4 rounded-card bg-canvas p-3",
+                    highlight === trip.id && "ring-2 ring-ink",
+                  )}
                 >
                   <span className="flex h-12 w-16 items-center justify-center rounded-card bg-ink font-bold text-white tabular">
                     {formatClock(trip.departureAt)}
@@ -379,8 +449,9 @@ function Schedule() {
                       {trip.origin.name} → {trip.destination.name}
                     </p>
                     <p className="text-sm text-muted">
-                      {trip.plateNumber} · {t("operator.dashboard.placesBooked", { booked: trip.booked, total: trip.seatsTotal })} ·{" "}
-                      {t("station.checkedInCount", { checked: trip.checkedIn, total: trip.booked })}
+                      {trip.plateNumber} ·{" "}
+                      {t("operator.dashboard.placesBooked", { booked: trip.booked, total: trip.seatsTotal })}{" "}
+                      · {t("station.checkedInCount", { checked: trip.checkedIn, total: trip.booked })}
                     </p>
                   </div>
                   <StatusBadge kind="board" status={trip.boardStatus} />
@@ -412,7 +483,11 @@ function Schedule() {
         onOpenChange={setTripOpen}
         title={t("operator.schedule.addTrip")}
         footer={
-          <Button loading={createTrip.isPending} disabled={!newTrip.routeId || !newTrip.vehicleId} onClick={() => createTrip.mutate()}>
+          <Button
+            loading={createTrip.isPending}
+            disabled={!newTrip.routeId || !newTrip.vehicleId}
+            onClick={() => createTrip.mutate()}
+          >
             {t("common.create")}
           </Button>
         }
@@ -420,7 +495,11 @@ function Schedule() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("operator.schedule.route")} className="sm:col-span-2">
             {(p) => (
-              <Select {...p} value={newTrip.routeId} onChange={(e) => setNewTrip((s) => ({ ...s, routeId: e.target.value }))}>
+              <Select
+                {...p}
+                value={newTrip.routeId}
+                onChange={(e) => setNewTrip((s) => ({ ...s, routeId: e.target.value }))}
+              >
                 <option value="">{t("common.selectPlaceholder")}</option>
                 {(routes.data ?? [])
                   .filter((r) => r.status === "active")
@@ -434,7 +513,11 @@ function Schedule() {
           </Field>
           <Field label={t("operator.schedule.vehicle")}>
             {(p) => (
-              <Select {...p} value={newTrip.vehicleId} onChange={(e) => setNewTrip((s) => ({ ...s, vehicleId: e.target.value }))}>
+              <Select
+                {...p}
+                value={newTrip.vehicleId}
+                onChange={(e) => setNewTrip((s) => ({ ...s, vehicleId: e.target.value }))}
+              >
                 <option value="">{t("common.selectPlaceholder")}</option>
                 {(vehicles.data ?? [])
                   .filter((v) => v.status === "active")
@@ -447,10 +530,19 @@ function Schedule() {
             )}
           </Field>
           <Field label={t("operator.schedule.departureTime")}>
-            {(p) => <Input {...p} type="time" value={newTrip.time} onChange={(e) => setNewTrip((s) => ({ ...s, time: e.target.value }))} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="time"
+                value={newTrip.time}
+                onChange={(e) => setNewTrip((s) => ({ ...s, time: e.target.value }))}
+              />
+            )}
           </Field>
         </div>
-        {createTrip.error ? <p className="mt-4 text-sm text-error-ink">{errorMessage(createTrip.error, t)}</p> : null}
+        {createTrip.error ? (
+          <p className="mt-4 text-sm text-error-ink">{errorMessage(createTrip.error, t)}</p>
+        ) : null}
       </Dialog>
 
       <Dialog
@@ -465,7 +557,14 @@ function Schedule() {
         }
       >
         <Field label={t("operator.schedule.delayMinutes")}>
-          {(p) => <Input {...p} inputMode="numeric" value={delay} onChange={(e) => setDelay(e.target.value.replace(/\D/g, ""))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={delay}
+              onChange={(e) => setDelay(e.target.value.replace(/\D/g, ""))}
+            />
+          )}
         </Field>
       </Dialog>
 
@@ -483,7 +582,11 @@ function Schedule() {
         open={!!deleteFor}
         onOpenChange={(o) => !o && setDeleteFor(null)}
         title={t("common.delete")}
-        body={deleteFor ? `${deleteFor.departureTime} · ${deleteFor.route.origin.name} → ${deleteFor.route.destination.name}` : undefined}
+        body={
+          deleteFor
+            ? `${deleteFor.departureTime} · ${deleteFor.route.origin.name} → ${deleteFor.route.destination.name}`
+            : undefined
+        }
         confirmLabel={t("common.delete")}
         danger
         loading={remove.isPending}

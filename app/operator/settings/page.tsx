@@ -28,7 +28,8 @@ function useSaveSettings() {
   const { reload } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => apiFetch<OperatorDTO>("/operator/settings", { method: "PATCH", body }),
+    mutationFn: (body: Record<string, unknown>) =>
+      apiFetch<OperatorDTO>("/operator/settings", { method: "PATCH", body }),
     onSuccess: (data) => {
       queryClient.setQueryData(["operator", "me"], data);
       toast.success(t("operator.settings.saved"));
@@ -52,24 +53,59 @@ function CompanyCard({ operator, canEdit }: { operator: OperatorDTO; canEdit: bo
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
   return (
     <Card>
-      <CardHeader title={t("operator.settings.company")} subtitle={t("operator.settings.commissionLine", { rate: Math.round(operator.commissionRate * 1000) / 10 })} />
+      <CardHeader
+        title={t("operator.settings.company")}
+        subtitle={t("operator.settings.commissionLine", {
+          rate: Math.round(operator.commissionRate * 1000) / 10,
+        })}
+      />
       <CardBody className="space-y-4">
         <Field label={t("operator.settings.companyName")}>
-          {(p) => <Input {...p} value={form.name} disabled={!canEdit} onChange={(e) => set("name", e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={form.name}
+              disabled={!canEdit}
+              onChange={(e) => set("name", e.target.value)}
+            />
+          )}
         </Field>
         <Field label={t("operator.settings.registration")}>
           {(p) => <Input {...p} value={operator.registrationNumber} disabled />}
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("operator.settings.contactPhone")}>
-            {(p) => <PhoneInput {...p} value={form.contactPhone} disabled={!canEdit} onChange={(e) => set("contactPhone", onlyDigits(e.target.value))} />}
+            {(p) => (
+              <PhoneInput
+                {...p}
+                value={form.contactPhone}
+                disabled={!canEdit}
+                onChange={(e) => set("contactPhone", onlyDigits(e.target.value))}
+              />
+            )}
           </Field>
           <Field label={t("operator.settings.contactEmail")} optional={t("common.optional")}>
-            {(p) => <Input {...p} type="email" value={form.contactEmail} disabled={!canEdit} onChange={(e) => set("contactEmail", e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="email"
+                value={form.contactEmail}
+                disabled={!canEdit}
+                onChange={(e) => set("contactEmail", e.target.value)}
+              />
+            )}
           </Field>
         </div>
         <Field label={t("operator.settings.headquarters")}>
-          {(p) => <LocationSelect {...p} stationsOnly disabled={!canEdit} value={form.headquartersId} onChange={(v) => set("headquartersId", v)} />}
+          {(p) => (
+            <LocationSelect
+              {...p}
+              stationsOnly
+              disabled={!canEdit}
+              value={form.headquartersId}
+              onChange={(v) => set("headquartersId", v)}
+            />
+          )}
         </Field>
         {save.error ? <p className="text-sm text-error-ink">{errorMessage(save.error, t)}</p> : null}
         {canEdit ? (
@@ -96,7 +132,16 @@ function PolicyCard({ operator, canEdit }: { operator: OperatorDTO; canEdit: boo
       <CardHeader title={t("operator.settings.policy")} />
       <CardBody className="space-y-4">
         <Field label={t("operator.settings.cancellationHours")}>
-          {(p) => <Input {...p} inputMode="numeric" className="w-32" value={hours} disabled={!canEdit} onChange={(e) => setHours(onlyDigits(e.target.value).slice(0, 2))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              className="w-32"
+              value={hours}
+              disabled={!canEdit}
+              onChange={(e) => setHours(onlyDigits(e.target.value).slice(0, 2))}
+            />
+          )}
         </Field>
         {canEdit ? (
           <Button
@@ -117,29 +162,70 @@ function BankCard({ operator, canEdit }: { operator: OperatorDTO; canEdit: boole
   const save = useSaveSettings();
   const [bank, setBank] = useState({ bankName: "", accountName: "", accountNumber: "" });
   useEffect(() => {
-    setBank({ bankName: operator.bankAccount?.bankName ?? "", accountName: operator.bankAccount?.accountName ?? "", accountNumber: "" });
+    setBank({
+      bankName: operator.bankAccount?.bankName ?? "",
+      accountName: operator.bankAccount?.accountName ?? "",
+      accountNumber: "",
+    });
   }, [operator.bankAccount]);
   const set = (key: keyof typeof bank, value: string) => setBank((b) => ({ ...b, [key]: value }));
-  const valid = bank.bankName.trim().length >= 2 && bank.accountName.trim().length >= 2 && bank.accountNumber.trim().length >= 4;
+  const valid =
+    bank.bankName.trim().length >= 2 &&
+    bank.accountName.trim().length >= 2 &&
+    bank.accountNumber.trim().length >= 4;
   return (
     <Card>
-      <CardHeader title={t("operator.settings.bank")} subtitle={operator.bankAccount ? undefined : t("operator.settings.noBank")} />
+      <CardHeader
+        title={t("operator.settings.bank")}
+        subtitle={operator.bankAccount ? undefined : t("operator.settings.noBank")}
+      />
       <CardBody className="space-y-4">
         <Field label={t("operator.settings.bankName")}>
-          {(p) => <Input {...p} value={bank.bankName} disabled={!canEdit} onChange={(e) => set("bankName", e.target.value)} placeholder="Bank of Kigali" />}
+          {(p) => (
+            <Input
+              {...p}
+              value={bank.bankName}
+              disabled={!canEdit}
+              onChange={(e) => set("bankName", e.target.value)}
+              placeholder="Bank of Kigali"
+            />
+          )}
         </Field>
         <Field label={t("operator.settings.accountName")}>
-          {(p) => <Input {...p} value={bank.accountName} disabled={!canEdit} onChange={(e) => set("accountName", e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={bank.accountName}
+              disabled={!canEdit}
+              onChange={(e) => set("accountName", e.target.value)}
+            />
+          )}
         </Field>
         <Field
           label={t("operator.settings.accountNumber")}
-          hint={operator.bankAccount ? t("operator.settings.currentAccount", { account: operator.bankAccount.accountNumberMasked }) : undefined}
+          hint={
+            operator.bankAccount
+              ? t("operator.settings.currentAccount", { account: operator.bankAccount.accountNumberMasked })
+              : undefined
+          }
         >
-          {(p) => <Input {...p} value={bank.accountNumber} disabled={!canEdit} autoComplete="off" onChange={(e) => set("accountNumber", e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={bank.accountNumber}
+              disabled={!canEdit}
+              autoComplete="off"
+              onChange={(e) => set("accountNumber", e.target.value)}
+            />
+          )}
         </Field>
         {save.error ? <p className="text-sm text-error-ink">{errorMessage(save.error, t)}</p> : null}
         {canEdit ? (
-          <Button loading={save.isPending} disabled={!valid} onClick={() => save.mutate({ bankAccount: bank })}>
+          <Button
+            loading={save.isPending}
+            disabled={!valid}
+            onClick={() => save.mutate({ bankAccount: bank })}
+          >
             {t("common.save")}
           </Button>
         ) : null}
@@ -152,7 +238,10 @@ function TeamCard({ canEdit }: { canEdit: boolean }) {
   const { t } = useI18n();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const staff = useQuery({ queryKey: ["operator", "staff"], queryFn: () => apiFetch<UserDTO[]>("/operator/staff") });
+  const staff = useQuery({
+    queryKey: ["operator", "staff"],
+    queryFn: () => apiFetch<UserDTO[]>("/operator/staff"),
+  });
   const [open, setOpen] = useState(false);
   const [member, setMember] = useState({ name: "", phone: "", email: "" });
   const [removing, setRemoving] = useState<UserDTO | null>(null);
@@ -197,14 +286,21 @@ function TeamCard({ canEdit }: { canEdit: boolean }) {
                 <Avatar name={u.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{u.name ?? formatPhone(u.phone)}</p>
-                  <p className="truncate text-sm text-muted tabular">{[formatPhone(u.phone), u.email].filter(Boolean).join(" · ")}</p>
+                  <p className="truncate text-sm text-muted tabular">
+                    {[formatPhone(u.phone), u.email].filter(Boolean).join(" · ")}
+                  </p>
                 </div>
                 <Badge tone={u.isOperatorOwner ? "dark" : "neutral"}>
                   {u.isOperatorOwner ? t("operator.settings.owner") : t("operator.settings.staff")}
                 </Badge>
                 {u.status !== "active" ? <StatusBadge kind="user" status={u.status} /> : null}
                 {canEdit && !u.isOperatorOwner && u.id !== user?.id ? (
-                  <Button variant="ghost" size="iconSm" aria-label={t("operator.settings.removeMember")} onClick={() => setRemoving(u)}>
+                  <Button
+                    variant="ghost"
+                    size="iconSm"
+                    aria-label={t("operator.settings.removeMember")}
+                    onClick={() => setRemoving(u)}
+                  >
                     <Trash2 aria-hidden />
                   </Button>
                 ) : null}
@@ -218,20 +314,43 @@ function TeamCard({ canEdit }: { canEdit: boolean }) {
         onOpenChange={setOpen}
         title={t("operator.settings.addMember")}
         footer={
-          <Button loading={add.isPending} disabled={member.name.trim().length < 2 || member.phone.length < 9} onClick={() => add.mutate()}>
+          <Button
+            loading={add.isPending}
+            disabled={member.name.trim().length < 2 || member.phone.length < 9}
+            onClick={() => add.mutate()}
+          >
             {t("common.add")}
           </Button>
         }
       >
         <div className="space-y-4">
           <Field label={t("common.name")}>
-            {(p) => <Input {...p} value={member.name} onChange={(e) => setMember((m) => ({ ...m, name: e.target.value }))} />}
+            {(p) => (
+              <Input
+                {...p}
+                value={member.name}
+                onChange={(e) => setMember((m) => ({ ...m, name: e.target.value }))}
+              />
+            )}
           </Field>
           <Field label={t("common.phone")}>
-            {(p) => <PhoneInput {...p} value={member.phone} onChange={(e) => setMember((m) => ({ ...m, phone: onlyDigits(e.target.value) }))} />}
+            {(p) => (
+              <PhoneInput
+                {...p}
+                value={member.phone}
+                onChange={(e) => setMember((m) => ({ ...m, phone: onlyDigits(e.target.value) }))}
+              />
+            )}
           </Field>
           <Field label={t("common.email")} optional={t("common.optional")}>
-            {(p) => <Input {...p} type="email" value={member.email} onChange={(e) => setMember((m) => ({ ...m, email: e.target.value }))} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="email"
+                value={member.email}
+                onChange={(e) => setMember((m) => ({ ...m, email: e.target.value }))}
+              />
+            )}
           </Field>
           {add.error ? <p className="text-sm text-error-ink">{errorMessage(add.error, t)}</p> : null}
         </div>
@@ -240,7 +359,9 @@ function TeamCard({ canEdit }: { canEdit: boolean }) {
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(null)}
         title={t("operator.settings.removeMember")}
-        body={t("operator.settings.removeMemberBody", { name: removing?.name ?? formatPhone(removing?.phone) })}
+        body={t("operator.settings.removeMemberBody", {
+          name: removing?.name ?? formatPhone(removing?.phone),
+        })}
         confirmLabel={t("common.remove")}
         danger
         loading={remove.isPending}
@@ -254,7 +375,10 @@ export default function OperatorSettingsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const operator = useQuery({ queryKey: ["operator", "me"], queryFn: () => apiFetch<OperatorDTO>("/operator/me") });
+  const operator = useQuery({
+    queryKey: ["operator", "me"],
+    queryFn: () => apiFetch<OperatorDTO>("/operator/me"),
+  });
   if (operator.isLoading || !operator.data) return <PageLoader />;
   const o = operator.data;
   const writable = o.status !== "suspended" && o.status !== "rejected";
@@ -262,7 +386,11 @@ export default function OperatorSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("operator.settings.title")} subtitle={o.name} actions={<StatusBadge kind="operator" status={o.status} />} />
+      <PageHeader
+        title={t("operator.settings.title")}
+        subtitle={o.name}
+        actions={<StatusBadge kind="operator" status={o.status} />}
+      />
       {!user?.isOperatorOwner ? <Alert tone="info" title={t("operator.settings.ownerOnly")} /> : null}
       {o.statusReason && o.status !== "approved" ? <Alert tone="warning" title={o.statusReason} /> : null}
       <div className="grid items-start gap-6 xl:grid-cols-2">

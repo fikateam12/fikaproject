@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { CalendarDays, LogIn } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { FlowHeader, SectionLabel, StickyAction } from "@/components/passenger/shell";
 import { viaLabel } from "@/components/passenger/trip";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -54,6 +54,9 @@ function ReviewBooking() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
+  const nameId = useId();
+  const phoneId = useId();
+  const emailId = useId();
 
   useEffect(() => {
     if (user) {
@@ -139,9 +142,9 @@ function ReviewBooking() {
             <section>
               <SectionLabel>{t("booking.travelerDetails")}</SectionLabel>
               <div className="divide-y divide-line rounded-2xl bg-canvas">
-                <InlineField label={t("booking.fullName")} htmlFor="traveler-name">
+                <InlineField label={t("booking.fullName")} htmlFor={nameId}>
                   <input
-                    id="traveler-name"
+                    id={nameId}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     autoComplete="name"
@@ -150,9 +153,9 @@ function ReviewBooking() {
                     className={inlineInput}
                   />
                 </InlineField>
-                <InlineField label={t("booking.phone")} htmlFor="traveler-phone">
+                <InlineField label={t("booking.phone")} htmlFor={phoneId}>
                   <input
-                    id="traveler-phone"
+                    id={phoneId}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     type="tel"
@@ -162,11 +165,13 @@ function ReviewBooking() {
                     aria-invalid={fieldError === "phone"}
                     className={inlineInput}
                   />
-                  {fieldError === "phone" ? <p className="mt-1 text-sm text-error-ink">{t("errors.PHONE_INVALID")}</p> : null}
+                  {fieldError === "phone" ? (
+                    <p className="mt-1 text-sm text-error-ink">{t("errors.PHONE_INVALID")}</p>
+                  ) : null}
                 </InlineField>
-                <InlineField label={t("booking.email")} htmlFor="traveler-email">
+                <InlineField label={t("booking.email")} htmlFor={emailId}>
                   <input
-                    id="traveler-email"
+                    id={emailId}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     type="email"
@@ -183,7 +188,9 @@ function ReviewBooking() {
               <div className="flex items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
                 <div>
                   <p className="text-[17px]">{t("common.places", { count: places })}</p>
-                  <Dot tone={tr.placesLeft <= 5 ? "warning" : "success"}>{t("booking.available", { count: tr.placesLeft })}</Dot>
+                  <Dot tone={tr.placesLeft <= 5 ? "warning" : "success"}>
+                    {t("booking.available", { count: tr.placesLeft })}
+                  </Dot>
                 </div>
                 <Stepper
                   value={places}

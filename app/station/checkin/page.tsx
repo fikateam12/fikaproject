@@ -57,7 +57,9 @@ export default function ManualCheckInPage() {
               {t("station.manual.check")}
             </Button>
           </form>
-          {checkIn.isError ? <p className="mt-3 text-sm text-error-ink">{errorMessage(checkIn.error, t)}</p> : null}
+          {checkIn.isError ? (
+            <p className="mt-3 text-sm text-error-ink">{errorMessage(checkIn.error, t)}</p>
+          ) : null}
         </CardBody>
       </Card>
 

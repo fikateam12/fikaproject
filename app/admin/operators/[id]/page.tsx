@@ -53,7 +53,10 @@ function StatusActions({ operator, onChanged }: { operator: OperatorSummaryDTO; 
     <div className="flex flex-wrap gap-2">
       {s === "pending" ? (
         <>
-          <Button loading={run.isPending && run.variables === "approve"} onClick={() => run.mutate("approve")}>
+          <Button
+            loading={run.isPending && run.variables === "approve"}
+            onClick={() => run.mutate("approve")}
+          >
             <CheckCircle2 aria-hidden />
             {t("admin.operators.approve")}
           </Button>
@@ -85,7 +88,9 @@ function StatusActions({ operator, onChanged }: { operator: OperatorSummaryDTO; 
         }
       >
         <Field label={t("admin.operators.reason")}>
-          {(p) => <Textarea {...p} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />}
+          {(p) => (
+            <Textarea {...p} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+          )}
         </Field>
       </Dialog>
     </div>
@@ -95,10 +100,16 @@ function StatusActions({ operator, onChanged }: { operator: OperatorSummaryDTO; 
 function CommissionCard({ operator, onChanged }: { operator: OperatorSummaryDTO; onChanged: () => void }) {
   const { t } = useI18n();
   const [value, setValue] = useState("");
-  useEffect(() => setValue(String(Math.round(operator.commissionRate * 1000) / 10)), [operator.commissionRate]);
+  useEffect(
+    () => setValue(String(Math.round(operator.commissionRate * 1000) / 10)),
+    [operator.commissionRate],
+  );
   const save = useMutation({
     mutationFn: () =>
-      apiFetch(`/admin/operators/${operator.id}`, { method: "PATCH", body: { commissionRate: value.trim() === "" ? null : Number(value) } }),
+      apiFetch(`/admin/operators/${operator.id}`, {
+        method: "PATCH",
+        body: { commissionRate: value.trim() === "" ? null : Number(value) },
+      }),
     onSuccess: () => {
       toast.success(t("common.saved"));
       onChanged();
@@ -111,8 +122,20 @@ function CommissionCard({ operator, onChanged }: { operator: OperatorSummaryDTO;
     <Card>
       <CardHeader title={t("admin.operators.commissionOverride")} />
       <CardBody className="flex flex-wrap items-end gap-3">
-        <Field label={t("admin.operators.commissionOverride")} hint={t("admin.operators.commissionHint")} className="flex-1">
-          {(p) => <Input {...p} inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ""))} className="w-32" />}
+        <Field
+          label={t("admin.operators.commissionOverride")}
+          hint={t("admin.operators.commissionHint")}
+          className="flex-1"
+        >
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="decimal"
+              value={value}
+              onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ""))}
+              className="w-32"
+            />
+          )}
         </Field>
         <Button loading={save.isPending} disabled={!valid} onClick={() => save.mutate()}>
           {t("common.save")}
@@ -146,7 +169,10 @@ export default function AdminOperatorPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/operators" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+      <Link
+        href="/admin/operators"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
+      >
         <ArrowLeft className="size-4" aria-hidden />
         {t("admin.operators.title")}
       </Link>
@@ -160,7 +186,8 @@ export default function AdminOperatorPage() {
               <StatusBadge kind="operator" status={o.status} />
             </div>
             <p className="text-muted">
-              <span className="font-mono">{o.registrationNumber}</span> · <span className="tabular">{formatPhone(o.contactPhone)}</span>
+              <span className="font-mono">{o.registrationNumber}</span> ·{" "}
+              <span className="tabular">{formatPhone(o.contactPhone)}</span>
               {o.contactEmail ? ` · ${o.contactEmail}` : ""}
               {o.headquarters ? ` · ${o.headquarters.name}` : ""}
             </p>
@@ -175,7 +202,10 @@ export default function AdminOperatorPage() {
         <StatCard label={t("admin.operators.stats.vehicles")} value={o.stats.vehicles} />
         <StatCard label={t("admin.operators.stats.tripsToday")} value={o.stats.tripsToday} />
         <StatCard label={t("admin.operators.stats.bookings30d")} value={o.stats.bookings30d} />
-        <StatCard label={t("admin.operators.stats.revenue30d")} value={formatRwfCompact(o.stats.revenue30d)} />
+        <StatCard
+          label={t("admin.operators.stats.revenue30d")}
+          value={formatRwfCompact(o.stats.revenue30d)}
+        />
         <StatCard
           label={t("admin.operators.stats.capViolations")}
           value={o.stats.capViolations}
@@ -202,9 +232,13 @@ export default function AdminOperatorPage() {
                     <Avatar name={u.name} className="size-9" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{u.name ?? "-"}</p>
-                      <p className="truncate text-sm text-muted tabular">{[formatPhone(u.phone), u.email].filter(Boolean).join(" · ")}</p>
+                      <p className="truncate text-sm text-muted tabular">
+                        {[formatPhone(u.phone), u.email].filter(Boolean).join(" · ")}
+                      </p>
                     </div>
-                    <span className="text-sm text-muted">{u.isOperatorOwner ? t("operator.settings.owner") : t("operator.settings.staff")}</span>
+                    <span className="text-sm text-muted">
+                      {u.isOperatorOwner ? t("operator.settings.owner") : t("operator.settings.staff")}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -237,7 +271,9 @@ export default function AdminOperatorPage() {
                     </Td>
                     <Td className="text-sm text-muted">{formatDuration(r.durationMinutes)}</Td>
                     <Td className="text-right tabular">{formatRwf(r.priceRwf)}</Td>
-                    <Td className="text-right tabular text-muted">{r.capRwf === null ? "-" : formatRwf(r.capRwf)}</Td>
+                    <Td className="text-right tabular text-muted">
+                      {r.capRwf === null ? "-" : formatRwf(r.capRwf)}
+                    </Td>
                     <Td>
                       <div className="flex flex-wrap gap-1.5">
                         <StatusBadge kind="route" status={r.status} />

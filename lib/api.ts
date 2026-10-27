@@ -70,7 +70,12 @@ function buildUrl(path: string, query?: Query): string {
 async function parseError(res: Response): Promise<ApiError> {
   try {
     const body = (await res.json()) as { error?: { code?: string; message?: string; details?: unknown } };
-    return new ApiError(body.error?.code ?? "INTERNAL", body.error?.message ?? res.statusText, res.status, body.error?.details);
+    return new ApiError(
+      body.error?.code ?? "INTERNAL",
+      body.error?.message ?? res.statusText,
+      res.status,
+      body.error?.details,
+    );
   } catch {
     return new ApiError(res.status === 404 ? "NOT_FOUND" : "INTERNAL", res.statusText, res.status);
   }

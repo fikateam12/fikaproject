@@ -27,7 +27,9 @@ const targets = [
 ];
 
 for (const t of targets) {
-  await sharp(Buffer.from(svg(t.size, t))).png().toFile(path.join(out, t.file));
+  await sharp(Buffer.from(svg(t.size, t)))
+    .png()
+    .toFile(path.join(out, t.file));
   console.log("wrote", t.file);
 }
 fs.writeFileSync(path.resolve("app/icon.svg"), svg(64, { radius: 14, inset: 0.2 }));

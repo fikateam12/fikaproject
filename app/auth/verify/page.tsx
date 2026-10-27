@@ -39,13 +39,17 @@ export default function VerifyPage() {
     mutationFn: (value: string) =>
       apiFetch<AuthResponse>("/auth/otp/verify", {
         method: "POST",
-        body: flow?.channel === "sms" ? { channel: "sms", phone: flow.target, code: value } : { channel: "email", email: flow?.target, code: value },
+        body:
+          flow?.channel === "sms"
+            ? { channel: "sms", phone: flow.target, code: value }
+            : { channel: "email", email: flow?.target, code: value },
       }),
     onSuccess: (res) => {
       signIn(res);
       clearOtpFlow();
       const destination = flow?.next ?? homeForRole(res.user.role);
-      if (res.isNewUser || !res.user.name) router.replace(`/auth/welcome?next=${encodeURIComponent(destination)}`);
+      if (res.isNewUser || !res.user.name)
+        router.replace(`/auth/welcome?next=${encodeURIComponent(destination)}`);
       else router.replace(destination);
     },
     onError: () => setCode(""),
@@ -55,7 +59,10 @@ export default function VerifyPage() {
     mutationFn: () =>
       apiFetch<OtpRequestResponse>("/auth/otp/request", {
         method: "POST",
-        body: flow?.channel === "sms" ? { channel: "sms", phone: flow.target } : { channel: "email", email: flow?.target },
+        body:
+          flow?.channel === "sms"
+            ? { channel: "sms", phone: flow.target }
+            : { channel: "email", email: flow?.target },
       }),
     onSuccess: (res) => {
       if (flow) {
@@ -74,7 +81,11 @@ export default function VerifyPage() {
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.verifyTitle")}</h1>
       <p className="mt-2 text-[15px] text-muted">
         {t("auth.verifySubtitle", { destination: flow.destination })}{" "}
-        <button type="button" className="font-semibold text-ink underline underline-offset-4" onClick={() => router.replace("/auth/login")}>
+        <button
+          type="button"
+          className="font-semibold text-ink underline underline-offset-4"
+          onClick={() => router.replace("/auth/login")}
+        >
           {t("auth.changeDestination")}
         </button>
       </p>
@@ -102,7 +113,9 @@ export default function VerifyPage() {
           </p>
         ) : null}
         {flow.devCode ? (
-          <p className="rounded-card bg-warning-soft px-3 py-2 text-sm text-warning-ink">{t("auth.devCodeHint", { code: flow.devCode })}</p>
+          <p className="rounded-card bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+            {t("auth.devCodeHint", { code: flow.devCode })}
+          </p>
         ) : null}
         <Button type="submit" size="xl" block loading={verify.isPending} disabled={code.length !== 6}>
           {t("auth.verify")}

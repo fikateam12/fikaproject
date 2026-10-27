@@ -11,7 +11,7 @@ import { useAuth, useRequireAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { safeNextPath } from "@/lib/utils";
-import { type Locale, LOCALE_LABELS, LOCALES } from "@/shared/constants";
+import { LOCALE_LABELS, LOCALES, type Locale } from "@/shared/constants";
 import type { UserDTO } from "@/shared/types";
 
 function Welcome() {
@@ -52,7 +52,14 @@ function Welcome() {
       >
         <Field label={t("auth.nameLabel")} error={save.error ? errorMessage(save.error, t) : undefined}>
           {(p) => (
-            <Input {...p} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("auth.namePlaceholder")} autoComplete="name" autoFocus />
+            <Input
+              {...p}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t("auth.namePlaceholder")}
+              autoComplete="name"
+              autoFocus
+            />
           )}
         </Field>
         <Field label={t("auth.preferredLanguage")}>

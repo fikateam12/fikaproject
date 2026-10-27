@@ -4,7 +4,15 @@ import { DropdownMenu as M } from "radix-ui";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function Menu({ trigger, children, align = "end" }: { trigger: ReactNode; children: ReactNode; align?: "start" | "end" }) {
+export function Menu({
+  trigger,
+  children,
+  align = "end",
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+  align?: "start" | "end";
+}) {
   return (
     <M.Root>
       <M.Trigger asChild>{trigger}</M.Trigger>
@@ -50,7 +58,11 @@ export function MenuItem({
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <M.Label className="px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-muted">{children}</M.Label>;
+  return (
+    <M.Label className="px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+      {children}
+    </M.Label>
+  );
 }
 
 export function MenuSeparator() {

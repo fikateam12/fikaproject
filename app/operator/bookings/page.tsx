@@ -92,11 +92,16 @@ export default function OperatorBookingsPage() {
           options={FILTERS.map((f) => ({ value: f, label: t(`operator.bookings.filters.${f}`) }))}
         />
         <div className="w-full lg:w-72">
-          <Select value={tripId} onChange={(e) => setTripId(e.target.value)} aria-label={t("operator.bookings.columns.trip")}>
+          <Select
+            value={tripId}
+            onChange={(e) => setTripId(e.target.value)}
+            aria-label={t("operator.bookings.columns.trip")}
+          >
             <option value="">{t("operator.bookings.allTrips")}</option>
             {(trips.data ?? []).map((trip) => (
               <option key={trip.id} value={trip.id}>
-                {formatClock(trip.departureAt)} · {trip.origin.name} → {trip.destination.name} · {trip.plateNumber}
+                {formatClock(trip.departureAt)} · {trip.origin.name} → {trip.destination.name} ·{" "}
+                {trip.plateNumber}
               </option>
             ))}
           </Select>
@@ -105,7 +110,8 @@ export default function OperatorBookingsPage() {
 
       {rows.length > 0 ? (
         <p className="text-sm text-muted">
-          {t("common.places", { count: places })} · <span className="font-semibold text-ink tabular">{formatRwf(amount)}</span>
+          {t("common.places", { count: places })} ·{" "}
+          <span className="font-semibold text-ink tabular">{formatRwf(amount)}</span>
         </p>
       ) : null}
 
@@ -140,7 +146,8 @@ export default function OperatorBookingsPage() {
                   </Td>
                   <Td>
                     <p className="font-medium">
-                      <span className="tabular">{formatClock(b.trip.departureAt)}</span> · {b.trip.origin.name} → {b.trip.destination.name}
+                      <span className="tabular">{formatClock(b.trip.departureAt)}</span> ·{" "}
+                      {b.trip.origin.name} → {b.trip.destination.name}
                     </p>
                     <p className="font-mono text-xs text-muted">{b.trip.plateNumber}</p>
                   </Td>

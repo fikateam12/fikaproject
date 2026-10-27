@@ -58,7 +58,9 @@ export function Dialog({
             </D.Close>
           </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer ? <div className="flex justify-end gap-2 border-t border-line px-5 py-3 safe-bottom">{footer}</div> : null}
+          {footer ? (
+            <div className="flex justify-end gap-2 border-t border-line px-5 py-3 safe-bottom">{footer}</div>
+          ) : null}
         </D.Content>
       </D.Portal>
     </D.Root>

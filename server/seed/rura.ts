@@ -40,27 +40,84 @@ const TYPO_FIXES: Record<string, string> = {
 };
 
 /** Display names and search aliases for well-known places (old names help passengers search). */
-const KNOWN: Record<string, { name: string; aliases: string[]; district: string; province: string; station: boolean }> = {
-  NYABUGOGO: { name: "Kigali (Nyabugogo)", aliases: ["KIGALI", "NYABUGOGO"], district: "Nyarugenge", province: "Kigali City", station: true },
-  MUSANZE: { name: "Musanze", aliases: ["RUHENGERI"], district: "Musanze", province: "Northern", station: true },
+const KNOWN: Record<
+  string,
+  { name: string; aliases: string[]; district: string; province: string; station: boolean }
+> = {
+  NYABUGOGO: {
+    name: "Kigali (Nyabugogo)",
+    aliases: ["KIGALI", "NYABUGOGO"],
+    district: "Nyarugenge",
+    province: "Kigali City",
+    station: true,
+  },
+  MUSANZE: {
+    name: "Musanze",
+    aliases: ["RUHENGERI"],
+    district: "Musanze",
+    province: "Northern",
+    station: true,
+  },
   HUYE: { name: "Huye", aliases: ["BUTARE"], district: "Huye", province: "Southern", station: true },
   RUBAVU: { name: "Rubavu", aliases: ["GISENYI"], district: "Rubavu", province: "Western", station: true },
   KARONGI: { name: "Karongi", aliases: ["KIBUYE"], district: "Karongi", province: "Western", station: true },
-  MUHANGA: { name: "Muhanga", aliases: ["GITARAMA"], district: "Muhanga", province: "Southern", station: true },
+  MUHANGA: {
+    name: "Muhanga",
+    aliases: ["GITARAMA"],
+    district: "Muhanga",
+    province: "Southern",
+    station: true,
+  },
   NYANZA: { name: "Nyanza", aliases: [], district: "Nyanza", province: "Southern", station: true },
-  KAMEMBE: { name: "Rusizi (Kamembe)", aliases: ["RUSIZI", "CYANGUGU", "KAMEMBE"], district: "Rusizi", province: "Western", station: true },
+  KAMEMBE: {
+    name: "Rusizi (Kamembe)",
+    aliases: ["RUSIZI", "CYANGUGU", "KAMEMBE"],
+    district: "Rusizi",
+    province: "Western",
+    station: true,
+  },
   NYAGATARE: { name: "Nyagatare", aliases: [], district: "Nyagatare", province: "Eastern", station: true },
   RWAMAGANA: { name: "Rwamagana", aliases: [], district: "Rwamagana", province: "Eastern", station: true },
   KAYONZA: { name: "Kayonza", aliases: [], district: "Kayonza", province: "Eastern", station: true },
-  NYAMAGABE: { name: "Nyamagabe", aliases: ["GIKONGORO"], district: "Nyamagabe", province: "Southern", station: true },
-  NGOMA: { name: "Ngoma (Kibungo)", aliases: ["KIBUNGO"], district: "Ngoma", province: "Eastern", station: true },
-  NYAMATA: { name: "Nyamata", aliases: ["BUGESERA"], district: "Bugesera", province: "Eastern", station: true },
+  NYAMAGABE: {
+    name: "Nyamagabe",
+    aliases: ["GIKONGORO"],
+    district: "Nyamagabe",
+    province: "Southern",
+    station: true,
+  },
+  NGOMA: {
+    name: "Ngoma (Kibungo)",
+    aliases: ["KIBUNGO"],
+    district: "Ngoma",
+    province: "Eastern",
+    station: true,
+  },
+  NYAMATA: {
+    name: "Nyamata",
+    aliases: ["BUGESERA"],
+    district: "Bugesera",
+    province: "Eastern",
+    station: true,
+  },
   RUSUMO: { name: "Rusumo", aliases: [], district: "Kirehe", province: "Eastern", station: true },
   NGORORERO: { name: "Ngororero", aliases: [], district: "Ngororero", province: "Western", station: true },
   RUHANGO: { name: "Ruhango", aliases: [], district: "Ruhango", province: "Southern", station: true },
   NYAMASHEKE: { name: "Nyamasheke", aliases: [], district: "Nyamasheke", province: "Western", station: true },
-  NYAKARAMBI: { name: "Nyakarambi (Kirehe)", aliases: ["KIREHE"], district: "Kirehe", province: "Eastern", station: true },
-  "NYANZA (KICUKIRO)": { name: "Nyanza (Kicukiro)", aliases: ["KICUKIRO"], district: "Kicukiro", province: "Kigali City", station: false },
+  NYAKARAMBI: {
+    name: "Nyakarambi (Kirehe)",
+    aliases: ["KIREHE"],
+    district: "Kirehe",
+    province: "Eastern",
+    station: true,
+  },
+  "NYANZA (KICUKIRO)": {
+    name: "Nyanza (Kicukiro)",
+    aliases: ["KICUKIRO"],
+    district: "Kicukiro",
+    province: "Kigali City",
+    station: false,
+  },
 };
 
 export function parsePlace(raw: string): { base: string; via: string | null } {
@@ -75,14 +132,17 @@ export function parsePlace(raw: string): { base: string; via: string | null } {
 
 export function displayName(key: string): string {
   if (KNOWN[key]) return KNOWN[key].name;
-  return key.toLowerCase().replace(/(^|[\s(\-])(\p{L})/gu, (_m, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+  return key
+    .toLowerCase()
+    .replace(/(^|[\s(-])(\p{L})/gu, (_m, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
 }
 
 function cleanCorridor(name: string): string {
   return name.replace("IGYEREKEZO", "ICYEREKEZO").replace("MUHANGAG", "MUHANGA").replace(/\s+/g, " ").trim();
 }
 
-const slugOf = (key: string) => slugify(key === "NYABUGOGO" ? "kigali" : key === "KAMEMBE" ? "rusizi" : displayName(key));
+const slugOf = (key: string) =>
+  slugify(key === "NYABUGOGO" ? "kigali" : key === "KAMEMBE" ? "rusizi" : displayName(key));
 
 /** Every place and fare cap in the registry. Places are unique by slug; caps by origin, destination and via. */
 export function ruraRegistry(): { places: RuraPlace[]; caps: RuraFareCap[] } {

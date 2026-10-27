@@ -19,7 +19,10 @@ import type { OtpRequestResponse, PublicConfigDTO } from "@/shared/types";
 function GoogleIcon() {
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
-      <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.8-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.1 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z" />
+      <path
+        fill="#EA4335"
+        d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.8-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3.1 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"
+      />
     </svg>
   );
 }
@@ -35,7 +38,11 @@ function Login() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
 
-  const config = useQuery({ queryKey: ["config"], queryFn: () => apiFetch<PublicConfigDTO>("/config"), staleTime: 300_000 });
+  const config = useQuery({
+    queryKey: ["config"],
+    queryFn: () => apiFetch<PublicConfigDTO>("/config"),
+    staleTime: 300_000,
+  });
 
   // Already signed in: go where the user was heading.
   useEffect(() => {
@@ -49,7 +56,13 @@ function Login() {
         body: channel === "sms" ? { channel, phone } : { channel, email },
       }),
     onSuccess: (res) => {
-      saveOtpFlow({ channel, target: channel === "sms" ? phone : email, destination: res.destination, devCode: res.devCode, next });
+      saveOtpFlow({
+        channel,
+        target: channel === "sms" ? phone : email,
+        destination: res.destination,
+        devCode: res.devCode,
+        next,
+      });
       router.push("/auth/verify");
     },
   });
@@ -59,9 +72,7 @@ function Login() {
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.loginTitle")}</h1>
       <p className="mt-2 text-[15px] text-muted">{t("auth.loginSubtitle")}</p>
 
-      {oauthError ? (
-        <Alert tone="error" className="mt-6" title={t(`errors.${oauthError}`)} />
-      ) : null}
+      {oauthError ? <Alert tone="error" className="mt-6" title={t(`errors.${oauthError}`)} /> : null}
 
       <form
         className="mt-8 space-y-5"
@@ -71,7 +82,10 @@ function Login() {
         }}
       >
         {channel === "sms" ? (
-          <Field label={t("auth.phoneLabel")} error={request.error ? errorMessage(request.error, t) : undefined}>
+          <Field
+            label={t("auth.phoneLabel")}
+            error={request.error ? errorMessage(request.error, t) : undefined}
+          >
             {(p) => (
               <PhoneInput
                 {...p}
@@ -84,7 +98,10 @@ function Login() {
             )}
           </Field>
         ) : (
-          <Field label={t("auth.emailLabel")} error={request.error ? errorMessage(request.error, t) : undefined}>
+          <Field
+            label={t("auth.emailLabel")}
+            error={request.error ? errorMessage(request.error, t) : undefined}
+          >
             {(p) => (
               <Input
                 {...p}
@@ -98,7 +115,13 @@ function Login() {
             )}
           </Field>
         )}
-        <Button type="submit" size="xl" block loading={request.isPending} disabled={channel === "sms" ? phone.replace(/\D/g, "").length < 9 : !email.includes("@")}>
+        <Button
+          type="submit"
+          size="xl"
+          block
+          loading={request.isPending}
+          disabled={channel === "sms" ? phone.replace(/\D/g, "").length < 9 : !email.includes("@")}
+        >
           {t("auth.sendCode")}
         </Button>
       </form>

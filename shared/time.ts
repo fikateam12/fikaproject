@@ -1,4 +1,4 @@
-import { TIME_ZONE, TZ_OFFSET_MINUTES, type TimeOfDay } from "./constants";
+import { TIME_ZONE, type TimeOfDay, TZ_OFFSET_MINUTES } from "./constants";
 
 // All schedules and "today" calculations use Rwanda local time (UTC+2, no DST),
 // regardless of the timezone the server or the browser runs in.

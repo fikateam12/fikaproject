@@ -34,8 +34,15 @@ export default function AdminRoutesPage() {
     queryFn: () => apiFetch<RouteDTO[]>("/admin/routes", { query: { filter } }),
   });
   const act = useMutation({
-    mutationFn: ({ route, action, body }: { route: RouteDTO; action: "enforce-cap" | "pause" | "resume"; body?: unknown }) =>
-      apiFetch<RouteDTO>(`/admin/routes/${route.id}/${action}`, { method: "POST", body: body ?? {} }),
+    mutationFn: ({
+      route,
+      action,
+      body,
+    }: {
+      route: RouteDTO;
+      action: "enforce-cap" | "pause" | "resume";
+      body?: unknown;
+    }) => apiFetch<RouteDTO>(`/admin/routes/${route.id}/${action}`, { method: "POST", body: body ?? {} }),
     onSuccess: (_d, v) => {
       toast.success(v.action === "enforce-cap" ? t("admin.routes.enforced") : t("common.saved"));
       setPausing(null);
@@ -46,17 +53,33 @@ export default function AdminRoutesPage() {
 
   const needle = q.trim().toLowerCase();
   const rows = (data ?? []).filter(
-    (r) => !needle || `${r.origin.name} ${r.destination.name} ${r.operator.name}`.toLowerCase().includes(needle),
+    (r) =>
+      !needle || `${r.origin.name} ${r.destination.name} ${r.operator.name}`.toLowerCase().includes(needle),
   );
 
   return (
     <div className="space-y-6">
       <PageHeader title={t("admin.routes.title")} subtitle={t("admin.routes.subtitle")} />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Chips label={t("common.filter")} value={filter} onChange={setFilter} options={FILTERS.map((f) => ({ value: f, label: t(`admin.routes.filters.${f}`) }))} />
+        <Chips
+          label={t("common.filter")}
+          value={filter}
+          onChange={setFilter}
+          options={FILTERS.map((f) => ({ value: f, label: t(`admin.routes.filters.${f}`) }))}
+        />
         <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("common.searchPlaceholder")} aria-label={t("common.search")} className="pl-9" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("common.searchPlaceholder")}
+            aria-label={t("common.search")}
+            className="pl-9"
+          />
         </div>
       </div>
       <TableCard>
@@ -85,11 +108,25 @@ export default function AdminRoutesPage() {
                     <p className="font-medium">
                       {r.origin.name} → {r.destination.name}
                     </p>
-                    {r.pausedReason ? <p className="text-sm text-muted">{t("operator.routes.pausedBy", { reason: r.pausedReason })}</p> : null}
+                    {r.pausedReason ? (
+                      <p className="text-sm text-muted">
+                        {t("operator.routes.pausedBy", { reason: r.pausedReason })}
+                      </p>
+                    ) : null}
                   </Td>
                   <Td>{r.operator.name}</Td>
-                  <Td className={r.capStatus === "above_cap" ? "text-right font-semibold text-warning-ink tabular" : "text-right tabular"}>{formatRwf(r.priceRwf)}</Td>
-                  <Td className="text-right tabular text-muted">{r.capRwf === null ? "-" : formatRwf(r.capRwf)}</Td>
+                  <Td
+                    className={
+                      r.capStatus === "above_cap"
+                        ? "text-right font-semibold text-warning-ink tabular"
+                        : "text-right tabular"
+                    }
+                  >
+                    {formatRwf(r.priceRwf)}
+                  </Td>
+                  <Td className="text-right tabular text-muted">
+                    {r.capRwf === null ? "-" : formatRwf(r.capRwf)}
+                  </Td>
                   <Td>
                     <div className="flex flex-wrap gap-1.5">
                       <StatusBadge kind="route" status={r.status} />
@@ -104,11 +141,16 @@ export default function AdminRoutesPage() {
                         </Button>
                       }
                     >
-                      <MenuItem disabled={r.capRwf === null || r.priceRwf <= (r.capRwf ?? 0)} onSelect={() => act.mutate({ route: r, action: "enforce-cap" })}>
+                      <MenuItem
+                        disabled={r.capRwf === null || r.priceRwf <= (r.capRwf ?? 0)}
+                        onSelect={() => act.mutate({ route: r, action: "enforce-cap" })}
+                      >
                         {t("admin.routes.enforceCap")}
                       </MenuItem>
                       {r.status === "paused" ? (
-                        <MenuItem onSelect={() => act.mutate({ route: r, action: "resume" })}>{t("admin.routes.resume")}</MenuItem>
+                        <MenuItem onSelect={() => act.mutate({ route: r, action: "resume" })}>
+                          {t("admin.routes.resume")}
+                        </MenuItem>
                       ) : (
                         <MenuItem
                           danger
@@ -132,15 +174,28 @@ export default function AdminRoutesPage() {
         open={!!pausing}
         onOpenChange={(o) => !o && setPausing(null)}
         title={t("admin.routes.pause")}
-        description={pausing ? `${pausing.operator.name} · ${pausing.origin.name} → ${pausing.destination.name}` : undefined}
+        description={
+          pausing
+            ? `${pausing.operator.name} · ${pausing.origin.name} → ${pausing.destination.name}`
+            : undefined
+        }
         size="sm"
         footer={
-          <Button variant="danger" loading={act.isPending} onClick={() => pausing && act.mutate({ route: pausing, action: "pause", body: { reason: reason.trim() || undefined } })}>
+          <Button
+            variant="danger"
+            loading={act.isPending}
+            onClick={() =>
+              pausing &&
+              act.mutate({ route: pausing, action: "pause", body: { reason: reason.trim() || undefined } })
+            }
+          >
             {t("admin.routes.pause")}
           </Button>
         }
       >
-        <Field label={t("admin.routes.pauseReason")}>{(p) => <Input {...p} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />}</Field>
+        <Field label={t("admin.routes.pauseReason")}>
+          {(p) => <Input {...p} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />}
+        </Field>
       </Dialog>
     </div>
   );

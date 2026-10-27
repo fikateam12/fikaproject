@@ -52,7 +52,11 @@ export default function StationDashboard() {
         <StatCard
           label={t("station.passengersCheckedIn")}
           value={`${data.passengersCheckedIn}/${data.passengersBooked}`}
-          hint={data.passengersBooked ? `${Math.round((data.passengersCheckedIn / data.passengersBooked) * 100)}%` : undefined}
+          hint={
+            data.passengersBooked
+              ? `${Math.round((data.passengersCheckedIn / data.passengersBooked) * 100)}%`
+              : undefined
+          }
         />
         <StatCard label={t("station.parcelsToLoad")} value={data.parcelsToLoad} hintTone="warning" />
         <StatCard label={t("station.parcels.toRelease")} value={data.parcelsToRelease} />
@@ -65,7 +69,13 @@ export default function StationDashboard() {
             <EmptyState icon={<BusFront className="size-5" />} title={t("station.board.noDepartures")} />
           ) : (
             data.nextDepartures.map((trip, i) => (
-              <DepartureRow key={trip.id} trip={trip} href={`/station/trips/${trip.id}`} highlight={i === 0} showOperator />
+              <DepartureRow
+                key={trip.id}
+                trip={trip}
+                href={`/station/trips/${trip.id}`}
+                highlight={i === 0}
+                showOperator
+              />
             ))
           )}
         </CardBody>

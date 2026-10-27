@@ -64,11 +64,15 @@ export default function BookingsPage() {
               <ul className="space-y-3">
                 {data.map((b) => (
                   <li key={b.id}>
-                    <Link href={`/tickets/${b.reference}`} className="block rounded-2xl bg-canvas p-5 transition-colors hover:bg-subtle">
+                    <Link
+                      href={`/tickets/${b.reference}`}
+                      className="block rounded-2xl bg-canvas p-5 transition-colors hover:bg-subtle"
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-sm text-muted">
-                            {formatDate(b.trip.departureAt, locale, { weekday: "short" })} · {formatClock(b.trip.departureAt)}
+                            {formatDate(b.trip.departureAt, locale, { weekday: "short" })} ·{" "}
+                            {formatClock(b.trip.departureAt)}
                           </p>
                           <p className="mt-1 truncate text-lg font-semibold">
                             {b.trip.origin.name} → {b.trip.destination.name}
@@ -82,7 +86,9 @@ export default function BookingsPage() {
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap gap-2">
                           <StatusBadge kind="booking" status={b.status} />
-                          {b.paymentStatus === "cash_due" ? <StatusBadge kind="payment" status="cash_due" /> : null}
+                          {b.paymentStatus === "cash_due" ? (
+                            <StatusBadge kind="payment" status="cash_due" />
+                          ) : null}
                         </div>
                         <span className="font-semibold tabular">{formatRwf(b.totalAmount)}</span>
                       </div>

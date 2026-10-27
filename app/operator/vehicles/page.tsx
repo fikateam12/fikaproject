@@ -17,7 +17,15 @@ import { useT } from "@/lib/i18n";
 import { VEHICLE_STATUSES, type VehicleStatus } from "@/shared/constants";
 import type { VehicleDTO } from "@/shared/types";
 
-function VehicleDialog({ vehicle, open, onOpenChange }: { vehicle: VehicleDTO | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+function VehicleDialog({
+  vehicle,
+  open,
+  onOpenChange,
+}: {
+  vehicle: VehicleDTO | null;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const t = useT();
   const queryClient = useQueryClient();
   const [plate, setPlate] = useState("");
@@ -40,7 +48,10 @@ function VehicleDialog({ vehicle, open, onOpenChange }: { vehicle: VehicleDTO | 
             method: "PATCH",
             body: { model: model || null, capacity: Number(capacity), status },
           })
-        : apiFetch<VehicleDTO>("/operator/vehicles", { method: "POST", body: { plateNumber: plate, model: model || null, capacity: Number(capacity) } }),
+        : apiFetch<VehicleDTO>("/operator/vehicles", {
+            method: "POST",
+            body: { plateNumber: plate, model: model || null, capacity: Number(capacity) },
+          }),
     onSuccess: () => {
       toast.success(vehicle ? t("operator.vehicles.updated") : t("operator.vehicles.created"));
       void queryClient.invalidateQueries({ queryKey: ["operator", "vehicles"] });
@@ -58,7 +69,11 @@ function VehicleDialog({ vehicle, open, onOpenChange }: { vehicle: VehicleDTO | 
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
-          <Button loading={save.isPending} disabled={(!vehicle && plate.length < 5) || !(Number(capacity) > 0)} onClick={() => save.mutate()}>
+          <Button
+            loading={save.isPending}
+            disabled={(!vehicle && plate.length < 5) || !(Number(capacity) > 0)}
+            onClick={() => save.mutate()}
+          >
             {t("common.save")}
           </Button>
         </>
@@ -66,13 +81,36 @@ function VehicleDialog({ vehicle, open, onOpenChange }: { vehicle: VehicleDTO | 
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("operator.vehicles.plate")}>
-          {(p) => <Input {...p} value={plate} disabled={!!vehicle} onChange={(e) => setPlate(e.target.value.toUpperCase())} placeholder="RAC 204 B" />}
+          {(p) => (
+            <Input
+              {...p}
+              value={plate}
+              disabled={!!vehicle}
+              onChange={(e) => setPlate(e.target.value.toUpperCase())}
+              placeholder="RAC 204 B"
+            />
+          )}
         </Field>
         <Field label={t("operator.vehicles.capacity")}>
-          {(p) => <Input {...p} inputMode="numeric" value={capacity} onChange={(e) => setCapacity(e.target.value.replace(/\D/g, ""))} placeholder="30" />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value.replace(/\D/g, ""))}
+              placeholder="30"
+            />
+          )}
         </Field>
         <Field label={t("operator.vehicles.model")} className="sm:col-span-2">
-          {(p) => <Input {...p} value={model} onChange={(e) => setModel(e.target.value)} placeholder={t("operator.vehicles.modelPlaceholder")} />}
+          {(p) => (
+            <Input
+              {...p}
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              placeholder={t("operator.vehicles.modelPlaceholder")}
+            />
+          )}
         </Field>
         {vehicle ? (
           <Field label={t("common.status")}>
@@ -99,7 +137,10 @@ export default function VehiclesPage() {
   const [editing, setEditing] = useState<VehicleDTO | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [docsFor, setDocsFor] = useState<VehicleDTO | null>(null);
-  const { data, isLoading } = useQuery({ queryKey: ["operator", "vehicles"], queryFn: () => apiFetch<VehicleDTO[]>("/operator/vehicles") });
+  const { data, isLoading } = useQuery({
+    queryKey: ["operator", "vehicles"],
+    queryFn: () => apiFetch<VehicleDTO[]>("/operator/vehicles"),
+  });
   const docsVehicle = data?.find((v) => v.id === docsFor?.id) ?? docsFor;
 
   return (

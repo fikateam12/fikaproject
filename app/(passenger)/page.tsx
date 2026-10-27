@@ -9,8 +9,8 @@ import { LocationPicker, useLocations } from "@/components/location-picker";
 import { PassengerShell, SectionLabel } from "@/components/passenger/shell";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Stepper } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/feedback";
+import { Stepper } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDayLabel } from "@/lib/format";
@@ -43,7 +43,10 @@ export default function HomePage() {
     }
   }, [locations, from]);
 
-  const popular = useQuery({ queryKey: ["popular"], queryFn: () => apiFetch<PopularRouteDTO[]>("/routes/popular") });
+  const popular = useQuery({
+    queryKey: ["popular"],
+    queryFn: () => apiFetch<PopularRouteDTO[]>("/routes/popular"),
+  });
   const upcoming = useQuery({
     queryKey: ["bookings", "upcoming"],
     queryFn: () => apiFetch<BookingDTO[]>("/bookings", { query: { scope: "upcoming" } }),
@@ -75,7 +78,8 @@ export default function HomePage() {
               {nextTrip.trip.origin.name} → {nextTrip.trip.destination.name}
             </span>
             <span className="block text-sm text-neutral-300">
-              {formatDayLabel(nextTrip.trip.departureAt.slice(0, 10), locale, t, today)} · {formatClock(nextTrip.trip.departureAt)}
+              {formatDayLabel(nextTrip.trip.departureAt.slice(0, 10), locale, t, today)} ·{" "}
+              {formatClock(nextTrip.trip.departureAt)}
             </span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-neutral-400" aria-hidden />
@@ -83,19 +87,35 @@ export default function HomePage() {
       ) : null}
 
       <div className="relative rounded-2xl bg-canvas">
-        <button type="button" onClick={() => setPicker("from")} className="flex w-full items-center gap-5 px-5 pb-4 pt-5 text-left">
+        <button
+          type="button"
+          onClick={() => setPicker("from")}
+          className="flex w-full items-center gap-5 px-5 pb-4 pt-5 text-left"
+        >
           <span className="size-3.5 shrink-0 rounded-full border-[2.5px] border-ink" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">{t("common.from")}</span>
-            <span className={cn("block truncate text-lg", !from && "text-faint")}>{from?.name ?? t("home.selectOrigin")}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+              {t("common.from")}
+            </span>
+            <span className={cn("block truncate text-lg", !from && "text-faint")}>
+              {from?.name ?? t("home.selectOrigin")}
+            </span>
           </span>
         </button>
         <div className="mx-5 h-px bg-line" />
-        <button type="button" onClick={() => setPicker("to")} className="flex w-full items-center gap-5 px-5 pb-5 pt-4 text-left">
+        <button
+          type="button"
+          onClick={() => setPicker("to")}
+          className="flex w-full items-center gap-5 px-5 pb-5 pt-4 text-left"
+        >
           <span className="size-3.5 shrink-0 rounded-full bg-ink" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">{t("common.to")}</span>
-            <span className={cn("block truncate text-lg", !to && "text-faint")}>{to?.name ?? t("home.selectDestination")}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+              {t("common.to")}
+            </span>
+            <span className={cn("block truncate text-lg", !to && "text-faint")}>
+              {to?.name ?? t("home.selectDestination")}
+            </span>
           </span>
         </button>
         <button
@@ -115,7 +135,9 @@ export default function HomePage() {
         <label className="relative flex cursor-pointer items-center gap-4 rounded-2xl bg-canvas px-5 py-4">
           <CalendarDays className="size-6 shrink-0" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">{t("common.date")}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+              {t("common.date")}
+            </span>
             <span className="block truncate text-lg">{formatDayLabel(date, locale, t, today)}</span>
           </span>
           <input
@@ -127,10 +149,16 @@ export default function HomePage() {
             className="absolute inset-0 cursor-pointer opacity-0"
           />
         </label>
-        <button type="button" onClick={() => setTravelersOpen(true)} className="flex items-center gap-4 rounded-2xl bg-canvas px-5 py-4 text-left">
+        <button
+          type="button"
+          onClick={() => setTravelersOpen(true)}
+          className="flex items-center gap-4 rounded-2xl bg-canvas px-5 py-4 text-left"
+        >
           <User className="size-6 shrink-0" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">{t("home.travelers")}</span>
+            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+              {t("home.travelers")}
+            </span>
             <span className="block truncate text-lg">{t("home.adults", { count: travelers })}</span>
           </span>
         </button>

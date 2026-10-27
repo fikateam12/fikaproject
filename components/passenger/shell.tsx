@@ -1,10 +1,10 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Bell, Home, ReceiptText, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { type ReactNode, useId } from "react";
 import { Logo } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { apiFetch } from "@/lib/api";
@@ -43,18 +43,24 @@ function NotificationsBell() {
       className="relative flex size-10 items-center justify-center rounded-full hover:bg-subtle"
     >
       <Bell className="size-5" aria-hidden />
-      {unread > 0 ? <span className="absolute right-2 top-2 size-2.5 rounded-full border-2 border-paper bg-error" /> : null}
+      {unread > 0 ? (
+        <span className="absolute right-2 top-2 size-2.5 rounded-full border-2 border-paper bg-error" />
+      ) : null}
     </Link>
   );
 }
 
-/** Top-level passenger screens: logo header + bottom tab bar (Home · Bookings · Parcel · Profile). */
+/** Top-level passenger screens: logo header + bottom tab bar (Home · Bookings · Profile). */
 export function PassengerShell({ children, hideHeader }: { children: ReactNode; hideHeader?: boolean }) {
   const t = useT();
   const pathname = usePathname();
+  const mainId = useId();
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-card focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
+      <a
+        href={`#${mainId}`}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-card focus:bg-ink focus:px-3 focus:py-2 focus:text-white"
+      >
         {t("nav.skipToContent")}
       </a>
       {hideHeader ? null : (
@@ -66,7 +72,7 @@ export function PassengerShell({ children, hideHeader }: { children: ReactNode; 
           </div>
         </header>
       )}
-      <main id="main" className="flex-1 px-6 pb-28">
+      <main id={mainId} className="flex-1 px-6 pb-28">
         {children}
       </main>
       <nav
@@ -115,7 +121,12 @@ export function FlowHeader({
   const t = useT();
   const router = useRouter();
   return (
-    <header className={cn("sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur", className)}>
+    <header
+      className={cn(
+        "sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur",
+        className,
+      )}
+    >
       <button
         type="button"
         onClick={() => (backHref ? router.push(backHref) : router.back())}
@@ -144,5 +155,9 @@ export function StickyAction({ children }: { children: ReactNode }) {
 
 /** Small uppercase section label ("TRAVELER DETAILS", "POPULAR ROUTES"). */
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <h2 className={cn("mb-3 text-sm font-semibold uppercase tracking-wide text-faint", className)}>{children}</h2>;
+  return (
+    <h2 className={cn("mb-3 text-sm font-semibold uppercase tracking-wide text-faint", className)}>
+      {children}
+    </h2>
+  );
 }

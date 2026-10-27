@@ -37,7 +37,10 @@ export default function RevenuePage() {
             label={t("operator.revenue.title")}
             value={period}
             onChange={setPeriod}
-            options={(["week", "month", "year"] as const).map((p) => ({ value: p, label: t(`operator.revenue.${p}`) }))}
+            options={(["week", "month", "year"] as const).map((p) => ({
+              value: p,
+              label: t(`operator.revenue.${p}`),
+            }))}
           />
         }
       />
@@ -80,7 +83,10 @@ export default function RevenuePage() {
                 {data.byRoute.length === 0 ? (
                   <p className="text-sm text-muted">{t("common.noResults")}</p>
                 ) : (
-                  <HBars rows={data.byRoute.map((r) => ({ label: r.route, value: r.gross }))} format={formatRwfCompact} />
+                  <HBars
+                    rows={data.byRoute.map((r) => ({ label: r.route, value: r.gross }))}
+                    format={formatRwfCompact}
+                  />
                 )}
               </CardBody>
             </Card>
@@ -93,7 +99,10 @@ export default function RevenuePage() {
             </div>
             <TableCard>
               {data.payouts.length === 0 ? (
-                <EmptyState icon={<Wallet className="size-5" />} title={t("operator.revenue.noPayouts", { days: data.payoutCycleDays })} />
+                <EmptyState
+                  icon={<Wallet className="size-5" />}
+                  title={t("operator.revenue.noPayouts", { days: data.payoutCycleDays })}
+                />
               ) : (
                 <Table>
                   <thead>
@@ -110,7 +119,8 @@ export default function RevenuePage() {
                     {data.payouts.map((p) => (
                       <Tr key={p.id}>
                         <Td className="whitespace-nowrap">
-                          {formatDate(p.periodStart, locale, { year: undefined })} – {formatDate(p.periodEnd, locale)}
+                          {formatDate(p.periodStart, locale, { year: undefined })} –{" "}
+                          {formatDate(p.periodEnd, locale)}
                         </Td>
                         <Td className="text-right tabular">{formatRwf(p.gross)}</Td>
                         <Td className="text-right tabular text-muted">{formatRwf(p.commission)}</Td>
@@ -121,7 +131,9 @@ export default function RevenuePage() {
                         </Td>
                         <Td>
                           <StatusBadge kind="payout" status={p.status} />
-                          {p.failureReason ? <p className="mt-1 text-xs text-error-ink">{p.failureReason}</p> : null}
+                          {p.failureReason ? (
+                            <p className="mt-1 text-xs text-error-ink">{p.failureReason}</p>
+                          ) : null}
                         </Td>
                       </Tr>
                     ))}

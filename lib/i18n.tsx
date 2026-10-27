@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { type Locale, LOCALE_COOKIE } from "@/shared/constants";
+import { LOCALE_COOKIE, type Locale } from "@/shared/constants";
 import { createTranslator, type Messages, type Translator } from "@/shared/i18n";
 import { setApiLocale } from "./api";
 
@@ -52,6 +52,7 @@ export function I18nProvider({
     setMessages(loaded);
     setLocaleState(next);
     setApiLocale(next);
+    // biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is missing in Firefox and older Safari
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
   }, []);
 

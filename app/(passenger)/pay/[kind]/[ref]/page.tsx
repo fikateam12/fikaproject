@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Banknote, CheckCircle2, Clock, Smartphone, XCircle } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { FlowHeader, SectionLabel, StickyAction } from "@/components/passenger/shell";
 import { RoleGate } from "@/components/role-gate";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -55,7 +55,10 @@ function MethodCard({
         <span className="block text-[15px] text-muted">{hint}</span>
       </span>
       <span
-        className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border-2", selected ? "border-ink" : "border-faint")}
+        className={cn(
+          "flex size-6 shrink-0 items-center justify-center rounded-full border-2",
+          selected ? "border-ink" : "border-faint",
+        )}
         aria-hidden
       >
         {selected ? <span className="size-3 rounded-full bg-ink" /> : null}
@@ -64,7 +67,8 @@ function MethodCard({
   );
 }
 
-const doneUrl = (tg: Target) => (tg.kind === "booking" ? `/tickets/${tg.booking.reference}` : `/parcels/${tg.parcel.code}`);
+const doneUrl = (tg: Target) =>
+  tg.kind === "booking" ? `/tickets/${tg.booking.reference}` : `/parcels/${tg.parcel.code}`;
 
 function PaymentScreen() {
   const t = useT();
@@ -73,10 +77,15 @@ function PaymentScreen() {
   const { user } = useAuth();
   const [method, setMethod] = useState<PaymentMethod>("mtn");
   const [phone, setPhone] = useState("");
+  const momoNumberId = useId();
   const [paymentId, setPaymentId] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
 
-  const config = useQuery({ queryKey: ["config"], queryFn: () => apiFetch<PublicConfigDTO>("/config"), staleTime: 300_000 });
+  const config = useQuery({
+    queryKey: ["config"],
+    queryFn: () => apiFetch<PublicConfigDTO>("/config"),
+    staleTime: 300_000,
+  });
   const target = useQuery({
     queryKey: ["pay-target", kind, ref],
     queryFn: async (): Promise<Target> => {
@@ -102,7 +111,8 @@ function PaymentScreen() {
     queryKey: ["payment", paymentId],
     queryFn: () => apiFetch<PaymentDTO>(`/payments/${paymentId}`),
     enabled: !!paymentId,
-    refetchInterval: (q) => (q.state.data && q.state.data.status !== "pending" && q.state.data.status !== "initiated" ? false : 2500),
+    refetchInterval: (q) =>
+      q.state.data && q.state.data.status !== "pending" && q.state.data.status !== "initiated" ? false : 2500,
   });
   useSocketEvent<PaymentDTO>("payment.updated", (p) => {
     if (p.id === paymentId) void payment.refetch();
@@ -135,7 +145,10 @@ function PaymentScreen() {
     return (
       <>
         <FlowHeader title={t("payment.title")} />
-        <EmptyState title={t("errors.NOT_FOUND")} action={<ButtonLink href="/">{t("auth.goHome")}</ButtonLink>} />
+        <EmptyState
+          title={t("errors.NOT_FOUND")}
+          action={<ButtonLink href="/">{t("auth.goHome")}</ButtonLink>}
+        />
       </>
     );
   }
@@ -144,7 +157,8 @@ function PaymentScreen() {
   const amount = tg.kind === "booking" ? tg.booking.totalAmount : tg.parcel.priceRwf;
   const status = tg.kind === "booking" ? tg.booking.status : tg.parcel.status;
   const holdExpiresAt = tg.kind === "booking" ? tg.booking.holdExpiresAt : tg.parcel.holdExpiresAt;
-  const expired = status === "expired" || (!!holdExpiresAt && new Date(holdExpiresAt).getTime() < now && !paymentId);
+  const expired =
+    status === "expired" || (!!holdExpiresAt && new Date(holdExpiresAt).getTime() < now && !paymentId);
   const alreadyPaid = status !== "pending_payment" && status !== "expired";
 
   if (alreadyPaid && !paymentId) {
@@ -164,10 +178,15 @@ function PaymentScreen() {
   const network = normalized ? networkOf(normalized) : null;
   const mismatch = method !== "cash" && !!normalized && network !== method;
   const current = payment.data ?? pay.data ?? null;
-  const waiting = !!current && (current.status === "pending" || current.status === "initiated") && current.method !== "cash";
-  const succeeded = current?.status === "success" || (current?.method === "cash" && current.status === "pending");
+  const waiting =
+    !!current &&
+    (current.status === "pending" || current.status === "initiated") &&
+    current.method !== "cash";
+  const succeeded =
+    current?.status === "success" || (current?.method === "cash" && current.status === "pending");
   const failed = current?.status === "failed";
-  const mock = method === "mtn" ? config.data?.payments.mtn === "mock" : config.data?.payments.airtel === "mock";
+  const mock =
+    method === "mtn" ? config.data?.payments.mtn === "mock" : config.data?.payments.airtel === "mock";
 
   if (waiting || succeeded) {
     return (
@@ -182,9 +201,13 @@ function PaymentScreen() {
               <Smartphone className="size-10" aria-hidden />
             </span>
           )}
-          <h1 className="mt-6 text-2xl font-bold">{succeeded ? t("payment.successTitle") : t("payment.waitingTitle")}</h1>
+          <h1 className="mt-6 text-2xl font-bold">
+            {succeeded ? t("payment.successTitle") : t("payment.waitingTitle")}
+          </h1>
           <p className="mt-2 max-w-xs text-[15px] text-muted">
-            {succeeded ? t("payment.redirecting") : t("payment.waitingBody", { amount: formatRwf(amount), phone: `+250 ${phone}` })}
+            {succeeded
+              ? t("payment.redirecting")
+              : t("payment.waitingBody", { amount: formatRwf(amount), phone: `+250 ${phone}` })}
           </p>
           {waiting && current?.mode === "mock" ? (
             <div className="mt-6">
@@ -214,7 +237,15 @@ function PaymentScreen() {
         </div>
 
         {expired ? (
-          <Alert tone="warning" title={t("payment.expired")} action={<ButtonLink href="/" size="sm">{t("booking.bookAnother")}</ButtonLink>} />
+          <Alert
+            tone="warning"
+            title={t("payment.expired")}
+            action={
+              <ButtonLink href="/" size="sm">
+                {t("booking.bookAnother")}
+              </ButtonLink>
+            }
+          />
         ) : null}
         {failed ? (
           <Alert tone="error" title={t("payment.failedTitle")}>
@@ -228,14 +259,22 @@ function PaymentScreen() {
             <MethodCard
               selected={method === "mtn"}
               onSelect={() => setMethod("mtn")}
-              logo={<span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#ffcc00] text-lg font-black text-ink">MTN</span>}
+              logo={
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#ffcc00] text-lg font-black text-ink">
+                  MTN
+                </span>
+              }
               title={t("payment.mtn")}
               hint={t("payment.mtnHint")}
             />
             <MethodCard
               selected={method === "airtel"}
               onSelect={() => setMethod("airtel")}
-              logo={<span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#e40000] text-base font-bold text-white">Airtel</span>}
+              logo={
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#e40000] text-base font-bold text-white">
+                  Airtel
+                </span>
+              }
               title={t("payment.airtel")}
               hint={t("payment.airtelHint")}
             />
@@ -256,10 +295,10 @@ function PaymentScreen() {
         {method !== "cash" ? (
           <section>
             <SectionLabel>
-              <label htmlFor="momo-number">{t("payment.momoNumber")}</label>
+              <label htmlFor={momoNumberId}>{t("payment.momoNumber")}</label>
             </SectionLabel>
             <PhoneInput
-              id="momo-number"
+              id={momoNumberId}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^\d\s]/g, ""))}
               placeholder="788 123 456"
@@ -268,10 +307,16 @@ function PaymentScreen() {
             />
             <p className={cn("mt-2 px-1 text-sm", mismatch ? "text-error-ink" : "text-faint")}>
               {mismatch
-                ? t("payment.wrongNetwork", { network: method === "mtn" ? t("payment.mtn") : t("payment.airtel") })
+                ? t("payment.wrongNetwork", {
+                    network: method === "mtn" ? t("payment.mtn") : t("payment.airtel"),
+                  })
                 : t("payment.pushNotice")}
             </p>
-            {mock ? <Badge tone="warning" className="mt-2">{t("common.testMode")}</Badge> : null}
+            {mock ? (
+              <Badge tone="warning" className="mt-2">
+                {t("common.testMode")}
+              </Badge>
+            ) : null}
           </section>
         ) : null}
 

@@ -61,7 +61,7 @@ export function CheckInResultCard({
   const look = STYLES[TONES[result.result]];
   const b = result.booking;
   return (
-    <div role="status" aria-live="assertive" className={cn("rounded-card border p-5 sm:p-6", look.box)}>
+    <output aria-live="assertive" className={cn("block rounded-card border p-5 sm:p-6", look.box)}>
       <div className="flex items-center gap-3">
         <look.Icon className={cn("size-10 shrink-0", look.icon)} aria-hidden />
         <p className="text-2xl font-bold tracking-tight">{t(`station.result.${result.result}`)}</p>
@@ -81,7 +81,8 @@ export function CheckInResultCard({
           <div className="sm:col-span-2">
             <dt className="text-sm text-muted">{t("operator.bookings.columns.trip")}</dt>
             <dd className="font-semibold">
-              <span className="tabular">{formatClock(b.trip.departureAt)}</span> · {b.trip.origin.name} → {b.trip.destination.name}
+              <span className="tabular">{formatClock(b.trip.departureAt)}</span> · {b.trip.origin.name} →{" "}
+              {b.trip.destination.name}
             </dd>
             <dd className="text-sm text-muted">
               {t("common.bus")} <span className="font-mono">{b.trip.plateNumber}</span>
@@ -105,6 +106,6 @@ export function CheckInResultCard({
           {nextLabel ?? t("station.result.scanNext")}
         </Button>
       </div>
-    </div>
+    </output>
   );
 }

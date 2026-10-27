@@ -46,15 +46,19 @@ function SearchResults() {
   // Live seat counts and delays while the passenger is choosing.
   useSocketRooms((trips.data ?? []).slice(0, 25).map((tr) => `trip:${tr.id}`));
   useSocketEvent<TripDTO>("trip.updated", (updated) => {
-    queryClient.setQueryData<TripDTO[]>(key, (old) => old?.map((tr) => (tr.id === updated.id ? updated : tr)));
+    queryClient.setQueryData<TripDTO[]>(key, (old) =>
+      old?.map((tr) => (tr.id === updated.id ? updated : tr)),
+    );
   });
 
   const visible = useMemo(
-    () => (trips.data ?? []).filter((tr) => filter === "all" || timeOfDay(new Date(tr.departureAt)) === filter),
+    () =>
+      (trips.data ?? []).filter((tr) => filter === "all" || timeOfDay(new Date(tr.departureAt)) === filter),
     [trips.data, filter],
   );
 
-  const setDate = (next: string) => router.replace(`/search?from=${from}&to=${to}&date=${next}&travelers=${travelers}`);
+  const setDate = (next: string) =>
+    router.replace(`/search?from=${from}&to=${to}&date=${next}&travelers=${travelers}`);
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
 
   return (
@@ -68,7 +72,11 @@ function SearchResults() {
         })}
       />
       <div className="space-y-3 border-b border-line px-6 py-4">
-        <div className="flex gap-2 overflow-x-auto scrollbar-none" role="tablist" aria-label={t("common.date")}>
+        <div
+          className="flex gap-2 overflow-x-auto scrollbar-none"
+          role="tablist"
+          aria-label={t("common.date")}
+        >
           {days.map((d) => (
             <button
               key={d}
@@ -119,7 +127,12 @@ function SearchResults() {
         ) : (
           <div>
             {visible.map((trip) => (
-              <TripCard key={trip.id} trip={trip} travelers={travelers} onSelect={(tr) => router.push(`/book/${tr.id}?travelers=${travelers}`)} />
+              <TripCard
+                key={trip.id}
+                trip={trip}
+                travelers={travelers}
+                onSelect={(tr) => router.push(`/book/${tr.id}?travelers=${travelers}`)}
+              />
             ))}
           </div>
         )}

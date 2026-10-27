@@ -312,7 +312,13 @@ export interface ManifestBookingDTO {
   paymentMethod: PaymentMethod | null;
   checkedInAt: string | null;
   createdAt: string;
-  trip: { id: string; departureAt: string; origin: LocationLite; destination: LocationLite; plateNumber: string };
+  trip: {
+    id: string;
+    departureAt: string;
+    origin: LocationLite;
+    destination: LocationLite;
+    plateNumber: string;
+  };
 }
 
 export interface FareCapDTO {

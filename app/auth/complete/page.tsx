@@ -22,7 +22,11 @@ function Complete() {
 
   useEffect(() => {
     if (status === "authenticated" && user) {
-      router.replace(user.name ? (next ?? homeForRole(user.role)) : `/auth/welcome?next=${encodeURIComponent(next ?? "/")}`);
+      router.replace(
+        user.name
+          ? (next ?? homeForRole(user.role))
+          : `/auth/welcome?next=${encodeURIComponent(next ?? "/")}`,
+      );
     }
     if (status === "anonymous") router.replace("/auth/login?error=GOOGLE_FAILED");
   }, [status, user, next, router]);

@@ -7,13 +7,19 @@ const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "rw-
 
 function intlLocale(locale: Locale): string {
   try {
-    return Intl.DateTimeFormat.supportedLocalesOf([INTL_LOCALE[locale]]).length ? INTL_LOCALE[locale] : "en-GB";
+    return Intl.DateTimeFormat.supportedLocalesOf([INTL_LOCALE[locale]]).length
+      ? INTL_LOCALE[locale]
+      : "en-GB";
   } catch {
     return "en-GB";
   }
 }
 
-export function formatDate(value: string | Date, locale: Locale, opts: Intl.DateTimeFormatOptions = {}): string {
+export function formatDate(
+  value: string | Date,
+  locale: Locale,
+  opts: Intl.DateTimeFormatOptions = {},
+): string {
   return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: TIME_ZONE,
     day: "numeric",
@@ -65,12 +71,16 @@ export function relativeTime(value: string | Date, t: Translator): string {
 
 export function chartLabel(label: string, locale: Locale): string {
   if (/^\d{4}-\d{2}$/.test(label)) {
-    return new Intl.DateTimeFormat(intlLocale(locale), { month: "short", timeZone: "UTC" }).format(new Date(`${label}-15T12:00:00Z`));
+    return new Intl.DateTimeFormat(intlLocale(locale), { month: "short", timeZone: "UTC" }).format(
+      new Date(`${label}-15T12:00:00Z`),
+    );
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(label)) {
-    return new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" }).format(
-      new Date(`${label}T12:00:00Z`),
-    );
+    return new Intl.DateTimeFormat(intlLocale(locale), {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(new Date(`${label}T12:00:00Z`));
   }
   return label;
 }

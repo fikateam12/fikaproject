@@ -43,7 +43,13 @@ export type TripStatus = (typeof TRIP_STATUSES)[number];
 export const BOARD_STATUSES = ["on_time", "boarding", "delayed", "departed", "arrived", "cancelled"] as const;
 export type BoardStatus = (typeof BOARD_STATUSES)[number];
 
-export const BOOKING_STATUSES = ["pending_payment", "confirmed", "cancelled", "expired", "completed"] as const;
+export const BOOKING_STATUSES = [
+  "pending_payment",
+  "confirmed",
+  "cancelled",
+  "expired",
+  "completed",
+] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export const PAYMENT_METHODS = ["mtn", "airtel", "cash"] as const;
@@ -54,7 +60,14 @@ export const PAYMENT_STATES = ["unpaid", "pending", "paid", "failed", "cash_due"
 export type PaymentState = (typeof PAYMENT_STATES)[number];
 
 /** Lifecycle of a single payment attempt. */
-export const PAYMENT_STATUSES = ["initiated", "pending", "success", "failed", "refunded", "cancelled"] as const;
+export const PAYMENT_STATUSES = [
+  "initiated",
+  "pending",
+  "success",
+  "failed",
+  "refunded",
+  "cancelled",
+] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const PARCEL_STATUSES = [

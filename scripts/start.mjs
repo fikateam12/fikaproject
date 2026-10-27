@@ -27,13 +27,25 @@ try {
 let web;
 if (existsSync(standalone)) {
   // The standalone server serves static assets from folders next to it.
-  cpSync(path.join(root, ".next", "static"), path.join(root, ".next", "standalone", ".next", "static"), { recursive: true });
+  cpSync(path.join(root, ".next", "static"), path.join(root, ".next", "standalone", ".next", "static"), {
+    recursive: true,
+  });
   if (existsSync(path.join(root, "public"))) {
     cpSync(path.join(root, "public"), path.join(root, ".next", "standalone", "public"), { recursive: true });
   }
-  web = { name: "web", color: "35", args: [standalone], env: { NODE_ENV: "production", PORT: webPort, HOSTNAME: env.HOSTNAME || "0.0.0.0" } };
+  web = {
+    name: "web",
+    color: "35",
+    args: [standalone],
+    env: { NODE_ENV: "production", PORT: webPort, HOSTNAME: env.HOSTNAME || "0.0.0.0" },
+  };
 } else {
-  web = { name: "web", color: "35", args: [nextBin, "start", "-p", webPort], env: { NODE_ENV: "production" } };
+  web = {
+    name: "web",
+    color: "35",
+    args: [nextBin, "start", "-p", webPort],
+    env: { NODE_ENV: "production" },
+  };
 }
 
 console.log(paint("1", "FIKA production"));

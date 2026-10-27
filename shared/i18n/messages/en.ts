@@ -124,7 +124,8 @@ export const en = {
     namePlaceholder: "e.g. Jean Baptiste",
     preferredLanguage: "Preferred language",
     getStarted: "Get started",
-    staffHint: "Operator, station and admin staff sign in with the phone number or email registered with FIKA.",
+    staffHint:
+      "Operator, station and admin staff sign in with the phone number or email registered with FIKA.",
     noAccessTitle: "No access",
     noAccessBody: "Your account doesn't have access to this area.",
     goHome: "Go to home",
@@ -218,7 +219,8 @@ export const en = {
     reserve: "Reserve and pay at the station",
     waitingTitle: "Confirm on your phone",
     waitingBody: "Approve the {amount} request sent to {phone}.",
-    waitingMock: "Test mode: the payment is approved automatically in a few seconds. Numbers ending in 0000 simulate a failure.",
+    waitingMock:
+      "Test mode: the payment is approved automatically in a few seconds. Numbers ending in 0000 simulate a failure.",
     failedTitle: "Payment failed",
     successTitle: "Payment received",
     holdUntil: "Places held until {time}",
@@ -343,7 +345,8 @@ export const en = {
   },
   partner: {
     title: "Partner with FIKA",
-    subtitle: "Licensed bus operators sell tickets and carry parcels on FIKA. Apply below and our team will review your licence.",
+    subtitle:
+      "Licensed bus operators sell tickets and carry parcels on FIKA. Apply below and our team will review your licence.",
     companyName: "Company name",
     registration: "RURA licence number",
     contactName: "Your full name",
@@ -353,7 +356,8 @@ export const en = {
     licence: "RURA licence (PDF or photo)",
     submit: "Submit application",
     submittedTitle: "Application received",
-    submittedBody: "We'll review your licence and contact you on {phone}. Once approved, sign in with this number to open the operator portal.",
+    submittedBody:
+      "We'll review your licence and contact you on {phone}. Once approved, sign in with this number to open the operator portal.",
   },
   portal: {
     operatorName: "Operator",
@@ -362,7 +366,8 @@ export const en = {
     collapse: "Collapse menu",
     loadingPortal: "Opening portal…",
     pendingApprovalTitle: "Awaiting approval",
-    pendingApprovalBody: "FIKA is reviewing your company. You can prepare routes and vehicles; tickets go on sale once approved.",
+    pendingApprovalBody:
+      "FIKA is reviewing your company. You can prepare routes and vehicles; tickets go on sale once approved.",
     suspendedTitle: "Account suspended",
     suspendedBody: "Your company is suspended on FIKA. Contact support for details.",
     openApp: "FIKA app",
@@ -486,7 +491,8 @@ export const en = {
       delayMinutes: "Delay (minutes)",
       cancelTrip: "Cancel trip",
       cancelTripBody_one: "{count} booking will be cancelled and refunded, and passengers notified by SMS.",
-      cancelTripBody_other: "{count} bookings will be cancelled and refunded, and passengers notified by SMS.",
+      cancelTripBody_other:
+        "{count} bookings will be cancelled and refunded, and passengers notified by SMS.",
       created: "Departure added",
       tripCreated: "Trip added",
       tripUpdated: "Trip updated",
@@ -526,7 +532,14 @@ export const en = {
         arrived: "Ready for pickup",
         collected: "Collected",
       },
-      columns: { code: "Code", route: "Route", receiver: "Receiver", weight: "Weight", price: "Price", status: "Status" },
+      columns: {
+        code: "Code",
+        route: "Route",
+        receiver: "Receiver",
+        weight: "Weight",
+        price: "Price",
+        status: "Status",
+      },
       empty: "No parcels here.",
     },
     pricing: {
@@ -562,8 +575,16 @@ export const en = {
       bookingsCount_one: "{count} booking",
       bookingsCount_other: "{count} bookings",
       commissionRate: "{rate}% of sales",
-      cashNote: "Payouts cover mobile money sales on completed trips, minus FIKA commission on all sales. Cash collected at the station stays with you.",
-      columns: { period: "Period", gross: "Gross", commission: "Commission", net: "Net payout", due: "Due / paid", status: "Status" },
+      cashNote:
+        "Payouts cover mobile money sales on completed trips, minus FIKA commission on all sales. Cash collected at the station stays with you.",
+      columns: {
+        period: "Period",
+        gross: "Gross",
+        commission: "Commission",
+        net: "Net payout",
+        due: "Due / paid",
+        status: "Status",
+      },
     },
     settings: {
       title: "Settings",
@@ -596,7 +617,13 @@ export const en = {
     },
   },
   station: {
-    nav: { dashboard: "Dashboard", scan: "Scan", checkin: "Manual check-in", parcels: "Parcels", board: "Departure board" },
+    nav: {
+      dashboard: "Dashboard",
+      scan: "Scan",
+      checkin: "Manual check-in",
+      parcels: "Parcels",
+      board: "Departure board",
+    },
     scanTicket: "Scan ticket",
     departuresToday: "Departures today",
     passengersCheckedIn: "Passengers checked in",
@@ -649,7 +676,8 @@ export const en = {
       setStatus: "Trip status",
       parcelsCount_one: "{count} parcel",
       parcelsCount_other: "{count} parcels",
-      departBody: "Unpaid reservations on this bus expire and loaded parcels go in transit. Senders are notified.",
+      departBody:
+        "Unpaid reservations on this bus expire and loaded parcels go in transit. Senders are notified.",
     },
     parcels: {
       title: "Parcels",
@@ -715,8 +743,20 @@ export const en = {
     operators: {
       title: "Operators",
       subtitle: "Approve and manage licensed bus operators",
-      filters: { all: "All", pending: "Pending", approved: "Approved", suspended: "Suspended", rejected: "Rejected" },
-      columns: { operator: "Operator", licence: "Licence", contact: "Contact", status: "Status", joined: "Joined" },
+      filters: {
+        all: "All",
+        pending: "Pending",
+        approved: "Approved",
+        suspended: "Suspended",
+        rejected: "Rejected",
+      },
+      columns: {
+        operator: "Operator",
+        licence: "Licence",
+        contact: "Contact",
+        status: "Status",
+        joined: "Joined",
+      },
       approve: "Approve",
       reject: "Reject",
       suspend: "Suspend",
@@ -763,7 +803,8 @@ export const en = {
       add: "Add cap",
       edit: "Edit cap",
       importCsv: "Import CSV",
-      csvHint: "Columns: origin, destination, cap_rwf, via (optional), effective_from (optional, YYYY-MM-DD).",
+      csvHint:
+        "Columns: origin, destination, cap_rwf, via (optional), effective_from (optional, YYYY-MM-DD).",
       imported: "{count} caps imported",
       violations_one: "{count} operator exceeding fare cap",
       violations_other: "{count} operators exceeding fare cap",
@@ -792,8 +833,21 @@ export const en = {
     users: {
       title: "Users",
       subtitle: "Passengers and staff accounts",
-      filters: { all: "All", passenger: "Passengers", operator: "Operator staff", station: "Station staff", admin: "Admins" },
-      columns: { user: "User", contact: "Contact", role: "Role", status: "Status", joined: "Joined", lastLogin: "Last sign-in" },
+      filters: {
+        all: "All",
+        passenger: "Passengers",
+        operator: "Operator staff",
+        station: "Station staff",
+        admin: "Admins",
+      },
+      columns: {
+        user: "User",
+        contact: "Contact",
+        role: "Role",
+        status: "Status",
+        joined: "Joined",
+        lastLogin: "Last sign-in",
+      },
       addStaff: "Add staff account",
       role: "Role",
       operator: "Operator",
@@ -822,7 +876,14 @@ export const en = {
       process: "Process",
       processed_one: "{count} payout processed",
       processed_other: "{count} payouts processed",
-      columns: { operator: "Operator", account: "Account", gross: "Gross", net: "Net payout", due: "Due", status: "Status" },
+      columns: {
+        operator: "Operator",
+        account: "Account",
+        gross: "Gross",
+        net: "Net payout",
+        due: "Due",
+        status: "Status",
+      },
       dueToday: "Today",
       dueTomorrow: "Tomorrow",
       dueInDays: "In {days} days",
@@ -929,7 +990,12 @@ export const en = {
     },
     operator: { pending: "Pending", approved: "Approved", suspended: "Suspended", rejected: "Rejected" },
     payout: { pending: "Pending", processing: "Processing", paid: "Paid", failed: "Failed" },
-    role: { passenger: "Passenger", operator: "Operator staff", station: "Station staff", admin: "FIKA admin" },
+    role: {
+      passenger: "Passenger",
+      operator: "Operator staff",
+      station: "Station staff",
+      admin: "FIKA admin",
+    },
     user: { active: "Active", suspended: "Suspended", invited: "Invited" },
     method: { mtn: "MTN MoMo", airtel: "Airtel Money", cash: "Cash" },
     route: { active: "Active", paused: "Paused" },
@@ -975,26 +1041,32 @@ export const en = {
   notifications: {
     otpSms: "Your FIKA code is {code}. It expires in {minutes} minutes. Never share it.",
     otpEmailSubject: "Your FIKA sign-in code",
-    otpEmailBody: "Your FIKA verification code is {code}. It expires in {minutes} minutes. If you didn't request it, ignore this email.",
+    otpEmailBody:
+      "Your FIKA verification code is {code}. It expires in {minutes} minutes. If you didn't request it, ignore this email.",
     bookingConfirmedTitle: "Booking confirmed",
     bookingConfirmedBody: "{reference}: {from} → {to}, {date} at {time}. Show your QR ticket at the station.",
-    bookingConfirmedSms: "FIKA: Booking {reference} confirmed. {from}-{to} {date} {time}, {places} place(s) with {operator}. Ticket: {link}",
+    bookingConfirmedSms:
+      "FIKA: Booking {reference} confirmed. {from}-{to} {date} {time}, {places} place(s) with {operator}. Ticket: {link}",
     bookingReservedTitle: "Places reserved",
-    bookingReservedSms: "FIKA: Places reserved ({reference}). {from}-{to} {date} {time}. Pay {amount} at the station before boarding.",
+    bookingReservedSms:
+      "FIKA: Places reserved ({reference}). {from}-{to} {date} {time}. Pay {amount} at the station before boarding.",
     paymentFailedTitle: "Payment failed",
     paymentFailedBody: "Your payment for {reference} didn't go through. You can try again until {time}.",
     bookingCancelledTitle: "Booking cancelled",
     bookingCancelledBody: "Booking {reference} was cancelled.",
     refundBody: "A refund of {amount} is on its way to {phone}.",
     tripCancelledTitle: "Trip cancelled",
-    tripCancelledSms: "FIKA: {operator} cancelled your trip {reference} ({from}-{to} {date} {time}). Refund: {amount}.",
+    tripCancelledSms:
+      "FIKA: {operator} cancelled your trip {reference} ({from}-{to} {date} {time}). Refund: {amount}.",
     tripDelayedTitle: "Trip delayed",
     tripDelayedBody: "Your {time} bus to {to} is delayed by {minutes} minutes.",
     boardingTitle: "Boarding now",
     boardingBody: "Your bus to {to} ({plate}) is boarding.",
     reminderSms: "FIKA reminder: your bus {from}-{to} leaves at {time} ({plate}). Ticket {reference}.",
-    parcelReceiverSms: "FIKA: {sender} sent you a parcel ({code}) to {to}. Pickup code: {pickupCode}. Track: {link}",
-    parcelSenderSms: "FIKA: Parcel {code} is booked. Drop it off at {station}. Receiver pickup code: {pickupCode}.",
+    parcelReceiverSms:
+      "FIKA: {sender} sent you a parcel ({code}) to {to}. Pickup code: {pickupCode}. Track: {link}",
+    parcelSenderSms:
+      "FIKA: Parcel {code} is booked. Drop it off at {station}. Receiver pickup code: {pickupCode}.",
     parcelStatusTitle: "Parcel {code}",
     parcelStatusBody: "Your parcel {code} is now: {status}.",
     parcelArrivedSms: "FIKA: Parcel {code} has arrived at {station}. Bring the pickup code to collect it.",
@@ -1011,14 +1083,16 @@ export const en = {
     priceEnforcedTitle: "Price adjusted",
     priceEnforcedBody: "{route} was set to the RURA cap of {cap}.",
     receiptSubject: "Your FIKA ticket {reference}",
-    receiptBody: "Booking {reference}\n{from} → {to}\n{date} at {time} · {operator} · {plate}\n{places} place(s) · {amount}\nShow the QR code in the app at the station: {link}",
+    receiptBody:
+      "Booking {reference}\n{from} → {to}\n{date} at {time} · {operator} · {plate}\n{places} place(s) · {amount}\nShow the QR code in the app at the station: {link}",
     newOperatorTitle: "New operator application",
     newOperatorBody: "{operator} applied to join FIKA.",
   },
   terms: {
     title: "Terms of service",
     updated: "Last updated {date}",
-    intro: "These terms apply to everyone who uses FIKA to book bus trips, send parcels or operate on the platform.",
+    intro:
+      "These terms apply to everyone who uses FIKA to book bus trips, send parcels or operate on the platform.",
     sections: {
       service: {
         title: "1. The service",

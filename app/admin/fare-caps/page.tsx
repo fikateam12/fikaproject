@@ -22,10 +22,25 @@ import type { FareCapDTO, FareCapListDTO } from "@/shared/types";
 
 const num = (v: string) => v.replace(/[^0-9.]/g, "");
 
-function CapDialog({ cap, open, onOpenChange }: { cap: FareCapDTO | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+function CapDialog({
+  cap,
+  open,
+  onOpenChange,
+}: {
+  cap: FareCapDTO | null;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ originId: "", destinationId: "", viaId: "", capRwf: "", distanceKm: "", effectiveFrom: "" });
+  const [form, setForm] = useState({
+    originId: "",
+    destinationId: "",
+    viaId: "",
+    capRwf: "",
+    distanceKm: "",
+    effectiveFrom: "",
+  });
   useEffect(() => {
     if (!open) return;
     setForm({
@@ -49,7 +64,12 @@ function CapDialog({ cap, open, onOpenChange }: { cap: FareCapDTO | null; open: 
         ? apiFetch(`/admin/fare-caps/${cap.id}`, { method: "PATCH", body: common })
         : apiFetch("/admin/fare-caps", {
             method: "POST",
-            body: { ...common, originId: form.originId, destinationId: form.destinationId, viaId: form.viaId || null },
+            body: {
+              ...common,
+              originId: form.originId,
+              destinationId: form.destinationId,
+              viaId: form.viaId || null,
+            },
           });
     },
     onSuccess: () => {
@@ -58,13 +78,17 @@ function CapDialog({ cap, open, onOpenChange }: { cap: FareCapDTO | null; open: 
       onOpenChange(false);
     },
   });
-  const valid = Number(form.capRwf) > 0 && (cap || (form.originId && form.destinationId && form.originId !== form.destinationId));
+  const valid =
+    Number(form.capRwf) > 0 &&
+    (cap || (form.originId && form.destinationId && form.originId !== form.destinationId));
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={cap ? t("admin.fareCaps.edit") : t("admin.fareCaps.add")}
-      description={cap ? `${cap.origin.name} → ${cap.destination.name}${cap.via ? ` (${cap.via.name})` : ""}` : undefined}
+      description={
+        cap ? `${cap.origin.name} → ${cap.destination.name}${cap.via ? ` (${cap.via.name})` : ""}` : undefined
+      }
       footer={
         <Button loading={save.isPending} disabled={!valid} onClick={() => save.mutate()}>
           {t("common.save")}
@@ -75,24 +99,66 @@ function CapDialog({ cap, open, onOpenChange }: { cap: FareCapDTO | null; open: 
         {cap ? null : (
           <>
             <Field label={t("admin.fareCaps.origin")}>
-              {(p) => <LocationSelect {...p} value={form.originId} onChange={(v) => set("originId", v)} exclude={[form.destinationId]} />}
+              {(p) => (
+                <LocationSelect
+                  {...p}
+                  value={form.originId}
+                  onChange={(v) => set("originId", v)}
+                  exclude={[form.destinationId]}
+                />
+              )}
             </Field>
             <Field label={t("admin.fareCaps.destination")}>
-              {(p) => <LocationSelect {...p} value={form.destinationId} onChange={(v) => set("destinationId", v)} exclude={[form.originId]} />}
+              {(p) => (
+                <LocationSelect
+                  {...p}
+                  value={form.destinationId}
+                  onChange={(v) => set("destinationId", v)}
+                  exclude={[form.originId]}
+                />
+              )}
             </Field>
             <Field label={t("admin.fareCaps.via")} className="sm:col-span-2">
-              {(p) => <LocationSelect {...p} value={form.viaId} onChange={(v) => set("viaId", v)} exclude={[form.originId, form.destinationId]} />}
+              {(p) => (
+                <LocationSelect
+                  {...p}
+                  value={form.viaId}
+                  onChange={(v) => set("viaId", v)}
+                  exclude={[form.originId, form.destinationId]}
+                />
+              )}
             </Field>
           </>
         )}
         <Field label={t("admin.fareCaps.capRwf")}>
-          {(p) => <Input {...p} inputMode="numeric" value={form.capRwf} onChange={(e) => set("capRwf", num(e.target.value).replace(".", ""))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={form.capRwf}
+              onChange={(e) => set("capRwf", num(e.target.value).replace(".", ""))}
+            />
+          )}
         </Field>
         <Field label={t("admin.fareCaps.distanceKm")} optional={t("common.optional")}>
-          {(p) => <Input {...p} inputMode="decimal" value={form.distanceKm} onChange={(e) => set("distanceKm", num(e.target.value))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="decimal"
+              value={form.distanceKm}
+              onChange={(e) => set("distanceKm", num(e.target.value))}
+            />
+          )}
         </Field>
         <Field label={t("admin.fareCaps.effectiveFrom")}>
-          {(p) => <Input {...p} type="date" value={form.effectiveFrom} onChange={(e) => set("effectiveFrom", e.target.value)} />}
+          {(p) => (
+            <Input
+              {...p}
+              type="date"
+              value={form.effectiveFrom}
+              onChange={(e) => set("effectiveFrom", e.target.value)}
+            />
+          )}
         </Field>
       </div>
       {save.error ? <p className="mt-4 text-sm text-error-ink">{errorMessage(save.error, t)}</p> : null}
@@ -109,7 +175,10 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
     mutationFn: () => {
       const form = new FormData();
       if (file) form.set("file", file);
-      return apiFetch<{ imported: number; errors: string[] }>("/admin/fare-caps/import", { method: "POST", form });
+      return apiFetch<{ imported: number; errors: string[] }>("/admin/fare-caps/import", {
+        method: "POST",
+        form,
+      });
     },
     onSuccess: (r) => {
       toast.success(t("admin.fareCaps.imported", { count: r.imported }));
@@ -162,7 +231,10 @@ export default function FareCapsPage() {
   const [deleting, setDeleting] = useState<FareCapDTO | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "fare-caps", q.trim(), showAll],
-    queryFn: () => apiFetch<FareCapListDTO>("/admin/fare-caps", { query: { q: q.trim() || undefined, withRoutes: showAll ? "0" : "1" } }),
+    queryFn: () =>
+      apiFetch<FareCapListDTO>("/admin/fare-caps", {
+        query: { q: q.trim() || undefined, withRoutes: showAll ? "0" : "1" },
+      }),
     placeholderData: (previous) => previous,
   });
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: ["admin"] });
@@ -223,7 +295,12 @@ export default function FareCapsPage() {
                     cap: formatRwf(v.capRwf),
                   })}
                 </span>
-                <Button size="sm" variant="outline" loading={enforce.isPending && enforce.variables === v.routeId} onClick={() => enforce.mutate(v.routeId)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  loading={enforce.isPending && enforce.variables === v.routeId}
+                  onClick={() => enforce.mutate(v.routeId)}
+                >
                   {t("admin.routes.enforceCap")}
                 </Button>
               </li>
@@ -234,8 +311,18 @@ export default function FareCapsPage() {
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("admin.fareCaps.searchPlaceholder")} aria-label={t("common.search")} className="pl-9" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <Input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("admin.fareCaps.searchPlaceholder")}
+            aria-label={t("common.search")}
+            className="pl-9"
+          />
         </div>
         <div className="w-full lg:w-auto">
           <Switch label={t("admin.fareCaps.showAll")} checked={showAll} onChange={setShowAll} />
@@ -268,14 +355,25 @@ export default function FareCapsPage() {
                     <p className="font-medium">
                       {c.origin.name} → {c.destination.name}
                     </p>
-                    {c.via ? <p className="text-sm text-muted">{t("common.via", { stops: c.via.name })}</p> : null}
+                    {c.via ? (
+                      <p className="text-sm text-muted">{t("common.via", { stops: c.via.name })}</p>
+                    ) : null}
                   </Td>
-                  <Td className="text-right tabular text-muted">{c.distanceKm ? t("common.km", { count: c.distanceKm }) : "-"}</Td>
+                  <Td className="text-right tabular text-muted">
+                    {c.distanceKm ? t("common.km", { count: c.distanceKm }) : "-"}
+                  </Td>
                   <Td className="text-right font-semibold tabular">{formatRwf(c.capRwf)}</Td>
-                  <Td className="whitespace-nowrap text-sm text-muted">{formatDate(c.effectiveFrom, locale)}</Td>
+                  <Td className="whitespace-nowrap text-sm text-muted">
+                    {formatDate(c.effectiveFrom, locale)}
+                  </Td>
                   <Td>
                     {c.violations ? (
-                      <Badge tone="warning">{t("admin.fareCaps.violationsCount", { count: c.operators, violations: c.violations })}</Badge>
+                      <Badge tone="warning">
+                        {t("admin.fareCaps.violationsCount", {
+                          count: c.operators,
+                          violations: c.violations,
+                        })}
+                      </Badge>
                     ) : (
                       <span className="tabular">{c.operators}</span>
                     )}
@@ -316,7 +414,11 @@ export default function FareCapsPage() {
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}
         title={t("common.delete")}
-        body={deleting ? `${deleting.origin.name} → ${deleting.destination.name} · ${formatRwf(deleting.capRwf)}` : undefined}
+        body={
+          deleting
+            ? `${deleting.origin.name} → ${deleting.destination.name} · ${formatRwf(deleting.capRwf)}`
+            : undefined
+        }
         confirmLabel={t("common.delete")}
         danger
         loading={remove.isPending}

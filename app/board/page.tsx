@@ -11,7 +11,11 @@ import type { LocationDTO } from "@/shared/types";
 
 export default function BoardIndexPage() {
   const t = useT();
-  const { data, isLoading } = useQuery({ queryKey: ["stations"], queryFn: () => apiFetch<LocationDTO[]>("/stations"), staleTime: 300_000 });
+  const { data, isLoading } = useQuery({
+    queryKey: ["stations"],
+    queryFn: () => apiFetch<LocationDTO[]>("/stations"),
+    staleTime: 300_000,
+  });
   return (
     <main className="mx-auto min-h-dvh max-w-xl px-4 py-8">
       <Logo />

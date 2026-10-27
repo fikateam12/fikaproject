@@ -37,7 +37,10 @@ export default function OperatorDashboard() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title={t("operator.dashboard.title")} subtitle={formatDate(new Date(), locale, { weekday: "long" })} />
+      <PageHeader
+        title={t("operator.dashboard.title")}
+        subtitle={formatDate(new Date(), locale, { weekday: "long" })}
+      />
 
       {data.capViolations > 0 ? (
         <Alert
@@ -90,9 +93,14 @@ export default function OperatorDashboard() {
           />
           <CardBody className="space-y-3">
             {data.upcomingDepartures.length === 0 ? (
-              <EmptyState icon={<BusFront className="size-5" />} title={t("operator.dashboard.noDepartures")} />
+              <EmptyState
+                icon={<BusFront className="size-5" />}
+                title={t("operator.dashboard.noDepartures")}
+              />
             ) : (
-              data.upcomingDepartures.map((trip) => <DepartureRow key={trip.id} trip={trip} href={`/operator/schedule?trip=${trip.id}`} />)
+              data.upcomingDepartures.map((trip) => (
+                <DepartureRow key={trip.id} trip={trip} href={`/operator/schedule?trip=${trip.id}`} />
+              ))
             )}
           </CardBody>
         </Card>
@@ -107,7 +115,10 @@ export default function OperatorDashboard() {
           />
           <CardBody className="space-y-3">
             {data.recentBookings.length === 0 ? (
-              <EmptyState icon={<ReceiptText className="size-5" />} title={t("operator.dashboard.noBookings")} />
+              <EmptyState
+                icon={<ReceiptText className="size-5" />}
+                title={t("operator.dashboard.noBookings")}
+              />
             ) : (
               data.recentBookings.map((b) => (
                 <div key={b.id} className="flex items-center gap-4 rounded-card bg-canvas p-3">
@@ -115,7 +126,8 @@ export default function OperatorDashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{b.travelerName}</p>
                     <p className="truncate text-sm text-muted">
-                      {b.trip.origin.name} → {b.trip.destination.name} · {t("common.places", { count: b.places })}
+                      {b.trip.origin.name} → {b.trip.destination.name} ·{" "}
+                      {t("common.places", { count: b.places })}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">

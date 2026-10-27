@@ -12,7 +12,9 @@ import { errorFields, logger } from "../lib/logger";
 export const requestContext: RequestHandler = (req, res, next) => {
   req.requestId = randomToken(8);
   req.valid = {};
-  req.locale = resolveLocale((req.headers["x-fika-locale"] as string | undefined) ?? req.headers["accept-language"]);
+  req.locale = resolveLocale(
+    (req.headers["x-fika-locale"] as string | undefined) ?? req.headers["accept-language"],
+  );
   res.setHeader("X-Request-Id", req.requestId);
   next();
 };
@@ -94,10 +96,15 @@ setInterval(() => {
   }
 }, 5 * 60_000).unref();
 
-export function rateLimit(options: { name: string; windowMs: number; max: number; key?: (req: Request) => string }): RequestHandler {
+export function rateLimit(options: {
+  name: string;
+  windowMs: number;
+  max: number;
+  key?: (req: Request) => string;
+}): RequestHandler {
   return (req, res, next) => {
     if (config.isTest) return next();
-    const id = options.key ? options.key(req) : req.ip ?? "unknown";
+    const id = options.key ? options.key(req) : (req.ip ?? "unknown");
     const key = `${options.name}:${id}`;
     const now = Date.now();
     const bucket = buckets.get(key) ?? { hits: [] };
@@ -132,13 +139,17 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return;
   }
   if (err instanceof ApiError) {
-    res.status(err.status).json({ error: { code: err.code, message: t(`errors.${err.code}`), details: err.details } });
+    res
+      .status(err.status)
+      .json({ error: { code: err.code, message: t(`errors.${err.code}`), details: err.details } });
     return;
   }
   // PostgreSQL unique violation: report the column ("Key (email)=(…) already exists"), never the value.
   if ((err as { code?: string }).code === "23505") {
     const field = /^Key \(([^)]+)\)/.exec((err as { detail?: string }).detail ?? "")?.[1];
-    res.status(409).json({ error: { code: "DUPLICATE", message: t("errors.DUPLICATE"), details: field ? { field } : undefined } });
+    res.status(409).json({
+      error: { code: "DUPLICATE", message: t("errors.DUPLICATE"), details: field ? { field } : undefined },
+    });
     return;
   }
   if ((err as { type?: string }).type === "entity.too.large") {
@@ -146,5 +157,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return;
   }
   logger.error("Unhandled API error", { id: req.requestId, path: req.originalUrl, ...errorFields(err) });
-  res.status(500).json({ error: { code: "INTERNAL", message: t("errors.INTERNAL"), details: { requestId: req.requestId } } });
+  res.status(500).json({
+    error: { code: "INTERNAL", message: t("errors.INTERNAL"), details: { requestId: req.requestId } },
+  });
 }

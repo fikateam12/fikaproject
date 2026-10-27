@@ -27,14 +27,18 @@ console.log(`  web  ${paint("4", `http://localhost:${webPort}`)}`);
 console.log(`  api  ${paint("4", `http://localhost:${apiPort}/api/v1/health`)}`);
 if (!env.DATABASE_URL) {
   console.log(
-    paint("33", "  No DATABASE_URL set: the API runs without a database (health check only).\n  Set DATABASE_URL in .env to your PostgreSQL connection string."),
+    paint(
+      "33",
+      "  No DATABASE_URL set: the API runs without a database (health check only).\n  Set DATABASE_URL in .env to your PostgreSQL connection string.",
+    ),
   );
 }
 console.log("");
 
 const webEnv = {};
 if (!env.API_URL) webEnv.API_URL = `http://localhost:${apiPort}`;
-if (apiPort !== "4000" && !env.NEXT_PUBLIC_SOCKET_URL) webEnv.NEXT_PUBLIC_SOCKET_URL = `http://localhost:${apiPort}`;
+if (apiPort !== "4000" && !env.NEXT_PUBLIC_SOCKET_URL)
+  webEnv.NEXT_PUBLIC_SOCKET_URL = `http://localhost:${apiPort}`;
 
 runServices([
   { name: "api", color: "36", args: [tsx, "watch", "--clear-screen=false", "server/index.ts"] },

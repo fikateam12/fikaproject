@@ -19,7 +19,11 @@ export function Chips<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("flex gap-2 overflow-x-auto scrollbar-none", className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn("flex gap-2 overflow-x-auto scrollbar-none", className)}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -37,7 +41,9 @@ export function Chips<T extends string>({
             )}
           >
             {o.label}
-            {o.count !== undefined ? <span className={cn("ml-1.5", active ? "text-neutral-300" : "text-muted")}>{o.count}</span> : null}
+            {o.count !== undefined ? (
+              <span className={cn("ml-1.5", active ? "text-neutral-300" : "text-muted")}>{o.count}</span>
+            ) : null}
           </button>
         );
       })}
@@ -58,7 +64,11 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-card border border-line bg-paper p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="inline-flex rounded-card border border-line bg-paper p-1"
+    >
       {options.map((o) => (
         // biome-ignore lint/a11y/useSemanticElements: segmented control
         <button

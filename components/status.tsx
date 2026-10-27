@@ -6,11 +6,44 @@ import { Badge, type Tone } from "./ui/feedback";
 // One place that maps every status in the product to a colour and a translated label.
 
 const TONES: Record<string, Record<string, Tone>> = {
-  booking: { pending_payment: "warning", confirmed: "success", cancelled: "error", expired: "neutral", completed: "neutral" },
-  payment: { unpaid: "neutral", pending: "warning", paid: "success", failed: "error", cash_due: "warning", refunded: "neutral" },
-  paymentAttempt: { initiated: "neutral", pending: "warning", success: "success", failed: "error", refunded: "neutral", cancelled: "neutral" },
-  trip: { scheduled: "neutral", boarding: "success", departed: "dark", arrived: "neutral", cancelled: "error" },
-  board: { on_time: "success", boarding: "success", delayed: "warning", departed: "neutral", arrived: "neutral", cancelled: "error" },
+  booking: {
+    pending_payment: "warning",
+    confirmed: "success",
+    cancelled: "error",
+    expired: "neutral",
+    completed: "neutral",
+  },
+  payment: {
+    unpaid: "neutral",
+    pending: "warning",
+    paid: "success",
+    failed: "error",
+    cash_due: "warning",
+    refunded: "neutral",
+  },
+  paymentAttempt: {
+    initiated: "neutral",
+    pending: "warning",
+    success: "success",
+    failed: "error",
+    refunded: "neutral",
+    cancelled: "neutral",
+  },
+  trip: {
+    scheduled: "neutral",
+    boarding: "success",
+    departed: "dark",
+    arrived: "neutral",
+    cancelled: "error",
+  },
+  board: {
+    on_time: "success",
+    boarding: "success",
+    delayed: "warning",
+    departed: "neutral",
+    arrived: "neutral",
+    cancelled: "error",
+  },
   operator: { pending: "warning", approved: "success", suspended: "error", rejected: "neutral" },
   payout: { pending: "warning", processing: "info", paid: "success", failed: "error" },
   role: { passenger: "neutral", operator: "info", station: "info", admin: "dark" },
@@ -37,7 +70,15 @@ export function statusTone(kind: StatusKind, status: string): Tone {
   return TONES[kind]?.[status] ?? "neutral";
 }
 
-export function StatusBadge({ kind, status, className }: { kind: StatusKind; status: string; className?: string }) {
+export function StatusBadge({
+  kind,
+  status,
+  className,
+}: {
+  kind: StatusKind;
+  status: string;
+  className?: string;
+}) {
   const t = useT();
   const label =
     kind === "parcel"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MoreVertical, Pencil, Plus, Search, UserCheck, UserX, Users } from "lucide-react";
+import { MoreVertical, Pencil, Plus, Search, UserCheck, Users, UserX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { LocationSelect } from "@/components/portal/location-select";
@@ -27,10 +27,26 @@ import type { AdminUserDTO, OperatorDTO, Paginated } from "@/shared/types";
 const FILTERS = ["all", "passenger", "operator", "station", "admin"] as const;
 type Filter = (typeof FILTERS)[number];
 
-function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+function StaffDialog({
+  user,
+  open,
+  onOpenChange,
+}: {
+  user: AdminUserDTO | null;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ name: "", phone: "", email: "", role: "station" as Role, operatorId: "", stationId: "", language: "en" as Locale });
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    role: "station" as Role,
+    operatorId: "",
+    stationId: "",
+    language: "en" as Locale,
+  });
   const operators = useQuery({
     queryKey: ["admin", "operators", "all"],
     queryFn: () => apiFetch<OperatorDTO[]>("/admin/operators", { query: { status: "all" } }),
@@ -48,7 +64,8 @@ function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; 
       language: user?.language ?? "en",
     });
   }, [open, user]);
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
   const save = useMutation({
     mutationFn: () => {
       const assignment = {
@@ -56,10 +73,20 @@ function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; 
         stationId: form.role === "station" ? form.stationId : undefined,
       };
       return user
-        ? apiFetch(`/admin/users/${user.id}`, { method: "PATCH", body: { name: form.name, role: form.role, ...assignment } })
+        ? apiFetch(`/admin/users/${user.id}`, {
+            method: "PATCH",
+            body: { name: form.name, role: form.role, ...assignment },
+          })
         : apiFetch("/admin/users", {
             method: "POST",
-            body: { name: form.name, phone: form.phone, email: form.email, role: form.role, language: form.language, ...assignment },
+            body: {
+              name: form.name,
+              phone: form.phone,
+              email: form.email,
+              role: form.role,
+              language: form.language,
+              ...assignment,
+            },
           });
     },
     onSuccess: () => {
@@ -68,7 +95,9 @@ function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; 
       onOpenChange(false);
     },
   });
-  const roles: Role[] = user ? ["passenger", "operator", "station", "admin"] : ["operator", "station", "admin"];
+  const roles: Role[] = user
+    ? ["passenger", "operator", "station", "admin"]
+    : ["operator", "station", "admin"];
   const valid =
     form.name.trim().length >= 2 &&
     (user || form.phone.length >= 9 || form.email.includes("@")) &&
@@ -94,10 +123,23 @@ function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; 
         {user ? null : (
           <>
             <Field label={t("common.phone")}>
-              {(p) => <PhoneInput {...p} value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/[^0-9]/g, ""))} />}
+              {(p) => (
+                <PhoneInput
+                  {...p}
+                  value={form.phone}
+                  onChange={(e) => set("phone", e.target.value.replace(/[^0-9]/g, ""))}
+                />
+              )}
             </Field>
             <Field label={t("common.email")} optional={t("common.optional")}>
-              {(p) => <Input {...p} type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />}
+              {(p) => (
+                <Input
+                  {...p}
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => set("email", e.target.value)}
+                />
+              )}
             </Field>
           </>
         )}
@@ -115,7 +157,11 @@ function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; 
         {user ? null : (
           <Field label={t("common.language")}>
             {(p) => (
-              <Select {...p} value={form.language} onChange={(e) => set("language", e.target.value as Locale)}>
+              <Select
+                {...p}
+                value={form.language}
+                onChange={(e) => set("language", e.target.value as Locale)}
+              >
                 {LOCALES.map((l) => (
                   <option key={l} value={l}>
                     {LOCALE_LABELS[l].native}
@@ -141,7 +187,14 @@ function StaffDialog({ user, open, onOpenChange }: { user: AdminUserDTO | null; 
         ) : null}
         {form.role === "station" ? (
           <Field label={t("admin.users.station")} className="sm:col-span-2">
-            {(p) => <LocationSelect {...p} stationsOnly value={form.stationId} onChange={(v) => set("stationId", v)} />}
+            {(p) => (
+              <LocationSelect
+                {...p}
+                stationsOnly
+                value={form.stationId}
+                onChange={(v) => set("stationId", v)}
+              />
+            )}
           </Field>
         ) : null}
       </div>
@@ -161,7 +214,8 @@ export default function AdminUsersPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "users", role, q.trim(), page],
-    queryFn: () => apiFetch<Paginated<AdminUserDTO>>("/admin/users", { query: { role, q: q.trim() || undefined, page } }),
+    queryFn: () =>
+      apiFetch<Paginated<AdminUserDTO>>("/admin/users", { query: { role, q: q.trim() || undefined, page } }),
     placeholderData: (previous) => previous,
   });
   const setStatus = useMutation({
@@ -204,7 +258,10 @@ export default function AdminUsersPage() {
           options={FILTERS.map((f) => ({ value: f, label: t(`admin.users.filters.${f}`) }))}
         />
         <div className="relative w-full lg:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
           <Input
             type="search"
             value={q}
@@ -247,7 +304,11 @@ export default function AdminUsersPage() {
                       <Avatar name={u.name} className="size-9" />
                       <div className="min-w-0">
                         <p className="truncate font-medium">{u.name ?? "-"}</p>
-                        {u.role === "passenger" ? <p className="text-xs text-muted">{t("operator.revenue.bookingsCount", { count: u.bookings })}</p> : null}
+                        {u.role === "passenger" ? (
+                          <p className="text-xs text-muted">
+                            {t("operator.revenue.bookingsCount", { count: u.bookings })}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
                   </Td>
@@ -257,13 +318,17 @@ export default function AdminUsersPage() {
                   </Td>
                   <Td>
                     <StatusBadge kind="role" status={u.role} />
-                    {u.operator || u.station ? <p className="mt-1 text-xs text-muted">{u.operator?.name ?? u.station?.name}</p> : null}
+                    {u.operator || u.station ? (
+                      <p className="mt-1 text-xs text-muted">{u.operator?.name ?? u.station?.name}</p>
+                    ) : null}
                   </Td>
                   <Td>
                     <StatusBadge kind="user" status={u.status} />
                   </Td>
                   <Td className="whitespace-nowrap text-sm text-muted">{formatDate(u.createdAt, locale)}</Td>
-                  <Td className="whitespace-nowrap text-sm text-muted">{u.lastLoginAt ? relativeTime(u.lastLoginAt, t) : t("common.never")}</Td>
+                  <Td className="whitespace-nowrap text-sm text-muted">
+                    {u.lastLoginAt ? relativeTime(u.lastLoginAt, t) : t("common.never")}
+                  </Td>
                   <Td className="text-right">
                     {u.id === me?.id ? null : (
                       <Menu
@@ -283,11 +348,18 @@ export default function AdminUsersPage() {
                           {t("common.edit")}
                         </MenuItem>
                         {u.status === "suspended" ? (
-                          <MenuItem icon={<UserCheck aria-hidden />} onSelect={() => setStatus.mutate({ user: u, status: "active" })}>
+                          <MenuItem
+                            icon={<UserCheck aria-hidden />}
+                            onSelect={() => setStatus.mutate({ user: u, status: "active" })}
+                          >
                             {t("admin.users.activate")}
                           </MenuItem>
                         ) : (
-                          <MenuItem danger icon={<UserX aria-hidden />} onSelect={() => setStatus.mutate({ user: u, status: "suspended" })}>
+                          <MenuItem
+                            danger
+                            icon={<UserX aria-hidden />}
+                            onSelect={() => setStatus.mutate({ user: u, status: "suspended" })}
+                          >
                             {t("admin.users.suspend")}
                           </MenuItem>
                         )}

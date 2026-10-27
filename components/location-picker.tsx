@@ -18,10 +18,7 @@ export function useLocations() {
 }
 
 function normalise(s: string): string {
-  return s
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+  return s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
 /** Bottom-sheet picker for bus parks and stops, with search (old names like "Butare" also match). */
@@ -53,7 +50,10 @@ export function LocationPicker({
         (!stationsOnly || l.isStation) &&
         (!q || normalise(l.name).includes(q) || l.aliases.some((a) => normalise(a).includes(q))),
     );
-    return { stations: list.filter((l) => l.isStation), others: list.filter((l) => !l.isStation).slice(0, q ? 40 : 25) };
+    return {
+      stations: list.filter((l) => l.isStation),
+      others: list.filter((l) => !l.isStation).slice(0, q ? 40 : 25),
+    };
   }, [data, query, exclude, stationsOnly]);
 
   const pick = (l: LocationDTO) => {
@@ -69,7 +69,9 @@ export function LocationPicker({
         onClick={() => pick(l)}
         className="flex w-full items-center gap-3 rounded-card px-2 py-3 text-left hover:bg-subtle"
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-card bg-subtle text-ink">{icon}</span>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-card bg-subtle text-ink">
+          {icon}
+        </span>
         <span className="min-w-0">
           <span className="block truncate text-[15px] font-medium">{l.name}</span>
           {l.district ? <span className="block truncate text-sm text-muted">{l.district}</span> : null}
@@ -81,9 +83,11 @@ export function LocationPicker({
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={title} side="sheet">
       <div className="relative mb-3">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+          aria-hidden
+        />
         <input
-          // biome-ignore lint/a11y/noAutofocus: the picker exists to search
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -102,13 +106,17 @@ export function LocationPicker({
         <div className="space-y-4">
           {stations.length ? (
             <section>
-              <h3 className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("home.stations")}</h3>
+              <h3 className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                {t("home.stations")}
+              </h3>
               <ul>{stations.map((l) => row(l, <Bus className="size-4" aria-hidden />))}</ul>
             </section>
           ) : null}
           {others.length ? (
             <section>
-              <h3 className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("home.otherStops")}</h3>
+              <h3 className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                {t("home.otherStops")}
+              </h3>
               <ul>{others.map((l) => row(l, <MapPin className="size-4" aria-hidden />))}</ul>
             </section>
           ) : null}

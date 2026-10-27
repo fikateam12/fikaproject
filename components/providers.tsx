@@ -9,7 +9,15 @@ import { I18nProvider } from "@/lib/i18n";
 import type { Locale } from "@/shared/constants";
 import type { Messages } from "@/shared/i18n";
 
-export function Providers({ locale, messages, children }: { locale: Locale; messages: Messages; children: ReactNode }) {
+export function Providers({
+  locale,
+  messages,
+  children,
+}: {
+  locale: Locale;
+  messages: Messages;
+  children: ReactNode;
+}) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -17,7 +25,8 @@ export function Providers({ locale, messages, children }: { locale: Locale; mess
           queries: {
             staleTime: 15_000,
             refetchOnWindowFocus: true,
-            retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+            retry: (count, err) =>
+              !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
           },
         },
       }),

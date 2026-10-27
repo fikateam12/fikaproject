@@ -26,17 +26,31 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title={t("admin.dashboard.title")} subtitle={formatDate(new Date(), locale, { weekday: "long" })} />
+      <PageHeader
+        title={t("admin.dashboard.title")}
+        subtitle={formatDate(new Date(), locale, { weekday: "long" })}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard highlight label={t("admin.dashboard.revenueToday")} value={formatRwfCompact(data.revenueToday)} />
-        <StatCard label={t("admin.dashboard.commissionToday")} value={formatRwfCompact(data.commissionToday)} />
+        <StatCard
+          highlight
+          label={t("admin.dashboard.revenueToday")}
+          value={formatRwfCompact(data.revenueToday)}
+        />
+        <StatCard
+          label={t("admin.dashboard.commissionToday")}
+          value={formatRwfCompact(data.commissionToday)}
+        />
         <StatCard label={t("admin.dashboard.bookingsToday")} value={data.bookingsToday} />
         <StatCard label={t("admin.dashboard.passengers")} value={data.passengers.toLocaleString("en-US")} />
         <StatCard
           label={t("admin.dashboard.operators")}
           value={data.operators.total}
-          hint={data.operators.pending ? t("admin.dashboard.pendingApproval", { count: data.operators.pending }) : undefined}
+          hint={
+            data.operators.pending
+              ? t("admin.dashboard.pendingApproval", { count: data.operators.pending })
+              : undefined
+          }
           hintTone="warning"
         />
         <StatCard label={t("admin.dashboard.parcelsInTransit")} value={data.parcelsInTransit} />
@@ -44,7 +58,13 @@ export default function AdminDashboard() {
           label={t("admin.dashboard.capViolations")}
           value={data.capViolations}
           hintTone={data.capViolations ? "error" : "muted"}
-          hint={data.capViolations ? <Link href="/admin/fare-caps" className="underline underline-offset-4">{t("admin.dashboard.review")}</Link> : undefined}
+          hint={
+            data.capViolations ? (
+              <Link href="/admin/fare-caps" className="underline underline-offset-4">
+                {t("admin.dashboard.review")}
+              </Link>
+            ) : undefined
+          }
         />
         <StatCard label={t("admin.dashboard.pendingPayouts")} value={formatRwfCompact(data.pendingPayouts)} />
       </div>
@@ -65,7 +85,11 @@ export default function AdminDashboard() {
           <CardHeader title={t("admin.dashboard.pendingOperators")} />
           <CardBody className="space-y-3">
             {data.pendingOperators.length === 0 ? (
-              <EmptyState icon={<Building2 className="size-5" />} title={t("admin.operators.empty")} className="py-6" />
+              <EmptyState
+                icon={<Building2 className="size-5" />}
+                title={t("admin.operators.empty")}
+                className="py-6"
+              />
             ) : (
               data.pendingOperators.map((o) => (
                 <div key={o.id} className="flex items-center gap-3 rounded-card bg-canvas p-3">
@@ -94,7 +118,9 @@ export default function AdminDashboard() {
               {data.recentActivity.map((log) => (
                 <li key={log.id} className="flex flex-wrap items-center gap-3 py-3">
                   <span className="font-mono text-xs font-semibold">{log.action}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm text-muted">{log.summary ?? log.entityType}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-muted">
+                    {log.summary ?? log.entityType}
+                  </span>
                   {log.actor ? <StatusBadge kind="role" status={log.actor.role} /> : null}
                   <span className="text-sm">{log.actor?.name ?? "FIKA"}</span>
                   <span className="w-24 text-right text-xs text-muted">{relativeTime(log.createdAt, t)}</span>

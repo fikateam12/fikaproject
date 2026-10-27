@@ -1,11 +1,21 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, MoreVertical, Pause, Pencil, Play, Plus, Route as RouteIcon, Search, X } from "lucide-react";
+import {
+  AlertTriangle,
+  MoreVertical,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  Route as RouteIcon,
+  Search,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { LocationSelect } from "@/components/portal/location-select";
 import { useLocations } from "@/components/location-picker";
+import { LocationSelect } from "@/components/portal/location-select";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -34,9 +44,25 @@ interface FormState {
   priceRwf: string;
 }
 
-const empty: FormState = { originId: "", destinationId: "", viaIds: [], distanceKm: "", hours: "", minutes: "", priceRwf: "" };
+const empty: FormState = {
+  originId: "",
+  destinationId: "",
+  viaIds: [],
+  distanceKm: "",
+  hours: "",
+  minutes: "",
+  priceRwf: "",
+};
 
-function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; open: boolean; onOpenChange: (o: boolean) => void }) {
+function RouteDialog({
+  route,
+  open,
+  onOpenChange,
+}: {
+  route: RouteDTO | null;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
   const t = useT();
   const queryClient = useQueryClient();
   const { data: locations } = useLocations();
@@ -60,7 +86,8 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
     );
   }, [open, route]);
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
   const cap = useQuery({
     queryKey: ["cap", form.originId, form.destinationId, form.viaIds.join(",")],
     queryFn: () =>
@@ -86,7 +113,10 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
       };
       return route
         ? apiFetch<RouteDTO>(`/operator/routes/${route.id}`, { method: "PATCH", body })
-        : apiFetch<RouteDTO>("/operator/routes", { method: "POST", body: { ...body, originId: form.originId, destinationId: form.destinationId } });
+        : apiFetch<RouteDTO>("/operator/routes", {
+            method: "POST",
+            body: { ...body, originId: form.originId, destinationId: form.destinationId },
+          });
     },
     onSuccess: () => {
       toast.success(route ? t("operator.routes.updated") : t("operator.routes.created"));
@@ -96,7 +126,12 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
   });
 
   const name = (id: string) => locations?.find((l) => l.id === id)?.name ?? id;
-  const valid = !!form.originId && !!form.destinationId && form.originId !== form.destinationId && duration >= 5 && price > 0;
+  const valid =
+    !!form.originId &&
+    !!form.destinationId &&
+    form.originId !== form.destinationId &&
+    duration >= 5 &&
+    price > 0;
 
   return (
     <Dialog
@@ -118,18 +153,36 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("operator.routes.origin")}>
           {(p) => (
-            <LocationSelect {...p} stationsOnly value={form.originId} onChange={(v) => set("originId", v)} exclude={route ? [] : [form.destinationId]} />
+            <LocationSelect
+              {...p}
+              stationsOnly
+              value={form.originId}
+              onChange={(v) => set("originId", v)}
+              exclude={route ? [] : [form.destinationId]}
+            />
           )}
         </Field>
         <Field label={t("operator.routes.destination")}>
-          {(p) => <LocationSelect {...p} value={form.destinationId} onChange={(v) => set("destinationId", v)} exclude={[form.originId]} />}
+          {(p) => (
+            <LocationSelect
+              {...p}
+              value={form.destinationId}
+              onChange={(v) => set("destinationId", v)}
+              exclude={[form.originId]}
+            />
+          )}
         </Field>
         <Field label={t("operator.routes.via")} className="sm:col-span-2">
           {(p) => (
             <div className="space-y-2">
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <LocationSelect {...p} value={viaPick} onChange={setViaPick} exclude={[form.originId, form.destinationId, ...form.viaIds]} />
+                  <LocationSelect
+                    {...p}
+                    value={viaPick}
+                    onChange={setViaPick}
+                    exclude={[form.originId, form.destinationId, ...form.viaIds]}
+                  />
                 </div>
                 <Button
                   variant="outline"
@@ -152,7 +205,12 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
                       <button
                         type="button"
                         aria-label={`${t("common.remove")} ${name(id)}`}
-                        onClick={() => set("viaIds", form.viaIds.filter((v) => v !== id))}
+                        onClick={() =>
+                          set(
+                            "viaIds",
+                            form.viaIds.filter((v) => v !== id),
+                          )
+                        }
                       >
                         <X className="size-3.5" aria-hidden />
                       </button>
@@ -164,14 +222,32 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
           )}
         </Field>
         <Field label={t("operator.routes.distanceKm")} optional={t("common.optional")}>
-          {(p) => <Input {...p} inputMode="numeric" value={form.distanceKm} onChange={(e) => set("distanceKm", e.target.value.replace(/[^\d.]/g, ""))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={form.distanceKm}
+              onChange={(e) => set("distanceKm", e.target.value.replace(/[^\d.]/g, ""))}
+            />
+          )}
         </Field>
         <Field label={t("operator.routes.durationMinutes")}>
           {(p) => (
             <div className="flex items-center gap-2">
-              <Input {...p} inputMode="numeric" value={form.hours} onChange={(e) => set("hours", e.target.value.replace(/\D/g, ""))} aria-label="h" />
+              <Input
+                {...p}
+                inputMode="numeric"
+                value={form.hours}
+                onChange={(e) => set("hours", e.target.value.replace(/\D/g, ""))}
+                aria-label="h"
+              />
               <span className="text-muted">h</span>
-              <Input inputMode="numeric" value={form.minutes} onChange={(e) => set("minutes", e.target.value.replace(/\D/g, ""))} aria-label="min" />
+              <Input
+                inputMode="numeric"
+                value={form.minutes}
+                onChange={(e) => set("minutes", e.target.value.replace(/\D/g, ""))}
+                aria-label="min"
+              />
               <span className="text-muted">min</span>
             </div>
           )}
@@ -179,16 +255,31 @@ function RouteDialog({ route, open, onOpenChange }: { route: RouteDTO | null; op
         <Field
           label={t("operator.routes.priceRwf")}
           className="sm:col-span-2"
-          hint={capRwf !== null ? t("operator.routes.capValue", { cap: formatRwf(capRwf) }) : form.originId && form.destinationId ? t("operator.routes.noCap") : undefined}
+          hint={
+            capRwf !== null
+              ? t("operator.routes.capValue", { cap: formatRwf(capRwf) })
+              : form.originId && form.destinationId
+                ? t("operator.routes.noCap")
+                : undefined
+          }
         >
-          {(p) => <Input {...p} inputMode="numeric" value={form.priceRwf} onChange={(e) => set("priceRwf", e.target.value.replace(/\D/g, ""))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={form.priceRwf}
+              onChange={(e) => set("priceRwf", e.target.value.replace(/\D/g, ""))}
+            />
+          )}
         </Field>
       </div>
       {status === "above_cap" && capRwf !== null ? (
         <Alert
           tone={blocked ? "error" : "warning"}
           className="mt-4"
-          title={t(blocked ? "operator.routes.priceBlocked" : "operator.routes.priceAboveCap", { cap: formatRwf(capRwf) })}
+          title={t(blocked ? "operator.routes.priceBlocked" : "operator.routes.priceAboveCap", {
+            cap: formatRwf(capRwf),
+          })}
         />
       ) : null}
       {save.error ? (
@@ -207,11 +298,17 @@ export default function OperatorRoutesPage() {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<RouteDTO | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ["operator", "routes"], queryFn: () => apiFetch<RouteDTO[]>("/operator/routes") });
+  const { data, isLoading } = useQuery({
+    queryKey: ["operator", "routes"],
+    queryFn: () => apiFetch<RouteDTO[]>("/operator/routes"),
+  });
 
   const setStatus = useMutation({
     mutationFn: (r: RouteDTO) =>
-      apiFetch<RouteDTO>(`/operator/routes/${r.id}`, { method: "PATCH", body: { status: r.status === "active" ? "paused" : "active" } }),
+      apiFetch<RouteDTO>(`/operator/routes/${r.id}`, {
+        method: "PATCH",
+        body: { status: r.status === "active" ? "paused" : "active" },
+      }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["operator", "routes"] }),
     onError: (err) => toastError(err, t),
   });
@@ -221,7 +318,10 @@ export default function OperatorRoutesPage() {
     return (data ?? []).filter(
       (r) =>
         (filter === "all" || r.status === filter) &&
-        (!needle || `${r.origin.name} ${r.destination.name} ${r.via.map((v) => v.name).join(" ")}`.toLowerCase().includes(needle)),
+        (!needle ||
+          `${r.origin.name} ${r.destination.name} ${r.via.map((v) => v.name).join(" ")}`
+            .toLowerCase()
+            .includes(needle)),
     );
   }, [data, filter, q]);
 
@@ -246,8 +346,17 @@ export default function OperatorRoutesPage() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("operator.routes.searchPlaceholder")} className="pl-9" aria-label={t("common.search")} />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("operator.routes.searchPlaceholder")}
+            className="pl-9"
+            aria-label={t("common.search")}
+          />
         </div>
         <Chips<Filter>
           label={t("common.filter")}
@@ -290,7 +399,11 @@ export default function OperatorRoutesPage() {
                     <p className="font-semibold">
                       {r.origin.name} → {r.destination.name}
                     </p>
-                    <p className="text-sm text-muted">{r.via.length ? t("common.via", { stops: r.via.map((v) => v.name).join(", ") }) : t("common.direct")}</p>
+                    <p className="text-sm text-muted">
+                      {r.via.length
+                        ? t("common.via", { stops: r.via.map((v) => v.name).join(", ") })
+                        : t("common.direct")}
+                    </p>
                   </Td>
                   <Td className="tabular">{r.distanceKm ? t("common.km", { count: r.distanceKm }) : "—"}</Td>
                   <Td className="tabular">{formatDuration(r.durationMinutes)}</Td>
@@ -304,7 +417,9 @@ export default function OperatorRoutesPage() {
                     ) : r.capStatus === "no_cap" ? (
                       <p className="text-sm text-faint">{t("operator.routes.noCap")}</p>
                     ) : (
-                      <p className="text-sm text-muted">{t("operator.routes.capValue", { cap: formatRwf(r.capRwf ?? 0) })}</p>
+                      <p className="text-sm text-muted">
+                        {t("operator.routes.capValue", { cap: formatRwf(r.capRwf ?? 0) })}
+                      </p>
                     )}
                   </Td>
                   <Td className="tabular">{r.tripsPerDay}</Td>
@@ -336,7 +451,10 @@ export default function OperatorRoutesPage() {
                       >
                         {t("operator.routes.edit")}
                       </MenuItem>
-                      <MenuItem icon={r.status === "active" ? <Pause aria-hidden /> : <Play aria-hidden />} onSelect={() => setStatus.mutate(r)}>
+                      <MenuItem
+                        icon={r.status === "active" ? <Pause aria-hidden /> : <Play aria-hidden />}
+                        onSelect={() => setStatus.mutate(r)}
+                      >
                         {r.status === "active" ? t("operator.routes.pause") : t("operator.routes.resume")}
                       </MenuItem>
                     </Menu>

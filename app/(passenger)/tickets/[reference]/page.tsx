@@ -69,7 +69,10 @@ function Ticket() {
     return (
       <>
         <FlowHeader title={t("ticket.title")} backHref="/bookings" />
-        <EmptyState title={t("errors.NOT_FOUND")} action={<ButtonLink href="/bookings">{t("bookings.title")}</ButtonLink>} />
+        <EmptyState
+          title={t("errors.NOT_FOUND")}
+          action={<ButtonLink href="/bookings">{t("bookings.title")}</ButtonLink>}
+        />
       </>
     );
   }
@@ -111,7 +114,7 @@ function Ticket() {
     <div className="min-h-dvh bg-[#f4f4f4] pb-10">
       <FlowHeader title={t("ticket.title")} backHref="/bookings" className="border-none bg-[#f4f4f4]/95" />
       <main className="px-6">
-        <p className="flex items-center justify-center gap-3 py-4 text-lg font-semibold" role="status">
+        <output className="flex items-center justify-center gap-3 py-4 text-lg font-semibold">
           <span
             className={cn(
               "flex size-9 items-center justify-center rounded-full text-white",
@@ -119,10 +122,16 @@ function Ticket() {
             )}
             aria-hidden
           >
-            {banner.tone === "ok" ? <Check className="size-5" /> : banner.tone === "wait" ? <Clock className="size-5" /> : <X className="size-5" />}
+            {banner.tone === "ok" ? (
+              <Check className="size-5" />
+            ) : banner.tone === "wait" ? (
+              <Clock className="size-5" />
+            ) : (
+              <X className="size-5" />
+            )}
           </span>
           {banner.text}
-        </p>
+        </output>
 
         <article className="relative overflow-hidden rounded-3xl bg-paper">
           <div className="p-6">
@@ -165,7 +174,14 @@ function Ticket() {
           <div className="flex flex-col items-center px-6 pb-8 pt-4">
             {b.qrToken ? (
               <div className="rounded-2xl bg-ink p-5">
-                <QRCodeSVG value={b.qrToken} size={176} bgColor="#000000" fgColor="#ffffff" level="M" title={b.reference} />
+                <QRCodeSVG
+                  value={b.qrToken}
+                  size={176}
+                  bgColor="#000000"
+                  fgColor="#ffffff"
+                  level="M"
+                  title={b.reference}
+                />
               </div>
             ) : (
               <div className="flex size-[216px] items-center justify-center rounded-2xl bg-subtle text-center text-sm text-muted">
@@ -212,13 +228,17 @@ function Ticket() {
                 <StatusBadge kind="board" status={trip.boardStatus} />
               </div>
               {trip.delayMinutes > 0 ? (
-                <p className="mt-1 text-sm text-warning-ink">{t("search.delayed", { minutes: trip.delayMinutes })}</p>
+                <p className="mt-1 text-sm text-warning-ink">
+                  {t("search.delayed", { minutes: trip.delayMinutes })}
+                </p>
               ) : null}
             </section>
           ) : null}
 
           <section className="rounded-2xl bg-paper p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-faint">{t("ticket.receipt")}</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-faint">
+              {t("ticket.receipt")}
+            </h2>
             <div className="mt-3 space-y-2 text-[15px]">
               <div className="flex justify-between text-muted">
                 <span>{t("ticket.receiptLine", { count: b.places, price: formatRwf(b.unitPrice) })}</span>
@@ -226,7 +246,9 @@ function Ticket() {
               </div>
               <div className="flex justify-between text-muted">
                 <span>{t("payment.method")}</span>
-                <span className="text-ink">{b.paymentMethod ? t(`statuses.method.${b.paymentMethod}`) : "—"}</span>
+                <span className="text-ink">
+                  {b.paymentMethod ? t(`statuses.method.${b.paymentMethod}`) : "—"}
+                </span>
               </div>
               {data.payment?.phone ? (
                 <div className="flex justify-between text-muted">
@@ -238,7 +260,9 @@ function Ticket() {
                 <span>{t("common.status")}</span>
                 <StatusBadge kind="payment" status={b.paymentStatus} />
               </div>
-              <p className="pt-1 text-sm text-faint">{t("ticket.bookedOn", { date: formatDate(b.createdAt, locale) })}</p>
+              <p className="pt-1 text-sm text-faint">
+                {t("ticket.bookedOn", { date: formatDate(b.createdAt, locale) })}
+              </p>
             </div>
           </section>
 
@@ -263,7 +287,10 @@ function Ticket() {
         title={t("ticket.cancelConfirmTitle")}
         body={
           b.paymentStatus === "paid"
-            ? t("ticket.cancelRefund", { amount: formatRwf(b.totalAmount), phone: formatPhone(data.payment?.phone ?? b.traveler.phone) })
+            ? t("ticket.cancelRefund", {
+                amount: formatRwf(b.totalAmount),
+                phone: formatPhone(data.payment?.phone ?? b.traveler.phone),
+              })
             : t("ticket.cancelConfirmBody")
         }
         confirmLabel={t("ticket.cancelBooking")}

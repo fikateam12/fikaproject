@@ -54,7 +54,12 @@ export function StatCard({
     error: highlight ? "text-red-300" : "text-error-ink",
   }[hintTone];
   return (
-    <div className={cn("rounded-card border p-5", highlight ? "border-ink bg-ink text-white" : "border-line bg-paper")}>
+    <div
+      className={cn(
+        "rounded-card border p-5",
+        highlight ? "border-ink bg-ink text-white" : "border-line bg-paper",
+      )}
+    >
       <div className="flex items-center justify-between gap-2">
         <p className={cn("text-sm", highlight ? "text-neutral-300" : "text-muted")}>{label}</p>
         {icon ? <span className={highlight ? "text-neutral-400" : "text-faint"}>{icon}</span> : null}

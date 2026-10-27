@@ -25,7 +25,9 @@ export function LocationSelect({
 }) {
   const t = useT();
   const { data } = useLocations();
-  const list = (data ?? []).filter((l) => l.active && (!stationsOnly || l.isStation) && !exclude?.includes(l.id));
+  const list = (data ?? []).filter(
+    (l) => l.active && (!stationsOnly || l.isStation) && !exclude?.includes(l.id),
+  );
   const stations = list.filter((l) => l.isStation);
   const others = list.filter((l) => !l.isStation);
   return (

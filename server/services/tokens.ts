@@ -38,7 +38,11 @@ export async function signAccessToken(user: TokenSubject): Promise<string> {
 
 export async function verifyAccessToken(token: string): Promise<AccessClaims | null> {
   try {
-    const { payload } = await jwtVerify(token, key, { issuer: ISSUER, audience: AUDIENCE, algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, key, {
+      issuer: ISSUER,
+      audience: AUDIENCE,
+      algorithms: ["HS256"],
+    });
     if (typeof payload.sub !== "string" || typeof payload.role !== "string") return null;
     return {
       sub: payload.sub,

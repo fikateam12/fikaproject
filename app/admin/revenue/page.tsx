@@ -69,7 +69,9 @@ export default function AdminRevenuePage() {
 
   const periodName = t(`operator.revenue.${period}`).toLowerCase();
   const change = (value: number | null) =>
-    value === null ? undefined : t("admin.revenue.vsLast", { change: value > 0 ? `+${value}` : value, period: periodName });
+    value === null
+      ? undefined
+      : t("admin.revenue.vsLast", { change: value > 0 ? `+${value}` : value, period: periodName });
   const tone = (value: number | null) => ((value ?? 0) >= 0 ? "success" : "error") as "success" | "error";
 
   return (
@@ -82,7 +84,10 @@ export default function AdminRevenuePage() {
             label={t("admin.revenue.title")}
             value={period}
             onChange={setPeriod}
-            options={(["week", "month", "year"] as const).map((p) => ({ value: p, label: t(`operator.revenue.${p}`) }))}
+            options={(["week", "month", "year"] as const).map((p) => ({
+              value: p,
+              label: t(`operator.revenue.${p}`),
+            }))}
           />
         }
       />
@@ -91,14 +96,25 @@ export default function AdminRevenuePage() {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard highlight label={t("admin.revenue.gross")} value={formatRwfCompact(data.gross)} hint={change(data.grossChange)} hintTone={tone(data.grossChange)} />
+            <StatCard
+              highlight
+              label={t("admin.revenue.gross")}
+              value={formatRwfCompact(data.gross)}
+              hint={change(data.grossChange)}
+              hintTone={tone(data.grossChange)}
+            />
             <StatCard
               label={t("admin.revenue.commission", { rate: Math.round(data.commissionRate * 1000) / 10 })}
               value={formatRwfCompact(data.commission)}
               hint={change(data.commissionChange)}
               hintTone={tone(data.commissionChange)}
             />
-            <StatCard label={t("admin.revenue.parcelRevenue")} value={formatRwfCompact(data.parcelRevenue)} hint={change(data.parcelChange)} hintTone={tone(data.parcelChange)} />
+            <StatCard
+              label={t("admin.revenue.parcelRevenue")}
+              value={formatRwfCompact(data.parcelRevenue)}
+              hint={change(data.parcelChange)}
+              hintTone={tone(data.parcelChange)}
+            />
             <StatCard
               label={t("admin.revenue.pendingPayouts")}
               value={formatRwfCompact(data.pendingPayouts)}
@@ -125,7 +141,10 @@ export default function AdminRevenuePage() {
                 {data.byOperator.length === 0 ? (
                   <p className="text-sm text-muted">{t("common.noResults")}</p>
                 ) : (
-                  <HBars rows={data.byOperator.map((r) => ({ label: r.operator.name, value: r.commission }))} format={formatRwfCompact} />
+                  <HBars
+                    rows={data.byOperator.map((r) => ({ label: r.operator.name, value: r.commission }))}
+                    format={formatRwfCompact}
+                  />
                 )}
               </CardBody>
             </Card>
@@ -172,14 +191,22 @@ export default function AdminRevenuePage() {
                         <Tr key={p.id}>
                           <Td className="font-medium">{p.operator.name}</Td>
                           <Td className="font-mono text-sm">
-                            {p.bankAccountMasked ?? <span className="font-sans text-warning-ink">{t("admin.revenue.noAccount")}</span>}
+                            {p.bankAccountMasked ?? (
+                              <span className="font-sans text-warning-ink">
+                                {t("admin.revenue.noAccount")}
+                              </span>
+                            )}
                           </Td>
                           <Td className="text-right tabular">{formatRwf(p.gross)}</Td>
                           <Td className="text-right font-semibold tabular">{formatRwf(p.net)}</Td>
-                          <Td className={due.overdue ? "text-sm font-medium text-error-ink" : "text-sm"}>{due.text}</Td>
+                          <Td className={due.overdue ? "text-sm font-medium text-error-ink" : "text-sm"}>
+                            {due.text}
+                          </Td>
                           <Td>
                             <StatusBadge kind="payout" status={p.status} />
-                            {p.failureReason ? <p className="mt-1 max-w-48 text-xs text-error-ink">{p.failureReason}</p> : null}
+                            {p.failureReason ? (
+                              <p className="mt-1 max-w-48 text-xs text-error-ink">{p.failureReason}</p>
+                            ) : null}
                           </Td>
                           <Td className="text-right">
                             <Button

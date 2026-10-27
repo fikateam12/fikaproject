@@ -59,7 +59,10 @@ export default function AdminOperatorsPage() {
               {data.map((o) => (
                 <Tr key={o.id}>
                   <Td>
-                    <Link href={`/admin/operators/${o.id}`} className="flex items-center gap-3 font-medium hover:underline">
+                    <Link
+                      href={`/admin/operators/${o.id}`}
+                      className="flex items-center gap-3 font-medium hover:underline"
+                    >
                       <Avatar name={o.name} className="size-9" />
                       {o.name}
                     </Link>
@@ -74,7 +77,11 @@ export default function AdminOperatorsPage() {
                   </Td>
                   <Td className="whitespace-nowrap text-sm text-muted">{formatDate(o.createdAt, locale)}</Td>
                   <Td className="text-right">
-                    <Link href={`/admin/operators/${o.id}`} aria-label={`${t("common.view")} ${o.name}`} className="inline-flex text-muted hover:text-ink">
+                    <Link
+                      href={`/admin/operators/${o.id}`}
+                      aria-label={`${t("common.view")} ${o.name}`}
+                      className="inline-flex text-muted hover:text-ink"
+                    >
                       <ChevronRight className="size-5" aria-hidden />
                     </Link>
                   </Td>

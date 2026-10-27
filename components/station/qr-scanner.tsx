@@ -41,7 +41,10 @@ export function QrScanner({ paused, onDetect }: { paused: boolean; onDetect: (co
   const start = useCallback(async () => {
     setState("starting");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
       streamRef.current = stream;
       const video = videoRef.current;
       if (!video) return;
@@ -126,17 +129,27 @@ export function QrScanner({ paused, onDetect }: { paused: boolean; onDetect: (co
   return (
     <div className="space-y-4">
       <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-card bg-ink">
-        <video ref={videoRef} className="size-full object-cover" playsInline muted aria-label={t("station.scanner.title")} />
+        <video
+          ref={videoRef}
+          className="size-full object-cover"
+          playsInline
+          muted
+          aria-label={t("station.scanner.title")}
+        />
         {running ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
             <div className="relative size-60 overflow-hidden rounded-card border-2 border-white/80">
-              {paused ? null : <div className="scan-line absolute inset-x-3 top-2.5 h-0.5 rounded-full bg-success" />}
+              {paused ? null : (
+                <div className="scan-line absolute inset-x-3 top-2.5 h-0.5 rounded-full bg-success" />
+              )}
             </div>
           </div>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
             <Camera className="size-10 text-neutral-400" aria-hidden />
-            <p className="text-sm text-neutral-300">{state === "error" ? t("station.scanner.cameraError") : t("station.scanner.hint")}</p>
+            <p className="text-sm text-neutral-300">
+              {state === "error" ? t("station.scanner.cameraError") : t("station.scanner.hint")}
+            </p>
             <Button variant="inverse" size="lg" loading={state === "starting"} onClick={() => void start()}>
               {t("station.scanner.startCamera")}
             </Button>

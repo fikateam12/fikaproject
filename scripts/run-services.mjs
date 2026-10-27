@@ -30,7 +30,11 @@ export function readEnvFiles() {
 export function assertPortFree(port, label) {
   return new Promise((resolve, reject) => {
     const probe = net.createServer();
-    probe.once("error", () => reject(new Error(`Port ${port} (${label}) is already in use. Stop the other program or change the port.`)));
+    probe.once("error", () =>
+      reject(
+        new Error(`Port ${port} (${label}) is already in use. Stop the other program or change the port.`),
+      ),
+    );
     probe.once("listening", () => probe.close(() => resolve()));
     probe.listen(Number(port));
   });
@@ -81,7 +85,9 @@ export function runServices(services) {
     }, 2500);
     timer.unref();
     if (!isWin) for (const child of children) killTree(child);
-    Promise.all(children.map((c) => (c.exitCode !== null ? null : new Promise((r) => c.once("exit", r))))).then(() => process.exit(code));
+    Promise.all(
+      children.map((c) => (c.exitCode !== null ? null : new Promise((r) => c.once("exit", r)))),
+    ).then(() => process.exit(code));
   };
 
   for (const service of services) {

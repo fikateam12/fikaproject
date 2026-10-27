@@ -1,6 +1,14 @@
 import { cn, initials } from "@/lib/utils";
 
-export function Avatar({ name, className, inverse }: { name: string | null | undefined; className?: string; inverse?: boolean }) {
+export function Avatar({
+  name,
+  className,
+  inverse,
+}: {
+  name: string | null | undefined;
+  className?: string;
+  inverse?: boolean;
+}) {
   return (
     <span
       className={cn(

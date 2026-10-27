@@ -27,7 +27,10 @@ export function BarChart({
           return (
             <div key={d.label} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
               <div
-                className={cn("w-full rounded-t-[4px] transition-colors", last ? "bg-ink" : "bg-subtle group-hover:bg-neutral-300")}
+                className={cn(
+                  "w-full rounded-t-[4px] transition-colors",
+                  last ? "bg-ink" : "bg-subtle group-hover:bg-neutral-300",
+                )}
                 style={{ height: `${Math.max(2, (d.value / max) * 100)}%` }}
               />
               <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-tag bg-ink px-1.5 py-0.5 text-xs text-white group-hover:block">
@@ -41,7 +44,10 @@ export function BarChart({
         {data.map((d, i) => (
           <span
             key={d.label}
-            className={cn("min-w-0 flex-1 truncate text-center text-xs", i === data.length - 1 ? "font-semibold text-ink" : "text-muted")}
+            className={cn(
+              "min-w-0 flex-1 truncate text-center text-xs",
+              i === data.length - 1 ? "font-semibold text-ink" : "text-muted",
+            )}
           >
             {i % every === 0 || i === data.length - 1 ? (d.display ?? d.label) : ""}
           </span>
@@ -63,7 +69,13 @@ export function BarChart({
 }
 
 /** Horizontal progress bars ("Commission by operator"). */
-export function HBars({ rows, format }: { rows: { label: string; value: number }[]; format: (v: number) => string }) {
+export function HBars({
+  rows,
+  format,
+}: {
+  rows: { label: string; value: number }[];
+  format: (v: number) => string;
+}) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <ul className="space-y-4">

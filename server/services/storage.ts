@@ -27,7 +27,10 @@ const sha256Hex = (data: string | Buffer) => crypto.createHash("sha256").update(
 const hmac = (key: Buffer | string, data: string) => crypto.createHmac("sha256", key).update(data).digest();
 
 function encodeRfc3986(value: string): string {
-  return encodeURIComponent(value).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
 }
 
 export interface S3Target {
@@ -43,7 +46,11 @@ function s3Location(t: S3Target, key: string): { host: string; origin: string; c
   const endpoint = new URL(t.endpoint);
   const encodedKey = key.split("/").map(encodeRfc3986).join("/");
   if (t.forcePathStyle) {
-    return { host: endpoint.host, origin: `${endpoint.protocol}//${endpoint.host}`, canonicalUri: `/${t.bucket}/${encodedKey}` };
+    return {
+      host: endpoint.host,
+      origin: `${endpoint.protocol}//${endpoint.host}`,
+      canonicalUri: `/${t.bucket}/${encodedKey}`,
+    };
   }
   const host = `${t.bucket}.${endpoint.host}`;
   return { host, origin: `${endpoint.protocol}//${host}`, canonicalUri: `/${encodedKey}` };
@@ -75,7 +82,14 @@ export function presignGetUrl(t: S3Target, key: string, expiresSeconds: number, 
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([k, v]) => `${k}=${v}`)
     .join("&");
-  const canonicalRequest = ["GET", canonicalUri, canonicalQuery, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
+  const canonicalRequest = [
+    "GET",
+    canonicalUri,
+    canonicalQuery,
+    `host:${host}\n`,
+    "host",
+    "UNSIGNED-PAYLOAD",
+  ].join("\n");
   const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256Hex(canonicalRequest)].join("\n");
   const signature = hmac(signingKey(t.secretAccessKey, dateStamp, t.region), stringToSign).toString("hex");
   return `${origin}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
@@ -88,7 +102,9 @@ function signedHeadersFor(t: S3Target, method: string, key: string, body: Buffer
   const scope = `${dateStamp}/${t.region}/s3/aws4_request`;
   const canonicalHeaders = `host:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
   const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
-  const canonicalRequest = [method, canonicalUri, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
+  const canonicalRequest = [method, canonicalUri, "", canonicalHeaders, signedHeaders, payloadHash].join(
+    "\n",
+  );
   const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256Hex(canonicalRequest)].join("\n");
   const signature = hmac(signingKey(t.secretAccessKey, dateStamp, t.region), stringToSign).toString("hex");
   return {
@@ -122,7 +138,11 @@ export async function putObject(key: string, body: Buffer, contentType: string):
   if (config.storage.driver === "s3") {
     const t = s3Config();
     const { url, headers } = signedHeadersFor(t, "PUT", key, body);
-    const res = await fetch(url, { method: "PUT", headers: { ...headers, "Content-Type": contentType }, body: new Uint8Array(body) });
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": contentType },
+      body: new Uint8Array(body),
+    });
     if (!res.ok) throw new Error(`S3 upload failed: ${res.status} ${await res.text()}`);
     return { driver: "s3", key };
   }

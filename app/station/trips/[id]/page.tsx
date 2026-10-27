@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { StatusBadge } from "@/components/status";
 import { useCheckIn } from "@/components/station/checkin";
+import { StatusBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
@@ -90,7 +90,8 @@ export default function StationTripPage() {
     onError: (err) => toastError(err, t),
   });
   const load = useMutation({
-    mutationFn: (p: StationParcelDTO) => apiFetch(`/station/parcels/${p.code}/load`, { method: "POST", body: { tripId: id } }),
+    mutationFn: (p: StationParcelDTO) =>
+      apiFetch(`/station/parcels/${p.code}/load`, { method: "POST", body: { tripId: id } }),
     onSuccess: () => {
       toast.success(t("station.parcels.loaded"));
       refresh();
@@ -105,7 +106,10 @@ export default function StationTripPage() {
 
   return (
     <div className="space-y-6">
-      <Link href="/station" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+      <Link
+        href="/station"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
+      >
         <ArrowLeft className="size-4" aria-hidden />
         {t("common.back")}
       </Link>
@@ -121,7 +125,9 @@ export default function StationTripPage() {
             </h1>
             <p className="text-muted">
               {trip.operator.name} · {t("common.bus")} <span className="font-mono">{trip.plateNumber}</span>
-              {trip.delayMinutes > 0 ? ` · ${t("station.board.was", { time: formatClock(trip.scheduledAt) })}` : ""}
+              {trip.delayMinutes > 0
+                ? ` · ${t("station.board.was", { time: formatClock(trip.scheduledAt) })}`
+                : ""}
             </p>
           </div>
           <StatusBadge kind="board" status={trip.boardStatus} className="px-3 py-1 text-sm" />
@@ -139,11 +145,17 @@ export default function StationTripPage() {
         {open ? (
           <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
             {trip.status === "scheduled" ? (
-              <Button loading={patch.isPending && patch.variables?.status === "boarding"} onClick={() => patch.mutate({ status: "boarding" })}>
+              <Button
+                loading={patch.isPending && patch.variables?.status === "boarding"}
+                onClick={() => patch.mutate({ status: "boarding" })}
+              >
                 {t("operator.schedule.markBoarding")}
               </Button>
             ) : null}
-            <Button variant={trip.status === "boarding" ? "primary" : "outline"} onClick={() => setDepartOpen(true)}>
+            <Button
+              variant={trip.status === "boarding" ? "primary" : "outline"}
+              onClick={() => setDepartOpen(true)}
+            >
               {t("operator.schedule.markDeparted")}
             </Button>
             <Button
@@ -162,7 +174,10 @@ export default function StationTripPage() {
 
       <div className="grid items-start gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3">
-          <CardHeader title={t("station.trip.passengers")} subtitle={t("common.places", { count: trip.booked })} />
+          <CardHeader
+            title={t("station.trip.passengers")}
+            subtitle={t("common.places", { count: trip.booked })}
+          />
           <CardBody>
             {passengers.length === 0 ? (
               <EmptyState icon={<Users className="size-5" />} title={t("station.trip.noPassengers")} />
@@ -172,10 +187,14 @@ export default function StationTripPage() {
                   <li key={b.id} className="flex flex-wrap items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">
-                        {b.travelerName} <span className="font-normal text-muted">· {t("common.places", { count: b.places })}</span>
+                        {b.travelerName}{" "}
+                        <span className="font-normal text-muted">
+                          · {t("common.places", { count: b.places })}
+                        </span>
                       </p>
                       <p className="text-sm text-muted">
-                        <span className="font-mono">{b.reference}</span> · <span className="tabular">{formatPhone(b.travelerPhone)}</span>
+                        <span className="font-mono">{b.reference}</span> ·{" "}
+                        <span className="tabular">{formatPhone(b.travelerPhone)}</span>
                       </p>
                     </div>
                     {b.checkedInAt ? (
@@ -205,7 +224,13 @@ export default function StationTripPage() {
         <div className="space-y-6 xl:col-span-2">
           <Card>
             <CardHeader title={t("station.trip.parcels")} />
-            <CardBody>{parcels.length === 0 ? <p className="text-sm text-muted">{t("station.trip.noParcels")}</p> : <ParcelList parcels={parcels} />}</CardBody>
+            <CardBody>
+              {parcels.length === 0 ? (
+                <p className="text-sm text-muted">{t("station.trip.noParcels")}</p>
+              ) : (
+                <ParcelList parcels={parcels} />
+              )}
+            </CardBody>
           </Card>
           {open && loadable.length > 0 ? (
             <Card>
@@ -220,7 +245,11 @@ export default function StationTripPage() {
                           {p.description} · {p.weightKg} kg
                         </p>
                       </div>
-                      <Button size="sm" loading={load.isPending && load.variables?.id === p.id} onClick={() => load.mutate(p)}>
+                      <Button
+                        size="sm"
+                        loading={load.isPending && load.variables?.id === p.id}
+                        onClick={() => load.mutate(p)}
+                      >
                         {t("station.trip.load")}
                       </Button>
                     </li>
@@ -237,7 +266,9 @@ export default function StationTripPage() {
         onOpenChange={(o) => !o && setCashFor(null)}
         title={t("station.result.unpaid")}
         body={cashFor ? `${cashFor.travelerName} · ${cashFor.reference}` : undefined}
-        confirmLabel={cashFor ? t("station.result.collectCash", { amount: formatRwf(cashFor.totalAmount) }) : ""}
+        confirmLabel={
+          cashFor ? t("station.result.collectCash", { amount: formatRwf(cashFor.totalAmount) }) : ""
+        }
         loading={!!cashFor && busy === cashFor.id}
         onConfirm={() => cashFor && doCheckIn(cashFor, true)}
       />
@@ -256,13 +287,23 @@ export default function StationTripPage() {
         title={t("operator.schedule.reportDelay")}
         size="sm"
         footer={
-          <Button loading={patch.isPending} onClick={() => patch.mutate({ delayMinutes: Number(delay) || 0 })}>
+          <Button
+            loading={patch.isPending}
+            onClick={() => patch.mutate({ delayMinutes: Number(delay) || 0 })}
+          >
             {t("common.save")}
           </Button>
         }
       >
         <Field label={t("operator.schedule.delayMinutes")}>
-          {(p) => <Input {...p} inputMode="numeric" value={delay} onChange={(e) => setDelay(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} />}
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              value={delay}
+              onChange={(e) => setDelay(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))}
+            />
+          )}
         </Field>
       </Dialog>
     </div>

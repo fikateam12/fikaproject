@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, type Locale, LOCALES } from "../constants";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "../constants";
 import type { Messages } from "./messages/en";
 
 export type { Messages };
@@ -11,7 +11,9 @@ export type MessageKey = Leaves<Messages>;
 type Leaves<T, Depth extends number[] = []> = Depth["length"] extends 5
   ? never
   : {
-      [K in keyof T & string]: T[K] extends string ? StripPlural<K> | K : Join<K, Leaves<T[K], [...Depth, 1]>>;
+      [K in keyof T & string]: T[K] extends string
+        ? StripPlural<K> | K
+        : Join<K, Leaves<T[K], [...Depth, 1]>>;
     }[keyof T & string];
 
 export type TranslationVars = Record<string, string | number | null | undefined>;

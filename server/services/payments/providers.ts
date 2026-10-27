@@ -37,7 +37,12 @@ export interface PaymentProvider {
   mode: "mock" | "live";
   initiate(input: InitiateInput): Promise<InitiateResult>;
   checkStatus(providerRef: string): Promise<StatusResult>;
-  refund(input: { providerRef: string; amount: number; phone: string; paymentId: string }): Promise<RefundResult>;
+  refund(input: {
+    providerRef: string;
+    amount: number;
+    phone: string;
+    paymentId: string;
+  }): Promise<RefundResult>;
 }
 
 // ── Mock provider (development & tests) ──────────────────────────────────────
@@ -45,7 +50,9 @@ export interface PaymentProvider {
 // ("insufficient funds"); every other number succeeds after MOCK_PAYMENT_DELAY_MS.
 
 export function mockOutcome(phone: string): StatusResult {
-  return phone.endsWith("0000") ? { status: "failed", reason: "Insufficient funds (test number)" } : { status: "success" };
+  return phone.endsWith("0000")
+    ? { status: "failed", reason: "Insufficient funds (test number)" }
+    : { status: "success" };
 }
 
 function mockProvider(method: ProviderMethod): PaymentProvider {
@@ -113,7 +120,11 @@ const mtnLive: PaymentProvider = {
       }),
     });
     if (res.status !== 202) {
-      return { providerRef: referenceId, status: "failed", reason: `MTN rejected the request (${res.status})` };
+      return {
+        providerRef: referenceId,
+        status: "failed",
+        reason: `MTN rejected the request (${res.status})`,
+      };
     }
     return { providerRef: referenceId, status: "pending" };
   },
@@ -152,7 +163,11 @@ async function airtelAccessToken(): Promise<string> {
   const res = await fetch(`${c.baseUrl}/auth/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "*/*" },
-    body: JSON.stringify({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials" }),
+    body: JSON.stringify({
+      client_id: c.clientId,
+      client_secret: c.clientSecret,
+      grant_type: "client_credentials",
+    }),
   });
   if (!res.ok) throw new Error(`Airtel token request failed: ${res.status}`);
   const json = (await res.json()) as { access_token: string; expires_in: number | string };
@@ -186,7 +201,11 @@ const airtelLive: PaymentProvider = {
     });
     const json = (await res.json().catch(() => ({}))) as { status?: { success?: boolean; message?: string } };
     if (!res.ok || json.status?.success === false) {
-      return { providerRef: paymentId, status: "failed", reason: json.status?.message ?? `Airtel error ${res.status}` };
+      return {
+        providerRef: paymentId,
+        status: "failed",
+        reason: json.status?.message ?? `Airtel error ${res.status}`,
+      };
     }
     return { providerRef: paymentId, status: "pending" };
   },
@@ -199,7 +218,8 @@ const airtelLive: PaymentProvider = {
     const json = (await res.json()) as { data?: { transaction?: { status?: string; message?: string } } };
     const status = json.data?.transaction?.status;
     if (status === "TS") return { status: "success" };
-    if (status === "TF" || status === "TE") return { status: "failed", reason: json.data?.transaction?.message ?? status };
+    if (status === "TF" || status === "TE")
+      return { status: "failed", reason: json.data?.transaction?.message ?? status };
     return { status: "pending" };
   },
   async refund() {

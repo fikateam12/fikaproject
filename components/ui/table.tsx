@@ -2,7 +2,9 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export function TableCard({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("overflow-hidden rounded-card border border-line bg-paper", className)} {...props} />;
+  return (
+    <div className={cn("overflow-hidden rounded-card border border-line bg-paper", className)} {...props} />
+  );
 }
 
 export function Table({ className, ...props }: ComponentProps<"table">) {
@@ -17,14 +19,19 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       scope="col"
-      className={cn("whitespace-nowrap border-b border-line px-5 py-3 text-sm font-medium text-muted", className)}
+      className={cn(
+        "whitespace-nowrap border-b border-line px-5 py-3 text-sm font-medium text-muted",
+        className,
+      )}
       {...props}
     />
   );
 }
 
 export function Td({ className, ...props }: ComponentProps<"td">) {
-  return <td className={cn("border-b border-line px-5 py-4 align-middle last:border-r-0", className)} {...props} />;
+  return (
+    <td className={cn("border-b border-line px-5 py-4 align-middle last:border-r-0", className)} {...props} />
+  );
 }
 
 export function Tr({ className, ...props }: ComponentProps<"tr">) {

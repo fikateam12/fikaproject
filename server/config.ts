@@ -108,7 +108,9 @@ function buildConfig(env: NodeJS.ProcessEnv) {
       if ((e[key] ?? "").length < 32) throw new Error(`${key} must be at least 32 characters in production`);
     }
   }
-  const mtnLive = e.PAYMENTS_MTN_MODE === "live" && !!(e.MTN_MOMO_SUBSCRIPTION_KEY && e.MTN_MOMO_API_USER && e.MTN_MOMO_API_KEY);
+  const mtnLive =
+    e.PAYMENTS_MTN_MODE === "live" &&
+    !!(e.MTN_MOMO_SUBSCRIPTION_KEY && e.MTN_MOMO_API_USER && e.MTN_MOMO_API_KEY);
   const airtelLive = e.PAYMENTS_AIRTEL_MODE === "live" && !!(e.AIRTEL_CLIENT_ID && e.AIRTEL_CLIENT_SECRET);
 
   return Object.freeze({
@@ -140,7 +142,13 @@ function buildConfig(env: NodeJS.ProcessEnv) {
     email: {
       provider: e.EMAIL_PROVIDER,
       from: e.EMAIL_FROM,
-      smtp: { host: e.SMTP_HOST, port: e.SMTP_PORT, secure: e.SMTP_SECURE, user: e.SMTP_USER, pass: e.SMTP_PASS },
+      smtp: {
+        host: e.SMTP_HOST,
+        port: e.SMTP_PORT,
+        secure: e.SMTP_SECURE,
+        user: e.SMTP_USER,
+        pass: e.SMTP_PASS,
+      },
     },
     google: {
       clientId: e.GOOGLE_CLIENT_ID,

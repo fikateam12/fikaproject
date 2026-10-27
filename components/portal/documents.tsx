@@ -4,8 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { FileText, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/feedback";
 import { Field, Input, Select } from "@/components/ui/form";
 import { apiFetch, openProtectedFile } from "@/lib/api";
 import { errorMessage, toastError } from "@/lib/errors";
@@ -14,7 +14,13 @@ import { useI18n } from "@/lib/i18n";
 import { DOCUMENT_TYPES, type DocumentType } from "@/shared/constants";
 import type { FileRef } from "@/shared/types";
 
-export function DocumentList({ documents, onVerify }: { documents: FileRef[]; onVerify?: (doc: FileRef) => void }) {
+export function DocumentList({
+  documents,
+  onVerify,
+}: {
+  documents: FileRef[];
+  onVerify?: (doc: FileRef) => void;
+}) {
   const { t, locale } = useI18n();
   if (!documents.length) return <p className="text-sm text-muted">{t("admin.operators.noDocuments")}</p>;
   return (
@@ -32,10 +38,16 @@ export function DocumentList({ documents, onVerify }: { documents: FileRef[]; on
             </button>
             <p className="truncate text-sm text-muted">
               {d.filename}
-              {d.expiresAt ? ` · ${t("operator.vehicles.expires", { date: formatDate(d.expiresAt, locale) })}` : ""}
+              {d.expiresAt
+                ? ` · ${t("operator.vehicles.expires", { date: formatDate(d.expiresAt, locale) })}`
+                : ""}
             </p>
           </div>
-          {d.verified ? <Badge tone="success">{t("operator.vehicles.verified")}</Badge> : <Badge tone="warning">{t("operator.vehicles.unverified")}</Badge>}
+          {d.verified ? (
+            <Badge tone="success">{t("operator.vehicles.verified")}</Badge>
+          ) : (
+            <Badge tone="warning">{t("operator.vehicles.unverified")}</Badge>
+          )}
           {onVerify && !d.verified ? (
             <Button size="sm" variant="outline" onClick={() => onVerify(d)}>
               {t("admin.operators.verify")}
@@ -90,7 +102,9 @@ export function DocumentUpload({
           )}
         </Field>
         <Field label={t("operator.vehicles.expiresOn")} optional={t("common.optional")}>
-          {(p) => <Input {...p} type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />}
+          {(p) => (
+            <Input {...p} type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
+          )}
         </Field>
       </div>
       <input

@@ -55,7 +55,9 @@ function SidebarNav({
           aria-current={active ? "page" : undefined}
           className={cn(
             "flex items-center gap-3 rounded-card px-4 py-3 text-[15px] transition-colors",
-            active ? "bg-white/12 font-medium text-white" : "text-neutral-400 hover:bg-white/5 hover:text-white",
+            active
+              ? "bg-white/12 font-medium text-white"
+              : "text-neutral-400 hover:bg-white/5 hover:text-white",
           )}
         >
           <Icon className="size-5" aria-hidden />
@@ -69,7 +71,9 @@ function SidebarNav({
       <div className="px-6 pb-6 pt-7">
         <Link href={root} onClick={onNavigate} className="block">
           <span className="block text-2xl font-bold tracking-tight">FIKA</span>
-          <span className="block text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">{brandLabel}</span>
+          <span className="block text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">
+            {brandLabel}
+          </span>
         </Link>
       </div>
       <nav className="flex-1 overflow-y-auto px-3" aria-label={brandLabel}>
@@ -84,8 +88,14 @@ function SidebarNav({
 function StaffNotifications() {
   const t = useT();
   const queryClient = useQueryClient();
-  const { data } = useQuery({ queryKey: ["notifications"], queryFn: () => apiFetch<NotificationDTO[]>("/me/notifications") });
-  useSocketEvent<NotificationDTO>("notification.new", () => void queryClient.invalidateQueries({ queryKey: ["notifications"] }));
+  const { data } = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => apiFetch<NotificationDTO[]>("/me/notifications"),
+  });
+  useSocketEvent<NotificationDTO>(
+    "notification.new",
+    () => void queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+  );
   const unread = (data ?? []).filter((n) => !n.readAt);
   return (
     <Menu
@@ -95,7 +105,10 @@ function StaffNotifications() {
           aria-label={t("common.notifications")}
           className="relative flex size-10 items-center justify-center rounded-card border border-line bg-paper hover:bg-subtle"
           onClick={() => {
-            if (unread.length) void apiFetch("/me/notifications/read", { method: "POST", body: {} }).then(() => queryClient.invalidateQueries({ queryKey: ["notifications"] }));
+            if (unread.length)
+              void apiFetch("/me/notifications/read", { method: "POST", body: {} }).then(() =>
+                queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+              );
           }}
         >
           <Bell className="size-5" aria-hidden />
@@ -112,7 +125,9 @@ function StaffNotifications() {
             <p className="mt-0.5 text-xs text-faint">{relativeTime(n.createdAt, t)}</p>
           </div>
         ))}
-        {!data?.length ? <p className="px-3 py-4 text-sm text-muted">{t("notificationsPage.empty")}</p> : null}
+        {!data?.length ? (
+          <p className="px-3 py-4 text-sm text-muted">{t("notificationsPage.empty")}</p>
+        ) : null}
       </div>
     </Menu>
   );
@@ -165,8 +180,18 @@ export function PortalShell({
           <D.Content className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] focus:outline-none lg:hidden">
             <D.Title className="sr-only">{brandLabel}</D.Title>
             <D.Description className="sr-only">{brandLabel}</D.Description>
-            <SidebarNav brandLabel={brandLabel} items={items} settings={settings} root={root} footer={footer} onNavigate={() => setDrawer(false)} />
-            <D.Close className="absolute right-3 top-6 flex size-9 items-center justify-center rounded-card text-white hover:bg-white/10" aria-label={t("nav.closeMenu")}>
+            <SidebarNav
+              brandLabel={brandLabel}
+              items={items}
+              settings={settings}
+              root={root}
+              footer={footer}
+              onNavigate={() => setDrawer(false)}
+            />
+            <D.Close
+              className="absolute right-3 top-6 flex size-9 items-center justify-center rounded-card text-white hover:bg-white/10"
+              aria-label={t("nav.closeMenu")}
+            >
               <X className="size-5" aria-hidden />
             </D.Close>
           </D.Content>
@@ -214,9 +239,7 @@ export function PortalShell({
           </div>
         </header>
         {banner}
-        <main id="main" className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
-          {children}
-        </main>
+        <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">{children}</main>
       </div>
     </div>
   );
