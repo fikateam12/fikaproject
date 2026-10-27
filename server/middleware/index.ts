@@ -10,6 +10,7 @@ import { ApiError, forbidden, unauthorized } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
 import { noteAgentActivity } from "../services/agent-performance";
 import { consumeRateLimit, DEFAULT_LIMIT } from "../services/rate-limits";
+import { recordApiRequest } from "../services/telemetry";
 import { type AccessClaims, verifyAccessToken } from "../services/tokens";
 
 // ── Request context, logging, security headers, CORS ─────────────────────────
@@ -27,11 +28,24 @@ export const requestContext: RequestHandler = (req, res, next) => {
 export const requestLogger: RequestHandler = (req, res, next) => {
   const started = process.hrtime.bigint();
   res.on("finish", () => {
-    if (req.path === "/api/v1/health") return;
+    // req.path is relative to the router by now; the original URL is not.
+    if (req.originalUrl.split("?")[0] === "/api/v1/health") return;
     const ms = Number(process.hrtime.bigint() - started) / 1e6;
     const fields = { status: res.statusCode, ms: Math.round(ms), id: req.requestId };
     if (res.statusCode >= 500) logger.error(`${req.method} ${req.originalUrl}`, fields);
     else logger.debug(`${req.method} ${req.originalUrl}`, fields);
+    // API monitoring (SRS 2.1): grouped by route pattern, never by the ids in the URL.
+    recordApiRequest({
+      method: req.method,
+      path: req.route ? `/api/v1${String(req.route.path)}` : "(no route)",
+      status: res.statusCode,
+      ms,
+      actorType: req.auth?.typ ?? null,
+      actorId: req.auth?.sub ?? null,
+      ip: req.ip ?? null,
+      requestId: req.requestId ?? null,
+      at: new Date(),
+    });
   });
   next();
 };

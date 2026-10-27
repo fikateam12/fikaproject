@@ -18,6 +18,7 @@ import { financeRouter } from "./routes/finance";
 import { meRouter } from "./routes/me";
 import { operatorRouter } from "./routes/operator";
 import { publicRouter } from "./routes/public";
+import { telemetryRouter } from "./routes/telemetry";
 import { ussdRouter } from "./routes/ussd";
 
 /** Builds the Express application (also used directly by the integration tests). */
@@ -46,6 +47,7 @@ export function createApp() {
   app.use("/api/v1", deskRouter);
   app.use("/api/v1", agentRouter);
   app.use("/api/v1", financeRouter);
+  app.use("/api/v1", telemetryRouter);
   app.use("/api/v1", ussdRouter);
 
   app.use(notFoundHandler);

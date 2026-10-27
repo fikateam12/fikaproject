@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 27 October 2026, during phase 6 (field agent portal, operator reports and clearinghouse done).
+Last updated: 27 October 2026, after phase 6 (field agents, operator reports, clearinghouse, telemetry and audit).
 
 ## The five roles today
 
@@ -22,7 +22,7 @@ Last updated: 27 October 2026, during phase 6 (field agent portal, operator repo
 | FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | Parcel tracking (§6) |
 | Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a print test on a real 80 mm printer |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers with trip logs, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier, revenue reports with daily reconciliation, CSV and Excel export | — |
-| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company, clearinghouse (volume, revenue, Mobile Money reconciliation, refunds, payouts) | Telemetry, audit log viewer |
+| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company, clearinghouse (volume, revenue, Mobile Money reconciliation, refunds, payouts), telemetry (API, USSD, SMS) and the audit log with chain verification | An API that accepts the company API keys; parcel weight tiers (§6) |
 
 Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
@@ -33,8 +33,8 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 3. Ticketing engine: search, seat holds, Mobile Money, tickets, SMS. **Done.**
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
 5. USSD engine. **Done.**
-6. Field agent portal (**done**), operator reports (**done**), clearinghouse (**done**), telemetry, audit viewer. **In progress.**
-7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image.
+6. Field agent portal, operator reports, clearinghouse, telemetry, audit viewer. **Done.**
+7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image. **Next.**
 
 ## Section by section
 
@@ -72,7 +72,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 2.1 Master Admin: field agent activation | Done | `/admin/agents` |
 | 2.1 Master Admin: leaderboards, metrics per bus park, incentive tiers | Done | `/admin/agents/performance` (by month), `/admin/agents/incentives` |
 | 2.1 Master Admin: clearinghouse (volume, MoMo reconciliation, revenue, payouts) | Done | `/admin/finance`: volume and FIKA's revenue by day, company, channel and payment; reconciliation and refunds; payouts to companies. Works against simulated Mobile Money only |
-| 2.1 Master Admin: telemetry (API, USSD, SMS logs) and audit logs | Partial | Data recorded (`audit_logs`, `sms_messages`, `ussd_sessions` with steps, outcome and slowest answer); screens in phase 6 |
+| 2.1 Master Admin: telemetry (API, USSD, SMS logs) and audit logs | Done | `/admin/telemetry`: every API request by endpoint with errors and response times, refreshed every 15 s; USSD sessions, outcomes and answers over 1.5 s; SMS delivery (texts never shown). `/admin/audit`: filterable log and a check that recomputes every hash of the chain |
 | 2.2 Permissions matrix | Done | `shared/permissions.ts`; every route checks its scope with `requireScope` |
 
 ### 3. Architecture and technical constraints
@@ -82,7 +82,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 3.1 Layers: controllers, services, models, integrations | Done | `server/routes`, `services`, `models`, `integrations` |
 | 3.1 Configuration from `.env` only | Done | `.env.example` documents every variable |
 | 3.1 Stateless API with JWT | Done | 15-minute access tokens with role scopes |
-| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 011 |
+| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 012 |
 | 3.2 Booking steps in one transaction, full rollback on failure | Done | `server/services/bookings.ts` (checkout) |
 | 3.3 Seat row locked with SELECT … FOR UPDATE | Done | `trip_seats`, `holdLowestSeats` (FOR UPDATE SKIP LOCKED, so parallel checkouts get different seats) |
 | 3.3 HELD state with expiry | Done | 60 seconds, per §4.2 (the 5 minutes of §3.3 conflict with §4.2; you chose 60 s) |
@@ -142,7 +142,7 @@ Waiting: the SRS says this section will be written later.
 
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
-| 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Not started | Load tests in phase 7, on a real PostgreSQL |
+| 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Partial | Every request's time is now measured (`/admin/telemetry`); load tests in phase 7, with the API next to the database |
 | 8.1 PWA ≤ 2 MB | Not started | Phase 7 |
 | 8.1 USSD answer ≤ 1.5 s | Partial | Each session records its slowest answer and slow answers are logged. From the development laptop a step takes 0.5–0.8 s and confirming about 2.5 s, because every query crosses the internet to Aiven (≈250 ms each); it must be measured with the API next to the database (phase 7) |
 | 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases (online and cash), desk refunds, day closes, refund flags, refunds paid back, payouts to companies; parcel fees with §6 |
@@ -195,6 +195,7 @@ Waiting: the SRS says this section will be written later.
 | Trips become departed at their departure time and arrived at their arrival time automatically | Nothing in the SRS records actual departures; driver logs need trip states |
 | A payout settles every paid ticket of a company up to that moment: Mobile Money collected less FIKA's commission on all tickets, cash ones included | §2.1 payout settlements; companies keep their desk cash |
 | Refunds and payouts are recorded after the admin moves the money | No provider payout or refund API is connected yet |
+| Every API request is logged with its route pattern, status, time and account; health checks are left out | §2.1 real-time API monitoring. At the §8.2 five-year retention these logs grow large; partitioning them by month is for phase 7 |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
 ## Waiting on you

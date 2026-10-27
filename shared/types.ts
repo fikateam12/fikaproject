@@ -419,6 +419,111 @@ export interface PayoutsDTO {
   history: PayoutDTO[];
 }
 
+/** API monitoring (SRS 2.1 "Real-time API monitoring"); times in milliseconds. */
+export interface ApiTelemetryDTO {
+  from: string;
+  to: string;
+  bucket: "minute" | "hour";
+  totals: { requests: number; serverErrors: number; clientErrors: number; avgMs: number; p95Ms: number };
+  series: { at: string; requests: number; serverErrors: number; p95Ms: number }[];
+  routes: {
+    method: string;
+    path: string;
+    requests: number;
+    serverErrors: number;
+    clientErrors: number;
+    avgMs: number;
+    p95Ms: number;
+  }[];
+  recentErrors: {
+    at: string;
+    method: string;
+    path: string;
+    status: number;
+    ms: number;
+    requestId: string | null;
+  }[];
+}
+
+/** USSD session telemetry (SRS 2.1, 8.1: each answer within 1.5 s). */
+export interface UssdTelemetryDTO {
+  from: string;
+  to: string;
+  bucket: "minute" | "hour";
+  totals: {
+    sessions: number;
+    paymentRequested: number;
+    completionRate: number | null;
+    avgRequests: number;
+    p95SlowestMs: number;
+    /** Sessions with an answer slower than 1.5 s. */
+    overLimit: number;
+  };
+  /** "open" for sessions without an outcome (the caller hung up, or still on the line). */
+  outcomes: { outcome: string; sessions: number }[];
+  series: { at: string; sessions: number; paymentRequested: number }[];
+  recent: {
+    id: string;
+    /** Masked (SRS 8.3). */
+    phone: string;
+    language: string;
+    requests: number;
+    outcome: string | null;
+    slowestMs: number;
+    startedAt: string;
+    bookingReference: string | null;
+  }[];
+}
+
+/** SMS delivery (SRS 2.1 "SMS delivery logs", 7.2). */
+export interface SmsTelemetryDTO {
+  from: string;
+  to: string;
+  byStatus: { status: string; messages: number }[];
+  byPurpose: { purpose: string; messages: number; delivered: number; failed: number }[];
+  /** Delivered among the messages that left the queue, or null when none did. */
+  deliveryRate: number | null;
+}
+
+/** One SMS of the log. The text is never shown: it may hold a sign-in code. */
+export interface SmsLogEntryDTO {
+  id: string;
+  /** Masked (SRS 8.3). */
+  phone: string;
+  purpose: string;
+  language: string | null;
+  status: string;
+  attempts: number;
+  provider: string | null;
+  lastError: string | null;
+  createdAt: string;
+  sentAt: string | null;
+  bookingReference: string | null;
+}
+
+/** An entry of the hash-chained audit log (SRS 2.1, 8.2). */
+export interface AuditEntryDTO {
+  id: string;
+  seq: number;
+  at: string;
+  actor: { type: string; id: string | null; name: string | null };
+  action: string;
+  entity: { type: string; id: string | null };
+  oldData: unknown;
+  newData: unknown;
+  ip: string | null;
+  hash: string;
+  prevHash: string | null;
+}
+
+/** The result of recomputing every hash of the audit log. */
+export interface AuditVerificationDTO {
+  ok: boolean;
+  checked: number;
+  /** The first entry that doesn't match: its own hash ("hash") or its link to the previous entry ("link"). */
+  brokenAt: { seq: number; id: string; at: string; reason: "hash" | "link" } | null;
+}
+
 /** The trips a driver drove or will drive (SRS 2.1 "track driver trip logs"). */
 export interface DriverTripLogDTO {
   driver: { id: string; name: string; licenseNumber: string };

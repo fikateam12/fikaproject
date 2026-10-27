@@ -39,6 +39,8 @@ tags:
     description: FIKA Field Agent portal - assisted registration and the agent's own results (SRS 2.1)
   - name: Clearinghouse
     description: FIKA's financial clearinghouse - volume, Mobile Money reconciliation, refunds, payouts (SRS 2.1, 7.1, 8.2)
+  - name: Telemetry
+    description: Master admin telemetry - API monitoring, USSD sessions, SMS delivery - and the audit log (SRS 2.1, 8.2)
 
 paths:
   /health:
@@ -1172,6 +1174,109 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+
+  /admin/telemetry/api:
+    get:
+      tags: [Telemetry]
+      summary: API monitoring - requests, errors and response times per endpoint (scope telemetry.view)
+      description: Requests are written in batches every 5 seconds; health checks are left out. Buckets are minutes up to 2 hours, hours beyond.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: hours, in: query, schema: { type: integer, minimum: 1, maximum: 168, default: 24 } }
+      responses:
+        "200":
+          description: API telemetry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiTelemetry" }
+
+  /admin/telemetry/ussd:
+    get:
+      tags: [Telemetry]
+      summary: USSD session telemetry - sessions, outcomes, answers over 1.5 s (scope telemetry.view)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: hours, in: query, schema: { type: integer, minimum: 1, maximum: 168, default: 24 } }
+      responses:
+        "200":
+          description: USSD telemetry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UssdTelemetry" }
+
+  /admin/telemetry/sms:
+    get:
+      tags: [Telemetry]
+      summary: SMS delivery by status and by kind of message (scope telemetry.view)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: hours, in: query, schema: { type: integer, minimum: 1, maximum: 168, default: 24 } }
+      responses:
+        "200":
+          description: SMS telemetry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SmsTelemetry" }
+
+  /admin/telemetry/sms/messages:
+    get:
+      tags: [Telemetry]
+      summary: The SMS log, newest first; texts are never returned (scope telemetry.view)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [queued, sent, delivered, undeliverable, failed] } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of messages
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/SmsLogEntry" } }
+
+  /admin/audit:
+    get:
+      tags: [Telemetry]
+      summary: The hash-chained audit log, newest first (scope audit.view, SRS 8.2)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: actorType, in: query, schema: { type: string, enum: [user, staff, agent, admin, system] } }
+        - { name: actorId, in: query, schema: { type: string, format: uuid } }
+        - { name: action, in: query, schema: { type: string }, description: "Prefix, e.g. payment." }
+        - { name: entityType, in: query, schema: { type: string } }
+        - { name: entityId, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: A page of entries
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Page"
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
+
+  /admin/audit/verify:
+    get:
+      tags: [Telemetry]
+      summary: Recompute every audit hash and check each entry links to the one before it (scope audit.view)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditVerification" }
 
   /fare-caps:
     get:
@@ -2817,3 +2922,166 @@ components:
         asOf: { type: string, format: date-time }
         balances: { type: array, items: { $ref: "#/components/schemas/PartnerBalance" } }
         history: { type: array, items: { $ref: "#/components/schemas/Payout" } }
+
+    ApiTelemetry:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        bucket: { type: string, enum: [minute, hour] }
+        totals:
+          type: object
+          properties:
+            requests: { type: integer }
+            serverErrors: { type: integer }
+            clientErrors: { type: integer }
+            avgMs: { type: integer }
+            p95Ms: { type: integer }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              requests: { type: integer }
+              serverErrors: { type: integer }
+              p95Ms: { type: integer }
+        routes:
+          type: array
+          items:
+            type: object
+            properties:
+              method: { type: string }
+              path: { type: string, example: "/api/v1/bookings/:id" }
+              requests: { type: integer }
+              serverErrors: { type: integer }
+              clientErrors: { type: integer }
+              avgMs: { type: integer }
+              p95Ms: { type: integer }
+        recentErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              method: { type: string }
+              path: { type: string }
+              status: { type: integer }
+              ms: { type: integer }
+              requestId: { type: string, nullable: true }
+
+    UssdTelemetry:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        bucket: { type: string, enum: [minute, hour] }
+        totals:
+          type: object
+          properties:
+            sessions: { type: integer }
+            paymentRequested: { type: integer }
+            completionRate: { type: number, nullable: true }
+            avgRequests: { type: number }
+            p95SlowestMs: { type: integer }
+            overLimit: { type: integer, description: Sessions with an answer slower than 1.5 s }
+        outcomes:
+          type: array
+          items:
+            type: object
+            properties:
+              outcome: { type: string, enum: [payment_requested, cancelled, no_trips, failed, rate_limited, open] }
+              sessions: { type: integer }
+        series:
+          type: array
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              sessions: { type: integer }
+              paymentRequested: { type: integer }
+        recent:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              phone: { type: string, example: "+250 788 ••• 456" }
+              language: { type: string }
+              requests: { type: integer }
+              outcome: { type: string, nullable: true }
+              slowestMs: { type: integer }
+              startedAt: { type: string, format: date-time }
+              bookingReference: { type: string, nullable: true }
+
+    SmsTelemetry:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        byStatus:
+          type: array
+          items: { type: object, properties: { status: { type: string }, messages: { type: integer } } }
+        byPurpose:
+          type: array
+          items:
+            type: object
+            properties:
+              purpose: { type: string }
+              messages: { type: integer }
+              delivered: { type: integer }
+              failed: { type: integer }
+        deliveryRate: { type: number, nullable: true }
+
+    SmsLogEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        phone: { type: string, example: "+250 788 ••• 456" }
+        purpose: { type: string }
+        language: { type: string, nullable: true }
+        status: { type: string, enum: [queued, sent, delivered, undeliverable, failed] }
+        attempts: { type: integer }
+        provider: { type: string, nullable: true }
+        lastError: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        sentAt: { type: string, format: date-time, nullable: true }
+        bookingReference: { type: string, nullable: true }
+
+    AuditEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        seq: { type: integer }
+        at: { type: string, format: date-time }
+        actor:
+          type: object
+          properties:
+            type: { type: string }
+            id: { type: string, format: uuid, nullable: true }
+            name: { type: string, nullable: true }
+        action: { type: string, example: payment.success }
+        entity:
+          type: object
+          properties:
+            type: { type: string }
+            id: { type: string, format: uuid, nullable: true }
+        oldData: { nullable: true }
+        newData: { nullable: true }
+        ip: { type: string, nullable: true }
+        hash: { type: string, description: "SHA-256 over prevHash and this entry" }
+        prevHash: { type: string, nullable: true }
+
+    AuditVerification:
+      type: object
+      properties:
+        ok: { type: boolean }
+        checked: { type: integer }
+        brokenAt:
+          type: object
+          nullable: true
+          properties:
+            seq: { type: integer }
+            id: { type: string, format: uuid }
+            at: { type: string, format: date-time }
+            reason: { type: string, enum: [hash, link] }
