@@ -20,7 +20,7 @@ Last updated: 27 October 2026, after phase 5 (USSD).
 | --- | --- | --- | --- | --- |
 | Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone | Parcel tracking (§6) |
 | FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Not started | Account, agent code, assisted booking through the API | Agent portal, assisted registration screen, metrics dashboard, commissions |
-| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a check on the desks' real receipt printers |
+| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a print test on a real 80 mm printer |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier with CSV export | Driver trip logs, revenue reports, Excel export |
 | Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents, RURA caps, commission, API keys, desk cash per company | Clearinghouse, telemetry, audit log viewer, agent leaderboards and incentives |
 
@@ -185,6 +185,7 @@ Waiting: the SRS says this section will be written later.
 | A cashier closes the day once; the closed desk can't sell again that day | §2.2 daily reconciliation; keeps the count final |
 | USSD shows the language menu at the start of every session | As drawn in §5.2 |
 | A USSD booking is one seat; buses are offered for the rest of today and tomorrow | §5.2 draws no seat count or date step |
+| Desk tickets print on 80 mm thermal receipt printers connected by USB to the desk computer, from the browser | Chosen by you |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
 ## Waiting on you
@@ -193,5 +194,4 @@ Waiting: the SRS says this section will be written later.
 - A native speaker's check of the Kinyarwanda and French SMS and USSD texts.
 - The USSD short code (`*786*X#`) and an aggregator account (e.g. Africa's Talking) to point at `/api/v1/ussd`.
 - SMS gateway and MTN / Airtel Mobile Money credentials for live testing.
-- The receipt printer the desks use (tickets are laid out for 80 mm thermal paper).
 - Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).
