@@ -43,6 +43,7 @@ const schema = z.object({
   CORS_ORIGINS: z.string().default("http://localhost:4544,http://127.0.0.1:4544"),
   TRUST_PROXY: bool,
   DATABASE_URL: optionalString,
+  DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
   JWT_SECRET: optionalString,
   TICKET_SECRET: optionalString,
   ACCESS_TOKEN_TTL: z.coerce.number().int().positive().default(900),
@@ -125,6 +126,7 @@ function buildConfig(env: NodeJS.ProcessEnv) {
       .filter(Boolean),
     trustProxy: e.TRUST_PROXY,
     databaseUrl: e.DATABASE_URL,
+    databasePoolMax: e.DATABASE_POOL_MAX,
     jwtSecret: e.JWT_SECRET ?? DEV_SECRET,
     ticketSecret: e.TICKET_SECRET ?? `${DEV_SECRET}-tickets`,
     usingDevSecrets: !e.JWT_SECRET || !e.TICKET_SECRET,
@@ -189,5 +191,6 @@ function buildConfig(env: NodeJS.ProcessEnv) {
   });
 }
 
-loadEnvFiles();
+// Automated tests never read .env, so they cannot reach the real database (see tests/setup.ts).
+if (process.env.NODE_ENV !== "test") loadEnvFiles();
 export const config = buildConfig(process.env);

@@ -1,0 +1,5 @@
+// Imported first by every test file, before any server module reads its configuration: tests run
+// with NODE_ENV=test (so .env is never read) against a private in-memory PostgreSQL on this machine.
+process.env.NODE_ENV = "test";
+process.env.DATABASE_URL = `postgres://postgres@127.0.0.1:${20_000 + (process.pid % 20_000)}/postgres`;
+process.env.DATABASE_POOL_MAX = "1";

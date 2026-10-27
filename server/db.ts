@@ -17,7 +17,11 @@ export async function connectDatabase(): Promise<boolean> {
     if (config.isProd) throw new Error("DATABASE_URL is required in production");
     return false;
   }
-  pool = new pg.Pool({ connectionString: config.databaseUrl, connectionTimeoutMillis: 15_000 });
+  pool = new pg.Pool({
+    connectionString: config.databaseUrl,
+    max: config.databasePoolMax,
+    connectionTimeoutMillis: 15_000,
+  });
   // Errors on idle connections (e.g. the database restarted) are logged instead of crashing the API.
   pool.on("error", (err) => logger.error("PostgreSQL connection error", errorFields(err)));
   const { rows } = await pool.query<{ database: string; version: string }>(
