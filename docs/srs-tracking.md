@@ -1,0 +1,178 @@
+# SRS v1.0 tracking
+
+Where each requirement of the FIKA Software Requirements Specification (SRS v1.0) stands in the code.
+It is updated with every feature increment. Section numbers are the SRS's.
+
+Status: **Done** · **Partial** (what is missing is said) · **Not started** · **Waiting** (on a
+decision or on a section the SRS has not written yet).
+
+Last updated: 27 October 2026, after commit `ec4ec78` (phase 3, ticketing).
+
+## The five roles today
+
+| Role (SRS 2.1) | Sign-in | Web portal | What works | Still to build |
+| --- | --- | --- | --- | --- |
+| Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money, tickets, SMS receipts, travel history | USSD (§5), parcel tracking (§6) |
+| FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Not started | Account, agent code, assisted booking through the API | Agent portal, assisted registration screen, metrics dashboard, commissions |
+| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Not working: the `/station` pages are from the old MongoDB version | Ticket check API (ALREADY REDEEMED) | Cash sales, printing, boarding screen, cash ledger, reconciliation, offline queue (§3.5) |
+| Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers | Driver trip logs, financial reports and CSV/Excel export |
+| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents, RURA caps, commission, API keys | Clearinghouse, telemetry, audit log viewer, agent leaderboards and incentives |
+
+Test accounts for every role are listed in the README (`npm run db:seed:test`).
+
+## Delivery phases
+
+1. Foundation: database, sign-in and permissions for the five roles. **Done.**
+2. Operator and master admin portals. **Done.**
+3. Ticketing engine: search, seat holds, Mobile Money, tickets, SMS. **Done.**
+4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Next.**
+5. USSD engine.
+6. Field agent portal, clearinghouse, telemetry, audit viewer, operator reports.
+7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image.
+
+## Section by section
+
+### 1. System overview
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 1.2 Passenger web app (PWA) | Partial | `app/(passenger)`; parcel tracking waits for §6 |
+| 1.2 Station operations and gate terminal | Not started | Phase 4 |
+| 1.2 USSD gateway handler | Not started | Phase 5 |
+| 1.2 ACID relational database | Done | PostgreSQL, `server/migrations/` |
+
+### 2. Roles and access control
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 2.1 Passenger capabilities | Partial | See the role table above |
+| 2.1 Field Agent: unique agent ID on every assisted booking or registration | Partial | `field_agents.agent_code` (FA-00001); `bookings.agent_id`, `users.registered_by_agent_id`; no agent screens yet |
+| 2.1 Field Agent: dashboard (daily bookings, conversion, active hours, commissions) | Not started | Phase 6 |
+| 2.1 Station Desk Agent capabilities | Not started | Phase 4 (ticket check API exists) |
+| 2.1 Operator Admin: fleet, plates, capacity maps, status | Done | `/operator/fleet`, `server/services/fleet.ts` |
+| 2.1 Operator Admin: drivers, assign to schedules | Done | Timetables and trips carry the driver |
+| 2.1 Operator Admin: driver trip logs | Not started | Phase 6 |
+| 2.1 Operator Admin: station cashier permissions | Done | `/operator/staff` (add, deactivate, reset password) |
+| 2.1 Operator Admin: timetables, recurring and express trips, seat pricing, live occupancy | Done | `/operator/timetables`, `/operator/trips`, `/operator/routes` |
+| 2.1 Operator Admin: desk cash visibility, revenue, CSV/Excel export, reconciliation summaries | Not started | Phases 4 and 6 |
+| 2.1 Master Admin: onboard, suspend, configure companies; operator accounts | Done | `/admin/companies` |
+| 2.1 Master Admin: company API keys | Partial | Issued and revoked (hash only); no API accepts them yet |
+| 2.1 Master Admin: commission (percentage or flat fee) | Done | `/admin/settings`; fee recorded per payment in `platform_fees` |
+| 2.1 Master Admin: parcel weight tiers | Waiting | §6 |
+| 2.1 Master Admin: override RURA ceilings | Done | `/admin/fare-caps` |
+| 2.1 Master Admin: field agent activation | Done | `/admin/agents` |
+| 2.1 Master Admin: leaderboards, metrics per bus park, incentive tiers | Not started | Phase 6 |
+| 2.1 Master Admin: clearinghouse (volume, MoMo reconciliation, revenue, payouts) | Not started | Phase 6 |
+| 2.1 Master Admin: telemetry (API, USSD, SMS logs) and audit logs | Partial | Data recorded (`audit_logs`, `sms_messages`); screens in phase 6 |
+| 2.2 Permissions matrix | Done | `shared/permissions.ts`; every route checks its scope with `requireScope` |
+
+### 3. Architecture and technical constraints
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 3.1 Layers: controllers, services, models, integrations | Done | `server/routes`, `services`, `models`, `integrations` |
+| 3.1 Configuration from `.env` only | Done | `.env.example` documents every variable |
+| 3.1 Stateless API with JWT | Done | 15-minute access tokens with role scopes |
+| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 006 |
+| 3.2 Booking steps in one transaction, full rollback on failure | Done | `server/services/bookings.ts` (checkout) |
+| 3.3 Seat row locked with SELECT … FOR UPDATE | Done | `trip_seats`, `holdLowestSeats` (FOR UPDATE SKIP LOCKED, so parallel checkouts get different seats) |
+| 3.3 HELD state with expiry | Done | 60 seconds, per §4.2 (the 5 minutes of §3.3 conflict with §4.2; you chose 60 s) |
+| 3.3 409 on collision | Done | TRIP_FULL when not enough seats; nothing stays held |
+| 3.3 BOOKED on payment, AVAILABLE on failure | Done | `server/services/payments.ts` |
+| 3.3 Standard HTTP status codes | Done | |
+| 3.3 X-Idempotency-Key on payment initiation | Done | `POST /bookings` |
+| 3.5 Offline desk queue and background sync | Not started | Phase 4 |
+
+### 4. Ticketing engine
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 4.1 Routes with waypoints | Done | |
+| 4.1 Recurring and express trips, each with its own seat inventory | Done | Trips generated 14 days ahead (hourly job) |
+| 4.1 Live search with free seats, plates, operator, times, prices | Partial | `GET /trips/search`; operator logos are not stored yet |
+| 4.2 Lowest-numbered free seat, no manual picking | Done | |
+| 4.2 60-second hold, released automatically | Done | Expiry job every 5 seconds |
+| 4.3 Cap matrix kept by FIKA | Done | `location_fares` (RURA registry plus admin changes) |
+| 4.3 Fare checked when a schedule is created or a price changes | Done | Routes, timetables and express trips |
+| 4.3 Hard 400 "Price exceeds legal RURA cap" | Done | FARE_ABOVE_CAP; a route with no cap can't be priced (FARE_CAP_MISSING) |
+| 4.4 Ticket fields identical to the agency's paper ticket | Partial | All fields except the company logo (not stored yet) |
+| 4.4 SMS receipt to present at the desk | Done | |
+| 4.4 Ticket ID and validation code locked to one booking; ALREADY REDEEMED | Done | `POST /tickets/check`; desk screen in phase 4 |
+
+### 5. USSD (`*786*X#`)
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 5.1 Session state, payload handling, CON/END | Not started | Phase 5; sessions in PostgreSQL |
+| 5.2 Kinyarwanda default, menus as drawn | Not started | Phase 5 |
+| 5.3 60-second hold, END prompt, MoMo push, SMS on success | Partial | The checkout and payment engine is ready for it (channel `ussd`) |
+
+### 6. Parcels
+
+Waiting: the SRS says this section will be written later.
+
+### 7. External gateways
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 7.1 MoMo push with amount, phone, RWF, external ID | Partial | Done, but the external ID sent is the payment ID (one payment per booking) rather than the booking ID the SRS names; to align |
+| 7.1 Callback listener (SUCCESSFUL, FAILED, CANCELLED, EXPIRED) | Done | `/payments/callbacks/mtn` and `/airtel`; live statuses re-checked with the provider |
+| 7.1 60-second rollback to EXPIRED | Done | |
+| 7.1 Late success flagged for refund | Partial | Flagged (`refund_due`, `payment_refunds`); paying the refund back is manual until the clearinghouse |
+| 7.1 Live MTN and Airtel | Partial | Implemented; needs your credentials to be tested |
+| 7.2 SMS within 3 seconds, asynchronously | Done | Sent right after confirmation, in the background |
+| 7.2 Templates in Kinyarwanda, English, French | Done | Kinyarwanda and French need a native speaker's check |
+| 7.2 Delivery status logging | Done | `sms_messages`; gateway delivery reports at `/sms/delivery` |
+| 7.2 Two retries within 5 minutes | Done | Retry job every 30 seconds |
+| 7.3 eKash / RSwitch | Waiting | Under review in the SRS |
+
+### 8. Non-functional requirements
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Not started | Load tests in phase 7, on a real PostgreSQL |
+| 8.1 PWA ≤ 2 MB; USSD ≤ 1.5 s | Not started | Phase 7 |
+| 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases and refund flags; cash collections in phase 4, parcel fees with §6 |
+| 8.2 Station cash ledger | Not started | Phase 4 |
+| 8.2 Discrepancy reports for the master admin | Not started | Phase 6 |
+| 8.2 Encryption at rest (AES-256) | Partial | SMS texts encrypted by the app; disk encryption is the database host's (to confirm with Aiven) |
+| 8.2 Five-year retention | Done | Nothing deletes transactions or logs |
+| 8.3 TLS everywhere | Partial | Database connection verified TLS; HTTPS is set up at deployment |
+| 8.3 JWT with role scopes; refresh token in an httpOnly cookie | Done | |
+| 8.3 10 attempts a minute per IP and phone on booking and sign-in | Done | Shared through PostgreSQL; USSD webhook in phase 5 |
+| 8.3 PII masking | Partial | Masked in ticket checks and code responses; full review in phase 7 |
+| 8.4 Queued SMS and logged callbacks when gateways fail | Done | |
+| 8.4 Session restoration after connection drops | Partial | Sign-in restores itself; search keeps its filters in the URL |
+
+### 9. Deliverables
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 9.1 SQL migrations | Done | `npm run db:migrate` |
+| 9.1 Seed with test accounts, routes with RURA caps, fleet, timetables | Done | `npm run db:seed`, `npm run db:seed:test` |
+| 9.1 ERD image in `/docs` | Not started | Phase 7 |
+| 9.2 OpenAPI 3.0 specification | Done | `docs/openapi.yaml`, updated with each phase |
+| 9.3 `.env.example`, README | Done | |
+| 9.3 No hardcoded secrets; conventional commits; clean lint | Done | `npm run lint`, `npm test` |
+
+## Decisions taken
+
+| Decision | Why |
+| --- | --- |
+| Seat hold of 60 seconds | §4.2, §5.3 and §7.1 say 60 s; §3.3's 5 minutes conflicts. Chosen by you |
+| SRS 9.1 test data in the real database | Chosen by you; remove it with `npm run db:unseed:test` before launch |
+| Parcels wait for §6 | Chosen by you |
+| USSD sessions and rate limits in PostgreSQL (no Redis) | §5.1 allows either; keeps the API stateless |
+| Web sign-in with phone and password, number confirmed by SMS code | §8.3 needs authenticated, scoped requests |
+| Ticket ID `FK-89A2B`, validation code `89A2B` | The §7.2 template shows both |
+| A route RURA has no cap for can't be priced | §4.3 hard enforcement |
+| Kinyarwanda, English and French only | §5.2, §7.2 |
+| Logs and transactions kept 5 years | §8.2 |
+| eKash not built | §7.3 is under review |
+
+## Waiting on you
+
+- The official Kigali–Musanze RURA cap (the 2,500 RWF in the test data is a sample).
+- A native speaker's check of the Kinyarwanda and French SMS texts.
+- SMS gateway and MTN / Airtel Mobile Money credentials for live testing.
+- Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).

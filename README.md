@@ -11,6 +11,10 @@ and a REST API on PostgreSQL.
 | Database | PostgreSQL 15 or later (developed on 18) | `server/migrations/` |
 | Code shared by both | TypeScript | `shared/` |
 
+Progress against the SRS, requirement by requirement, is tracked in
+[docs/srs-tracking.md](docs/srs-tracking.md). The API is described in
+[docs/openapi.yaml](docs/openapi.yaml).
+
 ## Prerequisites
 
 - Node.js 20.12 or later and npm
