@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bus, Pencil, Plus, UserRound } from "lucide-react";
+import { Bus, Pencil, Plus, ScrollText, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/status";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, EmptyState, PageLoader } from "@/components/ui/feedback";
@@ -348,7 +348,11 @@ export default function OperatorFleetPage() {
                   <Td>
                     <StatusBadge kind="driver" status={d.status} />
                   </Td>
-                  <Td className="text-right">
+                  <Td className="whitespace-nowrap text-right">
+                    <ButtonLink href={`/operator/fleet/drivers/${d.id}`} variant="ghost" size="sm">
+                      <ScrollText aria-hidden />
+                      {t("ops.driverLog.open")}
+                    </ButtonLink>
                     <Button
                       variant="ghost"
                       size="iconSm"

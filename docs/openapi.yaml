@@ -1446,6 +1446,64 @@ paths:
               schema: { $ref: "#/components/schemas/Timetable" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /operator/drivers/{id}/trips:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Operator]
+      summary: A driver's trip log between two Kigali days (scope fleet.manage, SRS 2.1)
+      description: Trips move to departed and arrived on their own as their times pass.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date }, description: At most 92 days after from }
+      responses:
+        "200":
+          description: Trip log
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DriverTripLog" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /operator/reports/revenue:
+    get:
+      tags: [Operator]
+      summary: Ticket revenue by day, route, channel and payment, with the daily desk reconciliation (scope reconciliation.company)
+      description: |
+        Paid bookings counted on the Kigali day they were paid, over at most 92 days. FIKA's
+        commission is charged on cash tickets too; net is gross minus commission.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RevenueReport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /operator/reports/revenue/export:
+    get:
+      tags: [Operator]
+      summary: The revenue report as an Excel workbook or the paid bookings as CSV (SRS 2.1 "CSV/Excel")
+      description: The workbook has the sheets Summary, By day, By route, By channel, By payment and Bookings. Passengers' names and numbers are left out.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+        - { name: format, in: query, schema: { type: string, enum: [xlsx, csv], default: xlsx } }
+      responses:
+        "200":
+          description: File download
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
   /operator/trips:
     get:
       tags: [Operator]
@@ -2393,3 +2451,96 @@ components:
         phone: { type: string, example: "+250 788 ••• 456" }
         registeredAt: { type: string, format: date-time }
         bookings: { type: integer, description: Trips paid for so far }
+
+    RevenueLine:
+      type: object
+      properties:
+        bookings: { type: integer }
+        seats: { type: integer }
+        grossRwf: { type: integer }
+        feesRwf: { type: integer, description: FIKA's commission }
+        netRwf: { type: integer }
+        momoRwf: { type: integer }
+        cashRwf: { type: integer }
+
+    RevenueReport:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        totals: { $ref: "#/components/schemas/RevenueLine" }
+        days:
+          type: array
+          description: Every day of the range, oldest first
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties:
+                  date: { type: string, format: date }
+                  desk:
+                    type: object
+                    properties:
+                      cashRwf: { type: integer }
+                      desks: { type: integer }
+                      desksClosed: { type: integer }
+                      countedRwf: { type: integer }
+                      differenceRwf: { type: integer }
+        routes:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties:
+                  route: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        channels:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties: { channel: { type: string, enum: [web, ussd, desk, agent] } }
+        methods:
+          type: array
+          items:
+            allOf:
+              - $ref: "#/components/schemas/RevenueLine"
+              - type: object
+                properties: { method: { type: string, enum: [mtn, airtel, cash] } }
+
+    DriverTripLog:
+      type: object
+      properties:
+        driver:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            licenseNumber: { type: string }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        summary:
+          type: object
+          properties:
+            driven: { type: integer }
+            cancelled: { type: integer }
+            upcoming: { type: integer }
+            passengersBoarded: { type: integer }
+            hoursDriven: { type: number }
+        trips:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              departureAt: { type: string, format: date-time }
+              arrivalAt: { type: string, format: date-time, nullable: true }
+              status: { type: string, enum: [scheduled, boarding, departed, arrived, cancelled] }
+              origin: { type: string }
+              destination: { type: string }
+              plateNumber: { type: string }
+              seatsTotal: { type: integer }
+              seatsBooked: { type: integer }
+              boarded: { type: integer }
+              cancelReason: { type: string, nullable: true }

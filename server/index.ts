@@ -6,6 +6,7 @@ import { errorFields, logger } from "./lib/logger";
 import { closeRealtime, initRealtime } from "./realtime";
 import { expireStaleHolds, pollPendingPayments } from "./services/payments";
 import { purgeRateLimits } from "./services/rate-limits";
+import { moveTripsAlong } from "./services/reports";
 import { retryDueSms } from "./services/sms";
 import { runTripGeneration } from "./services/timetables";
 
@@ -45,6 +46,8 @@ async function main() {
     every(15_000, "Payment polling", pollPendingPayments);
     // Failed SMS are retried twice within 5 minutes (SRS 7.2).
     every(30_000, "SMS retries", retryDueSms);
+    // Trips depart and arrive as their times pass, for the trip lists and driver logs (SRS 2.1).
+    every(60_000, "Trip status", moveTripsAlong);
   } else {
     logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }

@@ -13,6 +13,7 @@ import type {
 } from "../../shared/types";
 import { transaction } from "../db";
 import { randomCode, sha256, slugify } from "../lib/crypto";
+import { toCsv } from "../lib/csv";
 import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
 import { insertAuditLog } from "../models/audit";
@@ -520,34 +521,24 @@ export async function companyCash(actor: AccessClaims, date?: string): Promise<C
   };
 }
 
-const csvCell = (value: unknown) => {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
-
 /** The company's cash ledger between two days as CSV (SRS 2.1 "company-wide financial export"). */
 export async function companyCashCsv(actor: AccessClaims, from: string, to: string): Promise<string> {
   if (!actor.cid) throw forbidden();
   if (to < from || addDays(from, 92) < to) throw badRequest();
   const rows = await findCompanyLedger(actor.cid, from, to);
-  const lines = [
-    ["date", "bus_park", "cashier", "type", "amount_rwf", "booking", "sold_offline", "recorded_at"].join(","),
-    ...rows.map((r) =>
-      [
-        r.business_date,
-        r.station_name,
-        r.staff_name,
-        r.entry_type,
-        r.amount_rwf,
-        r.booking_reference,
-        r.offline ? "yes" : "no",
-        r.recorded_at.toISOString(),
-      ]
-        .map(csvCell)
-        .join(","),
-    ),
-  ];
-  return `${lines.join("\n")}\n`;
+  return toCsv([
+    ["date", "bus_park", "cashier", "type", "amount_rwf", "booking", "sold_offline", "recorded_at"],
+    ...rows.map((r) => [
+      r.business_date,
+      r.station_name,
+      r.staff_name,
+      r.entry_type,
+      r.amount_rwf,
+      r.booking_reference,
+      r.offline ? "yes" : "no",
+      r.recorded_at.toISOString(),
+    ]),
+  ]);
 }
 
 /** Desk cash of every company on a day (SRS 2.2 "View Station Cash Reconciliation: global"). */

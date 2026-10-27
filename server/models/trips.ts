@@ -187,6 +187,22 @@ export async function countTripBookings(tripId: string, q: Queryable = db()): Pr
   return Number(rows[0].n);
 }
 
+/** Trips whose departure time has passed are departed; past their arrival time, arrived. */
+export async function advanceTripStatuses(
+  now: Date = new Date(),
+  q: Queryable = db(),
+): Promise<{ departed: number; arrived: number }> {
+  const departed = await q.query(
+    "update trips set status = 'departed' where status in ('scheduled', 'boarding') and departure_time <= $1",
+    [now],
+  );
+  const arrived = await q.query(
+    "update trips set status = 'arrived' where status = 'departed' and arrival_time <= $1",
+    [now],
+  );
+  return { departed: departed.rowCount ?? 0, arrived: arrived.rowCount ?? 0 };
+}
+
 export async function cancelTrip(id: string, reason: string, q: Queryable = db()): Promise<boolean> {
   const { rowCount } = await q.query(
     "update trips set status = 'cancelled', cancel_reason = $2 where id = $1 and status = 'scheduled'",

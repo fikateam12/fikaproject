@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 27 October 2026, during phase 6 (field agent portal done).
+Last updated: 27 October 2026, during phase 6 (field agent portal and operator reports done).
 
 ## The five roles today
 
@@ -21,7 +21,7 @@ Last updated: 27 October 2026, during phase 6 (field agent portal done).
 | Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone | Parcel tracking (§6) |
 | FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | Parcel tracking (§6) |
 | Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a print test on a real 80 mm printer |
-| Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier with CSV export | Driver trip logs, revenue reports, Excel export |
+| Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers with trip logs, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier, revenue reports with daily reconciliation, CSV and Excel export | — |
 | Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company | Clearinghouse, telemetry, audit log viewer |
 
 Test accounts for every role are listed in the README (`npm run db:seed:test`).
@@ -33,7 +33,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 3. Ticketing engine: search, seat holds, Mobile Money, tickets, SMS. **Done.**
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
 5. USSD engine. **Done.**
-6. Field agent portal (**done**), operator reports, clearinghouse, telemetry, audit viewer. **In progress.**
+6. Field agent portal (**done**), operator reports (**done**), clearinghouse, telemetry, audit viewer. **In progress.**
 7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image.
 
 ## Section by section
@@ -60,10 +60,10 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 2.1 Station Desk Agent: daily cash reconciliation | Done | `/station/cash`: ledger, refunds of offline conflicts, end-of-day count; a closed desk can't sell again that day |
 | 2.1 Operator Admin: fleet, plates, capacity maps, status | Done | `/operator/fleet`, `server/services/fleet.ts` |
 | 2.1 Operator Admin: drivers, assign to schedules | Done | Timetables and trips carry the driver |
-| 2.1 Operator Admin: driver trip logs | Not started | Phase 6 |
+| 2.1 Operator Admin: driver trip logs | Done | `/operator/fleet/drivers/{id}`: trips driven and to come, bus, seats booked, passengers boarded, hours on the road. Trips now move to departed and arrived on their own as their times pass |
 | 2.1 Operator Admin: station cashier permissions | Done | `/operator/staff` (add, deactivate, reset password) |
 | 2.1 Operator Admin: timetables, recurring and express trips, seat pricing, live occupancy | Done | `/operator/timetables`, `/operator/trips`, `/operator/routes` |
-| 2.1 Operator Admin: desk cash visibility, revenue, CSV/Excel export, reconciliation summaries | Partial | `/operator/cash`: each cashier's cash, count and difference, CSV export of the ledger; revenue reports and Excel in phase 6 |
+| 2.1 Operator Admin: desk cash visibility, revenue, CSV/Excel export, reconciliation summaries | Done | `/operator/cash` (each cashier's cash, count and difference); `/operator/reports`: revenue by day, route, channel and payment with FIKA's commission and each day's desk count; Excel workbook and CSV export |
 | 2.1 Master Admin: onboard, suspend, configure companies; operator accounts | Done | `/admin/companies` |
 | 2.1 Master Admin: company API keys | Partial | Issued and revoked (hash only); no API accepts them yet |
 | 2.1 Master Admin: commission (percentage or flat fee) | Done | `/admin/settings`; fee recorded per payment in `platform_fees` |
@@ -82,7 +82,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 3.1 Layers: controllers, services, models, integrations | Done | `server/routes`, `services`, `models`, `integrations` |
 | 3.1 Configuration from `.env` only | Done | `.env.example` documents every variable |
 | 3.1 Stateless API with JWT | Done | 15-minute access tokens with role scopes |
-| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 009 |
+| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 010 |
 | 3.2 Booking steps in one transaction, full rollback on failure | Done | `server/services/bookings.ts` (checkout) |
 | 3.3 Seat row locked with SELECT … FOR UPDATE | Done | `trip_seats`, `holdLowestSeats` (FOR UPDATE SKIP LOCKED, so parallel checkouts get different seats) |
 | 3.3 HELD state with expiry | Done | 60 seconds, per §4.2 (the 5 minutes of §3.3 conflict with §4.2; you chose 60 s) |
@@ -191,6 +191,8 @@ Waiting: the SRS says this section will be written later.
 | An agent's conversion: a passenger they registered who has paid for a trip | §2.1 "user conversion rates" |
 | Incentives by monthly tier: the highest tier reached applies to all the month's bookings, plus a bonus per converted passenger | §2.1 "set incentive tiers"; amounts set by the master admin |
 | Registering a number that already has an account is refused | It isn't a new passenger; the agent can still book for it |
+| Revenue counts on the day a booking is paid; FIKA's commission applies to cash tickets too | §2.1 revenue breakdowns; the commission setting is per ticket, whatever the payment |
+| Trips become departed at their departure time and arrived at their arrival time automatically | Nothing in the SRS records actual departures; driver logs need trip states |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
 ## Waiting on you

@@ -309,6 +309,62 @@ export interface GlobalCashDTO {
   }[];
 }
 
+/** Paid bookings summed (SRS 2.1 "ticket revenue breakdowns"). */
+export interface RevenueLineDTO {
+  bookings: number;
+  seats: number;
+  grossRwf: number;
+  /** FIKA's commission, charged on cash tickets too. */
+  feesRwf: number;
+  /** Gross minus FIKA's commission. */
+  netRwf: number;
+  momoRwf: number;
+  cashRwf: number;
+}
+
+/** A bus company's revenue between two Kigali days, with the daily desk reconciliation. */
+export interface RevenueReportDTO {
+  from: string;
+  to: string;
+  totals: RevenueLineDTO;
+  days: (RevenueLineDTO & {
+    date: string;
+    /** Desk cash that day: net cash taken, desks that sold, desks closed, counted and difference. */
+    desk: { cashRwf: number; desks: number; desksClosed: number; countedRwf: number; differenceRwf: number };
+  })[];
+  routes: (RevenueLineDTO & { route: { id: string; name: string } })[];
+  channels: (RevenueLineDTO & { channel: string })[];
+  methods: (RevenueLineDTO & { method: string })[];
+}
+
+/** The trips a driver drove or will drive (SRS 2.1 "track driver trip logs"). */
+export interface DriverTripLogDTO {
+  driver: { id: string; name: string; licenseNumber: string };
+  from: string;
+  to: string;
+  summary: {
+    /** Trips that have left (departed or arrived). */
+    driven: number;
+    cancelled: number;
+    upcoming: number;
+    passengersBoarded: number;
+    hoursDriven: number;
+  };
+  trips: {
+    id: string;
+    departureAt: string;
+    arrivalAt: string | null;
+    status: TripStatus;
+    origin: string;
+    destination: string;
+    plateNumber: string;
+    seatsTotal: number;
+    seatsBooked: number;
+    boarded: number;
+    cancelReason: string | null;
+  }[];
+}
+
 /** The answer to a boarding check at the bus (SRS 2.2). */
 export interface BoardingDTO {
   result: "boarded" | "already_boarded" | "invalid" | "not_your_company" | "not_paid" | "wrong_day";

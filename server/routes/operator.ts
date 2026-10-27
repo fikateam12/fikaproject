@@ -12,6 +12,7 @@ import {
   listBuses,
   listDrivers,
 } from "../services/fleet";
+import { driverTripLog, exportRevenue, revenueReport } from "../services/reports";
 import { changeRoute, createRoute, listRoutes } from "../services/routes";
 import { changeStaff, createStaff, listCompanyStaff, resetStaffPassword } from "../services/staff";
 import {
@@ -35,6 +36,8 @@ const ip = (req: Request) => req.ip ?? null;
 const params = (req: Request) => req.valid.params as { id: string };
 const fare = z.coerce.number().int().min(1).max(1_000_000);
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:MM");
+const day = z.string().refine(isValidDateString, "Use YYYY-MM-DD");
+const days = z.object({ from: day, to: day });
 
 operatorRouter.get("/operator/company", requireAuth, async (req, res) => {
   res.json(await ownCompany(claimsOf(req)));
@@ -150,6 +153,17 @@ operatorRouter.get("/operator/drivers", requireScope("fleet.manage"), async (req
 });
 
 const license = z.string().trim().min(3).max(50);
+
+// SRS 2.1 "track driver trip logs".
+operatorRouter.get(
+  "/operator/drivers/:id/trips",
+  requireScope("fleet.manage"),
+  validate({ params: id, query: days }),
+  async (req, res) => {
+    const q = query<z.infer<typeof days>>(req);
+    res.json(await driverTripLog(claimsOf(req), params(req).id, q.from, q.to));
+  },
+);
 
 operatorRouter.post(
   "/operator/drivers",
@@ -313,5 +327,32 @@ operatorRouter.post(
     res.json(
       await cancelCompanyTrip(claimsOf(req), params(req).id, body<{ reason: string }>(req).reason, ip(req)),
     );
+  },
+);
+
+// ── Reports (SRS 2.1 "Financial Audits & Reporting") ─────────────────────────
+
+operatorRouter.get(
+  "/operator/reports/revenue",
+  requireScope("reconciliation.company"),
+  validate({ query: days }),
+  async (req, res) => {
+    const q = query<z.infer<typeof days>>(req);
+    res.json(await revenueReport(claimsOf(req), q.from, q.to));
+  },
+);
+
+const exportQuery = days.extend({ format: z.enum(["csv", "xlsx"]).default("xlsx") });
+
+operatorRouter.get(
+  "/operator/reports/revenue/export",
+  requireScope("reconciliation.company"),
+  validate({ query: exportQuery }),
+  async (req, res) => {
+    const q = query<z.infer<typeof exportQuery>>(req);
+    const file = await exportRevenue(claimsOf(req), q.from, q.to, q.format);
+    res.setHeader("Content-Type", file.contentType);
+    res.setHeader("Content-Disposition", `attachment; filename="${file.filename}"`);
+    res.send(file.body);
   },
 );
