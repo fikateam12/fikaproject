@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Bus, CalendarCheck, Clock, LayoutGrid, Package, Route, Settings, TrendingUp } from "lucide-react";
+import { Banknote, Bus, CalendarCheck, Clock, LayoutGrid, Route, Settings, TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
@@ -17,7 +17,6 @@ function OperatorFrame({ children }: { children: ReactNode }) {
     { href: "/operator/vehicles", label: t("operator.nav.vehicles"), icon: Bus },
     { href: "/operator/schedule", label: t("operator.nav.schedule"), icon: Clock },
     { href: "/operator/bookings", label: t("operator.nav.bookings"), icon: CalendarCheck },
-    { href: "/operator/parcels", label: t("operator.nav.parcels"), icon: Package },
     { href: "/operator/pricing", label: t("operator.nav.pricing"), icon: Banknote },
     { href: "/operator/revenue", label: t("operator.nav.revenue"), icon: TrendingUp },
   ];

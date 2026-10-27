@@ -1,6 +1,6 @@
 "use client";
 
-import { Keyboard, LayoutGrid, MonitorPlay, Package, ScanLine } from "lucide-react";
+import { Keyboard, LayoutGrid, MonitorPlay, ScanLine } from "lucide-react";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
@@ -15,7 +15,6 @@ function StationFrame({ children }: { children: ReactNode }) {
     { href: "/station", label: t("station.nav.dashboard"), icon: LayoutGrid },
     { href: "/station/scan", label: t("station.nav.scan"), icon: ScanLine },
     { href: "/station/checkin", label: t("station.nav.checkin"), icon: Keyboard },
-    { href: "/station/parcels", label: t("station.nav.parcels"), icon: Package },
     { href: "/station/board", label: t("station.nav.board"), icon: MonitorPlay },
   ];
   return (

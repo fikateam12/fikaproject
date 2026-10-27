@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Bell, Home, Package, ReceiptText, User } from "lucide-react";
+import { ArrowLeft, Bell, Home, ReceiptText, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -17,7 +17,6 @@ import type { NotificationDTO } from "@/shared/types";
 const NAV = [
   { href: "/", key: "nav.home", icon: Home },
   { href: "/bookings", key: "nav.bookings", icon: ReceiptText },
-  { href: "/parcels", key: "nav.parcel", icon: Package },
   { href: "/profile", key: "nav.profile", icon: User },
 ] as const;
 

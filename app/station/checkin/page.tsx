@@ -1,31 +1,21 @@
 "use client";
 
-import { Package, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { CheckInResultCard, useCheckIn } from "@/components/station/checkin";
 import { Button } from "@/components/ui/button";
-import { Card, CardBody, CardHeader, PageHeader } from "@/components/ui/card";
+import { Card, CardBody, PageHeader } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/form";
 import { errorMessage } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import type { CheckInResultDTO } from "@/shared/types";
 
-/** Accepts "fp 1234 abcd", "FP-1234ABCD" or just the 8 characters. */
-function normalizeParcelCode(input: string): string | null {
-  const v = input.toUpperCase().replace(/[^0-9A-Z]/g, "");
-  const body = v.startsWith("FP") ? v.slice(2) : v;
-  return body.length === 8 ? `FP-${body}` : null;
-}
-
 export default function ManualCheckInPage() {
   const { t } = useI18n();
-  const router = useRouter();
   const checkIn = useCheckIn();
   const inputRef = useRef<HTMLInputElement>(null);
   const [reference, setReference] = useState("");
   const [result, setResult] = useState<CheckInResultDTO | null>(null);
-  const [parcelCode, setParcelCode] = useState("");
   const code = reference.trim();
 
   const submit = (e: FormEvent) => {
@@ -40,7 +30,6 @@ export default function ManualCheckInPage() {
     checkIn.reset();
     inputRef.current?.focus();
   };
-  const parcel = normalizeParcelCode(parcelCode);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -81,37 +70,6 @@ export default function ManualCheckInPage() {
           nextLabel={t("station.manual.nextTicket")}
         />
       ) : null}
-
-      <Card>
-        <CardHeader title={t("station.manual.parcelTitle")} />
-        <CardBody>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (parcel) router.push(`/station/parcels?code=${encodeURIComponent(parcel)}`);
-            }}
-            className="flex flex-col gap-3 sm:flex-row sm:items-end"
-          >
-            <Field label={t("station.manual.parcelLabel")} className="flex-1">
-              {(p) => (
-                <Input
-                  {...p}
-                  value={parcelCode}
-                  onChange={(e) => setParcelCode(e.target.value.toUpperCase())}
-                  placeholder="FP-XXXXXXXX"
-                  className="h-12 font-mono text-lg uppercase"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-              )}
-            </Field>
-            <Button type="submit" size="lg" variant="outline" disabled={!parcel}>
-              <Package aria-hidden />
-              {t("station.manual.findParcel")}
-            </Button>
-          </form>
-        </CardBody>
-      </Card>
     </div>
   );
 }

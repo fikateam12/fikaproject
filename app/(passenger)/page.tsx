@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ArrowUpDown, CalendarDays, ChevronRight, Package, Search, Ticket, User } from "lucide-react";
+import { ArrowRight, ArrowUpDown, CalendarDays, ChevronRight, Search, Ticket, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -180,29 +180,6 @@ export default function HomePage() {
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="mt-8 rounded-2xl border border-line p-5">
-        <div className="flex items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-canvas">
-            <Package className="size-5" aria-hidden />
-          </span>
-          <div>
-            <h2 className="font-semibold">{t("home.parcelsPromoTitle")}</h2>
-            <p className="mt-0.5 text-sm text-muted">{t("home.parcelsPromoBody")}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/parcels/send" className="text-sm font-semibold underline underline-offset-4">
-                {t("parcels.sendTitle")}
-              </Link>
-              <span className="text-faint" aria-hidden>
-                ·
-              </span>
-              <Link href="/parcels/track" className="text-sm font-semibold underline underline-offset-4">
-                {t("home.trackParcel")}
-              </Link>
-            </div>
-          </div>
-        </div>
       </section>
 
       <LocationPicker
