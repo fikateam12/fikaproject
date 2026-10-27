@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, CalendarClock, LayoutGrid, Route, Settings, Ticket, Users } from "lucide-react";
+import { Banknote, Bus, CalendarClock, LayoutGrid, Route, Settings, Ticket, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
@@ -20,6 +20,7 @@ function OperatorFrame({ children }: { children: ReactNode }) {
     { href: "/operator/routes", label: t("ops.nav.routes"), icon: Route },
     { href: "/operator/fleet", label: t("ops.nav.fleet"), icon: Bus },
     { href: "/operator/staff", label: t("ops.nav.staff"), icon: Users },
+    { href: "/operator/cash", label: t("ops.nav.cash"), icon: Banknote },
   ];
   // Staff of a suspended company can't sign in at all, so only approval is left to show.
   const banner =

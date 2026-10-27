@@ -229,6 +229,93 @@ export interface BookingDTO {
   confirmedAt: string | null;
 }
 
+// ── Station desk (SRS 2.1, 3.5, 8.2) ─────────────────────────────────────────
+
+/** An offline cash sale that found no seat when it was synced (SRS 3.5). */
+export interface DeskConflictDTO {
+  id: string;
+  trip: { id: string; departureAt: string; origin: LocationLite; destination: LocationLite };
+  seats: number;
+  passengerName: string | null;
+  passengerPhone: string;
+  amountRwf: number;
+  reason: "trip_full" | "trip_not_on_sale";
+  recordedAt: string;
+  resolvedAt: string | null;
+  resolution: "refunded" | null;
+}
+
+export type DeskSaleResultDTO =
+  | { status: "issued"; booking: BookingDTO }
+  | { status: "conflict"; conflict: DeskConflictDTO };
+
+export interface CashEntryDTO {
+  id: string;
+  type: "ticket_sale" | "refund";
+  amountRwf: number;
+  bookingReference: string | null;
+  passengerName: string | null;
+  seats: string[];
+  /** Sold while the desk was offline. */
+  offline: boolean;
+  recordedAt: string;
+}
+
+export interface DeskReconciliationDTO {
+  date: string;
+  expectedRwf: number;
+  countedRwf: number;
+  /** Counted minus expected: negative when cash is missing. */
+  differenceRwf: number;
+  note: string | null;
+  closedAt: string;
+}
+
+/** A cashier's desk on a Kigali day: the ledger, its totals and the end-of-day count. */
+export interface DeskLedgerDTO {
+  date: string;
+  station: LocationLite;
+  entries: CashEntryDTO[];
+  totals: { salesRwf: number; refundsRwf: number; expectedRwf: number; tickets: number };
+  reconciliation: DeskReconciliationDTO | null;
+  openConflicts: DeskConflictDTO[];
+}
+
+/** The operator's view of every desk of the company on a day (SRS 2.1, 2.2). */
+export interface CompanyCashDTO {
+  date: string;
+  desks: {
+    station: LocationLite;
+    cashier: { id: string; name: string };
+    salesRwf: number;
+    refundsRwf: number;
+    expectedRwf: number;
+    tickets: number;
+    reconciliation: DeskReconciliationDTO | null;
+  }[];
+  totals: { salesRwf: number; refundsRwf: number; expectedRwf: number; differenceRwf: number };
+}
+
+/** FIKA's view of desk cash across companies on a day. */
+export interface GlobalCashDTO {
+  date: string;
+  companies: {
+    company: { id: string; name: string };
+    salesRwf: number;
+    refundsRwf: number;
+    desks: number;
+    desksClosed: number;
+    differenceRwf: number;
+  }[];
+}
+
+/** The answer to a boarding check at the bus (SRS 2.2). */
+export interface BoardingDTO {
+  result: "boarded" | "already_boarded" | "invalid" | "not_your_company" | "not_paid" | "wrong_day";
+  boardedAt: string | null;
+  ticket: TicketCheckDTO["ticket"];
+}
+
 /** The answer to a boarding check (SRS 4.4). */
 export interface TicketCheckDTO {
   result: "valid" | "already_redeemed" | "invalid" | "not_your_company" | "not_paid";
@@ -241,6 +328,7 @@ export interface TicketCheckDTO {
         destination: string;
         departureAt: string;
         plateNumber: string;
+        fareRwf: number;
         passengerPhone: string | null;
       })
     | null;

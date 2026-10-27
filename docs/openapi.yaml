@@ -31,6 +31,8 @@ tags:
     description: Master System Admin (SRS 2.1)
   - name: Operator
     description: Transport Operator Admin, own company only (SRS 2.1, 4.1, 4.3)
+  - name: Desk
+    description: Station Desk Agent - cash sales, offline sync, boarding and the cash ledger (SRS 2.1, 2.2, 3.5)
 
 paths:
   /health:
@@ -1352,6 +1354,214 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
 
+  /desk/trips:
+    get:
+      tags: [Desk]
+      summary: The day's departures from the cashier's bus park, with free seats (scope tickets.cash)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date }, description: Kigali day (today by default) }
+      responses:
+        "200":
+          description: Trips
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
+
+  /desk/sales:
+    post:
+      tags: [Desk]
+      summary: Sell tickets for cash, or send a sale made offline (scope tickets.cash, SRS 2.2, 3.5)
+      description: |
+        Gives the lowest free seats, confirms the booking, issues the tickets already redeemed
+        (the paper ticket is handed over) and writes the cash to the cashier's ledger, in one
+        transaction. An SMS receipt follows.
+
+        A sale made offline carries `offline`: the time it was made, the cash collected and a
+        SHA-256 hex digest of `clientId|tripId|seats|passengerPhone|amountRwf|recordedAt`, where
+        `clientId` is the X-Idempotency-Key and `recordedAt` the ISO time. If the bus filled up
+        meanwhile, the sale is kept as a conflict (status 200) and its cash stays in the ledger
+        until the cashier refunds it.
+
+        Retrying with the same X-Idempotency-Key returns the first result.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 100 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tripId, passengerPhone]
+              properties:
+                tripId: { type: string, format: uuid }
+                seats: { type: integer, minimum: 1, maximum: 20, default: 1 }
+                passengerPhone: { type: string, example: "+250788123456" }
+                passengerName: { type: string, nullable: true }
+                offline:
+                  type: object
+                  nullable: true
+                  required: [recordedAt, amountRwf, clientHash]
+                  properties:
+                    recordedAt: { type: string, format: date-time }
+                    amountRwf: { type: integer, minimum: 1 }
+                    clientHash: { type: string, pattern: "^[0-9a-f]{64}$" }
+      responses:
+        "201":
+          description: Tickets issued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeskSaleResult" }
+        "200":
+          description: Offline sale that found the bus full (status conflict)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeskSaleResult" }
+        "400":
+          description: VALIDATION_ERROR, IDEMPOTENCY_KEY_REQUIRED or OFFLINE_SALE_INVALID (hash or time doesn't match)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: NOT_YOUR_STATION (the trip doesn't leave from the cashier's bus park) or FORBIDDEN
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: TRIP_FULL, TRIP_NOT_BOOKABLE or DESK_CLOSED (the day is already closed)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /desk/conflicts/{id}/refund:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Desk]
+      summary: Mark an offline sale without a seat as refunded; writes the refund to the ledger
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeskConflict" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /desk/ledger:
+    get:
+      tags: [Desk]
+      summary: The cashier's ledger, totals, open conflicts and count for a day (scope reconciliation.desk)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date }, description: Kigali day (today by default) }
+      responses:
+        "200":
+          description: Ledger
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeskLedger" }
+
+  /desk/close:
+    post:
+      tags: [Desk]
+      summary: Close the day with the cash counted (scope reconciliation.desk)
+      description: Once per cashier and day. The desk can't sell again that day.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, countedRwf]
+              properties:
+                date: { type: string, format: date }
+                countedRwf: { type: integer, minimum: 0 }
+                note: { type: string, nullable: true, maxLength: 500 }
+      responses:
+        "200":
+          description: Reconciliation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeskReconciliation" }
+        "409":
+          description: DAY_ALREADY_CLOSED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /tickets/board:
+    post:
+      tags: [Desk]
+      summary: Board a passenger by QR token or ticket code (scope boarding.verify, SRS 2.2)
+      description: A ticket boards once, on the day of its trip. A second scan answers `already_boarded` with the time.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, example: FK-89A2B }
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Boarding" }
+
+  /operator/cash:
+    get:
+      tags: [Operator]
+      summary: Desk cash and end-of-day counts of every cashier of the company (scope reconciliation.company)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Desks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompanyCash" }
+
+  /operator/cash/export:
+    get:
+      tags: [Operator]
+      summary: CSV of the company's cash ledger between two days (at most 92 days)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /admin/cash:
+    get:
+      tags: [Admin]
+      summary: Desk cash of every company on a day (scope reconciliation.global)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Companies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GlobalCash" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1499,18 +1709,20 @@ components:
       properties:
         result: { type: string, enum: [valid, already_redeemed, invalid, not_your_company, not_paid] }
         redeemed: { type: boolean }
-        ticket:
-          nullable: true
-          allOf:
-            - $ref: "#/components/schemas/Ticket"
-            - type: object
-              properties:
-                companyName: { type: string }
-                origin: { type: string }
-                destination: { type: string }
-                departureAt: { type: string, format: date-time }
-                plateNumber: { type: string }
-                passengerPhone: { type: string, nullable: true, example: "+250 788 ••• 456" }
+        ticket: { allOf: [{ $ref: "#/components/schemas/CheckedTicket" }], nullable: true }
+
+    CheckedTicket:
+      allOf:
+        - $ref: "#/components/schemas/Ticket"
+        - type: object
+          properties:
+            companyName: { type: string }
+            origin: { type: string }
+            destination: { type: string }
+            departureAt: { type: string, format: date-time }
+            plateNumber: { type: string }
+            fareRwf: { type: integer }
+            passengerPhone: { type: string, nullable: true, example: "+250 788 ••• 456" }
 
     Error:
       type: object
@@ -1817,3 +2029,116 @@ components:
             held: { type: integer }
             available: { type: integer }
         cancelReason: { type: string, nullable: true }
+
+    DeskSaleResult:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [issued, conflict] }
+        booking: { $ref: "#/components/schemas/Booking" }
+        conflict: { $ref: "#/components/schemas/DeskConflict" }
+
+    DeskConflict:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        trip:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            departureAt: { type: string, format: date-time }
+            origin: { $ref: "#/components/schemas/LocationLite" }
+            destination: { $ref: "#/components/schemas/LocationLite" }
+        seats: { type: integer }
+        passengerName: { type: string, nullable: true }
+        passengerPhone: { type: string }
+        amountRwf: { type: integer }
+        reason: { type: string, enum: [trip_full, trip_not_on_sale] }
+        recordedAt: { type: string, format: date-time }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+        resolution: { type: string, enum: [refunded], nullable: true }
+
+    CashEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [ticket_sale, refund] }
+        amountRwf: { type: integer, description: Negative for refunds }
+        bookingReference: { type: string, nullable: true }
+        passengerName: { type: string, nullable: true }
+        seats: { type: array, items: { type: string } }
+        offline: { type: boolean }
+        recordedAt: { type: string, format: date-time }
+
+    DeskReconciliation:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        expectedRwf: { type: integer }
+        countedRwf: { type: integer }
+        differenceRwf: { type: integer, description: Counted minus expected }
+        note: { type: string, nullable: true }
+        closedAt: { type: string, format: date-time }
+
+    DeskLedger:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        station: { $ref: "#/components/schemas/LocationLite" }
+        entries: { type: array, items: { $ref: "#/components/schemas/CashEntry" } }
+        totals:
+          type: object
+          properties:
+            salesRwf: { type: integer }
+            refundsRwf: { type: integer }
+            expectedRwf: { type: integer }
+            tickets: { type: integer }
+        reconciliation: { allOf: [{ $ref: "#/components/schemas/DeskReconciliation" }], nullable: true }
+        openConflicts: { type: array, items: { $ref: "#/components/schemas/DeskConflict" } }
+
+    CompanyCash:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        desks:
+          type: array
+          items:
+            type: object
+            properties:
+              station: { $ref: "#/components/schemas/LocationLite" }
+              cashier: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+              salesRwf: { type: integer }
+              refundsRwf: { type: integer }
+              expectedRwf: { type: integer }
+              tickets: { type: integer }
+              reconciliation: { allOf: [{ $ref: "#/components/schemas/DeskReconciliation" }], nullable: true }
+        totals:
+          type: object
+          properties:
+            salesRwf: { type: integer }
+            refundsRwf: { type: integer }
+            expectedRwf: { type: integer }
+            differenceRwf: { type: integer }
+
+    GlobalCash:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        companies:
+          type: array
+          items:
+            type: object
+            properties:
+              company: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+              salesRwf: { type: integer }
+              refundsRwf: { type: integer }
+              desks: { type: integer }
+              desksClosed: { type: integer }
+              differenceRwf: { type: integer }
+
+    Boarding:
+      type: object
+      properties:
+        result: { type: string, enum: [boarded, already_boarded, invalid, not_your_company, not_paid, wrong_day] }
+        boardedAt: { type: string, format: date-time, nullable: true }
+        ticket: { allOf: [{ $ref: "#/components/schemas/CheckedTicket" }], nullable: true }

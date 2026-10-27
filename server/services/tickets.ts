@@ -3,12 +3,14 @@ import { TIME_ZONE } from "../../shared/constants";
 import { isLocale } from "../../shared/i18n";
 import { getTranslator } from "../../shared/i18n/catalog";
 import { formatRwf, maskPhone } from "../../shared/money";
-import type { TicketCheckDTO, TicketDTO } from "../../shared/types";
+import { kigaliDate } from "../../shared/time";
+import type { BoardingDTO, TicketCheckDTO, TicketDTO } from "../../shared/types";
 import { type Queryable, transaction } from "../db";
 import { randomCode, signTicket, verifyTicket as verifyTicketToken } from "../lib/crypto";
 import { insertAuditLog } from "../models/audit";
 import { findBookingById } from "../models/bookings";
 import {
+  boardTicket,
   findTicketForCheck,
   findTicketsByBooking,
   findUnticketedSeats,
@@ -101,6 +103,71 @@ export async function sendTicketReceipts(bookingId: string): Promise<void> {
 }
 
 /**
+ * Boarding at the bus (SRS 2.2 "Boarding Verification"): a paid ticket of the staff member's company
+ * for a trip leaving today boards once; a second attempt answers already_boarded.
+ */
+export async function boardPassenger(
+  actor: AccessClaims,
+  input: { code: string },
+  ip: string | null,
+): Promise<BoardingDTO> {
+  const value = input.code.trim();
+  const lookup = value.startsWith("FKT1.") ? { id: verifyTicketToken(value) ?? undefined } : { code: value };
+  if (!lookup.id && !lookup.code) return { result: "invalid", boardedAt: null, ticket: null };
+
+  return transaction(async (client) => {
+    const row = await findTicketForCheck(lookup, client);
+    if (!row) return { result: "invalid", boardedAt: null, ticket: null };
+    if (!actor.scp.includes("companies.onboard") && actor.cid !== row.company_id) {
+      return { result: "not_your_company", boardedAt: null, ticket: null };
+    }
+    const ticket = {
+      ...ticketDTO(row),
+      companyName: row.company_name,
+      origin: row.origin_name,
+      destination: row.dest_name,
+      departureAt: row.departure_time.toISOString(),
+      plateNumber: row.plate_number,
+      fareRwf: row.fare_rwf,
+      passengerPhone: row.passenger_phone ? maskPhone(row.passenger_phone) : null,
+    };
+    let result: BoardingDTO["result"] = "boarded";
+    let boardedAt = row.boarded_at;
+    if (row.booking_status !== "confirmed") result = "not_paid";
+    else if (kigaliDate(row.departure_time) !== kigaliDate()) result = "wrong_day";
+    else if (row.boarded_at) result = "already_boarded";
+    else if (await boardTicket(row.id, client)) boardedAt = new Date();
+    else result = "already_boarded";
+
+    await insertTicketScan(
+      {
+        ticketId: row.id,
+        result: result === "boarded" ? "boarded" : result,
+        staffId: actor.typ === "staff" ? actor.sub : null,
+        adminId: actor.typ === "admin" ? actor.sub : null,
+        locationId: actor.sid ?? null,
+      },
+      client,
+    );
+    if (result === "boarded") {
+      await insertAuditLog(
+        {
+          actorType: actor.typ,
+          actorId: actor.sub,
+          action: "ticket.board",
+          entityType: "ticket",
+          entityId: row.id,
+          newData: { ticketCode: row.ticket_code },
+          ip,
+        },
+        client,
+      );
+    }
+    return { result, boardedAt: boardedAt?.toISOString() ?? null, ticket };
+  });
+}
+
+/**
  * Boarding verification (SRS 2.2, 4.4) by validation code, ticket ID or QR token. Staff only see
  * their own company's tickets. With `redeem`, a valid ticket is marked used; any later lookup
  * answers ALREADY REDEEMED.
@@ -125,6 +192,7 @@ export async function checkTicket(
       destination: row.dest_name,
       departureAt: row.departure_time.toISOString(),
       plateNumber: row.plate_number,
+      fareRwf: row.fare_rwf,
       passengerPhone: row.passenger_phone ? maskPhone(row.passenger_phone) : null,
     };
     if (!everyCompany && actor.cid !== row.company_id) {

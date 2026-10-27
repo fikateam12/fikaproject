@@ -6,7 +6,7 @@ It is updated with every feature increment. Section numbers are the SRS's.
 Status: **Done** · **Partial** (what is missing is said) · **Not started** · **Waiting** (on a
 decision or on a section the SRS has not written yet).
 
-Last updated: 27 October 2026, after commit `ec4ec78` (phase 3, ticketing).
+Last updated: 27 October 2026, after phase 4 (station desk).
 
 ## The five roles today
 
@@ -14,9 +14,9 @@ Last updated: 27 October 2026, after commit `ec4ec78` (phase 3, ticketing).
 | --- | --- | --- | --- | --- |
 | Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money, tickets, SMS receipts, travel history | USSD (§5), parcel tracking (§6) |
 | FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Not started | Account, agent code, assisted booking through the API | Agent portal, assisted registration screen, metrics dashboard, commissions |
-| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Not working: the `/station` pages are from the old MongoDB version | Ticket check API (ALREADY REDEEMED) | Cash sales, printing, boarding screen, cash ledger, reconciliation, offline queue (§3.5) |
-| Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers | Driver trip logs, financial reports and CSV/Excel export |
-| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents, RURA caps, commission, API keys | Clearinghouse, telemetry, audit log viewer, agent leaderboards and incentives |
+| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a check on the desks' real receipt printers |
+| Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier with CSV export | Driver trip logs, revenue reports, Excel export |
+| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents, RURA caps, commission, API keys, desk cash per company | Clearinghouse, telemetry, audit log viewer, agent leaderboards and incentives |
 
 Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
@@ -25,8 +25,8 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 1. Foundation: database, sign-in and permissions for the five roles. **Done.**
 2. Operator and master admin portals. **Done.**
 3. Ticketing engine: search, seat holds, Mobile Money, tickets, SMS. **Done.**
-4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Next.**
-5. USSD engine.
+4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
+5. USSD engine. **Next.**
 6. Field agent portal, clearinghouse, telemetry, audit viewer, operator reports.
 7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image.
 
@@ -37,7 +37,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
 | 1.2 Passenger web app (PWA) | Partial | `app/(passenger)`; parcel tracking waits for §6 |
-| 1.2 Station operations and gate terminal | Not started | Phase 4 |
+| 1.2 Station operations and gate terminal | Done | `/station`: sell, collect, boarding, cash and close day |
 | 1.2 USSD gateway handler | Not started | Phase 5 |
 | 1.2 ACID relational database | Done | PostgreSQL, `server/migrations/` |
 
@@ -48,13 +48,14 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 2.1 Passenger capabilities | Partial | See the role table above |
 | 2.1 Field Agent: unique agent ID on every assisted booking or registration | Partial | `field_agents.agent_code` (FA-00001); `bookings.agent_id`, `users.registered_by_agent_id`; no agent screens yet |
 | 2.1 Field Agent: dashboard (daily bookings, conversion, active hours, commissions) | Not started | Phase 6 |
-| 2.1 Station Desk Agent capabilities | Not started | Phase 4 (ticket check API exists) |
+| 2.1 Station Desk Agent: departures of their bus park, cash tickets, Mobile Money tickets, printing, boarding check | Done | `/station`, `server/services/desk.ts`; the cashier sells only trips leaving from their own bus park |
+| 2.1 Station Desk Agent: daily cash reconciliation | Done | `/station/cash`: ledger, refunds of offline conflicts, end-of-day count; a closed desk can't sell again that day |
 | 2.1 Operator Admin: fleet, plates, capacity maps, status | Done | `/operator/fleet`, `server/services/fleet.ts` |
 | 2.1 Operator Admin: drivers, assign to schedules | Done | Timetables and trips carry the driver |
 | 2.1 Operator Admin: driver trip logs | Not started | Phase 6 |
 | 2.1 Operator Admin: station cashier permissions | Done | `/operator/staff` (add, deactivate, reset password) |
 | 2.1 Operator Admin: timetables, recurring and express trips, seat pricing, live occupancy | Done | `/operator/timetables`, `/operator/trips`, `/operator/routes` |
-| 2.1 Operator Admin: desk cash visibility, revenue, CSV/Excel export, reconciliation summaries | Not started | Phases 4 and 6 |
+| 2.1 Operator Admin: desk cash visibility, revenue, CSV/Excel export, reconciliation summaries | Partial | `/operator/cash`: each cashier's cash, count and difference, CSV export of the ledger; revenue reports and Excel in phase 6 |
 | 2.1 Master Admin: onboard, suspend, configure companies; operator accounts | Done | `/admin/companies` |
 | 2.1 Master Admin: company API keys | Partial | Issued and revoked (hash only); no API accepts them yet |
 | 2.1 Master Admin: commission (percentage or flat fee) | Done | `/admin/settings`; fee recorded per payment in `platform_fees` |
@@ -73,7 +74,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 3.1 Layers: controllers, services, models, integrations | Done | `server/routes`, `services`, `models`, `integrations` |
 | 3.1 Configuration from `.env` only | Done | `.env.example` documents every variable |
 | 3.1 Stateless API with JWT | Done | 15-minute access tokens with role scopes |
-| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 006 |
+| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 007 |
 | 3.2 Booking steps in one transaction, full rollback on failure | Done | `server/services/bookings.ts` (checkout) |
 | 3.3 Seat row locked with SELECT … FOR UPDATE | Done | `trip_seats`, `holdLowestSeats` (FOR UPDATE SKIP LOCKED, so parallel checkouts get different seats) |
 | 3.3 HELD state with expiry | Done | 60 seconds, per §4.2 (the 5 minutes of §3.3 conflict with §4.2; you chose 60 s) |
@@ -81,7 +82,8 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 3.3 BOOKED on payment, AVAILABLE on failure | Done | `server/services/payments.ts` |
 | 3.3 Standard HTTP status codes | Done | |
 | 3.3 X-Idempotency-Key on payment initiation | Done | `POST /bookings` |
-| 3.5 Offline desk queue and background sync | Not started | Phase 4 |
+| 3.5 Offline desk: keep selling, store locally with a SHA-256 hash, sync in order | Done | `lib/desk-offline.ts`: today's departures cached, sales queued in local storage and sent oldest first every 15 s or on reconnection; the API checks the hash and the original time |
+| 3.5 Seat given at sync; overbooking handled | Done | A sale that finds the bus full becomes a conflict (`desk_sale_conflicts`); its cash stays in the ledger until the cashier gives it back |
 
 ### 4. Ticketing engine
 
@@ -97,7 +99,8 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 4.3 Hard 400 "Price exceeds legal RURA cap" | Done | FARE_ABOVE_CAP; a route with no cap can't be priced (FARE_CAP_MISSING) |
 | 4.4 Ticket fields identical to the agency's paper ticket | Partial | All fields except the company logo (not stored yet) |
 | 4.4 SMS receipt to present at the desk | Done | |
-| 4.4 Ticket ID and validation code locked to one booking; ALREADY REDEEMED | Done | `POST /tickets/check`; desk screen in phase 4 |
+| 4.4 Ticket ID and validation code locked to one booking; ALREADY REDEEMED | Done | `/station/collect` prints the paper ticket once; `/station/board` checks each ticket once at the bus door |
+| 4.4 Paper ticket printed at the desk | Done | `components/station/print.tsx`, laid out for 80 mm receipt paper |
 
 ### 5. USSD (`*786*X#`)
 
@@ -132,9 +135,9 @@ Waiting: the SRS says this section will be written later.
 | --- | --- | --- |
 | 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Not started | Load tests in phase 7, on a real PostgreSQL |
 | 8.1 PWA ≤ 2 MB; USSD ≤ 1.5 s | Not started | Phase 7 |
-| 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases and refund flags; cash collections in phase 4, parcel fees with §6 |
-| 8.2 Station cash ledger | Not started | Phase 4 |
-| 8.2 Discrepancy reports for the master admin | Not started | Phase 6 |
+| 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases (online and cash), desk refunds, day closes and refund flags; parcel fees with §6 |
+| 8.2 Station cash ledger | Done | `cash_ledger_entries`, append-only (a database trigger refuses changes and deletes); `desk_reconciliations`, one per cashier per day |
+| 8.2 Discrepancy reports for the master admin | Partial | `/admin/cash` shows each company's desk count differences; Mobile Money discrepancies with the clearinghouse in phase 6 |
 | 8.2 Encryption at rest (AES-256) | Partial | SMS texts encrypted by the app; disk encryption is the database host's (to confirm with Aiven) |
 | 8.2 Five-year retention | Done | Nothing deletes transactions or logs |
 | 8.3 TLS everywhere | Partial | Database connection verified TLS; HTTPS is set up at deployment |
@@ -169,10 +172,14 @@ Waiting: the SRS says this section will be written later.
 | Kinyarwanda, English and French only | §5.2, §7.2 |
 | Logs and transactions kept 5 years | §8.2 |
 | eKash not built | §7.3 is under review |
+| Collecting a paper ticket redeems it; boarding is a separate one-time check | §4.4 "ALREADY REDEEMED" at the desk, §2.2 boarding verification at the bus |
+| An offline sale gets its seat when it syncs; if the bus filled meanwhile it is refunded at the desk | §3.5 |
+| A cashier closes the day once; the closed desk can't sell again that day | §2.2 daily reconciliation; keeps the count final |
 
 ## Waiting on you
 
 - The official Kigali–Musanze RURA cap (the 2,500 RWF in the test data is a sample).
 - A native speaker's check of the Kinyarwanda and French SMS texts.
 - SMS gateway and MTN / Airtel Mobile Money credentials for live testing.
+- The receipt printer the desks use (tickets are laid out for 80 mm thermal paper).
 - Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).

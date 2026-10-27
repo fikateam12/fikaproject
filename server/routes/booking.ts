@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isValidDateString } from "../../shared/time";
 import { config } from "../config";
 import { safeEqual } from "../lib/crypto";
-import { badRequest, forbidden } from "../lib/errors";
+import { forbidden } from "../lib/errors";
 import {
   body,
   byBodyField,
@@ -19,7 +19,7 @@ import { handlePaymentCallback } from "../services/payments";
 import { getTripOnSale, popularRoutes, searchTrips } from "../services/search";
 import { recordSmsDelivery } from "../services/sms";
 import { checkTicket } from "../services/tickets";
-import { phoneSchema } from "./schemas";
+import { idempotencyKey, phoneSchema } from "./schemas";
 
 // Ticketing (SRS 4): public trip search, checkout with Mobile Money, bookings and tickets, boarding
 // checks, and the callbacks of the Mobile Money providers and the SMS gateway.
@@ -60,13 +60,6 @@ const checkoutBody = z.object({
   passengerName: z.string().trim().min(2).max(120).nullable().optional(),
   passengerPhone: phoneSchema.nullable().optional(),
 });
-
-/** SRS 3.3: payment initiation requires an idempotency key, so a network retry never charges twice. */
-function idempotencyKey(req: Request): string {
-  const key = req.header("x-idempotency-key")?.trim();
-  if (!key || !/^[\w.:-]{8,100}$/.test(key)) throw badRequest("IDEMPOTENCY_KEY_REQUIRED");
-  return key;
-}
 
 bookingRouter.post(
   "/bookings",

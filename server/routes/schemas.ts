@@ -1,5 +1,7 @@
+import type { Request } from "express";
 import { z } from "zod";
 import { normalizeRwPhone } from "../../shared/money";
+import { badRequest } from "../lib/errors";
 
 // Input fields shared by several routes.
 
@@ -25,6 +27,13 @@ export const codeSchema = z
   .string()
   .trim()
   .regex(/^\d{6}$/);
+
+/** SRS 3.3: payment requests carry an X-Idempotency-Key, so a network retry never charges twice. */
+export function idempotencyKey(req: Request): string {
+  const key = req.header("x-idempotency-key")?.trim();
+  if (!key || !/^[\w.:-]{8,100}$/.test(key)) throw badRequest("IDEMPOTENCY_KEY_REQUIRED");
+  return key;
+}
 
 /** Treats "" from an emptied form field as absent. */
 export const blankToUndefined = (value: unknown) =>

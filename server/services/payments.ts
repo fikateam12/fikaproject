@@ -1,12 +1,14 @@
 import { isLocale } from "../../shared/i18n";
 import { getTranslator } from "../../shared/i18n/catalog";
 import { formatPhone, formatRwf } from "../../shared/money";
+import type { CommissionDTO } from "../../shared/types";
 import { config } from "../config";
-import { transaction } from "../db";
+import { type Queryable, transaction } from "../db";
 import { getProvider, mockOutcome, type ProviderMethod } from "../integrations/mobile-money";
 import { errorFields, logger } from "../lib/logger";
 import { insertAuditLog } from "../models/audit";
 import {
+  type BookingRow,
   bookHeldSeats,
   findBookingById,
   lockBooking,
@@ -24,6 +26,7 @@ import {
   insertPlatformFee,
   insertRefund,
   lockPayment,
+  type PaymentRow,
   setPaymentProviderRef,
   updatePayment,
 } from "../models/payments";
@@ -42,6 +45,65 @@ import { issueTickets, sendTicketReceipts } from "./tickets";
 export type Outcome = { status: "success" } | { status: "failed" | "cancelled"; reason?: string };
 
 const LATE_REASON = "Paid after the 60-second seat hold expired";
+
+/**
+ * Inside the caller's transaction, turns a booking whose seats are validly held into a paid one:
+ * seats booked, payment successful with the platform fee, tickets issued, and the hash-chained audit
+ * entry of the ticket purchase with its actor and channel (SRS 8.2). The actor is the passenger,
+ * unless staff took the money (a cash sale at a desk).
+ */
+export async function confirmPaidBooking(
+  input: {
+    bookingId: string;
+    payment: PaymentRow;
+    commission: CommissionDTO;
+    source: string;
+    actor: { type: "staff" | "agent"; id: string } | null;
+  },
+  q: Queryable,
+): Promise<BookingRow> {
+  const { bookingId, payment, commission } = input;
+  await bookHeldSeats(bookingId, q);
+  const booking = (await findBookingById(bookingId, q)) as BookingRow;
+  const fee =
+    commission.model === "percent"
+      ? Math.round((payment.amount_rwf * commission.value) / 100)
+      : commission.value * booking.seats_count;
+  await updatePayment(payment.id, { status: "successful", platformFeeRwf: fee, paid: true }, q);
+  await setBookingStatus(bookingId, "confirmed", q);
+  await issueTickets(bookingId, q);
+  await insertPlatformFee(
+    {
+      paymentId: payment.id,
+      companyId: booking.company_id,
+      feeRwf: fee,
+      percentage: commission.model === "percent" ? commission.value : 0,
+    },
+    q,
+  );
+  await refreshAvailableSeats(booking.trip_id, q);
+  await insertAuditLog(
+    {
+      actorType: input.actor?.type ?? "user",
+      actorId: input.actor?.id ?? booking.user_id,
+      action: "payment.success",
+      entityType: "payment",
+      entityId: payment.id,
+      newData: {
+        bookingId,
+        reference: booking.booking_reference,
+        amountRwf: payment.amount_rwf,
+        feeRwf: fee,
+        provider: payment.provider,
+        providerRef: payment.provider_ref,
+        channel: booking.channel,
+        source: input.source,
+      },
+    },
+    q,
+  );
+  return booking;
+}
 
 /** Applies the provider's answer. Repeated answers for the same payment change nothing. */
 export async function settlePayment(paymentId: string, outcome: Outcome, source: string): Promise<void> {
@@ -82,47 +144,7 @@ export async function settlePayment(paymentId: string, outcome: Outcome, source:
       booking.status === "pending_payment" &&
       (await lockValidHolds(booking.id, client)) === booking.seats_count;
     if (inTime) {
-      await bookHeldSeats(booking.id, client);
-      const full = await findBookingById(booking.id, client);
-      if (!full) return null;
-      const fee =
-        commission.model === "percent"
-          ? Math.round((payment.amount_rwf * commission.value) / 100)
-          : commission.value * booking.seats_count;
-      await updatePayment(paymentId, { status: "successful", platformFeeRwf: fee, paid: true }, client);
-      await setBookingStatus(booking.id, "confirmed", client);
-      await issueTickets(booking.id, client);
-      await insertPlatformFee(
-        {
-          paymentId,
-          companyId: full.company_id,
-          feeRwf: fee,
-          percentage: commission.model === "percent" ? commission.value : 0,
-        },
-        client,
-      );
-      await refreshAvailableSeats(full.trip_id, client);
-      // SRS 8.2: every ticket purchase leaves a hash-chained entry with the actor and the channel.
-      await insertAuditLog(
-        {
-          actorType: "user",
-          actorId: full.user_id,
-          action: "payment.success",
-          entityType: "payment",
-          entityId: paymentId,
-          newData: {
-            bookingId: booking.id,
-            reference: full.booking_reference,
-            amountRwf: payment.amount_rwf,
-            feeRwf: fee,
-            provider: payment.provider,
-            providerRef: payment.provider_ref,
-            channel: full.channel,
-            source,
-          },
-        },
-        client,
-      );
+      await confirmPaidBooking({ bookingId: booking.id, payment, commission, source, actor: null }, client);
       return { kind: "confirmed" as const, bookingId: booking.id };
     }
 

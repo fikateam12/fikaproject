@@ -84,6 +84,12 @@ With `PAYMENTS_MTN_MODE=mock` and `PAYMENTS_AIRTEL_MODE=mock` (the defaults), Mo
 simulated: a payment succeeds after `MOCK_PAYMENT_DELAY_MS`, a number ending in `0000` fails, and a
 number ending in `9999` never answers, so its 60-second seat hold expires.
 
+The station desk (`/station`) prints tickets through the browser's print dialog, laid out for 80 mm
+receipt paper. Make the receipt printer the default; Chrome started with `--kiosk-printing` prints
+without asking. When the connection drops, the desk keeps selling for cash: the sales wait in the
+browser's storage and are sent when it returns, so don't clear browser data on a desk computer while
+the banner shows sales waiting.
+
 For production:
 
 ```bash

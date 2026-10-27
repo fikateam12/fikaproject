@@ -12,6 +12,7 @@ import {
 import { adminRouter } from "./routes/admin";
 import { authRouter } from "./routes/auth";
 import { bookingRouter } from "./routes/booking";
+import { deskRouter } from "./routes/desk";
 import { meRouter } from "./routes/me";
 import { operatorRouter } from "./routes/operator";
 import { publicRouter } from "./routes/public";
@@ -39,6 +40,7 @@ export function createApp() {
   app.use("/api/v1", adminRouter);
   app.use("/api/v1", operatorRouter);
   app.use("/api/v1", bookingRouter);
+  app.use("/api/v1", deskRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

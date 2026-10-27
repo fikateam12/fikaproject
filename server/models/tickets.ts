@@ -58,6 +58,8 @@ export async function insertTicket(
 
 /** A ticket with what a boarding check needs to know about its booking and trip. */
 export interface TicketCheckRow extends TicketRow {
+  boarded_at: Date | null;
+  fare_rwf: number;
   booking_status: string;
   passenger_phone: string | null;
   company_id: string;
@@ -76,7 +78,8 @@ export async function findTicketForCheck(
 ): Promise<TicketCheckRow | null> {
   const { rows } = await q.query<TicketCheckRow>(
     `select t.id, t.booking_id, t.ticket_code, t.validation_code, t.qr_code, s.seat_number, bs.passenger_name,
-       t.is_used, t.redeemed_at, b.status as booking_status, b.passenger_phone, c.id as company_id,
+       t.is_used, t.redeemed_at, t.boarded_at, round(b.total_amount_rwf / b.seats_count)::int as fare_rwf,
+       b.status as booking_status, b.passenger_phone, c.id as company_id,
        c.name as company_name, o.name as origin_name, d.name as dest_name, tr.departure_time,
        tr.status as trip_status, bus.plate_number
      from tickets t
@@ -94,6 +97,23 @@ export async function findTicketForCheck(
     [lookup.code ?? null, lookup.id ?? null],
   );
   return rows[0] ?? null;
+}
+
+/** A cash sale hands the paper tickets over at once: they are redeemed from the start. */
+export async function redeemBookingTickets(bookingId: string, q: Queryable): Promise<void> {
+  await q.query(
+    "update tickets set is_used = true, redeemed_at = now() where booking_id = $1 and not is_used",
+    [bookingId],
+  );
+}
+
+/** Records the boarding; false when the ticket was already used to board. */
+export async function boardTicket(id: string, q: Queryable): Promise<boolean> {
+  const { rowCount } = await q.query(
+    "update tickets set boarded_at = now() where id = $1 and boarded_at is null",
+    [id],
+  );
+  return rowCount === 1;
 }
 
 /** Marks the ticket redeemed; false when it already was (the anti-duplication rule of SRS 4.4). */

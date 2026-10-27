@@ -123,3 +123,38 @@
 .scan-line {
   animation: fika-scan-line 2s ease-in-out infinite alternate;
 }
+
+/* Paper tickets printed at the station desk on 80 mm receipt printers: only the print area shows. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-only,
+  .print-only * {
+    visibility: visible;
+  }
+
+  .print-only {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 74mm;
+    color: #000;
+    background: #fff;
+  }
+
+  .print-ticket {
+    break-after: page;
+  }
+}

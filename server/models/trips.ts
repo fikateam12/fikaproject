@@ -42,15 +42,15 @@ const SELECT_TRIP = `select t.id, r.company_id, t.route_id, r.origin_id, o.name 
   ) s`;
 
 export async function findCompanyTrips(
-  options: { companyId: string; from: Date; to: Date; routeId?: string },
+  options: { companyId: string; from: Date; to: Date; routeId?: string; originId?: string },
   q: Queryable = db(),
 ): Promise<TripRow[]> {
   const { rows } = await q.query<TripRow>(
     `${SELECT_TRIP}
      where r.company_id = $1 and t.departure_time >= $2 and t.departure_time < $3
-       and ($4::uuid is null or t.route_id = $4)
+       and ($4::uuid is null or t.route_id = $4) and ($5::uuid is null or r.origin_id = $5)
      order by t.departure_time, o.name`,
-    [options.companyId, options.from, options.to, options.routeId ?? null],
+    [options.companyId, options.from, options.to, options.routeId ?? null, options.originId ?? null],
   );
   return rows;
 }

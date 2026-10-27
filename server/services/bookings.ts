@@ -162,6 +162,8 @@ export async function checkout(
 
   const trip = await findTripOnSale(input.tripId);
   if (!trip) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
+  // A station desk sells its own company's trips only.
+  if (actor?.typ === "staff" && trip.company_id !== actor.cid) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
   const passenger = await passengerFor(actor, input, ctx.locale);
   const reference = `BK-${randomCode(7)}`;
   const total = trip.price_rwf * input.seats;

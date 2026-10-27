@@ -56,7 +56,9 @@ export async function startTestServer() {
           else self.cookies.set(name, value);
         }
         const text = await res.text();
-        return { status: res.status, body: (text ? JSON.parse(text) : undefined) as T, headers: res.headers };
+        const json = res.headers.get("content-type")?.includes("json");
+        const parsed = text ? (json ? JSON.parse(text) : text) : undefined;
+        return { status: res.status, body: parsed as T, headers: res.headers };
       },
     };
     return self;

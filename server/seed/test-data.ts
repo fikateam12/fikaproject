@@ -255,6 +255,17 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
   );
   await client.query("delete from tickets where booking_id = any($1)", [bookingIds]);
   await client.query("delete from sms_messages where booking_id = any($1)", [bookingIds]);
+  // The cash ledger and reconciliations are append-only for everyone; only removing test data lifts
+  // the guard, inside this transaction, for the test company's rows.
+  for (const [table, trigger] of [
+    ["cash_ledger_entries", "cash_ledger_no_change"],
+    ["desk_reconciliations", "desk_reconciliations_no_change"],
+  ]) {
+    await client.query(`alter table ${table} disable trigger ${trigger}`);
+    await client.query(`delete from ${table} where company_id = any($1)`, [companyIds]);
+    await client.query(`alter table ${table} enable trigger ${trigger}`);
+  }
+  await client.query("delete from desk_sale_conflicts where company_id = any($1)", [companyIds]);
   await client.query("delete from trip_seats where trip_id = any($1)", [tripIds]);
   await client.query("delete from booking_seats where booking_id = any($1)", [bookingIds]);
   const bookings = count(await client.query("delete from bookings where id = any($1)", [bookingIds]));
