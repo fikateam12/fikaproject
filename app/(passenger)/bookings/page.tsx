@@ -24,10 +24,18 @@ export default function BookingsPage() {
   const { t, locale } = useI18n();
   const { status } = useAuth();
   const [scope, setScope] = useState<Scope>("upcoming");
-  const { data, isLoading } = useQuery({
-    queryKey: ["bookings", scope],
-    queryFn: () => apiFetch<BookingDTO[]>("/bookings", { query: { scope } }),
+  const all = useQuery({
+    queryKey: ["bookings"],
+    queryFn: () => apiFetch<BookingDTO[]>("/bookings"),
     enabled: status === "authenticated",
+  });
+  const isLoading = all.isLoading;
+  const now = Date.now();
+  const data = all.data?.filter((b) => {
+    const left = new Date(b.trip.departureAt).getTime() <= now;
+    if (scope === "cancelled") return b.status === "expired" || b.status === "cancelled";
+    if (b.status === "expired" || b.status === "cancelled") return false;
+    return scope === "past" ? left : !left;
   });
 
   return (
@@ -65,7 +73,7 @@ export default function BookingsPage() {
                 {data.map((b) => (
                   <li key={b.id}>
                     <Link
-                      href={`/tickets/${b.reference}`}
+                      href={`/tickets/${b.id}`}
                       className="block rounded-2xl bg-canvas p-5 transition-colors hover:bg-subtle"
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -78,19 +86,14 @@ export default function BookingsPage() {
                             {b.trip.origin.name} → {b.trip.destination.name}
                           </p>
                           <p className="text-[15px] text-muted">
-                            {b.trip.operator.name} · {t("common.places", { count: b.places })}
+                            {b.trip.company.name} · {t("common.places", { count: b.seats.length })}
                           </p>
                         </div>
                         <ChevronRight className="mt-1 size-5 shrink-0 text-faint" aria-hidden />
                       </div>
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap gap-2">
-                          <StatusBadge kind="booking" status={b.status} />
-                          {b.paymentStatus === "cash_due" ? (
-                            <StatusBadge kind="payment" status="cash_due" />
-                          ) : null}
-                        </div>
-                        <span className="font-semibold tabular">{formatRwf(b.totalAmount)}</span>
+                        <StatusBadge kind="booking" status={b.status} />
+                        <span className="font-semibold tabular">{formatRwf(b.totalRwf)}</span>
                       </div>
                     </Link>
                   </li>

@@ -130,6 +130,9 @@ export type TimeOfDay = (typeof TIME_OF_DAY)[number];
 
 export const MAX_PLACES_PER_BOOKING = 6;
 
+/** SRS 4.2: seats chosen at checkout are held this long for the Mobile Money payment. */
+export const SEAT_HOLD_SECONDS = 60;
+
 /** Platform defaults. Admins can change most of them at runtime (app settings). */
 export const DEFAULT_SETTINGS = {
   commissionRate: 0.05,

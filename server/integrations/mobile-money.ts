@@ -47,12 +47,13 @@ export interface PaymentProvider {
 
 // ── Mock provider (development & tests) ──────────────────────────────────────
 // Simulates initiation → pending → confirmation/failure. Numbers ending in 0000 fail
-// ("insufficient funds"); every other number succeeds after MOCK_PAYMENT_DELAY_MS.
+// ("insufficient funds"), numbers ending in 9999 never answer (the 60-second hold then expires);
+// every other number succeeds after MOCK_PAYMENT_DELAY_MS.
 
 export function mockOutcome(phone: string): StatusResult {
-  return phone.endsWith("0000")
-    ? { status: "failed", reason: "Insufficient funds (test number)" }
-    : { status: "success" };
+  if (phone.endsWith("0000")) return { status: "failed", reason: "Insufficient funds (test number)" };
+  if (phone.endsWith("9999")) return { status: "pending" };
+  return { status: "success" };
 }
 
 function mockProvider(method: ProviderMethod): PaymentProvider {

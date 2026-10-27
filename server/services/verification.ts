@@ -3,7 +3,6 @@ import { getTranslator } from "../../shared/i18n/catalog";
 import { maskPhone } from "../../shared/money";
 import type { CodeSentResponse } from "../../shared/types";
 import { type Queryable, transaction } from "../db";
-import { sendSms } from "../integrations/messaging";
 import { hashSecret, randomDigits, safeEqual } from "../lib/crypto";
 import { ApiError, badRequest } from "../lib/errors";
 import {
@@ -11,11 +10,11 @@ import {
   claimCode,
   closeOpenCodes,
   codeStats,
-  deleteVerificationCode,
   findLatestOpenCode,
   insertVerificationCode,
   useCodeAttempt,
 } from "../models/verification-codes";
+import { sendTextMessage } from "./sms";
 
 // Codes that prove a person holds a phone number, sent by SMS (SRS 7.2): 6 digits, valid for
 // 10 minutes, at most one a minute and 5 an hour per number, 5 tries each. Only a keyed hash is
@@ -56,18 +55,17 @@ export async function sendCode(to: CodeRecipient, type: CodeType, locale: Locale
 
   const code = randomDigits(6);
   const expiresAt = new Date(now + CODE_TTL_SECONDS * 1000);
-  const id = await transaction(async (client) => {
+  await transaction(async (client) => {
     await closeOpenCodes(to.userId, type, client);
-    return insertVerificationCode(to.userId, type, hashCode(code, type, to.phone), expiresAt, client);
+    await insertVerificationCode(to.userId, type, hashCode(code, type, to.phone), expiresAt, client);
   });
+  // The person is waiting for it: the first attempt is made before answering; if the gateway fails,
+  // the SMS log retries it (SRS 7.2).
   const text = getTranslator(locale)("notifications.otpSms", { code, minutes: CODE_TTL_SECONDS / 60 });
-  try {
-    await sendSms(to.phone, text);
-  } catch {
-    // Nothing reached the phone, so the request doesn't count against the limits.
-    await deleteVerificationCode(id);
-    throw new ApiError(502, "SMS_FAILED");
-  }
+  await sendTextMessage(
+    { to: to.phone, purpose: "verification", body: text, language: locale },
+    { wait: true },
+  );
   return codeSentResponse(to.phone);
 }
 

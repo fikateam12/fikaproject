@@ -1,18 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Bell, Home, ReceiptText, User } from "lucide-react";
+import { ArrowLeft, Home, ReceiptText, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useId } from "react";
 import { Logo } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { apiFetch } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
-import { useSocketEvent } from "@/lib/socket";
 import { cn } from "@/lib/utils";
-import type { NotificationDTO } from "@/shared/types";
 
 const NAV = [
   { href: "/", key: "nav.home", icon: Home },
@@ -23,31 +18,6 @@ const NAV = [
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function NotificationsBell() {
-  const t = useT();
-  const { status } = useAuth();
-  const { data, refetch } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: () => apiFetch<NotificationDTO[]>("/me/notifications"),
-    enabled: status === "authenticated",
-  });
-  useSocketEvent("notification.new", () => void refetch(), status === "authenticated");
-  if (status !== "authenticated") return null;
-  const unread = (data ?? []).filter((n) => !n.readAt).length;
-  return (
-    <Link
-      href="/notifications"
-      aria-label={t("common.notifications")}
-      className="relative flex size-10 items-center justify-center rounded-full hover:bg-subtle"
-    >
-      <Bell className="size-5" aria-hidden />
-      {unread > 0 ? (
-        <span className="absolute right-2 top-2 size-2.5 rounded-full border-2 border-paper bg-error" />
-      ) : null}
-    </Link>
-  );
 }
 
 /** Top-level passenger screens: logo header + bottom tab bar (Home · Bookings · Profile). */
@@ -66,10 +36,7 @@ export function PassengerShell({ children, hideHeader }: { children: ReactNode; 
       {hideHeader ? null : (
         <header className="flex items-center justify-between px-6 pb-2 pt-5">
           <Logo />
-          <div className="flex items-center gap-1">
-            <NotificationsBell />
-            <LanguageSwitcher />
-          </div>
+          <LanguageSwitcher />
         </header>
       )}
       <main id={mainId} className="flex-1 px-6 pb-28">
@@ -79,7 +46,7 @@ export function PassengerShell({ children, hideHeader }: { children: ReactNode; 
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl border-t border-line bg-paper/95 backdrop-blur safe-bottom"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-3">
           {NAV.map(({ href, key, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (

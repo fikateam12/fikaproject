@@ -53,6 +53,7 @@ export interface RequestOptions {
   body?: unknown;
   form?: FormData;
   query?: Query;
+  headers?: Record<string, string>;
   signal?: AbortSignal;
   /** Retry once after refreshing an expired access token (default true). */
   retry?: boolean;
@@ -82,7 +83,7 @@ async function parseError(res: Response): Promise<ApiError> {
 }
 
 async function rawRequest(path: string, options: RequestOptions): Promise<Response> {
-  const headers: Record<string, string> = { "x-fika-locale": locale };
+  const headers: Record<string, string> = { ...options.headers, "x-fika-locale": locale };
   if (accessToken) headers.authorization = `Bearer ${accessToken}`;
   let body: BodyInit | undefined;
   if (options.form) body = options.form;

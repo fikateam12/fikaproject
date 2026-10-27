@@ -5,3 +5,5 @@ process.env.DATABASE_URL = `postgres://postgres@127.0.0.1:${20_000 + (process.pi
 process.env.DATABASE_POOL_MAX = "1";
 // Each test client sends its own X-Forwarded-For address, so per-IP rate limits apply per client.
 process.env.TRUST_PROXY = "1";
+// The mock Mobile Money provider answers almost at once.
+process.env.MOCK_PAYMENT_DELAY_MS = "20";

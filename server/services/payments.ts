@@ -1,0 +1,277 @@
+import { isLocale } from "../../shared/i18n";
+import { getTranslator } from "../../shared/i18n/catalog";
+import { formatPhone, formatRwf } from "../../shared/money";
+import { config } from "../config";
+import { transaction } from "../db";
+import { getProvider, mockOutcome, type ProviderMethod } from "../integrations/mobile-money";
+import { errorFields, logger } from "../lib/logger";
+import { insertAuditLog } from "../models/audit";
+import {
+  bookHeldSeats,
+  findBookingById,
+  lockBooking,
+  lockExpiredHolds,
+  lockValidHolds,
+  refreshAvailableSeats,
+  releaseHeldSeats,
+  setBookingStatus,
+} from "../models/bookings";
+import {
+  expirePendingPayment,
+  findPaymentById,
+  findPendingPayments,
+  insertCallback,
+  insertPlatformFee,
+  insertRefund,
+  lockPayment,
+  setPaymentProviderRef,
+  updatePayment,
+} from "../models/payments";
+import { emit, rooms } from "../realtime";
+import { getSettings } from "./settings";
+import { sendTextMessage } from "./sms";
+import { issueTickets, sendTicketReceipts } from "./tickets";
+
+// Mobile Money (SRS 7.1). Checkout pushes a payment request to the passenger's phone; the answer
+// comes by callback (or, for live providers, by polling). A success within the 60-second hold
+// books the seats and issues the tickets in one transaction (SRS 3.2). A failure, a cancellation or
+// no answer within 60 seconds expires the booking and puts the seats back on sale. A success that
+// arrives after that is never applied to the seats: the payment is flagged for refund instead
+// (double-credit protection). Each payment is settled once, under a row lock.
+
+export type Outcome = { status: "success" } | { status: "failed" | "cancelled"; reason?: string };
+
+const LATE_REASON = "Paid after the 60-second seat hold expired";
+
+/** Applies the provider's answer. Repeated answers for the same payment change nothing. */
+export async function settlePayment(paymentId: string, outcome: Outcome, source: string): Promise<void> {
+  const { commission } = await getSettings();
+  const result = await transaction(async (client) => {
+    const payment = await lockPayment(paymentId, client);
+    const booking = payment && (await lockBooking(payment.booking_id, client));
+    if (!payment || !booking) return null;
+    const actor = { actorType: "system" as const, actorId: null, entityType: "payment", entityId: paymentId };
+
+    if (outcome.status !== "success") {
+      if (payment.status !== "pending") return null;
+      await updatePayment(
+        paymentId,
+        { status: outcome.status, failureReason: outcome.reason ?? null },
+        client,
+      );
+      if (booking.status === "pending_payment") {
+        await setBookingStatus(booking.id, "expired", client);
+        await releaseHeldSeats(booking.id, client);
+      }
+      await insertAuditLog(
+        {
+          ...actor,
+          action: `payment.${outcome.status}`,
+          newData: { source, reason: outcome.reason ?? null },
+        },
+        client,
+      );
+      return { kind: "closed" as const, bookingId: booking.id };
+    }
+
+    // Already settled: a second success callback must not book or credit anything twice.
+    if (!["pending", "expired", "failed", "cancelled"].includes(payment.status)) return null;
+
+    const inTime =
+      payment.status === "pending" &&
+      booking.status === "pending_payment" &&
+      (await lockValidHolds(booking.id, client)) === booking.seats_count;
+    if (inTime) {
+      await bookHeldSeats(booking.id, client);
+      const full = await findBookingById(booking.id, client);
+      if (!full) return null;
+      const fee =
+        commission.model === "percent"
+          ? Math.round((payment.amount_rwf * commission.value) / 100)
+          : commission.value * booking.seats_count;
+      await updatePayment(paymentId, { status: "successful", platformFeeRwf: fee, paid: true }, client);
+      await setBookingStatus(booking.id, "confirmed", client);
+      await issueTickets(booking.id, client);
+      await insertPlatformFee(
+        {
+          paymentId,
+          companyId: full.company_id,
+          feeRwf: fee,
+          percentage: commission.model === "percent" ? commission.value : 0,
+        },
+        client,
+      );
+      await refreshAvailableSeats(full.trip_id, client);
+      // SRS 8.2: every ticket purchase leaves a hash-chained entry with the actor and the channel.
+      await insertAuditLog(
+        {
+          actorType: "user",
+          actorId: full.user_id,
+          action: "payment.success",
+          entityType: "payment",
+          entityId: paymentId,
+          newData: {
+            bookingId: booking.id,
+            reference: full.booking_reference,
+            amountRwf: payment.amount_rwf,
+            feeRwf: fee,
+            provider: payment.provider,
+            providerRef: payment.provider_ref,
+            channel: full.channel,
+            source,
+          },
+        },
+        client,
+      );
+      return { kind: "confirmed" as const, bookingId: booking.id };
+    }
+
+    // Too late: the seats may already belong to someone else, so the money goes back.
+    await updatePayment(paymentId, { status: "refund_due", failureReason: LATE_REASON, paid: true }, client);
+    await insertRefund({ paymentId, amountRwf: payment.amount_rwf, reason: LATE_REASON }, client);
+    if (booking.status === "pending_payment") {
+      await setBookingStatus(booking.id, "expired", client);
+      await releaseHeldSeats(booking.id, client);
+    }
+    await insertAuditLog(
+      { ...actor, action: "payment.late_success", newData: { source, amountRwf: payment.amount_rwf } },
+      client,
+    );
+    return { kind: "late" as const, bookingId: booking.id, payment };
+  });
+
+  if (!result) return;
+  const booking = await findBookingById(result.bookingId);
+  if (booking)
+    emit(rooms.account(booking.user_id), "booking.updated", { id: booking.id, status: booking.status });
+  if (result.kind === "confirmed") {
+    // SRS 7.2: the receipt leaves within seconds, without holding up the confirmation.
+    void sendTicketReceipts(result.bookingId).catch((err) =>
+      logger.error("Ticket receipts not queued", { booking: result.bookingId, ...errorFields(err) }),
+    );
+  }
+  if (result.kind === "late" && booking) {
+    const t = getTranslator(isLocale(booking.language) ? booking.language : "rw");
+    void sendTextMessage({
+      to: result.payment.phone_number,
+      purpose: "late_payment",
+      language: booking.language,
+      bookingId: booking.id,
+      body: t("notifications.latePaymentSms", {
+        amount: formatRwf(result.payment.amount_rwf),
+        reference: booking.booking_reference,
+        phone: formatPhone(result.payment.phone_number),
+      }),
+    }).catch((err) => logger.error("Late payment SMS not queued", errorFields(err)));
+  }
+}
+
+/**
+ * Sends the Mobile Money push for a new payment. A request the provider refuses settles as failed
+ * at once. With the mock provider, the answer is simulated after MOCK_PAYMENT_DELAY_MS.
+ */
+export async function requestPayment(input: {
+  paymentId: string;
+  method: ProviderMethod;
+  phone: string;
+  amountRwf: number;
+  reference: string;
+}): Promise<void> {
+  const provider = getProvider(input.method);
+  let result: { providerRef: string | null; status: "pending" | "failed"; reason?: string };
+  try {
+    result = await provider.initiate({
+      paymentId: input.paymentId,
+      amount: input.amountRwf,
+      phone: input.phone,
+      description: `FIKA ${input.reference}`,
+    });
+  } catch (err) {
+    logger.error("Mobile Money request failed", { payment: input.paymentId, ...errorFields(err) });
+    result = { providerRef: null, status: "failed", reason: "Mobile Money could not be reached" };
+  }
+  if (result.providerRef) await setPaymentProviderRef(input.paymentId, result.providerRef);
+  if (result.status === "failed") {
+    await settlePayment(input.paymentId, { status: "failed", reason: result.reason }, "initiate");
+    return;
+  }
+  const outcome = mockOutcome(input.phone);
+  if (provider.mode === "mock" && outcome.status !== "pending") {
+    setTimeout(() => {
+      const answer: Outcome =
+        outcome.status === "success" ? { status: "success" } : { status: "failed", reason: outcome.reason };
+      settlePayment(input.paymentId, answer, "mock").catch((err) =>
+        logger.error("Mock payment settlement failed", errorFields(err)),
+      );
+    }, config.payments.mockDelayMs).unref();
+  }
+}
+
+/** SRS 4.2, 7.1: bookings not paid within their 60 seconds expire and free their seats (run every 5 s). */
+export async function expireStaleHolds(): Promise<number> {
+  return transaction(async (client) => {
+    const ids = await lockExpiredHolds(100, client);
+    for (const id of ids) {
+      await setBookingStatus(id, "expired", client);
+      await releaseHeldSeats(id, client);
+      await expirePendingPayment(id, client);
+    }
+    return ids.length;
+  });
+}
+
+/** Asks live providers about payments still pending, in case a callback was lost (run every 15 s). */
+export async function pollPendingPayments(): Promise<number> {
+  let settled = 0;
+  for (const payment of await findPendingPayments({
+    olderThanSeconds: 5,
+    newerThanSeconds: 600,
+    limit: 50,
+  })) {
+    if (payment.provider === "cash" || !payment.provider_ref) continue;
+    const provider = getProvider(payment.provider);
+    if (provider.mode !== "live") continue;
+    const status = await provider
+      .checkStatus(payment.provider_ref)
+      .catch(() => ({ status: "pending" as const }));
+    if (status.status === "pending") continue;
+    const outcome: Outcome =
+      status.status === "success" ? { status: "success" } : { status: "failed", reason: status.reason };
+    await settlePayment(payment.id, outcome, "poll");
+    settled += 1;
+  }
+  return settled;
+}
+
+/**
+ * A provider's callback (SRS 7.1). It is stored as received; live payments are then confirmed with
+ * the provider's API, since anyone could post to this URL. Mock payments accept the posted status.
+ */
+export async function handlePaymentCallback(provider: ProviderMethod, payload: unknown): Promise<void> {
+  const body = (payload ?? {}) as {
+    externalId?: string;
+    status?: string;
+    reason?: unknown;
+    transaction?: { id?: string; status_code?: string; message?: string };
+  };
+  const paymentId = body.externalId ?? body.transaction?.id ?? "";
+  const claimed = body.status ?? body.transaction?.status_code ?? "UNKNOWN";
+  const payment = /^[0-9a-f-]{36}$/i.test(paymentId) ? await findPaymentById(paymentId) : null;
+  await insertCallback({ paymentId: payment?.id ?? null, provider, payload, status: claimed });
+  if (!payment || payment.provider !== provider || !payment.provider_ref) return;
+
+  const impl = getProvider(provider);
+  let outcome: Outcome | null = null;
+  if (impl.mode === "live") {
+    const status = await impl.checkStatus(payment.provider_ref);
+    if (status.status === "success") outcome = { status: "success" };
+    else if (status.status === "failed") outcome = { status: "failed", reason: status.reason };
+  } else if (["SUCCESSFUL", "TS"].includes(claimed)) {
+    outcome = { status: "success" };
+  } else if (["FAILED", "TF", "REJECTED", "EXPIRED"].includes(claimed)) {
+    outcome = { status: "failed", reason: claimed };
+  } else if (claimed === "CANCELLED") {
+    outcome = { status: "cancelled", reason: claimed };
+  }
+  if (outcome) await settlePayment(payment.id, outcome, "callback");
+}

@@ -11,7 +11,6 @@ import type {
   ParcelStatus,
   PaymentMethod,
   PaymentState,
-  PaymentStatus,
   PayoutStatus,
   PlatformSettings,
   Role,
@@ -146,25 +145,23 @@ export interface VehicleLite {
   capacity: number;
 }
 
+/** A trip on sale, as passengers search for it (SRS 4.1). */
 export interface TripDTO {
   id: string;
-  operator: OperatorLite;
-  routeId: string;
+  company: { id: string; name: string };
   origin: LocationLite;
   destination: LocationLite;
-  via: LocationLite[];
+  /** Waypoints, in order. */
+  stops: LocationLite[];
   departureAt: string;
-  arrivalAt: string;
-  durationMinutes: number;
+  arrivalAt: string | null;
+  durationMinutes: number | null;
   priceRwf: number;
-  capRwf: number | null;
-  aboveCap: boolean;
+  plateNumber: string;
   seatsTotal: number;
-  placesLeft: number;
+  /** Free right now; seats on hold during someone's payment are not free. */
+  seatsAvailable: number;
   status: TripStatus;
-  boardStatus: BoardStatus;
-  delayMinutes: number;
-  vehicle: VehicleLite;
 }
 
 export interface PopularRouteDTO {
@@ -175,42 +172,78 @@ export interface PopularRouteDTO {
   operators: number;
 }
 
+/** A ticket, with the fields of the agency's paper ticket (SRS 4.4). */
+export interface TicketDTO {
+  id: string;
+  /** e.g. "FK-89A2B" */
+  ticketCode: string;
+  /** e.g. "89A2B", shown at the agency desk to collect or print the ticket. */
+  validationCode: string;
+  seatNumber: string;
+  passengerName: string | null;
+  /** Signed token for the QR code. */
+  qrToken: string;
+  redeemedAt: string | null;
+}
+
+export type BookingState = "pending_payment" | "confirmed" | "expired" | "cancelled";
+export type PaymentRecordStatus =
+  | "pending"
+  | "successful"
+  | "failed"
+  | "cancelled"
+  | "expired"
+  | "refund_due"
+  | "refunded";
+
+/** A booking: seats held for 60 seconds while Mobile Money is paid, then tickets (SRS 4.2, 7.1). */
 export interface BookingDTO {
   id: string;
   reference: string;
-  status: BookingStatus;
-  paymentStatus: PaymentState;
-  paymentMethod: PaymentMethod | null;
-  places: number;
-  unitPrice: number;
-  totalAmount: number;
-  traveler: { name: string; phone: string; email: string | null };
-  trip: TripDTO;
+  status: BookingState;
+  channel: "web" | "ussd" | "desk" | "agent";
+  trip: {
+    id: string;
+    company: { id: string; name: string };
+    origin: LocationLite;
+    destination: LocationLite;
+    departureAt: string;
+    arrivalAt: string | null;
+    plateNumber: string;
+  };
+  /** Seat numbers, assigned automatically (lowest free first). */
+  seats: string[];
+  passengerName: string | null;
+  passengerPhone: string | null;
+  priceRwf: number;
+  totalRwf: number;
+  /** When the seats go back on sale if payment hasn't arrived. */
   holdExpiresAt: string | null;
-  checkedInAt: string | null;
-  cancelledAt: string | null;
-  cancelReason: string | null;
-  canCancel: boolean;
-  /** Operator's free-cancellation window, in hours before departure. */
-  cancellationHours: number;
-  /** Signed ticket token encoded in the QR code; present once the booking is confirmed. */
-  qrToken: string | null;
+  payment: {
+    method: "mtn" | "airtel" | "cash";
+    status: PaymentRecordStatus;
+    failureReason: string | null;
+  } | null;
+  tickets: TicketDTO[];
   createdAt: string;
+  confirmedAt: string | null;
 }
 
-export interface PaymentDTO {
-  id: string;
-  kind: "booking" | "parcel";
-  targetId: string;
-  method: PaymentMethod;
-  mode: "mock" | "live";
-  phone: string | null;
-  amount: number;
-  status: PaymentStatus;
-  failureReason: string | null;
-  providerRef: string | null;
-  createdAt: string;
-  paidAt: string | null;
+/** The answer to a boarding check (SRS 4.4). */
+export interface TicketCheckDTO {
+  result: "valid" | "already_redeemed" | "invalid" | "not_your_company" | "not_paid";
+  /** True when this check marked the ticket as used. */
+  redeemed: boolean;
+  ticket:
+    | (TicketDTO & {
+        companyName: string;
+        origin: string;
+        destination: string;
+        departureAt: string;
+        plateNumber: string;
+        passengerPhone: string | null;
+      })
+    | null;
 }
 
 export interface ParcelEventDTO {

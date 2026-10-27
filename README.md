@@ -53,6 +53,7 @@ The test data (`npm run db:seed:test`) contains these accounts, all with the pas
 | Transport Operator Admin | `operator@fika.test` | Bus company staff |
 | Station Desk Cashier (Nyabugogo) | `cashier@fika.test` or `0780000102` | Bus company staff |
 | FIKA Field Agent | `agent@fika.test`, `0780000103` or its agent code | FIKA field agent |
+| Passenger | `passenger@fika.test` or `0780000104`, at `/auth/login` | (passenger sign-in) |
 
 It also adds "FIKA Test Express" with three buses (plates `TEST 001` to `TEST 003`, 29 and 54 seats),
 three drivers, routes from Kigali to Musanze, Rubavu and Huye, and daily timetables with two weeks of
@@ -72,8 +73,12 @@ starts the API on http://localhost:4000 (restarts when server code changes) and 
 http://localhost:4544 (hot reload). The web app forwards `/api/*` to the API, so open
 http://localhost:4544 only.
 
-With `SMS_PROVIDER=console` (the default), text messages such as verification codes are printed in
-the API's output instead of being sent.
+With `SMS_PROVIDER=console` (the default), text messages such as verification codes and ticket
+receipts are printed in the API's output instead of being sent.
+
+With `PAYMENTS_MTN_MODE=mock` and `PAYMENTS_AIRTEL_MODE=mock` (the defaults), Mobile Money is
+simulated: a payment succeeds after `MOCK_PAYMENT_DELAY_MS`, a number ending in `0000` fails, and a
+number ending in `9999` never answers, so its 60-second seat hold expires.
 
 For production:
 
@@ -120,6 +125,16 @@ sign-in returns a 15-minute access token (a JWT carrying the role's scopes) and 
 token in an httpOnly cookie that is replaced on every use. Routes check scopes with
 `requireScope(...)`. Accounts live in `users` (passengers), `company_staff` (operator admins and
 station cashiers), `field_agents` and `admins`.
+
+### Booking (SRS 3.3, 4.2, 7.1)
+
+`POST /bookings` (with an `X-Idempotency-Key` header) locks the lowest-numbered free seats of the
+trip with `SELECT … FOR UPDATE SKIP LOCKED`, holds them for 60 seconds and sends the Mobile Money
+request, all or nothing. The provider's answer (callback, or polling for live providers) confirms the
+booking, issues one ticket per seat (`FK-89A2B`, validation code `89A2B`) and sends the SMS receipts.
+Holds not paid within 60 seconds expire and the seats go back on sale; a payment that arrives later
+is flagged for refund. Background jobs in `server/index.ts` run the expiry, the polling and the SMS
+retries.
 
 ### Audit log
 

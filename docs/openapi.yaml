@@ -23,6 +23,8 @@ servers:
 
 tags:
   - name: Public
+  - name: Ticketing
+    description: Search, checkout with Mobile Money, tickets and boarding checks (SRS 4, 7)
   - name: Auth
   - name: Account
   - name: Admin
@@ -86,6 +88,189 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Location" } }
+
+  # ── Search and ticketing (SRS 4) ──────────────────────────────────────────
+
+  /trips/search:
+    get:
+      tags: [Ticketing]
+      summary: Trips on sale between two stops on a Kigali day, with free seats (SRS 4.1)
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: to, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: date, in: query, schema: { type: string, format: date }, description: Today by default }
+      responses:
+        "200":
+          description: Trips, earliest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Trip" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /trips/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Ticketing]
+      summary: A trip on sale
+      responses:
+        "200":
+          description: Trip
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Trip" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /routes/popular:
+    get:
+      tags: [Ticketing]
+      summary: Routes to suggest, with the lowest fare
+      responses:
+        "200":
+          description: Routes
+          content:
+            application/json:
+              example:
+                - origin: { id: 7f1c2c7e-1d0b-4a8e-9a37-3c1f0b6f9e21, slug: kigali-nyabugogo, name: Kigali (Nyabugogo) }
+                  destination: { id: 2b9d7a10-55c4-4d3e-8f0e-0e6c1f3a7d44, slug: musanze, name: Musanze }
+                  durationMinutes: 120
+                  fromPriceRwf: 2000
+                  operators: 1
+
+  /bookings:
+    post:
+      tags: [Ticketing]
+      summary: Checkout - hold the lowest free seats for 60 seconds and push the Mobile Money payment
+      description: |
+        Scope bookings.self (passengers, for themselves) or bookings.assisted (field agents, for a
+        walk-up passenger: passengerPhone required). The seats are locked with SELECT … FOR UPDATE
+        SKIP LOCKED and held for 60 seconds (SRS 3.3, 4.2); the payment request goes to the payer's
+        phone (MTN 078/079 or Airtel 072/073). Retrying with the same X-Idempotency-Key returns the
+        same booking without a second charge. The booking becomes `confirmed` with its tickets when
+        the payment succeeds, or `expired` when it fails or isn't approved within 60 seconds.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 100, pattern: "^[\\w.:-]+$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tripId, payerPhone]
+              properties:
+                tripId: { type: string, format: uuid }
+                seats: { type: integer, minimum: 1, default: 1 }
+                payerPhone: { type: string, description: The Mobile Money number that pays }
+                method: { type: string, enum: [mtn, airtel], description: Defaults to the payer number's network }
+                passengerName: { type: string, nullable: true }
+                passengerPhone: { type: string, nullable: true, description: For assisted bookings }
+            example: { tripId: 4c0a8d1e-6a8b-4f2e-9b1c-2f7e5d3a9c10, seats: 1, payerPhone: "0788123456" }
+      responses:
+        "201":
+          description: Seats held, payment requested
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "400":
+          description: IDEMPOTENCY_KEY_REQUIRED, PHONE_NOT_MOBILE_MONEY, PAYMENT_METHOD_MISMATCH or VALIDATION_ERROR
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: TRIP_FULL (not enough free seats; nothing is held), TRIP_NOT_BOOKABLE or IDEMPOTENCY_KEY_REUSED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: TRIP_FULL, message: Not enough places left on this trip., details: { seatsAvailable: 1 } } }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    get:
+      tags: [Ticketing]
+      summary: The passenger's bookings, or a field agent's assisted bookings
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Bookings, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Booking" } }
+
+  /bookings/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Ticketing]
+      summary: A booking with its payment and tickets (poll it while the payment is pending)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Booking
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /tickets/check:
+    post:
+      tags: [Ticketing]
+      summary: Boarding verification by validation code, ticket ID or QR token (scope boarding.verify)
+      description: |
+        With `redeem: true` a valid ticket is marked used. Any later check of it answers
+        `already_redeemed` (SRS 4.4). Staff only see their own company's tickets.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, example: 89A2B }
+                redeem: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TicketCheck" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /payments/callbacks/{provider}:
+    parameters:
+      - { name: provider, in: path, required: true, schema: { type: string, enum: [mtn, airtel] } }
+    post:
+      tags: [Ticketing]
+      summary: Mobile Money callback (SRS 7.1)
+      description: |
+        Stored as received. For live providers the status is confirmed with the provider's API
+        before anything changes. With PAYMENT_WEBHOOK_SECRET set, send it as X-Webhook-Secret or
+        ?secret=. MTN posts `{ externalId, status }`, Airtel `{ transaction: { id, status_code } }`.
+      requestBody:
+        content:
+          application/json:
+            example: { externalId: 9f6b1c2a-3d4e-4f50-8a1b-2c3d4e5f6a7b, status: SUCCESSFUL }
+      responses:
+        "200": { description: Received }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /sms/delivery:
+    post:
+      tags: [Ticketing]
+      summary: SMS delivery report from the gateway (SRS 7.2)
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                id: { type: string }
+                status: { type: string, example: Success }
+      responses:
+        "200": { description: Received }
 
   # ── Auth ──────────────────────────────────────────────────────────────────
 
@@ -1247,6 +1432,86 @@ components:
           example: { error: { code: INTERNAL, message: Something went wrong on our side. Please try again., details: { requestId: hK3s9QpX2aE } } }
 
   schemas:
+    Trip:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        origin: { $ref: "#/components/schemas/LocationLite" }
+        destination: { $ref: "#/components/schemas/LocationLite" }
+        stops: { type: array, items: { $ref: "#/components/schemas/LocationLite" } }
+        departureAt: { type: string, format: date-time }
+        arrivalAt: { type: string, format: date-time, nullable: true }
+        durationMinutes: { type: integer, nullable: true }
+        priceRwf: { type: number, example: 2000 }
+        plateNumber: { type: string, example: RAD 123 A }
+        seatsTotal: { type: integer, example: 29 }
+        seatsAvailable: { type: integer, example: 27 }
+        status: { type: string, enum: [scheduled, boarding, departed, arrived, cancelled] }
+
+    Ticket:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        ticketCode: { type: string, example: FK-89A2B }
+        validationCode: { type: string, example: 89A2B }
+        seatNumber: { type: string, example: "04" }
+        passengerName: { type: string, nullable: true }
+        qrToken: { type: string }
+        redeemedAt: { type: string, format: date-time, nullable: true }
+
+    Booking:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string, example: BK-7K2M9QX }
+        status: { type: string, enum: [pending_payment, confirmed, expired, cancelled] }
+        channel: { type: string, enum: [web, ussd, desk, agent] }
+        trip:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            company: { type: object, properties: { id: { type: string }, name: { type: string } } }
+            origin: { $ref: "#/components/schemas/LocationLite" }
+            destination: { $ref: "#/components/schemas/LocationLite" }
+            departureAt: { type: string, format: date-time }
+            arrivalAt: { type: string, format: date-time, nullable: true }
+            plateNumber: { type: string }
+        seats: { type: array, items: { type: string }, example: ["01", "02"] }
+        passengerName: { type: string, nullable: true }
+        passengerPhone: { type: string, nullable: true }
+        priceRwf: { type: number }
+        totalRwf: { type: number }
+        holdExpiresAt: { type: string, format: date-time, nullable: true, description: While pending_payment }
+        payment:
+          type: object
+          nullable: true
+          properties:
+            method: { type: string, enum: [mtn, airtel, cash] }
+            status: { type: string, enum: [pending, successful, failed, cancelled, expired, refund_due, refunded] }
+            failureReason: { type: string, nullable: true }
+        tickets: { type: array, items: { $ref: "#/components/schemas/Ticket" } }
+        createdAt: { type: string, format: date-time }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+
+    TicketCheck:
+      type: object
+      properties:
+        result: { type: string, enum: [valid, already_redeemed, invalid, not_your_company, not_paid] }
+        redeemed: { type: boolean }
+        ticket:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Ticket"
+            - type: object
+              properties:
+                companyName: { type: string }
+                origin: { type: string }
+                destination: { type: string }
+                departureAt: { type: string, format: date-time }
+                plateNumber: { type: string }
+                passengerPhone: { type: string, nullable: true, example: "+250 788 ••• 456" }
+
     Error:
       type: object
       required: [error]

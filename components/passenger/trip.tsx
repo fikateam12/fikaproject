@@ -1,38 +1,48 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
-import { Badge, Dot } from "@/components/ui/feedback";
+import { Dot } from "@/components/ui/feedback";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { formatAmount } from "@/shared/money";
 import { formatClock, formatDuration } from "@/shared/time";
 import type { TripDTO } from "@/shared/types";
 
-/** "06:30 ──● 09:00" with duration and stops, matching the FIKA results design. */
-export function TimeRow({ trip, large = true, muted }: { trip: TripDTO; large?: boolean; muted?: boolean }) {
+/** "06:30 ──● 09:00", matching the FIKA results design. */
+export function TimeRow({
+  departureAt,
+  arrivalAt,
+  large = true,
+  muted,
+}: {
+  departureAt: string;
+  arrivalAt: string | null;
+  large?: boolean;
+  muted?: boolean;
+}) {
+  const size = large ? "text-3xl" : "text-xl";
   return (
     <div className={cn("flex items-center gap-3", muted && "opacity-50")}>
-      <span className={cn("font-bold tabular tracking-tight", large ? "text-3xl" : "text-xl")}>
-        {formatClock(trip.departureAt)}
-      </span>
-      <span className="flex items-center" aria-hidden>
-        <span className="h-px w-8 bg-faint" />
-        <span className="size-2 rounded-full bg-ink" />
-      </span>
-      <span className={cn("font-bold tabular tracking-tight", large ? "text-3xl" : "text-xl")}>
-        {formatClock(trip.arrivalAt)}
-      </span>
+      <span className={cn("font-bold tabular tracking-tight", size)}>{formatClock(departureAt)}</span>
+      {arrivalAt ? (
+        <>
+          <span className="flex items-center" aria-hidden>
+            <span className="h-px w-8 bg-faint" />
+            <span className="size-2 rounded-full bg-ink" />
+          </span>
+          <span className={cn("font-bold tabular tracking-tight", size)}>{formatClock(arrivalAt)}</span>
+        </>
+      ) : null}
     </div>
   );
 }
 
 export function viaLabel(trip: TripDTO, t: ReturnType<typeof useT>): string {
-  return trip.via.length
-    ? t("common.via", { stops: trip.via.map((v) => v.name).join(", ") })
+  return trip.stops.length
+    ? t("common.via", { stops: trip.stops.map((v) => v.name).join(", ") })
     : t("common.direct");
 }
 
-function placesTone(left: number): "success" | "warning" | "error" {
+function seatsTone(left: number): "success" | "warning" | "error" {
   if (left === 0) return "error";
   return left <= 5 ? "warning" : "success";
 }
@@ -47,9 +57,9 @@ export function TripCard({
   onSelect: (trip: TripDTO) => void;
 }) {
   const t = useT();
-  const full = trip.placesLeft === 0;
-  const notEnough = !full && trip.placesLeft < travelers;
-  const disabled = full || notEnough || trip.status === "cancelled";
+  const full = trip.seatsAvailable === 0;
+  const notEnough = !full && trip.seatsAvailable < travelers;
+  const disabled = full || notEnough;
   return (
     <button
       type="button"
@@ -59,16 +69,14 @@ export function TripCard({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className={cn("text-[15px] font-semibold", disabled && "text-faint")}>{trip.operator.name}</p>
-            {trip.boardStatus === "boarding" ? <Badge tone="success">{t("search.boarding")}</Badge> : null}
-            {trip.boardStatus === "delayed" ? (
-              <Badge tone="warning">{t("search.delayed", { minutes: trip.delayMinutes })}</Badge>
-            ) : null}
-          </div>
-          <TimeRow trip={trip} muted={disabled} />
+          <p className={cn("text-[15px] font-semibold", disabled && "text-faint")}>
+            {trip.company.name}
+            <span className="ml-2 font-mono text-sm font-normal text-muted">{trip.plateNumber}</span>
+          </p>
+          <TimeRow departureAt={trip.departureAt} arrivalAt={trip.arrivalAt} muted={disabled} />
           <p className={cn("text-[15px]", disabled ? "text-faint" : "text-muted")}>
-            {formatDuration(trip.durationMinutes)} · {viaLabel(trip, t)}
+            {trip.durationMinutes ? `${formatDuration(trip.durationMinutes)} · ` : ""}
+            {viaLabel(trip, t)}
           </p>
           <div className="pt-1">
             {full ? (
@@ -76,8 +84,8 @@ export function TripCard({
             ) : notEnough ? (
               <Dot tone="warning">{t("search.notEnoughPlaces", { count: travelers })}</Dot>
             ) : (
-              <Dot tone={placesTone(trip.placesLeft)}>
-                {t("search.placesLeft", { count: trip.placesLeft })}
+              <Dot tone={seatsTone(trip.seatsAvailable)}>
+                {t("search.placesLeft", { count: trip.seatsAvailable })}
               </Dot>
             )}
           </div>
@@ -87,12 +95,6 @@ export function TripCard({
             {formatAmount(trip.priceRwf)}
           </p>
           <p className="text-[15px] text-faint">RWF</p>
-          {trip.aboveCap ? (
-            <p className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-warning-ink">
-              <AlertTriangle className="size-3.5" aria-hidden />
-              {t("search.aboveCap")}
-            </p>
-          ) : null}
         </div>
       </div>
     </button>

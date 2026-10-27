@@ -25,10 +25,6 @@ export async function insertVerificationCode(
   return rows[0].id;
 }
 
-export async function deleteVerificationCode(id: string, q: Queryable = db()): Promise<void> {
-  await q.query("delete from verification_codes where id = $1", [id]);
-}
-
 /** The most recent code of this type that has not been used yet. */
 export async function findLatestOpenCode(
   userId: string,

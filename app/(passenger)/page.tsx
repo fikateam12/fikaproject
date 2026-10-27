@@ -23,7 +23,7 @@ import type { BookingDTO, LocationLite, PopularRouteDTO } from "@/shared/types";
 export default function HomePage() {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const today = kigaliDate();
   const { data: locations } = useLocations();
 
@@ -47,12 +47,14 @@ export default function HomePage() {
     queryKey: ["popular"],
     queryFn: () => apiFetch<PopularRouteDTO[]>("/routes/popular"),
   });
-  const upcoming = useQuery({
-    queryKey: ["bookings", "upcoming"],
-    queryFn: () => apiFetch<BookingDTO[]>("/bookings", { query: { scope: "upcoming" } }),
-    enabled: status === "authenticated",
+  const bookings = useQuery({
+    queryKey: ["bookings"],
+    queryFn: () => apiFetch<BookingDTO[]>("/bookings"),
+    enabled: status === "authenticated" && user?.type === "user",
   });
-  const nextTrip = upcoming.data?.find((b) => b.status === "confirmed");
+  const nextTrip = bookings.data
+    ?.filter((b) => b.status === "confirmed" && new Date(b.trip.departureAt).getTime() > Date.now())
+    .sort((a, b) => a.trip.departureAt.localeCompare(b.trip.departureAt))[0];
 
   const search = () => {
     if (!from || !to) return setError(t("home.chooseDestination"));
@@ -66,7 +68,7 @@ export default function HomePage() {
 
       {nextTrip ? (
         <Link
-          href={`/tickets/${nextTrip.reference}`}
+          href={`/tickets/${nextTrip.id}`}
           className="mb-5 flex items-center gap-4 rounded-2xl bg-ink p-4 text-white transition-opacity hover:opacity-95"
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10">

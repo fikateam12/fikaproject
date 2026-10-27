@@ -19,6 +19,7 @@ export interface TestClient {
     method: string,
     path: string,
     body?: unknown,
+    extraHeaders?: Record<string, string>,
   ): Promise<TestResponse<T>>;
 }
 
@@ -35,8 +36,8 @@ export async function startTestServer() {
       ip: `10.0.${Math.floor(clients / 250)}.${(clients % 250) + 1}`,
       cookies: new Map(),
       token: null,
-      async request<T>(method: string, path: string, body?: unknown) {
-        const headers: Record<string, string> = { "x-forwarded-for": self.ip };
+      async request<T>(method: string, path: string, body?: unknown, extraHeaders?: Record<string, string>) {
+        const headers: Record<string, string> = { ...extraHeaders, "x-forwarded-for": self.ip };
         if (self.token) headers.authorization = `Bearer ${self.token}`;
         if (self.cookies.size) headers.cookie = [...self.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
         if (body !== undefined) headers["content-type"] = "application/json";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { BusFront } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
@@ -13,7 +13,6 @@ import { Chips } from "@/components/ui/segmented";
 import { apiFetch } from "@/lib/api";
 import { formatDayLabel } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { useSocketEvent, useSocketRooms } from "@/lib/socket";
 import { cn } from "@/lib/utils";
 import type { TimeOfDay } from "@/shared/constants";
 import { addDays, kigaliDate, timeOfDay } from "@/shared/time";
@@ -25,7 +24,6 @@ function SearchResults() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
-  const queryClient = useQueryClient();
   const today = kigaliDate();
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
@@ -34,21 +32,16 @@ function SearchResults() {
   const [filter, setFilter] = useState<Filter>("all");
   const { data: locations } = useLocations();
 
-  const name = (slug: string) => locations?.find((l) => l.slug === slug)?.name ?? slug;
-  const key = ["trips", from, to, date];
+  const place = (slug: string) => locations?.find((l) => l.slug === slug);
+  const name = (slug: string) => place(slug)?.name ?? slug;
+  const fromId = place(from)?.id;
+  const toId = place(to)?.id;
+  // Seat counts change as people book, so the list refreshes while the passenger chooses.
   const trips = useQuery({
-    queryKey: key,
-    queryFn: () => apiFetch<TripDTO[]>("/trips/search", { query: { from, to, date } }),
-    enabled: !!from && !!to,
-    refetchInterval: 60_000,
-  });
-
-  // Live seat counts and delays while the passenger is choosing.
-  useSocketRooms((trips.data ?? []).slice(0, 25).map((tr) => `trip:${tr.id}`));
-  useSocketEvent<TripDTO>("trip.updated", (updated) => {
-    queryClient.setQueryData<TripDTO[]>(key, (old) =>
-      old?.map((tr) => (tr.id === updated.id ? updated : tr)),
-    );
+    queryKey: ["trips", fromId, toId, date],
+    queryFn: () => apiFetch<TripDTO[]>("/trips/search", { query: { from: fromId, to: toId, date } }),
+    enabled: !!fromId && !!toId,
+    refetchInterval: 30_000,
   });
 
   const visible = useMemo(
@@ -107,7 +100,7 @@ function SearchResults() {
       </div>
 
       <main className="px-6">
-        {trips.isLoading ? (
+        {!locations || trips.isLoading ? (
           <div className="space-y-4 py-6">
             <Skeleton className="h-32" />
             <Skeleton className="h-32" />

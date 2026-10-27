@@ -1,0 +1,354 @@
+import "./helpers/env";
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { db } from "../server/db";
+import { consoleOutbox } from "../server/integrations/messaging";
+import { expireStaleHolds, settlePayment } from "../server/services/payments";
+import { addDays, kigaliDate, kigaliDateTime } from "../shared/time";
+import type {
+  AuthResponse,
+  BookingDTO,
+  CompanyRouteDTO,
+  CompanyTripDTO,
+  TicketCheckDTO,
+  TripDTO,
+} from "../shared/types";
+import { startTestDatabase } from "./helpers/database";
+import { createMasterAdmin, createPlaces, PASSWORD, signIn } from "./helpers/fixtures";
+import { lastSmsCode, startTestServer, type TestClient } from "./helpers/http";
+
+let stopDatabase: () => Promise<void>;
+let api: Awaited<ReturnType<typeof startTestServer>>;
+let places: Awaited<ReturnType<typeof createPlaces>>;
+let operator: TestClient;
+let route: CompanyRouteDTO;
+const tomorrow = addDays(kigaliDate(), 1);
+
+type ErrorBody = { error: { code: string; details?: Record<string, unknown> } };
+
+let numbers = 0;
+const newPhone = (ending = "") => {
+  numbers += 1;
+  return `+25078${String(8_000_000 + numbers).slice(0, 7 - ending.length)}${ending}`;
+};
+
+let keys = 0;
+const key = () => `test-key-${++keys}-${Date.now()}`;
+
+/** A bus of `seats` seats and an express trip tomorrow at `time` on the test route. */
+async function trip(time: string, seats = 29): Promise<CompanyTripDTO> {
+  numbers += 1;
+  const bus = await operator.request<{ id: string }>("POST", "/operator/buses", {
+    plateNumber: `RAB ${String(100 + numbers).slice(-3)} A`,
+    totalSeats: seats,
+  });
+  const driver = await operator.request<{ id: string }>("POST", "/operator/drivers", {
+    name: "Paul Driver",
+    phone: newPhone(),
+    licenseNumber: `DL-${numbers}`,
+  });
+  const res = await operator.request<CompanyTripDTO>("POST", "/operator/trips", {
+    routeId: route.id,
+    busId: bus.body.id,
+    driverId: driver.body.id,
+    departureAt: kigaliDateTime(tomorrow, time).toISOString(),
+  });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return res.body;
+}
+
+/** A confirmed passenger, signed in. */
+async function passenger(): Promise<{ client: TestClient; phone: string }> {
+  const client = api.client();
+  const phone = newPhone();
+  await client.request("POST", "/auth/register", { name: "Aline Uwase", phone, password: PASSWORD });
+  const res = await client.request<AuthResponse>("POST", "/auth/verify", { phone, code: lastSmsCode(phone) });
+  client.token = res.body.accessToken;
+  return { client, phone };
+}
+
+async function book(client: TestClient, body: Record<string, unknown>, idempotencyKey = key()) {
+  const headers = { "x-idempotency-key": idempotencyKey };
+  return client.request<BookingDTO & ErrorBody>("POST", "/bookings", body, headers);
+}
+
+/** Waits up to 5 seconds for something done in the background (SMS are sent after the response). */
+async function eventually<T>(check: () => T | null): Promise<T> {
+  for (let i = 0; i < 100; i++) {
+    const value = check();
+    if (value !== null) return value;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("Timed out waiting");
+}
+
+/** Waits for the mock Mobile Money answer to settle the booking. */
+async function settled(client: TestClient, id: string): Promise<BookingDTO> {
+  for (let i = 0; i < 100; i++) {
+    const res = await client.request<BookingDTO>("GET", `/bookings/${id}`);
+    if (res.body.status !== "pending_payment") return res.body;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error("Booking was not settled");
+}
+
+before(async () => {
+  stopDatabase = await startTestDatabase();
+  api = await startTestServer();
+  places = await createPlaces();
+  await createMasterAdmin("boss@fika.test");
+  const admin = api.client();
+  await signIn(admin, "admin", "boss@fika.test");
+  await admin.request("PUT", "/admin/fare-caps", {
+    originId: places.kigali,
+    destinationId: places.musanze,
+    capRwf: 2500,
+  });
+  await admin.request("POST", "/admin/companies", {
+    name: "Horizon Express",
+    registrationNumber: "RDB-BOOK-1",
+    contactPhone: "0788000300",
+    admin: { name: "Ops", email: "ops@horizon.test", password: PASSWORD },
+  });
+  operator = api.client();
+  await signIn(operator, "staff", "ops@horizon.test");
+  route = (
+    await operator.request<CompanyRouteDTO>("POST", "/operator/routes", {
+      originId: places.kigali,
+      destinationId: places.musanze,
+      priceRwf: 2000,
+      durationMinutes: 120,
+    })
+  ).body;
+});
+after(async () => {
+  await api.close();
+  await stopDatabase();
+});
+
+describe("search", () => {
+  it("finds tomorrow's trips with their free seats, plate and company (SRS 4.1)", async () => {
+    const t = await trip("06:00");
+    const res = await api
+      .client()
+      .request<TripDTO[]>("GET", `/trips/search?from=${places.kigali}&to=${places.musanze}&date=${tomorrow}`);
+    const found = res.body.find((x) => x.id === t.id);
+    assert.ok(found);
+    assert.equal(found.company.name, "Horizon Express");
+    assert.equal(found.seatsAvailable, 29);
+    assert.equal(found.priceRwf, 2000);
+    assert.match(found.plateNumber, /^RAB \d{3} A$/);
+    const reverse = await api
+      .client()
+      .request<TripDTO[]>("GET", `/trips/search?from=${places.musanze}&to=${places.kigali}`);
+    assert.deepEqual(reverse.body, []);
+  });
+});
+
+describe("checkout and payment", () => {
+  it("needs an idempotency key (SRS 3.3)", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("06:30");
+    const res = await client.request<ErrorBody>("POST", "/bookings", { tripId: t.id, payerPhone: phone });
+    assert.equal(res.body.error.code, "IDEMPOTENCY_KEY_REQUIRED");
+  });
+
+  it("holds the lowest free seats for 60 seconds, then confirms with tickets and SMS receipts", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("07:00");
+    const res = await book(client, { tripId: t.id, seats: 2, payerPhone: phone });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.status, "pending_payment");
+    assert.deepEqual(res.body.seats, ["01", "02"]);
+    assert.equal(res.body.totalRwf, 4000);
+    const hold = new Date(res.body.holdExpiresAt as string).getTime() - Date.now();
+    assert.ok(hold > 50_000 && hold <= 60_000, `hold of ${hold} ms`);
+
+    const done = await settled(client, res.body.id);
+    assert.equal(done.status, "confirmed");
+    assert.equal(done.payment?.status, "successful");
+    assert.equal(done.tickets.length, 2);
+    for (const ticket of done.tickets) {
+      assert.match(ticket.ticketCode, /^FK-[0-9A-Z]{5}$/);
+      assert.equal(ticket.ticketCode, `FK-${ticket.validationCode}`);
+    }
+
+    // SRS 7.2: one receipt per ticket with the agency fields; logged with the text encrypted.
+    const receipts = await eventually(() => {
+      const sent = consoleOutbox.filter((m) => m.to === phone && m.message.includes("Ticket ID:"));
+      return sent.length === 2 ? sent : null;
+    });
+    assert.match(receipts[0].message, /Seat: 0[12] \| Plate: RAB/);
+    assert.match(receipts[0].message, /Fare: 2,000 RWF/);
+    const logged: { status: string; body_encrypted: string }[] = [];
+    for (let i = 0; i < 100 && logged.filter((r) => r.status === "sent").length < 2; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const { rows } = await db().query<{ status: string; body_encrypted: string }>(
+        "select status, body_encrypted from sms_messages where booking_id = $1",
+        [done.id],
+      );
+      logged.splice(0, logged.length, ...rows);
+    }
+    assert.equal(logged.length, 2);
+    assert.ok(
+      logged.every((r) => r.status === "sent" && !r.body_encrypted.includes(done.tickets[0].validationCode)),
+    );
+
+    const fee = await db().query<{ fee_rwf: number }>(
+      "select f.fee_rwf from platform_fees f join payments p on p.id = f.payment_id where p.booking_id = $1",
+      [done.id],
+    );
+    assert.equal(fee.rows[0].fee_rwf, 200, "5% of 4,000 RWF");
+
+    const next = await book(client, { tripId: t.id, seats: 1, payerPhone: phone });
+    assert.deepEqual(next.body.seats, ["03"], "the next checkout gets the lowest free seat");
+  });
+
+  it("returns the same booking when a checkout is retried with the same key", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("07:30");
+    const k = key();
+    const first = await book(client, { tripId: t.id, payerPhone: phone }, k);
+    const again = await book(client, { tripId: t.id, payerPhone: phone }, k);
+    assert.equal(again.body.id, first.body.id);
+    const { rows } = await db().query<{ n: number }>(
+      "select count(*)::int as n from bookings where trip_id = $1",
+      [t.id],
+    );
+    assert.equal(rows[0].n, 1);
+  });
+
+  it("puts the seats back on sale when the payment fails", async () => {
+    const { client } = await passenger();
+    const t = await trip("08:00");
+    const res = await book(client, { tripId: t.id, payerPhone: newPhone("0000") });
+    const done = await settled(client, res.body.id);
+    assert.equal(done.status, "expired");
+    assert.equal(done.payment?.status, "failed");
+    const seat = await db().query<{ status: string }>(
+      "select status from trip_seats where trip_id = $1 and position = 1",
+      [t.id],
+    );
+    assert.equal(seat.rows[0].status, "available");
+  });
+
+  it("refuses more seats than are free with 409 and leaves nothing held", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("08:30", 2);
+    const full = await book(client, { tripId: t.id, seats: 3, payerPhone: phone });
+    assert.equal(full.status, 409);
+    assert.equal(full.body.error.code, "TRIP_FULL");
+    const held = await db().query("select 1 from trip_seats where trip_id = $1 and status <> 'available'", [
+      t.id,
+    ]);
+    assert.equal(held.rowCount, 0, "the checkout was rolled back");
+  });
+
+  it("only shows a booking to the account that made it", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("09:00");
+    const res = await book(client, { tripId: t.id, payerPhone: phone });
+    const other = await passenger();
+    assert.equal((await other.client.request("GET", `/bookings/${res.body.id}`)).status, 404);
+  });
+});
+
+describe("the 60-second hold (SRS 4.2, 7.1)", () => {
+  it("expires an unpaid hold, frees the seats and refunds a payment that comes later", async () => {
+    const { client } = await passenger();
+    const t = await trip("09:30");
+    const payer = newPhone("9999");
+    const res = await book(client, { tripId: t.id, payerPhone: payer });
+    assert.equal(res.body.status, "pending_payment");
+
+    // Sixty seconds pass without an answer.
+    await db().query("update bookings set hold_expires_at = now() - interval '1 second' where id = $1", [
+      res.body.id,
+    ]);
+    await db().query("update trip_seats set held_until = now() - interval '1 second' where booking_id = $1", [
+      res.body.id,
+    ]);
+    assert.ok((await expireStaleHolds()) >= 1);
+    const expired = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(expired.body.status, "expired");
+    assert.equal(expired.body.payment?.status, "expired");
+
+    // The seat is sold to someone else; then the first payment succeeds after all.
+    const second = await passenger();
+    const resold = await book(second.client, { tripId: t.id, payerPhone: second.phone });
+    assert.deepEqual(resold.body.seats, ["01"]);
+    const { rows } = await db().query<{ id: string }>("select id from payments where booking_id = $1", [
+      res.body.id,
+    ]);
+    await settlePayment(rows[0].id, { status: "success" }, "test");
+    await settlePayment(rows[0].id, { status: "success" }, "test");
+
+    const late = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(late.body.status, "expired", "a late payment never takes the seat back");
+    assert.equal(late.body.payment?.status, "refund_due");
+    assert.equal(late.body.tickets.length, 0);
+    const refunds = await db().query("select 1 from payment_refunds where payment_id = $1", [rows[0].id]);
+    assert.equal(refunds.rowCount, 1, "a repeated callback flags one refund only");
+    await eventually(
+      () => consoleOutbox.find((m) => m.to === payer && m.message.includes("refunded")) ?? null,
+    );
+  });
+
+  it("confirms a pending payment from the provider's callback", async () => {
+    const { client } = await passenger();
+    const t = await trip("10:00");
+    const res = await book(client, { tripId: t.id, payerPhone: newPhone("9999") });
+    const { rows } = await db().query<{ id: string }>("select id from payments where booking_id = $1", [
+      res.body.id,
+    ]);
+    const callback = await api
+      .client()
+      .request("POST", "/payments/callbacks/mtn", { externalId: rows[0].id, status: "SUCCESSFUL" });
+    assert.equal(callback.status, 200);
+    const done = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(done.body.status, "confirmed");
+    assert.equal(done.body.tickets.length, 1);
+  });
+});
+
+describe("boarding verification (SRS 4.4)", () => {
+  it("validates a ticket once and raises ALREADY REDEEMED after that", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("10:30");
+    const res = await book(client, { tripId: t.id, payerPhone: phone });
+    const done = await settled(client, res.body.id);
+    const code = done.tickets[0].validationCode;
+
+    await operator.request("POST", "/operator/staff", {
+      name: "Grace Cashier",
+      phone: "0788900100",
+      stationId: places.kigali,
+      password: PASSWORD,
+    });
+    const cashier = api.client();
+    await signIn(cashier, "staff", "0788900100");
+
+    const look = await cashier.request<TicketCheckDTO>("POST", "/tickets/check", { code });
+    assert.equal(look.body.result, "valid");
+    assert.equal(look.body.ticket?.seatNumber, done.tickets[0].seatNumber);
+    const redeem = await cashier.request<TicketCheckDTO>("POST", "/tickets/check", {
+      code: done.tickets[0].ticketCode,
+      redeem: true,
+    });
+    assert.equal(redeem.body.redeemed, true);
+    const again = await cashier.request<TicketCheckDTO>("POST", "/tickets/check", { code, redeem: true });
+    assert.equal(again.body.result, "already_redeemed");
+    const byQr = await cashier.request<TicketCheckDTO>("POST", "/tickets/check", {
+      code: done.tickets[0].qrToken,
+    });
+    assert.equal(byQr.body.result, "already_redeemed");
+
+    const unknown = await cashier.request<TicketCheckDTO>("POST", "/tickets/check", { code: "ZZZZZ" });
+    assert.equal(unknown.body.result, "invalid");
+    assert.equal(
+      (await client.request("POST", "/tickets/check", { code })).status,
+      403,
+      "passengers can't check",
+    );
+  });
+});

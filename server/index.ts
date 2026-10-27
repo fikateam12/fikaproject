@@ -4,8 +4,24 @@ import { config } from "./config";
 import { closeDatabase, connectDatabase } from "./db";
 import { errorFields, logger } from "./lib/logger";
 import { closeRealtime, initRealtime } from "./realtime";
+import { expireStaleHolds, pollPendingPayments } from "./services/payments";
 import { purgeRateLimits } from "./services/rate-limits";
+import { retryDueSms } from "./services/sms";
 import { runTripGeneration } from "./services/timetables";
+
+/** Runs a background job on an interval; a run never overlaps the previous one. */
+function every(ms: number, name: string, job: () => Promise<unknown>): void {
+  let running = false;
+  setInterval(() => {
+    if (running) return;
+    running = true;
+    job()
+      .catch((err) => logger.warn(`${name} failed`, errorFields(err)))
+      .finally(() => {
+        running = false;
+      });
+  }, ms).unref();
+}
 
 async function main() {
   if (config.usingDevSecrets && !config.isProd) {
@@ -23,6 +39,12 @@ async function main() {
         .catch((err) => logger.warn("Trip generation failed", errorFields(err)));
     void generateTrips();
     setInterval(generateTrips, 60 * 60_000).unref();
+    // Unpaid 60-second seat holds go back on sale (SRS 4.2, 7.1).
+    every(5_000, "Seat hold expiry", expireStaleHolds);
+    // Live Mobile Money payments whose callback hasn't come are asked about (SRS 7.1).
+    every(15_000, "Payment polling", pollPendingPayments);
+    // Failed SMS are retried twice within 5 minutes (SRS 7.2).
+    every(30_000, "SMS retries", retryDueSms);
   } else {
     logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }

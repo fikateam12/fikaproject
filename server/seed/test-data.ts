@@ -28,6 +28,7 @@ const TEST_ACCOUNTS = {
   operatorAdmin: { name: "Test Operator Admin", email: "operator@fika.test" },
   stationCashier: { name: "Test Station Cashier", email: "cashier@fika.test", phone: "+250780000102" },
   fieldAgent: { name: "Test Field Agent", email: "agent@fika.test", phone: "+250780000103" },
+  passenger: { name: "Test Passenger", email: "passenger@fika.test", phone: "+250780000104" },
 };
 const TEST_EMAILS = Object.values(TEST_ACCOUNTS).map((account) => account.email);
 const KIGALI = "Kigali (Nyabugogo)";
@@ -114,9 +115,21 @@ async function addAccounts(client: PoolClient, password: string, busParkId: stri
      on conflict (email) do update set password_hash = excluded.password_hash, updated_at = now()`,
     [a.fieldAgent.name, a.fieldAgent.email, a.fieldAgent.phone, passwordHash, busParkId],
   );
+  // A confirmed passenger, to try booking without registering a real phone number.
+  const passengers = await client.query(
+    `insert into users (full_name, phone_number, email, password_hash, is_verified, registration_channel)
+     values ($1, $2, $3, $4, true, 'web')
+     on conflict (phone_number) do update set password_hash = excluded.password_hash, is_verified = true`,
+    [a.passenger.name, a.passenger.phone, a.passenger.email, passwordHash],
+  );
   return {
     companyId,
-    counts: { admins: count(admins), staff: count(operatorAdmin) + count(cashier), agents: count(agents) },
+    counts: {
+      admins: count(admins),
+      staff: count(operatorAdmin) + count(cashier),
+      agents: count(agents),
+      passengers: count(passengers),
+    },
   };
 }
 
@@ -212,10 +225,48 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
   const routeIds = await ids(client, "select id from routes where company_id = any($1)", [companyIds]);
   const tripIds = await ids(client, "select id from trips where route_id = any($1)", [routeIds]);
 
-  const booked = await client.query("select 1 from bookings where trip_id = any($1) limit 1", [tripIds]);
-  if (booked.rowCount) throw new Error("Test trips have bookings; remove them before the test data");
+  const passengerIds = await ids(client, "select id from users where email = any($1)", [TEST_EMAILS]);
 
+  // Bookings on test trips, and bookings made by or for the test accounts anywhere, are test data
+  // too, with everything that hangs off them. Seats they took on real trips go back on sale.
+  const bookingIds = await ids(
+    client,
+    `select id from bookings
+     where trip_id = any($1) or user_id = any($2) or agent_id = any($3) or staff_id = any($4)`,
+    [tripIds, passengerIds, agentIds, staffIds],
+  );
+  const realTripIds = await ids(
+    client,
+    "select distinct trip_id as id from bookings where id = any($1) and not (trip_id = any($2))",
+    [bookingIds, tripIds],
+  );
+  await client.query(
+    "update trip_seats set status = 'available', held_until = null, booking_id = null where booking_id = any($1)",
+    [bookingIds],
+  );
+  const paymentIds = await ids(client, "select id from payments where booking_id = any($1)", [bookingIds]);
+  for (const table of ["platform_fees", "payment_refunds", "mobile_money_callbacks", "payment_audit_logs"]) {
+    await client.query(`delete from ${table} where payment_id = any($1)`, [paymentIds]);
+  }
+  await client.query("delete from payments where id = any($1)", [paymentIds]);
+  await client.query(
+    "delete from ticket_scans where ticket_id in (select id from tickets where booking_id = any($1))",
+    [bookingIds],
+  );
+  await client.query("delete from tickets where booking_id = any($1)", [bookingIds]);
+  await client.query("delete from sms_messages where booking_id = any($1)", [bookingIds]);
   await client.query("delete from trip_seats where trip_id = any($1)", [tripIds]);
+  await client.query("delete from booking_seats where booking_id = any($1)", [bookingIds]);
+  const bookings = count(await client.query("delete from bookings where id = any($1)", [bookingIds]));
+  await client.query(
+    `update trips set available_seats = (select count(*) from trip_seats s where s.trip_id = trips.id and s.status <> 'booked')
+     where id = any($1)`,
+    [realTripIds],
+  );
+  for (const table of ["user_sessions", "verification_codes", "user_preferences"]) {
+    await client.query(`delete from ${table} where user_id = any($1)`, [passengerIds]);
+  }
+  const passengers = count(await client.query("delete from users where id = any($1)", [passengerIds]));
   const trips = count(await client.query("delete from trips where id = any($1)", [tripIds]));
   await client.query("delete from route_schedules where route_id = any($1)", [routeIds]);
   await client.query("delete from route_stops where route_id = any($1)", [routeIds]);
@@ -240,6 +291,8 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
   );
   await client.query("delete from company_api_keys where company_id = any($1)", [companyIds]);
   return {
+    bookings,
+    passengers,
     trips,
     routes,
     buses,

@@ -49,6 +49,29 @@ export async function insertUser(
   return rows[0].id;
 }
 
+/**
+ * The passenger with this number, created when there is none yet: someone booking by USSD (the network
+ * proves the number, so the account is verified), at a station desk or through a field agent.
+ */
+export async function findOrCreatePassenger(
+  input: {
+    phone: string;
+    name: string | null;
+    channel: "ussd" | "desk" | "agent";
+    agentId?: string | null;
+  },
+  q: Queryable = db(),
+): Promise<string> {
+  const { rows } = await q.query<{ id: string }>(
+    `insert into users (full_name, phone_number, registration_channel, registered_by_agent_id, is_verified)
+     values ($1, $2, $3, $4, $5)
+     on conflict (phone_number) do update set full_name = coalesce(users.full_name, excluded.full_name)
+     returning id`,
+    [input.name, input.phone, input.channel, input.agentId ?? null, input.channel === "ussd"],
+  );
+  return rows[0].id;
+}
+
 /** Web registration over an account that exists but was never confirmed or has no password yet. */
 export async function updateUserRegistration(
   id: string,

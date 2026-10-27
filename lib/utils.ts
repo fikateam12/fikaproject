@@ -31,6 +31,13 @@ export function homeForRole(role: Role | undefined): string {
   }
 }
 
+/** 128 random bits as hex, e.g. for X-Idempotency-Key (works on plain-HTTP pages, unlike randomUUID). */
+export function randomKey(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export function safeNextPath(value: string | null | undefined): string | null {
   return value && /^\/(?!\/)/.test(value) ? value : null;
 }

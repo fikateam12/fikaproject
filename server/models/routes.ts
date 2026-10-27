@@ -48,6 +48,37 @@ export async function findRouteById(id: string, q: Queryable = db()): Promise<Ro
   return (await q.query<RouteRow>(`${SELECT_ROUTE} where r.id = $1`, [id])).rows[0] ?? null;
 }
 
+export interface PopularRouteRow {
+  origin_id: string;
+  origin_name: string;
+  dest_id: string;
+  dest_name: string;
+  min_price: number;
+  min_minutes: number | null;
+  companies: number;
+}
+
+/** Origin–destination pairs served by approved companies, the busiest first, with the lowest fare. */
+export async function findPopularRoutes(limit: number, q: Queryable = db()): Promise<PopularRouteRow[]> {
+  const { rows } = await q.query<PopularRouteRow>(
+    `select r.origin_id, o.name as origin_name, r.dest_id, d.name as dest_name,
+       min(r.price_rwf) as min_price, min(r.est_minutes) as min_minutes, count(distinct r.company_id)::int as companies
+     from routes r
+     join companies c on c.id = r.company_id and c.is_approved and not c.is_suspended
+     join locations o on o.id = r.origin_id
+     join locations d on d.id = r.dest_id
+     where r.is_active
+     group by r.origin_id, o.name, r.dest_id, d.name
+     order by companies desc, (
+       select count(*) from trips t join routes x on x.id = t.route_id
+       where x.origin_id = r.origin_id and x.dest_id = r.dest_id and t.departure_time > now()
+     ) desc, o.name
+     limit $1`,
+    [limit],
+  );
+  return rows;
+}
+
 export interface RouteInput {
   companyId: string;
   originId: string;

@@ -59,6 +59,45 @@ export async function findTripById(id: string, q: Queryable = db()): Promise<Tri
   return (await q.query<TripRow>(`${SELECT_TRIP} where t.id = $1`, [id])).rows[0] ?? null;
 }
 
+/** A trip as passengers see it: its company, waypoints and live free seats. */
+export interface PublicTripRow extends TripRow {
+  company_name: string;
+  est_minutes: number | null;
+  stops: { id: string; name: string }[];
+}
+
+const SELECT_PUBLIC_TRIP = `select x.*, c.name as company_name, r.est_minutes,
+  coalesce((
+    select json_agg(json_build_object('id', s.location_id, 'name', l.name) order by s.stop_order)
+    from route_stops s join locations l on l.id = s.location_id where s.route_id = x.route_id
+  ), '[]'::json) as stops
+  from (${SELECT_TRIP}) x
+  join routes r on r.id = x.route_id
+  join companies c on c.id = x.company_id`;
+
+/** What may be sold: scheduled or boarding, not departed, from an approved company and an active route. */
+const ON_SALE = `x.status in ('scheduled', 'boarding') and x.departure_time > now()
+  and c.is_approved and not c.is_suspended and r.is_active`;
+
+/** Trips between two stops leaving in [from, to) that are on sale (SRS 4.1 live search). */
+export async function findTripsOnSale(
+  options: { originId: string; destinationId: string; from: Date; to: Date },
+  q: Queryable = db(),
+): Promise<PublicTripRow[]> {
+  const { rows } = await q.query<PublicTripRow>(
+    `${SELECT_PUBLIC_TRIP}
+     where x.origin_id = $1 and x.dest_id = $2 and x.departure_time >= $3 and x.departure_time < $4 and ${ON_SALE}
+     order by x.departure_time`,
+    [options.originId, options.destinationId, options.from, options.to],
+  );
+  return rows;
+}
+
+export async function findTripOnSale(id: string, q: Queryable = db()): Promise<PublicTripRow | null> {
+  const { rows } = await q.query<PublicTripRow>(`${SELECT_PUBLIC_TRIP} where x.id = $1 and ${ON_SALE}`, [id]);
+  return rows[0] ?? null;
+}
+
 export interface TripInput {
   routeId: string;
   busId: string;
