@@ -13,4 +13,28 @@ export const rw: Messages = {
     latePaymentSms:
       "FIKA: Ubwishyu bwawe bwa {amount} bwa {reference} bwageze nyuma y'amasegonda 60 intebe yari ikubikiwe, intebe isubizwa ku isoko. Amafaranga azasubizwa kuri {phone}.",
   },
+  ussd: {
+    ...en.ussd,
+    menu: "FIKA Ahabanza\n1. Gukata Itike",
+    origin: "Aho Uva:",
+    destination: "Aho Ujya:",
+    trips: "Bisi ziboneka (Hitamo urugendo):",
+    tomorrow: "Ejo",
+    confirm:
+      "Emeza itike:\nUrugendo: {from} -> {to}\nIsaha: {time} | Intebe: izahita itangwa\nYose hamwe: {total}\n1. Emeza wishyure (MoMo)\n2. Hagarika",
+    pushSent:
+      "Ubutumwa bwa MoMo bwoherejwe kuri telefoni yawe. Shyiramo PIN wemeze itike. Uraza kubona SMS y'itike vuba.",
+    cancelled: "Itike yahagaritswe. Murakoze gukoresha FIKA.",
+    back: "0. Subira inyuma",
+    more: "98. Ibindi",
+    invalid: "Wahisemo nabi.",
+    noTrips: "Nta bisi zirimo kugurishwa ubu. Ongera ugerageze nyuma.",
+    noTripsRoute: "Nta bisi kuri uru rugendo uyu munsi cyangwa ejo.",
+    tripFull: "Iyo bisi yuzuye. Hitamo indi.",
+    tripGone: "Iyo bisi ntikigurishwa.",
+    notMobileMoney:
+      "Iyi nimero ntishobora kwishyura na Mobile Money. Hamagara ukoresheje nimero ya MTN cyangwa Airtel.",
+    tooMany: "Mwagerageje inshuro nyinshi. Ongera ugerageze nyuma y'umunota umwe.",
+    unavailable: "FIKA ntiboneka ubu. Ongera ugerageze nyuma.",
+  },
 };

@@ -6,13 +6,19 @@ It is updated with every feature increment. Section numbers are the SRS's.
 Status: **Done** · **Partial** (what is missing is said) · **Not started** · **Waiting** (on a
 decision or on a section the SRS has not written yet).
 
-Last updated: 27 October 2026, after phase 4 (station desk).
+> **Payments are simulated.** No real Mobile Money API (MTN MoMo or Airtel Money) is connected yet.
+> Every payment in the app, the tests and the test data goes through the mock provider: a payment
+> succeeds after a short delay, a number ending in `0000` fails, one ending in `9999` never answers.
+> "Done" on a payment row below means the FIKA side works against that simulation; the real
+> connection is its own task (§7.1 "Live MTN and Airtel").
+
+Last updated: 27 October 2026, after phase 5 (USSD).
 
 ## The five roles today
 
 | Role (SRS 2.1) | Sign-in | Web portal | What works | Still to build |
 | --- | --- | --- | --- | --- |
-| Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money, tickets, SMS receipts, travel history | USSD (§5), parcel tracking (§6) |
+| Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone | Parcel tracking (§6) |
 | FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Not started | Account, agent code, assisted booking through the API | Agent portal, assisted registration screen, metrics dashboard, commissions |
 | Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a check on the desks' real receipt printers |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier with CSV export | Driver trip logs, revenue reports, Excel export |
@@ -26,8 +32,8 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 2. Operator and master admin portals. **Done.**
 3. Ticketing engine: search, seat holds, Mobile Money, tickets, SMS. **Done.**
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
-5. USSD engine. **Next.**
-6. Field agent portal, clearinghouse, telemetry, audit viewer, operator reports.
+5. USSD engine. **Done.**
+6. Field agent portal, clearinghouse, telemetry, audit viewer, operator reports. **Next.**
 7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image.
 
 ## Section by section
@@ -38,7 +44,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | --- | --- | --- |
 | 1.2 Passenger web app (PWA) | Partial | `app/(passenger)`; parcel tracking waits for §6 |
 | 1.2 Station operations and gate terminal | Done | `/station`: sell, collect, boarding, cash and close day |
-| 1.2 USSD gateway handler | Not started | Phase 5 |
+| 1.2 USSD gateway handler | Done | `POST /api/v1/ussd`, `server/services/ussd.ts` |
 | 1.2 ACID relational database | Done | PostgreSQL, `server/migrations/` |
 
 ### 2. Roles and access control
@@ -64,7 +70,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 2.1 Master Admin: field agent activation | Done | `/admin/agents` |
 | 2.1 Master Admin: leaderboards, metrics per bus park, incentive tiers | Not started | Phase 6 |
 | 2.1 Master Admin: clearinghouse (volume, MoMo reconciliation, revenue, payouts) | Not started | Phase 6 |
-| 2.1 Master Admin: telemetry (API, USSD, SMS logs) and audit logs | Partial | Data recorded (`audit_logs`, `sms_messages`); screens in phase 6 |
+| 2.1 Master Admin: telemetry (API, USSD, SMS logs) and audit logs | Partial | Data recorded (`audit_logs`, `sms_messages`, `ussd_sessions` with steps, outcome and slowest answer); screens in phase 6 |
 | 2.2 Permissions matrix | Done | `shared/permissions.ts`; every route checks its scope with `requireScope` |
 
 ### 3. Architecture and technical constraints
@@ -74,7 +80,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 3.1 Layers: controllers, services, models, integrations | Done | `server/routes`, `services`, `models`, `integrations` |
 | 3.1 Configuration from `.env` only | Done | `.env.example` documents every variable |
 | 3.1 Stateless API with JWT | Done | 15-minute access tokens with role scopes |
-| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 007 |
+| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 008 |
 | 3.2 Booking steps in one transaction, full rollback on failure | Done | `server/services/bookings.ts` (checkout) |
 | 3.3 Seat row locked with SELECT … FOR UPDATE | Done | `trip_seats`, `holdLowestSeats` (FOR UPDATE SKIP LOCKED, so parallel checkouts get different seats) |
 | 3.3 HELD state with expiry | Done | 60 seconds, per §4.2 (the 5 minutes of §3.3 conflict with §4.2; you chose 60 s) |
@@ -106,9 +112,10 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
-| 5.1 Session state, payload handling, CON/END | Not started | Phase 5; sessions in PostgreSQL |
-| 5.2 Kinyarwanda default, menus as drawn | Not started | Phase 5 |
-| 5.3 60-second hold, END prompt, MoMo push, SMS on success | Partial | The checkout and payment engine is ready for it (channel `ussd`) |
+| 5.1 Session state tied to SessionId and PhoneNumber | Done | `ussd_sessions` in PostgreSQL; a request the network repeats gets the same answer and is handled once |
+| 5.1 Payload (SessionId, PhoneNumber, ServiceCode, Text) and CON/END answers | Done | Africa's Talking format (cumulative Text), form-encoded or JSON; screens kept within 182 GSM characters |
+| 5.2 Kinyarwanda default, language choice, menus as drawn | Done | Language, main menu, origin, destination, bus, confirmation; long lists page with `98`, `0` goes back. Kinyarwanda and French texts need a native speaker's check |
+| 5.3 60-second hold, END prompt, background MoMo push, SMS on success, release on timeout | Done | Same checkout and payment engine as the web (channel `ussd`); the push is sent after the session ends. Payments are simulated |
 
 ### 6. Parcels
 
@@ -118,11 +125,11 @@ Waiting: the SRS says this section will be written later.
 
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
-| 7.1 MoMo push with amount, phone, RWF, external ID | Partial | Done, but the external ID sent is the payment ID (one payment per booking) rather than the booking ID the SRS names; to align |
-| 7.1 Callback listener (SUCCESSFUL, FAILED, CANCELLED, EXPIRED) | Done | `/payments/callbacks/mtn` and `/airtel`; live statuses re-checked with the provider |
+| 7.1 MoMo push with amount, phone, RWF, external ID | Partial | Works against the simulated provider only. The external ID sent is the payment ID (one payment per booking) rather than the booking ID the SRS names; to align |
+| 7.1 Callback listener (SUCCESSFUL, FAILED, CANCELLED, EXPIRED) | Partial | `/payments/callbacks/mtn` and `/airtel`; tested with simulated callbacks only, never with a real provider |
 | 7.1 60-second rollback to EXPIRED | Done | |
 | 7.1 Late success flagged for refund | Partial | Flagged (`refund_due`, `payment_refunds`); paying the refund back is manual until the clearinghouse |
-| 7.1 Live MTN and Airtel | Partial | Implemented; needs your credentials to be tested |
+| 7.1 Live MTN and Airtel | Not started | Not real yet: client code was written from the providers' public documentation but has never run against MTN or Airtel. Needs sandbox accounts and credentials |
 | 7.2 SMS within 3 seconds, asynchronously | Done | Sent right after confirmation, in the background |
 | 7.2 Templates in Kinyarwanda, English, French | Done | Kinyarwanda and French need a native speaker's check |
 | 7.2 Delivery status logging | Done | `sms_messages`; gateway delivery reports at `/sms/delivery` |
@@ -134,7 +141,8 @@ Waiting: the SRS says this section will be written later.
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
 | 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Not started | Load tests in phase 7, on a real PostgreSQL |
-| 8.1 PWA ≤ 2 MB; USSD ≤ 1.5 s | Not started | Phase 7 |
+| 8.1 PWA ≤ 2 MB | Not started | Phase 7 |
+| 8.1 USSD answer ≤ 1.5 s | Partial | Each session records its slowest answer and slow answers are logged. From the development laptop a step takes 0.5–0.8 s and confirming about 2.5 s, because every query crosses the internet to Aiven (≈250 ms each); it must be measured with the API next to the database (phase 7) |
 | 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases (online and cash), desk refunds, day closes and refund flags; parcel fees with §6 |
 | 8.2 Station cash ledger | Done | `cash_ledger_entries`, append-only (a database trigger refuses changes and deletes); `desk_reconciliations`, one per cashier per day |
 | 8.2 Discrepancy reports for the master admin | Partial | `/admin/cash` shows each company's desk count differences; Mobile Money discrepancies with the clearinghouse in phase 6 |
@@ -142,7 +150,7 @@ Waiting: the SRS says this section will be written later.
 | 8.2 Five-year retention | Done | Nothing deletes transactions or logs |
 | 8.3 TLS everywhere | Partial | Database connection verified TLS; HTTPS is set up at deployment |
 | 8.3 JWT with role scopes; refresh token in an httpOnly cookie | Done | |
-| 8.3 10 attempts a minute per IP and phone on booking and sign-in | Done | Shared through PostgreSQL; USSD webhook in phase 5 |
+| 8.3 10 attempts a minute per IP and phone on booking, sign-in and USSD | Done | Shared through PostgreSQL. USSD counts per phone number only: every request comes from the aggregator's address |
 | 8.3 PII masking | Partial | Masked in ticket checks and code responses; full review in phase 7 |
 | 8.4 Queued SMS and logged callbacks when gateways fail | Done | |
 | 8.4 Session restoration after connection drops | Partial | Sign-in restores itself; search keeps its filters in the URL |
@@ -175,11 +183,15 @@ Waiting: the SRS says this section will be written later.
 | Collecting a paper ticket redeems it; boarding is a separate one-time check | §4.4 "ALREADY REDEEMED" at the desk, §2.2 boarding verification at the bus |
 | An offline sale gets its seat when it syncs; if the bus filled meanwhile it is refunded at the desk | §3.5 |
 | A cashier closes the day once; the closed desk can't sell again that day | §2.2 daily reconciliation; keeps the count final |
+| USSD shows the language menu at the start of every session | As drawn in §5.2 |
+| A USSD booking is one seat; buses are offered for the rest of today and tomorrow | §5.2 draws no seat count or date step |
+| USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
 ## Waiting on you
 
 - The official Kigali–Musanze RURA cap (the 2,500 RWF in the test data is a sample).
-- A native speaker's check of the Kinyarwanda and French SMS texts.
+- A native speaker's check of the Kinyarwanda and French SMS and USSD texts.
+- The USSD short code (`*786*X#`) and an aggregator account (e.g. Africa's Talking) to point at `/api/v1/ussd`.
 - SMS gateway and MTN / Airtel Mobile Money credentials for live testing.
 - The receipt printer the desks use (tickets are laid out for 80 mm thermal paper).
 - Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).

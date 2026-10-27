@@ -33,6 +33,8 @@ tags:
     description: Transport Operator Admin, own company only (SRS 2.1, 4.1, 4.3)
   - name: Desk
     description: Station Desk Agent - cash sales, offline sync, boarding and the cash ledger (SRS 2.1, 2.2, 3.5)
+  - name: USSD
+    description: The *786*X# webhook for feature phones (SRS 5)
 
 paths:
   /health:
@@ -273,6 +275,51 @@ paths:
                 status: { type: string, example: Success }
       responses:
         "200": { description: Received }
+
+  /ussd:
+    post:
+      tags: [USSD]
+      summary: One step of a *786*X# session from the telecom aggregator (SRS 5.1)
+      description: |
+        Africa's Talking format. `text` is cumulative: the choices of the session so far joined with
+        `*` ("" on the first request, then "2", "2*1", ...). The SRS names (SessionId, PhoneNumber,
+        ServiceCode, Text) and a JSON body are accepted too. The answer is plain text starting with
+        `CON ` (the session goes on) or `END ` (it ends), at most 182 GSM characters.
+
+        Menus (SRS 5.2): language, main menu, origin, destination, bus, confirmation. Lists show
+        `98. More` when they don't fit one screen and `0. Back`. Confirming holds the lowest free seat
+        for 60 seconds, ends the session and sends the Mobile Money push in the background; the
+        ticket is texted when the payment succeeds (SRS 5.3).
+
+        A request repeated with the same `text` gets the same answer and is handled once. Each phone
+        number may make 10 requests a minute (SRS 8.3). With USSD_WEBHOOK_SECRET set, send it as
+        `?secret=` in the callback URL or the X-Webhook-Secret header.
+      parameters:
+        - { name: secret, in: query, schema: { type: string }, description: USSD_WEBHOOK_SECRET, when set }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [sessionId, phoneNumber]
+              properties:
+                sessionId: { type: string, maxLength: 100, example: ATUid_8f2c1d }
+                phoneNumber: { type: string, example: "+250788123456" }
+                serviceCode: { type: string, example: "*786*1#" }
+                text: { type: string, example: "2*1*1" }
+      responses:
+        "200":
+          description: The screen to show
+          content:
+            text/plain:
+              schema: { type: string }
+              examples:
+                menu: { value: "CON Select Destination:\n1. Huye\n2. Musanze\n3. Rubavu\n0. Back" }
+                end:
+                  value: "END MoMo Push sent to your phone. Enter PIN to complete booking. SMS receipt will follow shortly."
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   # ── Auth ──────────────────────────────────────────────────────────────────
 

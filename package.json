@@ -24,7 +24,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "biome check",
     "format": "biome format --write",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "ussd": "node scripts/ussd-simulator.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.5",

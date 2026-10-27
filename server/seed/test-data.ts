@@ -255,6 +255,11 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
   );
   await client.query("delete from tickets where booking_id = any($1)", [bookingIds]);
   await client.query("delete from sms_messages where booking_id = any($1)", [bookingIds]);
+  await client.query(
+    `delete from ussd_sessions where booking_id = any($1)
+       or phone_number in (select phone_number from users where id = any($2))`,
+    [bookingIds, passengerIds],
+  );
   // The cash ledger and reconciliations are append-only for everyone; only removing test data lifts
   // the guard, inside this transaction, for the test company's rows.
   for (const [table, trigger] of [
@@ -316,19 +321,39 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
   };
 }
 
+/** Ends a --dry-run transaction, so it rolls back. */
+class DryRun extends Error {
+  constructor(readonly changed: Record<string, number>) {
+    super("Dry run");
+  }
+}
+
 async function main() {
   const command = process.argv[2];
-  if (command !== "add" && command !== "remove") throw new Error("Usage: test-data.ts add|remove");
+  const dryRun = process.argv.includes("--dry-run");
+  if (command !== "add" && command !== "remove")
+    throw new Error("Usage: test-data.ts add|remove [--dry-run]");
   const password = process.env.SEED_TEST_PASSWORD ?? "";
   if (command === "add" && password.length < 12) {
     throw new Error("Set SEED_TEST_PASSWORD in .env (at least 12 characters) for the test accounts");
   }
   if (!(await connectDatabase())) throw new Error("Set DATABASE_URL in .env first");
   try {
-    const changed = await transaction((client) =>
-      command === "add" ? addTestData(client, password) : removeTestData(client),
+    const changed = await transaction(async (client) => {
+      const rows = command === "add" ? await addTestData(client, password) : await removeTestData(client);
+      if (dryRun) throw new DryRun(rows);
+      return rows;
+    }).catch((err) => {
+      if (err instanceof DryRun) return err.changed;
+      throw err;
+    });
+    const verb = command === "add" ? "added" : "removed";
+    logger.info(
+      dryRun
+        ? `Dry run, nothing changed. Test data that would be ${verb} (rows)`
+        : `Test data ${verb} (rows)`,
+      changed,
     );
-    logger.info(command === "add" ? "Test data added (rows)" : "Test data removed (rows)", changed);
   } finally {
     await closeDatabase();
   }

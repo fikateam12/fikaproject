@@ -63,7 +63,8 @@ It also adds "FIKA Test Express" with three buses (plates `TEST 001` to `TEST 00
 three drivers, routes from Kigali to Musanze, Rubavu and Huye, and daily timetables with two weeks of
 trips. Where RURA has no cap for one of these routes, a sample cap marked as test data is added.
 
-**Remove the test data before real passengers use the system:** `npm run db:unseed:test`.
+**Remove the test data before real passengers use the system:** `npm run db:unseed:test`
+(`npm run db:unseed:test -- --dry-run` first shows what it would remove, without changing anything).
 
 Passengers create their own accounts at `/auth/register`.
 
@@ -82,7 +83,13 @@ receipts are printed in the API's output instead of being sent.
 
 With `PAYMENTS_MTN_MODE=mock` and `PAYMENTS_AIRTEL_MODE=mock` (the defaults), Mobile Money is
 simulated: a payment succeeds after `MOCK_PAYMENT_DELAY_MS`, a number ending in `0000` fails, and a
-number ending in `9999` never answers, so its 60-second seat hold expires.
+number ending in `9999` never answers, so its 60-second seat hold expires. No real Mobile Money API
+has been connected yet.
+
+To try the USSD menus (`*786*X#`) without a telecom account, run `npm run ussd` while the API is
+running: it dials from the test passenger's number, or from the number you give
+(`npm run ussd -- 0788123456`). Type a menu number; an empty line hangs up. In production, point the
+aggregator's callback at `/api/v1/ussd?secret=<USSD_WEBHOOK_SECRET>`.
 
 The station desk (`/station`) prints tickets through the browser's print dialog, laid out for 80 mm
 receipt paper. Make the receipt printer the default; Chrome started with `--kiosk-printing` prints

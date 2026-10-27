@@ -1,7 +1,8 @@
 import type { Request } from "express";
 import { z } from "zod";
 import { normalizeRwPhone } from "../../shared/money";
-import { badRequest } from "../lib/errors";
+import { safeEqual } from "../lib/crypto";
+import { badRequest, forbidden } from "../lib/errors";
 
 // Input fields shared by several routes.
 
@@ -33,6 +34,17 @@ export function idempotencyKey(req: Request): string {
   const key = req.header("x-idempotency-key")?.trim();
   if (!key || !/^[\w.:-]{8,100}$/.test(key)) throw badRequest("IDEMPOTENCY_KEY_REQUIRED");
   return key;
+}
+
+/**
+ * Webhooks from providers (payments, SMS reports, USSD) must carry the shared secret, when one is
+ * set, in the X-Webhook-Secret header or as ?secret= in the callback URL.
+ */
+export function assertWebhookSecret(req: Request, secret: string | undefined): void {
+  if (!secret) return;
+  const given =
+    req.header("x-webhook-secret") ?? (typeof req.query.secret === "string" ? req.query.secret : "");
+  if (!safeEqual(given, secret)) throw forbidden();
 }
 
 /** Treats "" from an emptied form field as absent. */

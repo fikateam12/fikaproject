@@ -16,6 +16,7 @@ import { deskRouter } from "./routes/desk";
 import { meRouter } from "./routes/me";
 import { operatorRouter } from "./routes/operator";
 import { publicRouter } from "./routes/public";
+import { ussdRouter } from "./routes/ussd";
 
 /** Builds the Express application (also used directly by the integration tests). */
 export function createApp() {
@@ -41,6 +42,7 @@ export function createApp() {
   app.use("/api/v1", operatorRouter);
   app.use("/api/v1", bookingRouter);
   app.use("/api/v1", deskRouter);
+  app.use("/api/v1", ussdRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

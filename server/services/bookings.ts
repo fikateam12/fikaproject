@@ -5,6 +5,7 @@ import type { BookingDTO } from "../../shared/types";
 import { transaction } from "../db";
 import { randomCode, slugify } from "../lib/crypto";
 import { ApiError, badRequest, conflict, forbidden, invalidField, notFound } from "../lib/errors";
+import { errorFields, logger } from "../lib/logger";
 import {
   type BookingChannel,
   type BookingRow,
@@ -140,17 +141,39 @@ function mayView(actor: AccessClaims, row: BookingRow): boolean {
   );
 }
 
+export interface CheckoutContext {
+  idempotencyKey: string;
+  locale: Locale;
+  /** Answer before the Mobile Money API does: USSD must reply within 1.5 s (SRS 5.3, 8.1). */
+  payInBackground?: boolean;
+}
+
 export async function checkout(
   actor: AccessClaims | null,
   input: CheckoutInput,
-  ctx: { idempotencyKey: string; locale: Locale },
+  ctx: CheckoutContext,
 ): Promise<BookingDTO> {
-  // A retried request (same key) gets the booking it already made.
-  const previous = await findPaymentByIdempotencyKey(ctx.idempotencyKey);
+  return loadDTO(await placeBooking(actor, input, ctx));
+}
+
+/** Holds the seats and sends the Mobile Money push; returns the booking's id. */
+export async function placeBooking(
+  actor: AccessClaims | null,
+  input: CheckoutInput,
+  ctx: CheckoutContext,
+): Promise<string> {
+  // A retried request (same key) gets the booking it already made. Both lookups go together: each
+  // database round trip counts against USSD's 1.5 seconds.
+  const [previous, trip] = await Promise.all([
+    findPaymentByIdempotencyKey(ctx.idempotencyKey),
+    findTripOnSale(input.tripId),
+  ]);
   if (previous) {
-    const row = await findBookingById(previous.booking_id);
-    if (!row || (actor && !mayView(actor, row))) throw conflict("IDEMPOTENCY_KEY_REUSED");
-    return bookingDTO(row, await findTicketsByBooking(row.id));
+    if (actor) {
+      const row = await findBookingById(previous.booking_id);
+      if (!row || !mayView(actor, row)) throw conflict("IDEMPOTENCY_KEY_REUSED");
+    }
+    return previous.booking_id;
   }
 
   const method = input.method ?? networkOf(input.payerPhone);
@@ -160,7 +183,6 @@ export async function checkout(
   if (input.seats > maxBookingSeats)
     throw invalidField("seats", `At most ${maxBookingSeats} seats per booking`);
 
-  const trip = await findTripOnSale(input.tripId);
   if (!trip) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
   // A station desk sells its own company's trips only.
   if (actor?.typ === "staff" && trip.company_id !== actor.cid) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
@@ -216,19 +238,27 @@ export async function checkout(
   } catch (err) {
     // Two requests with the same key at the same moment: the second one gets the first one's booking.
     if ((err as { constraint?: string }).constraint === "payments_idempotency_key") {
-      return checkout(actor, input, ctx);
+      return placeBooking(actor, input, ctx);
     }
     throw err;
   }
 
-  await requestPayment({
+  const push = requestPayment({
     paymentId: created.paymentId,
     method,
     phone: input.payerPhone,
     amountRwf: total,
     reference,
   });
-  return loadDTO(created.bookingId);
+  if (ctx.payInBackground) {
+    // An unanswered push leaves the booking pending; its seats are freed after 60 seconds.
+    push.catch((err) =>
+      logger.error("Mobile Money push failed", { booking: created.bookingId, ...errorFields(err) }),
+    );
+  } else {
+    await push;
+  }
+  return created.bookingId;
 }
 
 export async function getBooking(actor: AccessClaims, id: string): Promise<BookingDTO> {

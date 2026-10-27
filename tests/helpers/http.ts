@@ -64,7 +64,7 @@ export async function startTestServer() {
     return self;
   }
 
-  return { client, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+  return { client, base, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
 }
 
 /** The last verification code texted to a number by the console SMS provider. */

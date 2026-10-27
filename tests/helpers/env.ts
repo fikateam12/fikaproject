@@ -7,3 +7,5 @@ process.env.DATABASE_POOL_MAX = "1";
 process.env.TRUST_PROXY = "1";
 // The mock Mobile Money provider answers almost at once.
 process.env.MOCK_PAYMENT_DELAY_MS = "20";
+// The USSD webhook checks its shared secret.
+process.env.USSD_WEBHOOK_SECRET = "ussd-test-secret";

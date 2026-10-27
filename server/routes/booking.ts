@@ -2,8 +2,6 @@ import { type Request, Router } from "express";
 import { z } from "zod";
 import { isValidDateString } from "../../shared/time";
 import { config } from "../config";
-import { safeEqual } from "../lib/crypto";
-import { forbidden } from "../lib/errors";
 import {
   body,
   byBodyField,
@@ -19,7 +17,7 @@ import { handlePaymentCallback } from "../services/payments";
 import { getTripOnSale, popularRoutes, searchTrips } from "../services/search";
 import { recordSmsDelivery } from "../services/sms";
 import { checkTicket } from "../services/tickets";
-import { idempotencyKey, phoneSchema } from "./schemas";
+import { assertWebhookSecret, idempotencyKey, phoneSchema } from "./schemas";
 
 // Ticketing (SRS 4): public trip search, checkout with Mobile Money, bookings and tickets, boarding
 // checks, and the callbacks of the Mobile Money providers and the SMS gateway.
@@ -99,20 +97,11 @@ bookingRouter.post(
 
 // ── Callbacks (public, SRS 7.1, 7.2) ─────────────────────────────────────────
 
-/** With PAYMENT_WEBHOOK_SECRET set, callbacks must carry it (header or ?secret=). */
-function assertWebhookSecret(req: Request): void {
-  const secret = config.payments.webhookSecret;
-  if (!secret) return;
-  const given =
-    req.header("x-webhook-secret") ?? (typeof req.query.secret === "string" ? req.query.secret : "");
-  if (!safeEqual(given, secret)) throw forbidden();
-}
-
 const provider = z.object({ provider: z.enum(["mtn", "airtel"]) });
 
 for (const method of ["post", "put"] as const) {
   bookingRouter[method]("/payments/callbacks/:provider", validate({ params: provider }), async (req, res) => {
-    assertWebhookSecret(req);
+    assertWebhookSecret(req, config.payments.webhookSecret);
     await handlePaymentCallback((req.valid.params as z.infer<typeof provider>).provider, req.body);
     res.status(200).json({ ok: true });
   });
@@ -120,7 +109,7 @@ for (const method of ["post", "put"] as const) {
 
 // Africa's Talking delivery reports: id and status, form-encoded.
 bookingRouter.post("/sms/delivery", async (req, res) => {
-  assertWebhookSecret(req);
+  assertWebhookSecret(req, config.payments.webhookSecret);
   const report = req.body as { id?: unknown; status?: unknown };
   if (typeof report.id === "string" && typeof report.status === "string") {
     await recordSmsDelivery(report.id, report.status);

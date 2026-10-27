@@ -82,6 +82,7 @@ const schema = z.object({
   AIRTEL_CLIENT_SECRET: optionalString,
   PAYMENT_WEBHOOK_SECRET: optionalString,
   MOCK_PAYMENT_DELAY_MS: z.coerce.number().int().nonnegative().default(4000),
+  USSD_WEBHOOK_SECRET: optionalString,
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("uploads"),
   S3_ENDPOINT: optionalString,
@@ -174,6 +175,9 @@ function buildConfig(env: NodeJS.ProcessEnv) {
       },
       webhookSecret: e.PAYMENT_WEBHOOK_SECRET,
       mockDelayMs: e.MOCK_PAYMENT_DELAY_MS,
+    },
+    ussd: {
+      webhookSecret: e.USSD_WEBHOOK_SECRET,
     },
     storage: {
       driver: e.STORAGE_DRIVER,
