@@ -10,6 +10,8 @@ export const rw: Messages = {
     otpSms: "Kode yawe ya FIKA ni {code}. Izarangira mu minota {minutes}. Ntuzayihe undi muntu.",
     ticketSms:
       "[FIKA] Yego! Ticket Yabonetse.\nKompanyi: {operator}\nUrugendo: {from} -> {to}\nItariki: {date} | Isaha: {time}\nIntebe: {seat} | Pulake: {plate}\nIgiciro: {fare}\nNimero y'itike: {ticketCode}\nKode yo kwemeza: {validationCode}",
+    agentWelcomeSms:
+      "Murakaza neza kuri FIKA, {name}! Umukozi wa FIKA {agentCode} yagufunguriye konti. Gura amatike ya bisi kuri {url} (iyandikishe ukoresheje iyi nimero kugira ngo uhitemo ijambo ry'ibanga) cyangwa ubaze umukozi wa FIKA.",
     latePaymentSms:
       "FIKA: Ubwishyu bwawe bwa {amount} bwa {reference} bwageze nyuma y'amasegonda 60 intebe yari ikubikiwe, intebe isubizwa ku isoko. Amafaranga azasubizwa kuri {phone}.",
   },

@@ -1,7 +1,9 @@
 import { type Request, Router } from "express";
 import { z } from "zod";
+import type { IncentiveTierDTO } from "../../shared/types";
 import { pageQuery } from "../lib/pagination";
 import { body, claimsOf, query, requireScope, validate } from "../middleware";
+import { agentLeaderboard, getIncentiveTiers, setIncentiveTiers } from "../services/agent-performance";
 import { changeAgent, createAgent, listAgents, resetAgentPassword } from "../services/agents";
 import { issueApiKey, listApiKeys, revokeKey } from "../services/api-keys";
 import {
@@ -207,6 +209,50 @@ adminRouter.get(
   async (req, res) => {
     const q = query<{ q?: string; stationId?: string; page: number; pageSize: number }>(req);
     res.json(await listAgents({ search: q.q, stationId: q.stationId, page: q.page, pageSize: q.pageSize }));
+  },
+);
+
+// Leaderboard and acquisition per bus park for a Kigali month (SRS 2.1).
+adminRouter.get(
+  "/admin/agents/leaderboard",
+  requireScope("agents.manage"),
+  validate({
+    query: z.object({
+      month: z
+        .string()
+        .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+        .optional(),
+    }),
+  }),
+  async (req, res) => {
+    res.json(await agentLeaderboard(query<{ month?: string }>(req).month));
+  },
+);
+
+adminRouter.get("/admin/agents/incentives", requireScope("agents.manage"), async (_req, res) => {
+  res.json(await getIncentiveTiers());
+});
+
+const rwf = z.number().int().min(0).max(1_000_000);
+
+adminRouter.put(
+  "/admin/agents/incentives",
+  requireScope("agents.manage"),
+  validate({
+    body: z.object({
+      tiers: z
+        .array(
+          z.object({
+            minBookings: z.number().int().min(0).max(100_000),
+            perBookingRwf: rwf,
+            perConversionRwf: rwf,
+          }),
+        )
+        .max(10),
+    }),
+  }),
+  async (req, res) => {
+    res.json(await setIncentiveTiers(claimsOf(req), body<{ tiers: IncentiveTierDTO[] }>(req).tiers, ip(req)));
   },
 );
 

@@ -12,17 +12,17 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 27 October 2026, after phase 5 (USSD).
+Last updated: 27 October 2026, during phase 6 (field agent portal done).
 
 ## The five roles today
 
 | Role (SRS 2.1) | Sign-in | Web portal | What works | Still to build |
 | --- | --- | --- | --- | --- |
 | Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone | Parcel tracking (§6) |
-| FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Not started | Account, agent code, assisted booking through the API | Agent portal, assisted registration screen, metrics dashboard, commissions |
+| FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | Parcel tracking (§6) |
 | Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a print test on a real 80 mm printer |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier with CSV export | Driver trip logs, revenue reports, Excel export |
-| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents, RURA caps, commission, API keys, desk cash per company | Clearinghouse, telemetry, audit log viewer, agent leaderboards and incentives |
+| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company | Clearinghouse, telemetry, audit log viewer |
 
 Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
@@ -33,7 +33,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 3. Ticketing engine: search, seat holds, Mobile Money, tickets, SMS. **Done.**
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
 5. USSD engine. **Done.**
-6. Field agent portal, clearinghouse, telemetry, audit viewer, operator reports. **Next.**
+6. Field agent portal (**done**), operator reports, clearinghouse, telemetry, audit viewer. **In progress.**
 7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image.
 
 ## Section by section
@@ -52,8 +52,10 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
 | 2.1 Passenger capabilities | Partial | See the role table above |
-| 2.1 Field Agent: unique agent ID on every assisted booking or registration | Partial | `field_agents.agent_code` (FA-00001); `bookings.agent_id`, `users.registered_by_agent_id`; no agent screens yet |
-| 2.1 Field Agent: dashboard (daily bookings, conversion, active hours, commissions) | Not started | Phase 6 |
+| 2.1 Field Agent: unique agent ID on every assisted booking or registration | Done | `bookings.agent_id`, `users.registered_by_agent_id`; the agent's code (FA-00001) is in the welcome SMS |
+| 2.1 Field Agent: assisted onboarding and bookings, mobile web portal | Done | `/agent`: register a passenger (`POST /agent/passengers`), book for them (`POST /bookings`, Mobile Money simulated) |
+| 2.1 Field Agent: no ticket checks or bus operations | Done | The role has no `boarding.verify` or operator scope |
+| 2.1 Field Agent: dashboard (daily bookings, conversion, active hours, commissions) | Done | `GET /agent/dashboard`: today, this month, last 14 days; active hours are clock hours with portal activity |
 | 2.1 Station Desk Agent: departures of their bus park, cash tickets, Mobile Money tickets, printing, boarding check | Done | `/station`, `server/services/desk.ts`; the cashier sells only trips leaving from their own bus park |
 | 2.1 Station Desk Agent: daily cash reconciliation | Done | `/station/cash`: ledger, refunds of offline conflicts, end-of-day count; a closed desk can't sell again that day |
 | 2.1 Operator Admin: fleet, plates, capacity maps, status | Done | `/operator/fleet`, `server/services/fleet.ts` |
@@ -68,7 +70,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 2.1 Master Admin: parcel weight tiers | Waiting | §6 |
 | 2.1 Master Admin: override RURA ceilings | Done | `/admin/fare-caps` |
 | 2.1 Master Admin: field agent activation | Done | `/admin/agents` |
-| 2.1 Master Admin: leaderboards, metrics per bus park, incentive tiers | Not started | Phase 6 |
+| 2.1 Master Admin: leaderboards, metrics per bus park, incentive tiers | Done | `/admin/agents/performance` (by month), `/admin/agents/incentives` |
 | 2.1 Master Admin: clearinghouse (volume, MoMo reconciliation, revenue, payouts) | Not started | Phase 6 |
 | 2.1 Master Admin: telemetry (API, USSD, SMS logs) and audit logs | Partial | Data recorded (`audit_logs`, `sms_messages`, `ussd_sessions` with steps, outcome and slowest answer); screens in phase 6 |
 | 2.2 Permissions matrix | Done | `shared/permissions.ts`; every route checks its scope with `requireScope` |
@@ -80,7 +82,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 3.1 Layers: controllers, services, models, integrations | Done | `server/routes`, `services`, `models`, `integrations` |
 | 3.1 Configuration from `.env` only | Done | `.env.example` documents every variable |
 | 3.1 Stateless API with JWT | Done | 15-minute access tokens with role scopes |
-| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 008 |
+| 3.2 Keys, foreign keys, unique indexes, explicit types | Done | Migrations 001 to 009 |
 | 3.2 Booking steps in one transaction, full rollback on failure | Done | `server/services/bookings.ts` (checkout) |
 | 3.3 Seat row locked with SELECT … FOR UPDATE | Done | `trip_seats`, `holdLowestSeats` (FOR UPDATE SKIP LOCKED, so parallel checkouts get different seats) |
 | 3.3 HELD state with expiry | Done | 60 seconds, per §4.2 (the 5 minutes of §3.3 conflict with §4.2; you chose 60 s) |
@@ -186,6 +188,9 @@ Waiting: the SRS says this section will be written later.
 | USSD shows the language menu at the start of every session | As drawn in §5.2 |
 | A USSD booking is one seat; buses are offered for the rest of today and tomorrow | §5.2 draws no seat count or date step |
 | Desk tickets print on 80 mm thermal receipt printers connected by USB to the desk computer, from the browser | Chosen by you |
+| An agent's conversion: a passenger they registered who has paid for a trip | §2.1 "user conversion rates" |
+| Incentives by monthly tier: the highest tier reached applies to all the month's bookings, plus a bonus per converted passenger | §2.1 "set incentive tiers"; amounts set by the master admin |
+| Registering a number that already has an account is refused | It isn't a new passenger; the agent can still book for it |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
 ## Waiting on you

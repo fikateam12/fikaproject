@@ -748,6 +748,69 @@ export interface FieldAgentDTO {
   createdAt: string;
 }
 
+/** What an agent earns per confirmed assisted booking in a month once it reaches minBookings (SRS 2.1). */
+export interface IncentiveTierDTO {
+  minBookings: number;
+  perBookingRwf: number;
+  /** For each passenger the agent registered that month who has paid for a trip. */
+  perConversionRwf: number;
+}
+
+/** A field agent's results over a period (SRS 2.1 "Agent Performance Tracking"). */
+export interface AgentPerformanceDTO {
+  /** Confirmed assisted bookings. */
+  bookings: number;
+  seats: number;
+  valueRwf: number;
+  /** Passengers the agent registered. */
+  registrations: number;
+  /** Of those, the ones who have paid for a trip. */
+  conversions: number;
+  /** conversions / registrations, or null without registrations. */
+  conversionRate: number | null;
+  /** Clock hours in which the agent used the agent portal. */
+  activeHours: number;
+}
+
+export interface AgentEarningsDTO {
+  /** YYYY-MM, Kigali time. */
+  month: string;
+  tier: IncentiveTierDTO | null;
+  nextTier: IncentiveTierDTO | null;
+  bookingsToNextTier: number | null;
+  earnedRwf: number;
+}
+
+export interface AgentDashboardDTO {
+  agent: { code: string; name: string; homeStation: LocationLite | null };
+  today: AgentPerformanceDTO;
+  month: AgentPerformanceDTO & { earnings: AgentEarningsDTO };
+  /** The last 14 days, oldest first. */
+  days: { date: string; bookings: number; registrations: number; activeHours: number }[];
+}
+
+export interface AgentLeaderboardDTO {
+  month: string;
+  agents: (AgentPerformanceDTO & {
+    rank: number;
+    agent: { id: string; code: string; name: string; active: boolean; homeStation: LocationLite | null };
+    earnedRwf: number;
+  })[];
+  /** Acquisition per bus park: agents grouped by their home bus park (null: none set). */
+  busParks: (AgentPerformanceDTO & { station: LocationLite | null; agents: number })[];
+}
+
+/** A passenger a field agent registered. */
+export interface AgentPassengerDTO {
+  id: string;
+  name: string | null;
+  /** Masked (SRS 8.3). */
+  phone: string;
+  registeredAt: string;
+  /** Trips paid for so far. */
+  bookings: number;
+}
+
 /** A RURA fare ceiling between two stops (either direction), optionally for one road (via). */
 export interface RuraCapDTO {
   id: string;

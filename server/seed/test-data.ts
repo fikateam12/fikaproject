@@ -300,6 +300,7 @@ async function removeTestData(client: PoolClient): Promise<Record<string, number
     agentIds,
   ]);
   await client.query("delete from admin_sessions where admin_id = any($1)", [adminIds]);
+  await client.query("delete from agent_activity_hours where agent_id = any($1)", [agentIds]);
   // Passengers the test agent registered stay; they only lose the link to the agent.
   await client.query(
     "update users set registered_by_agent_id = null where registered_by_agent_id = any($1)",

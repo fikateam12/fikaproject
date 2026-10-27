@@ -9,6 +9,8 @@ export const fr: Messages = {
     otpSms: "Votre code FIKA est {code}. Il expire dans {minutes} minutes. Ne le partagez jamais.",
     ticketSms:
       "[FIKA] Votre billet est confirmé.\nCompagnie : {operator}\nTrajet : {from} -> {to}\nDate : {date} | Heure : {time}\nSiège : {seat} | Plaque : {plate}\nTarif : {fare}\nN° de billet : {ticketCode}\nCode de validation : {validationCode}",
+    agentWelcomeSms:
+      "Bienvenue sur FIKA, {name} ! L'agent FIKA {agentCode} a ouvert votre compte. Achetez vos billets de bus sur {url} (inscrivez-vous avec ce numéro pour choisir un mot de passe) ou demandez à un agent.",
     latePaymentSms:
       "FIKA : votre paiement de {amount} pour la réservation {reference} est arrivé après la fin de la réservation de 60 secondes ; la place a été remise en vente. Il sera remboursé au {phone}.",
   },

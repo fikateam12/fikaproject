@@ -10,6 +10,7 @@ import {
   securityHeaders,
 } from "./middleware";
 import { adminRouter } from "./routes/admin";
+import { agentRouter } from "./routes/agent";
 import { authRouter } from "./routes/auth";
 import { bookingRouter } from "./routes/booking";
 import { deskRouter } from "./routes/desk";
@@ -42,6 +43,7 @@ export function createApp() {
   app.use("/api/v1", operatorRouter);
   app.use("/api/v1", bookingRouter);
   app.use("/api/v1", deskRouter);
+  app.use("/api/v1", agentRouter);
   app.use("/api/v1", ussdRouter);
 
   app.use(notFoundHandler);

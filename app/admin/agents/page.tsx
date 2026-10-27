@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Pencil, Plus, Search, UserRoundCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AgentTabs } from "@/components/portal/agent-tabs";
 import { LocationSelect } from "@/components/portal/location-select";
 import { Pager } from "@/components/portal/pager";
 import { SetPasswordDialog } from "@/components/portal/set-password";
@@ -191,6 +192,7 @@ export default function AdminAgentsPage() {
           </Button>
         }
       />
+      <AgentTabs />
       <div className="relative w-full sm:w-80">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
         <Input

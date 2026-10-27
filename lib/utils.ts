@@ -15,11 +15,11 @@ export function initials(name: string | null | undefined): string {
   );
 }
 
-/**
- * Where each role works. Field agents use the passenger app until their portal (SRS 2.1) is built.
- */
+/** Where each role works (SRS 2.1). */
 export function homeForRole(role: Role | undefined): string {
   switch (role) {
+    case "field_agent":
+      return "/agent";
     case "master_admin":
       return "/admin";
     case "operator_admin":

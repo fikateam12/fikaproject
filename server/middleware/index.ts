@@ -8,6 +8,7 @@ import { config } from "../config";
 import { randomToken } from "../lib/crypto";
 import { ApiError, forbidden, unauthorized } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
+import { noteAgentActivity } from "../services/agent-performance";
 import { consumeRateLimit, DEFAULT_LIMIT } from "../services/rate-limits";
 import { type AccessClaims, verifyAccessToken } from "../services/tokens";
 
@@ -93,6 +94,8 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   const header = req.headers.authorization;
   if (header?.startsWith("Bearer "))
     req.auth = (await verifyAccessToken(header.slice(7).trim())) ?? undefined;
+  // A field agent's requests mark the hours they worked (SRS 2.1 "active hours").
+  if (req.auth?.typ === "agent") noteAgentActivity(req.auth.sub);
   next();
 };
 
