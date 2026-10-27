@@ -32,6 +32,10 @@ export async function findRolePermissions(roleId: string, q: Queryable = db()): 
   return rows.map((r) => r.permission);
 }
 
+export async function setAdminPassword(id: string, passwordHash: string, q: Queryable = db()): Promise<void> {
+  await q.query("update admins set password_hash = $2 where id = $1", [id, passwordHash]);
+}
+
 export async function touchAdminLogin(id: string, q: Queryable = db()): Promise<void> {
   await q.query("update admins set last_login_at = now() where id = $1", [id]);
 }

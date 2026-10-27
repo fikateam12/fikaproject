@@ -3,12 +3,12 @@ import { isLocale } from "../../shared/i18n";
 import { normalizeRwPhone } from "../../shared/money";
 import type { AccountDTO, AuthResponse, CodeSentResponse } from "../../shared/types";
 import { config } from "../config";
-import { type Queryable, transaction } from "../db";
+import { db, type Queryable, transaction } from "../db";
 import { ApiError, badRequest, conflict, forbidden, unauthorized } from "../lib/errors";
 import { logger } from "../lib/logger";
 import { hashPassword, verifyPassword } from "../lib/password";
-import { findAdminByEmail, touchAdminLogin } from "../models/admins";
-import { findAgentByLogin, touchAgentLogin } from "../models/agents";
+import { findAdminByEmail, findAdminById, setAdminPassword, touchAdminLogin } from "../models/admins";
+import { findAgentById, findAgentByLogin, setAgentPassword, touchAgentLogin } from "../models/agents";
 import { insertAuditLog } from "../models/audit";
 import {
   findSessionByToken,
@@ -17,7 +17,7 @@ import {
   revokeAccountSessions,
   revokeSession,
 } from "../models/sessions";
-import { findStaffByLogin, touchStaffLogin } from "../models/staff";
+import { findStaffById, findStaffByLogin, setStaffPassword, touchStaffLogin } from "../models/staff";
 import {
   findUserByEmail,
   findUserById,
@@ -346,6 +346,53 @@ export async function resetPassword(
       client,
     );
     return openSession(userAccount({ ...user, is_verified: true }), meta, client);
+  });
+}
+
+// ── Changing one's own password (every role) ─────────────────────────────────
+
+const PASSWORDS: Record<
+  AccountType,
+  {
+    hashOf: (id: string, q: Queryable) => Promise<string | null | undefined>;
+    set: (id: string, hash: string, q: Queryable) => Promise<void>;
+  }
+> = {
+  user: { hashOf: async (id, q) => (await findUserById(id, q))?.password_hash, set: setUserPassword },
+  staff: { hashOf: async (id, q) => (await findStaffById(id, q))?.password_hash, set: setStaffPassword },
+  agent: { hashOf: async (id, q) => (await findAgentById(id, q))?.password_hash, set: setAgentPassword },
+  admin: { hashOf: async (id, q) => (await findAdminById(id, q))?.password_hash, set: setAdminPassword },
+};
+
+/** Replaces the password after checking the current one, ends every session and opens a new one. */
+export async function changePassword(
+  claims: AccessClaims,
+  input: { currentPassword: string; newPassword: string },
+  meta: RequestMeta,
+): Promise<SignIn> {
+  const store = PASSWORDS[claims.typ];
+  const account = await loadAccount(claims.typ, claims.sub);
+  if (!account) throw unauthorized();
+  if (!account.active) throw forbidden("ACCOUNT_SUSPENDED");
+  if (!(await verifyPassword(input.currentPassword, await store.hashOf(claims.sub, db())))) {
+    throw badRequest("WRONG_PASSWORD");
+  }
+  const passwordHash = await hashPassword(input.newPassword);
+  return transaction(async (client) => {
+    await store.set(claims.sub, passwordHash, client);
+    await revokeAccountSessions(claims.typ, claims.sub, client);
+    await insertAuditLog(
+      {
+        actorType: claims.typ,
+        actorId: claims.sub,
+        action: "auth.password_change",
+        entityType: claims.typ,
+        entityId: claims.sub,
+        ip: meta.ip,
+      },
+      client,
+    );
+    return openSession(account, meta, client);
   });
 }
 

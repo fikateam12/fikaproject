@@ -1,10 +1,12 @@
 import { db, type Queryable } from "../db";
 
+export type StaffRole = "operator_admin" | "station_agent";
+
 /** A bus company account (Transport Operator Admin or Station Desk Agent) with its company and station. */
 export interface StaffRow {
   id: string;
   company_id: string;
-  role: "operator_admin" | "station_agent";
+  role: StaffRole;
   full_name: string;
   phone_number: string | null;
   email: string | null;
@@ -15,11 +17,13 @@ export interface StaffRow {
   company_name: string;
   company_approved: boolean;
   company_suspended: boolean;
+  last_login_at: Date | null;
+  created_at: Date;
 }
 
 const SELECT_STAFF = `select s.id, s.company_id, s.role, s.full_name, s.phone_number, s.email, s.password_hash,
   s.is_active, s.station_id, l.name as station_name, c.name as company_name,
-  c.is_approved as company_approved, c.is_suspended as company_suspended
+  c.is_approved as company_approved, c.is_suspended as company_suspended, s.last_login_at, s.created_at
   from company_staff s
   join companies c on c.id = s.company_id
   left join locations l on l.id = s.station_id`;
@@ -35,6 +39,88 @@ export async function findStaffByLogin(login: { phone?: string; email?: string }
     [login.phone ?? null, login.email ?? null],
   );
   return rows[0] ?? null;
+}
+
+/** The staff of a company, managers first. */
+export async function findStaffByCompany(
+  companyId: string,
+  role: StaffRole | null = null,
+  q: Queryable = db(),
+): Promise<StaffRow[]> {
+  const { rows } = await q.query<StaffRow>(
+    `${SELECT_STAFF} where s.company_id = $1 and ($2::text is null or s.role = $2)
+     order by s.role, s.full_name`,
+    [companyId, role],
+  );
+  return rows;
+}
+
+export interface StaffInput {
+  companyId: string;
+  role: StaffRole;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  passwordHash: string;
+  stationId: string | null;
+}
+
+export async function insertStaff(input: StaffInput, q: Queryable = db()): Promise<string> {
+  const { rows } = await q.query<{ id: string }>(
+    `insert into company_staff (company_id, role, full_name, phone_number, email, password_hash, station_id)
+     values ($1, $2, $3, $4, $5, $6, $7) returning id`,
+    [
+      input.companyId,
+      input.role,
+      input.name,
+      input.phone,
+      input.email,
+      input.passwordHash,
+      input.role === "station_agent" ? input.stationId : null,
+    ],
+  );
+  return rows[0].id;
+}
+
+/** Changes the fields that are given; phone or email null removes it. */
+export async function updateStaff(
+  id: string,
+  input: {
+    name?: string;
+    phone?: string | null;
+    email?: string | null;
+    stationId?: string;
+    active?: boolean;
+  },
+  q: Queryable = db(),
+): Promise<void> {
+  await q.query(
+    `update company_staff set
+       full_name = coalesce($2, full_name),
+       phone_number = case when $3 then $4 else phone_number end,
+       email = case when $5 then $6 else email end,
+       station_id = case when role = 'station_agent' then coalesce($7::uuid, station_id) else station_id end,
+       is_active = coalesce($8, is_active),
+       updated_at = now()
+     where id = $1`,
+    [
+      id,
+      input.name ?? null,
+      input.phone !== undefined,
+      input.phone ?? null,
+      input.email !== undefined,
+      input.email ?? null,
+      input.stationId ?? null,
+      input.active ?? null,
+    ],
+  );
+}
+
+export async function setStaffPassword(id: string, passwordHash: string, q: Queryable = db()): Promise<void> {
+  await q.query("update company_staff set password_hash = $2, updated_at = now() where id = $1", [
+    id,
+    passwordHash,
+  ]);
 }
 
 export async function touchStaffLogin(id: string, q: Queryable = db()): Promise<void> {

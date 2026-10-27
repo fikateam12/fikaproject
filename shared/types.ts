@@ -577,3 +577,163 @@ export interface AdminOperatorDetailDTO {
 }
 
 export type SettingsDTO = PlatformSettings;
+
+// ── Back office (SRS 2.1): bus companies, their staff, field agents, RURA caps, commission ──
+
+/** approved and not suspended = active; not yet approved = pending. */
+export type CompanyStatus = "active" | "pending" | "suspended";
+
+export interface CompanyDTO {
+  id: string;
+  name: string;
+  registrationNumber: string;
+  contactPhone: string;
+  contactEmail: string | null;
+  headquarters: LocationLite | null;
+  status: CompanyStatus;
+  suspensionReason: string | null;
+  approvedAt: string | null;
+  createdAt: string;
+  counts: { staff: number; buses: number; routes: number };
+}
+
+/** A Transport Operator Admin or Station Desk Agent of a bus company. */
+export interface StaffMemberDTO {
+  id: string;
+  companyId: string;
+  role: "operator_admin" | "station_agent";
+  name: string;
+  phone: string | null;
+  email: string | null;
+  station: LocationLite | null;
+  active: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface CompanyDetailDTO extends CompanyDTO {
+  staff: StaffMemberDTO[];
+}
+
+export interface FieldAgentDTO {
+  id: string;
+  agentCode: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  homeStation: LocationLite | null;
+  active: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+/** A RURA fare ceiling between two stops (either direction), optionally for one road (via). */
+export interface RuraCapDTO {
+  id: string;
+  origin: LocationLite;
+  destination: LocationLite;
+  via: LocationLite | null;
+  capRwf: number;
+  distanceKm: number | null;
+  /** rura = RURA registry, admin = set or changed by FIKA, test = SRS 9.1 sample. */
+  source: "rura" | "admin" | "test";
+  updatedAt: string;
+  /** Active routes of bus companies between these stops, and how many are priced above the cap. */
+  routes: number;
+  routesAboveCap: number;
+}
+
+/** Platform commission on each ticket (SRS 2.1): a percentage of the fare or a flat fee. */
+export interface CommissionDTO {
+  model: "percent" | "flat";
+  /** Percent of the fare (0 to 100) or RWF per ticket. */
+  value: number;
+}
+
+export interface ApiKeyDTO {
+  id: string;
+  name: string;
+  /** First characters of the key, to recognise it. */
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+/** Returned once, when the key is issued; FIKA keeps only its hash. */
+export interface IssuedApiKeyDTO extends ApiKeyDTO {
+  key: string;
+}
+
+// ── Bus company operations (SRS 2.1, 4.1, 4.3) ───────────────────────────────
+
+export interface BusDTO {
+  id: string;
+  /** Normalised, e.g. "RAD 123 A". */
+  plateNumber: string;
+  model: string | null;
+  /** Seats 01 to totalSeats make up its capacity map. */
+  totalSeats: number;
+  status: "active" | "maintenance" | "retired";
+  upcomingTrips: number;
+  createdAt: string;
+}
+
+export interface DriverDTO {
+  id: string;
+  name: string;
+  phone: string;
+  licenseNumber: string;
+  status: "available" | "inactive";
+  upcomingTrips: number;
+  createdAt: string;
+}
+
+export interface RouteStopDTO {
+  location: LocationLite;
+  minutesFromOrigin: number | null;
+}
+
+export interface CompanyRouteDTO {
+  id: string;
+  origin: LocationLite;
+  destination: LocationLite;
+  /** Intermediate stops (waypoints), in order. */
+  stops: RouteStopDTO[];
+  priceRwf: number;
+  /** The RURA ceiling that applies, or null when RURA has none for these stops (SRS 4.3). */
+  capRwf: number | null;
+  durationMinutes: number;
+  distanceKm: number | null;
+  active: boolean;
+  timetables: number;
+  createdAt: string;
+}
+
+export interface TimetableDTO {
+  id: string;
+  route: { id: string; origin: LocationLite; destination: LocationLite; priceRwf: number };
+  /** Local time in Kigali, "HH:MM". */
+  departureTime: string;
+  /** ISO weekdays, 1 = Monday. */
+  daysOfWeek: number[];
+  bus: { id: string; plateNumber: string; totalSeats: number };
+  driver: { id: string; name: string };
+  active: boolean;
+}
+
+export interface CompanyTripDTO {
+  id: string;
+  route: { id: string; origin: LocationLite; destination: LocationLite };
+  departureAt: string;
+  arrivalAt: string | null;
+  status: TripStatus;
+  priceRwf: number;
+  bus: { id: string; plateNumber: string };
+  driver: { id: string; name: string };
+  /** From a recurring timetable, or null for an express trip. */
+  timetableId: string | null;
+  /** Live seat occupancy (SRS 2.1). */
+  seats: { total: number; booked: number; held: number; available: number };
+  cancelReason: string | null;
+}

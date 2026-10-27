@@ -17,6 +17,9 @@ export class ApiError extends Error {
 
 export const badRequest = (code: ErrorCode = "VALIDATION_ERROR", details?: unknown) =>
   new ApiError(400, code, details);
+/** A 400 VALIDATION_ERROR naming one input field, shaped like the errors of the validate middleware. */
+export const invalidField = (path: string, message: string) =>
+  new ApiError(400, "VALIDATION_ERROR", [{ path, message }]);
 export const unauthorized = (code: ErrorCode = "UNAUTHORIZED") => new ApiError(401, code);
 export const forbidden = (code: ErrorCode = "FORBIDDEN") => new ApiError(403, code);
 export const notFound = (details?: unknown) => new ApiError(404, "NOT_FOUND", details);

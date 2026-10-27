@@ -1,0 +1,325 @@
+import { type Request, Router } from "express";
+import { z } from "zod";
+import { pageQuery } from "../lib/pagination";
+import { body, claimsOf, query, requireScope, validate } from "../middleware";
+import { changeAgent, createAgent, listAgents, resetAgentPassword } from "../services/agents";
+import { issueApiKey, listApiKeys, revokeKey } from "../services/api-keys";
+import {
+  changeCompany,
+  getCompany,
+  listCompanies,
+  onboardCompany,
+  setCompanySuspension,
+} from "../services/companies";
+import { changeCapAmount, listCaps, setCap } from "../services/fare-caps";
+import { getSettings, setCommission } from "../services/settings";
+import { changeStaff, createStaff, listCompanyStaff, resetStaffPassword } from "../services/staff";
+import { blankToUndefined, emailSchema, passwordSchema, phoneSchema } from "./schemas";
+
+// Master System Admin back office (SRS 2.1): bus companies and their accounts, field agents, the
+// RURA cap matrix, platform commission and company API keys. Each route checks its SRS 2.2 scope.
+
+export const adminRouter = Router();
+
+const id = z.object({ id: z.uuid() });
+const optionalEmail = z.preprocess(blankToUndefined, emailSchema.nullable().optional());
+const optionalPhone = z.preprocess(blankToUndefined, phoneSchema.nullable().optional());
+const name = z.string().trim().min(2).max(120);
+const ip = (req: Request) => req.ip ?? null;
+const params = (req: Request) => req.valid.params as { id: string };
+
+// ── Bus companies (companies.onboard) ────────────────────────────────────────
+
+const companyFields = {
+  name: z.string().trim().min(2).max(150),
+  registrationNumber: z.string().trim().min(2).max(50),
+  contactPhone: phoneSchema,
+  contactEmail: optionalEmail.transform((v) => v ?? null),
+  headquartersId: z.uuid().nullable().default(null),
+};
+const staffAccount = z.object({
+  name,
+  phone: optionalPhone.transform((v) => v ?? null),
+  email: optionalEmail.transform((v) => v ?? null),
+  password: passwordSchema,
+});
+
+const companyList = z.object({
+  q: z.string().max(100).optional(),
+  status: z.enum(["all", "active", "pending", "suspended"]).default("all"),
+  ...pageQuery,
+});
+const onboarding = z.object({ ...companyFields, admin: staffAccount });
+
+adminRouter.get(
+  "/admin/companies",
+  requireScope("companies.onboard"),
+  validate({ query: companyList }),
+  async (req, res) => {
+    const q = query<z.infer<typeof companyList>>(req);
+    res.json(await listCompanies({ search: q.q, filter: q.status, page: q.page, pageSize: q.pageSize }));
+  },
+);
+
+// Onboards a company with its first Transport Operator Admin account.
+adminRouter.post(
+  "/admin/companies",
+  requireScope("companies.onboard"),
+  validate({ body: onboarding }),
+  async (req, res) => {
+    const { admin, ...company } = body<z.infer<typeof onboarding>>(req);
+    res.status(201).json(await onboardCompany(claimsOf(req), { company, admin }, ip(req)));
+  },
+);
+
+adminRouter.get(
+  "/admin/companies/:id",
+  requireScope("companies.onboard"),
+  validate({ params: id }),
+  async (req, res) => {
+    res.json(await getCompany(params(req).id));
+  },
+);
+
+adminRouter.patch(
+  "/admin/companies/:id",
+  requireScope("companies.onboard"),
+  validate({ params: id, body: z.object(companyFields).partial() }),
+  async (req, res) => {
+    res.json(await changeCompany(claimsOf(req), params(req).id, body(req), ip(req)));
+  },
+);
+
+adminRouter.post(
+  "/admin/companies/:id/suspend",
+  requireScope("companies.onboard"),
+  validate({ params: id, body: z.object({ reason: z.string().trim().min(3).max(500) }) }),
+  async (req, res) => {
+    res.json(await setCompanySuspension(claimsOf(req), params(req).id, body(req), ip(req)));
+  },
+);
+
+adminRouter.post(
+  "/admin/companies/:id/reinstate",
+  requireScope("companies.onboard"),
+  validate({ params: id }),
+  async (req, res) => {
+    res.json(await setCompanySuspension(claimsOf(req), params(req).id, null, ip(req)));
+  },
+);
+
+// ── Operator accounts (companies.onboard) ────────────────────────────────────
+
+adminRouter.get(
+  "/admin/companies/:id/staff",
+  requireScope("companies.onboard"),
+  validate({ params: id }),
+  async (req, res) => {
+    res.json(await listCompanyStaff(claimsOf(req), params(req).id));
+  },
+);
+
+adminRouter.post(
+  "/admin/companies/:id/staff",
+  requireScope("companies.onboard"),
+  validate({
+    params: id,
+    body: staffAccount.extend({
+      role: z.enum(["operator_admin", "station_agent"]),
+      stationId: z.uuid().nullable().default(null),
+    }),
+  }),
+  async (req, res) => {
+    res.status(201).json(await createStaff(claimsOf(req), params(req).id, body(req), ip(req)));
+  },
+);
+
+const staffChanges = z.object({
+  name: name.optional(),
+  phone: optionalPhone,
+  email: optionalEmail,
+  stationId: z.uuid().optional(),
+  active: z.boolean().optional(),
+});
+
+adminRouter.patch(
+  "/admin/staff/:id",
+  requireScope("companies.onboard"),
+  validate({ params: id, body: staffChanges }),
+  async (req, res) => {
+    res.json(await changeStaff(claimsOf(req), params(req).id, body(req), ip(req)));
+  },
+);
+
+adminRouter.post(
+  "/admin/staff/:id/password",
+  requireScope("companies.onboard"),
+  validate({ params: id, body: z.object({ password: passwordSchema }) }),
+  async (req, res) => {
+    await resetStaffPassword(
+      claimsOf(req),
+      params(req).id,
+      body<{ password: string }>(req).password,
+      ip(req),
+    );
+    res.status(204).end();
+  },
+);
+
+// ── Company API keys (apikeys.manage) ────────────────────────────────────────
+
+adminRouter.get(
+  "/admin/companies/:id/api-keys",
+  requireScope("apikeys.manage"),
+  validate({ params: id }),
+  async (req, res) => {
+    res.json(await listApiKeys(params(req).id));
+  },
+);
+
+adminRouter.post(
+  "/admin/companies/:id/api-keys",
+  requireScope("apikeys.manage"),
+  validate({ params: id, body: z.object({ name: z.string().trim().min(2).max(80) }) }),
+  async (req, res) => {
+    const key = await issueApiKey(claimsOf(req), params(req).id, body<{ name: string }>(req).name, ip(req));
+    res.status(201).json(key);
+  },
+);
+
+adminRouter.delete(
+  "/admin/api-keys/:id",
+  requireScope("apikeys.manage"),
+  validate({ params: id }),
+  async (req, res) => {
+    res.json(await revokeKey(claimsOf(req), params(req).id, ip(req)));
+  },
+);
+
+// ── Field agents (agents.manage) ─────────────────────────────────────────────
+
+adminRouter.get(
+  "/admin/agents",
+  requireScope("agents.manage"),
+  validate({
+    query: z.object({ q: z.string().max(100).optional(), stationId: z.uuid().optional(), ...pageQuery }),
+  }),
+  async (req, res) => {
+    const q = query<{ q?: string; stationId?: string; page: number; pageSize: number }>(req);
+    res.json(await listAgents({ search: q.q, stationId: q.stationId, page: q.page, pageSize: q.pageSize }));
+  },
+);
+
+adminRouter.post(
+  "/admin/agents",
+  requireScope("agents.manage"),
+  validate({
+    body: z.object({
+      name,
+      phone: phoneSchema,
+      email: optionalEmail.transform((v) => v ?? null),
+      homeStationId: z.uuid().nullable().default(null),
+      password: passwordSchema,
+    }),
+  }),
+  async (req, res) => {
+    res.status(201).json(await createAgent(claimsOf(req), body(req), ip(req)));
+  },
+);
+
+adminRouter.patch(
+  "/admin/agents/:id",
+  requireScope("agents.manage"),
+  validate({
+    params: id,
+    body: z.object({
+      name: name.optional(),
+      phone: phoneSchema.optional(),
+      email: optionalEmail,
+      homeStationId: z.uuid().nullable().optional(),
+      active: z.boolean().optional(),
+    }),
+  }),
+  async (req, res) => {
+    res.json(await changeAgent(claimsOf(req), params(req).id, body(req), ip(req)));
+  },
+);
+
+adminRouter.post(
+  "/admin/agents/:id/password",
+  requireScope("agents.manage"),
+  validate({ params: id, body: z.object({ password: passwordSchema }) }),
+  async (req, res) => {
+    await resetAgentPassword(
+      claimsOf(req),
+      params(req).id,
+      body<{ password: string }>(req).password,
+      ip(req),
+    );
+    res.status(204).end();
+  },
+);
+
+// ── RURA fare caps (rura.view to read, rura.manage to change) ────────────────
+
+const money = z.coerce.number().int().min(1).max(1_000_000);
+
+adminRouter.get(
+  "/fare-caps",
+  requireScope("rura.view", "rura.manage"),
+  validate({
+    query: z.object({ q: z.string().max(100).optional(), stopId: z.uuid().optional(), ...pageQuery }),
+  }),
+  async (req, res) => {
+    const q = query<{ q?: string; stopId?: string; page: number; pageSize: number }>(req);
+    res.json(await listCaps({ search: q.q, stopId: q.stopId, page: q.page, pageSize: q.pageSize }));
+  },
+);
+
+adminRouter.put(
+  "/admin/fare-caps",
+  requireScope("rura.manage"),
+  validate({
+    body: z.object({
+      originId: z.uuid(),
+      destinationId: z.uuid(),
+      viaId: z.uuid().nullable().default(null),
+      capRwf: money,
+      distanceKm: z.coerce.number().positive().max(1000).nullable().default(null),
+    }),
+  }),
+  async (req, res) => {
+    res.json(await setCap(claimsOf(req), body(req), ip(req)));
+  },
+);
+
+adminRouter.patch(
+  "/admin/fare-caps/:id",
+  requireScope("rura.manage"),
+  validate({ params: id, body: z.object({ capRwf: money }) }),
+  async (req, res) => {
+    res.json(
+      await changeCapAmount(claimsOf(req), params(req).id, body<{ capRwf: number }>(req).capRwf, ip(req)),
+    );
+  },
+);
+
+// ── Platform commission (commission.manage) ──────────────────────────────────
+
+adminRouter.get("/admin/settings/commission", requireScope("commission.manage"), async (_req, res) => {
+  res.json((await getSettings()).commission);
+});
+
+adminRouter.put(
+  "/admin/settings/commission",
+  requireScope("commission.manage"),
+  validate({
+    body: z.discriminatedUnion("model", [
+      z.object({ model: z.literal("percent"), value: z.number().min(0).max(100) }),
+      z.object({ model: z.literal("flat"), value: z.number().int().min(0).max(100_000) }),
+    ]),
+  }),
+  async (req, res) => {
+    res.json(await setCommission(claimsOf(req), body(req), ip(req)));
+  },
+);

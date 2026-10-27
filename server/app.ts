@@ -9,8 +9,10 @@ import {
   requestLogger,
   securityHeaders,
 } from "./middleware";
+import { adminRouter } from "./routes/admin";
 import { authRouter } from "./routes/auth";
 import { meRouter } from "./routes/me";
+import { operatorRouter } from "./routes/operator";
 import { publicRouter } from "./routes/public";
 
 /** Builds the Express application (also used directly by the integration tests). */
@@ -33,6 +35,8 @@ export function createApp() {
   app.use("/api/v1", publicRouter);
   app.use("/api/v1", authRouter);
   app.use("/api/v1", meRouter);
+  app.use("/api/v1", adminRouter);
+  app.use("/api/v1", operatorRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

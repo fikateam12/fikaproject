@@ -5,6 +5,7 @@ import { closeDatabase, connectDatabase } from "./db";
 import { errorFields, logger } from "./lib/logger";
 import { closeRealtime, initRealtime } from "./realtime";
 import { purgeRateLimits } from "./services/rate-limits";
+import { runTripGeneration } from "./services/timetables";
 
 async function main() {
   if (config.usingDevSecrets && !config.isProd) {
@@ -15,6 +16,13 @@ async function main() {
     setInterval(() => {
       purgeRateLimits().catch((err) => logger.warn("Rate limit cleanup failed", errorFields(err)));
     }, 10 * 60_000).unref();
+    // Timetables keep two weeks of trips ahead (SRS 4.1).
+    const generateTrips = () =>
+      runTripGeneration()
+        .then((n) => n > 0 && logger.info(`Generated ${n} trip(s) from timetables`))
+        .catch((err) => logger.warn("Trip generation failed", errorFields(err)));
+    void generateTrips();
+    setInterval(generateTrips, 60 * 60_000).unref();
   } else {
     logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }

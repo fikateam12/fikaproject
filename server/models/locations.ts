@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { db, type Queryable } from "../db";
 
 export interface LocationRow {
   id: string;
@@ -7,6 +7,17 @@ export interface LocationRow {
   is_active: boolean;
   district: string;
   province: string;
+}
+
+export async function findLocationById(
+  id: string,
+  q: Queryable = db(),
+): Promise<{ id: string; name: string; is_terminal: boolean; is_active: boolean } | null> {
+  const { rows } = await q.query<{ id: string; name: string; is_terminal: boolean; is_active: boolean }>(
+    "select id, name, is_terminal, is_active from locations where id = $1",
+    [id],
+  );
+  return rows[0] ?? null;
 }
 
 /** Every stop with its district and province, bus parks first. */

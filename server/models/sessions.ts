@@ -68,6 +68,15 @@ export async function replaceSession(type: AccountType, id: string, q: Queryable
   return rowCount === 1;
 }
 
+/** Signs out every member of a bus company's staff (the company was suspended). */
+export async function revokeCompanySessions(companyId: string, q: Queryable = db()): Promise<void> {
+  await q.query(
+    `update staff_sessions set revoked = true
+     where not revoked and staff_id in (select id from company_staff where company_id = $1)`,
+    [companyId],
+  );
+}
+
 export async function revokeAccountSessions(
   type: AccountType,
   accountId: string,

@@ -2,7 +2,7 @@ import { type Request, type Response, Router } from "express";
 import { z } from "zod";
 import { ACCOUNT_TYPES } from "../../shared/constants";
 import { config } from "../config";
-import { body, byBodyField, rateLimit, validate } from "../middleware";
+import { body, byBodyField, claimsOf, rateLimit, requireAuth, validate } from "../middleware";
 import * as auth from "../services/auth";
 import { REFRESH_COOKIE, REFRESH_COOKIE_PATH } from "../services/tokens";
 import { blankToUndefined, codeSchema, emailSchema, passwordSchema, phoneSchema } from "./schemas";
@@ -25,6 +25,7 @@ const loginBody = z.object({
 const phoneBody = z.object({ phone: phoneSchema });
 const verifyBody = z.object({ phone: phoneSchema, code: codeSchema });
 const resetBody = z.object({ phone: phoneSchema, code: codeSchema, password: passwordSchema });
+const changeBody = z.object({ currentPassword: z.string().min(1).max(128), newPassword: passwordSchema });
 
 // SRS 8.3: at most 10 attempts a minute per IP address and per phone number (or other login).
 const limits = (name: string, field = "phone") => [
@@ -121,5 +122,16 @@ authRouter.post(
   validate({ body: resetBody }),
   async (req, res) => {
     sendSignIn(res, await auth.resetPassword(body(req), meta(req)));
+  },
+);
+
+// Any signed-in account; the other sessions end and a new one replaces this one.
+authRouter.post(
+  "/auth/password/change",
+  requireAuth,
+  rateLimit({ name: "change:ip" }),
+  validate({ body: changeBody }),
+  async (req, res) => {
+    sendSignIn(res, await auth.changePassword(claimsOf(req), body(req), meta(req)));
   },
 );
