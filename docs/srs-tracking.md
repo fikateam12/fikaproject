@@ -131,7 +131,7 @@ Waiting: the SRS says this section will be written later.
 | 7.1 Callback listener (SUCCESSFUL, FAILED, CANCELLED, EXPIRED) | Partial | `/payments/callbacks/mtn` and `/airtel`; tested with simulated callbacks only, never with a real provider |
 | 7.1 60-second rollback to EXPIRED | Done | |
 | 7.1 Late success flagged for refund | Done | `refund_due` and a pending refund; the master admin sends the money back and records the transfer in `/admin/finance/reconciliation` (the payment becomes `refunded`). Automatic refunds need the providers' refund APIs |
-| 7.1 Live MTN and Airtel | Not started | Not real yet: client code was written from the providers' public documentation but has never run against MTN or Airtel. Needs sandbox accounts and credentials |
+| 7.1 Live MTN and Airtel | Not started | Not real yet: client code was written from the providers' public documentation but has never run against MTN or Airtel. The agency brings the sandbox and live credentials |
 | 7.2 SMS within 3 seconds, asynchronously | Done | Sent right after confirmation, in the background |
 | 7.2 Templates in Kinyarwanda, English, French | Done | Kinyarwanda and French need a native speaker's check |
 | 7.2 Delivery status logging | Done | `sms_messages`; gateway delivery reports at `/sms/delivery` |
@@ -198,10 +198,19 @@ Waiting: the SRS says this section will be written later.
 | Every API request is logged with its route pattern, status, time and account; health checks are left out | §2.1 real-time API monitoring. At the §8.2 five-year retention these logs grow large; partitioning them by month is for phase 7 |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
+## Handled by the agency
+
+The FIKA side of these is built and tested against simulations; the agency brings the official
+values and accounts.
+
+- Official RURA caps, including Kigali–Musanze (the 2,500 RWF in the test data is a sample).
+- MTN and Airtel Mobile Money: sandbox, then live credentials (payments are simulated until then).
+- The SMS gateway account (texts are printed in the API's output until then).
+- The USSD short code (`*786*X#`) and the aggregator account to point at `/api/v1/ussd`.
+
 ## Waiting on you
 
-- The official Kigali–Musanze RURA cap (the 2,500 RWF in the test data is a sample).
 - A native speaker's check of the Kinyarwanda and French SMS and USSD texts.
-- The USSD short code (`*786*X#`) and an aggregator account (e.g. Africa's Talking) to point at `/api/v1/ussd`.
-- SMS gateway and MTN / Airtel Mobile Money credentials for live testing.
+- What the company API keys are for: SRS 2.1 only says FIKA issues them, so nothing accepts them yet.
 - Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).
+- Before real passengers use the system: `npm run db:unseed:test` removes the test data.
