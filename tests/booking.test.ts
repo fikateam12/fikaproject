@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { db } from "../server/db";
 import { consoleOutbox } from "../server/integrations/messaging";
-import { expireStaleHolds, settlePayment } from "../server/services/payments";
+import { errorHandler } from "../server/middleware";
+import { expireStaleHolds, pollPendingPayments, settlePayment } from "../server/services/payments";
 import { addDays, kigaliDate, kigaliDateTime } from "../shared/time";
 import type {
   AuthResponse,
@@ -317,6 +318,46 @@ describe("the 60-second hold (SRS 4.2, 7.1)", () => {
     const done = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
     assert.equal(done.body.status, "confirmed");
     assert.equal(done.body.tickets.length, 1);
+  });
+});
+
+describe("under a surge (SRS 8.1, 8.4)", () => {
+  it("settles a simulated payment whose answer was lost, as live payments are asked again", async () => {
+    const { client } = await passenger();
+    const t = await trip("11:00");
+    // A payer that never answers; then the answer "came" 30 seconds ago but wasn't recorded.
+    const res = await book(client, { tripId: t.id, payerPhone: newPhone("9999") });
+    await db().query(
+      "update payments set phone_number = '+250788123456', created_at = now() - interval '30 seconds' where booking_id = $1",
+      [res.body.id],
+    );
+    assert.ok((await pollPendingPayments()) >= 1);
+    const done = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(done.body.status, "confirmed");
+  });
+
+  it("answers 503 SERVICE_BUSY with Retry-After when no database connection frees up", () => {
+    const headers: Record<string, string> = {};
+    let status = 0;
+    let body: unknown;
+    const res = {
+      setHeader: (k: string, v: string) => {
+        headers[k] = v;
+      },
+      status(code: number) {
+        status = code;
+        return this;
+      },
+      json(b: unknown) {
+        body = b;
+        return this;
+      },
+    };
+    const req = { originalUrl: "/api/v1/bookings", requestId: "test", locale: "en" };
+    errorHandler(new Error("timeout exceeded when trying to connect"), req as never, res as never, () => {});
+    assert.equal(status, 503);
+    assert.equal(headers["Retry-After"], "3");
+    assert.equal((body as { error: { code: string } }).error.code, "SERVICE_BUSY");
   });
 });
 

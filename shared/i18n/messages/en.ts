@@ -1814,6 +1814,7 @@ export const en = {
     ROUTE_IN_USE: "This route still has active timetables. Stop them first.",
     NETWORK: "Network error. Check your connection and try again.",
     INTERNAL: "Something went wrong on our side. Please try again.",
+    SERVICE_BUSY: "FIKA is very busy right now. Please try again in a few seconds.",
   },
   notifications: {
     otpSms: "Your FIKA code is {code}. It expires in {minutes} minutes. Never share it.",

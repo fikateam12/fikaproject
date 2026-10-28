@@ -39,6 +39,18 @@ export async function connectDatabase(): Promise<boolean> {
   return true;
 }
 
+/**
+ * True when no database connection could be had in time: every connection of the pool stayed busy
+ * (a surge of checkouts) or the database didn't answer. The request may be tried again.
+ */
+export function isDatabaseBusy(err: unknown): boolean {
+  const message = (err as Error)?.message ?? "";
+  return (
+    message === "timeout exceeded when trying to connect" ||
+    message === "Connection terminated due to connection timeout"
+  );
+}
+
 /** The connection pool, for queries: db().query("select … where id = $1", [id]). */
 export function db(): pg.Pool {
   if (!pool) throw new Error("No database connection: set DATABASE_URL in .env");

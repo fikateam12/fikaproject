@@ -254,10 +254,15 @@ export async function pollPendingPayments(): Promise<number> {
   })) {
     if (payment.provider === "cash" || !payment.provider_ref) continue;
     const provider = getProvider(payment.provider);
-    if (provider.mode !== "live") continue;
-    const status = await provider
-      .checkStatus(payment.provider_ref)
-      .catch(() => ({ status: "pending" as const }));
+    let status: Awaited<ReturnType<typeof provider.checkStatus>>;
+    if (provider.mode === "live") {
+      status = await provider.checkStatus(payment.provider_ref).catch(() => ({ status: "pending" as const }));
+    } else {
+      // The simulated provider's answer could not be recorded when it came (e.g. every database
+      // connection was busy): a live payment would be asked again, so this one is too.
+      if (Date.now() - payment.created_at.getTime() < config.payments.mockDelayMs + 10_000) continue;
+      status = mockOutcome(payment.phone_number);
+    }
     if (status.status === "pending") continue;
     const outcome: Outcome =
       status.status === "success" ? { status: "success" } : { status: "failed", reason: status.reason };

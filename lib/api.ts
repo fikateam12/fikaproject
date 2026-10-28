@@ -116,6 +116,16 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     const refreshed = await refreshSession();
     if (refreshed) res = await rawRequest(path, options);
   }
+  // The API is busy (a surge of checkouts): reads, and requests carrying an idempotency key, are
+  // safe to send again; the rest is left to the person.
+  const sendsBody = options.body !== undefined || !!options.form || !!options.file;
+  const method = options.method ?? (sendsBody ? "POST" : "GET");
+  const repeatable = method === "GET" || !!options.headers?.["x-idempotency-key"];
+  for (let attempt = 0; res.status === 503 && repeatable && attempt < 2; attempt++) {
+    const wait = Number(res.headers.get("retry-after")) || 2;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(wait, 5) * 1000));
+    res = await rawRequest(path, options);
+  }
   if (!res.ok) throw await parseError(res);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

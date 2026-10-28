@@ -5,6 +5,7 @@ import { getTranslator } from "../../shared/i18n/catalog";
 import { normalizeRwPhone } from "../../shared/money";
 import type { Scope } from "../../shared/permissions";
 import { config } from "../config";
+import { isDatabaseBusy } from "../db";
 import { randomToken } from "../lib/crypto";
 import { ApiError, forbidden, unauthorized } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
@@ -204,6 +205,16 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     const field = /^Key \(([^)]+)\)/.exec((err as { detail?: string }).detail ?? "")?.[1];
     res.status(409).json({
       error: { code: "DUPLICATE", message: t("errors.DUPLICATE"), details: field ? { field } : undefined },
+    });
+    return;
+  }
+  // Graceful degradation (SRS 8.4): under a surge the client is told to come back, not that it
+  // failed; retries are safe (reads, and checkouts with their idempotency key).
+  if (isDatabaseBusy(err)) {
+    logger.warn("Database busy: request refused", { id: req.requestId, path: req.originalUrl.split("?")[0] });
+    res.setHeader("Retry-After", "3");
+    res.status(503).json({
+      error: { code: "SERVICE_BUSY", message: t("errors.SERVICE_BUSY"), details: { retryAfter: 3 } },
     });
     return;
   }

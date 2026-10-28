@@ -112,11 +112,32 @@ npm test             # API and database tests
 npm run typecheck    # TypeScript, web app and server
 npm run lint         # Biome lint and formatting checks
 npm run docs:erd     # redraws the ERD in docs/ from the migrations (needs Chrome or Edge)
+npm run docs:examples  # runs the tests and writes their real answers into docs/openapi.yaml as examples
 npm run perf:pwa     # after npm run build:web: first-visit size of the passenger pages (SRS 8.1, ≤ 2 MB)
 ```
 
 Tests never touch the database in `.env`: they start a private in-memory PostgreSQL (PGlite) and
 apply the migrations to it.
+
+### Load test (SRS 8.1)
+
+`npm run perf:load` sends hundreds of passengers through checkout at the same moment (search, trip,
+booking with simulated Mobile Money, then following the booking until it is paid or released), and
+afterwards checks the database: no seat sold twice, one ticket per paid seat, no hold left behind.
+It adds passengers and bookings that the audit log keeps for good, so **run it on a copy of the
+database**, never on the live one (it refuses a database with real bus companies):
+
+```bash
+# a copy with the schema and the test company
+DATABASE_URL=<copy> npm run db:migrate && DATABASE_URL=<copy> npm run db:seed && DATABASE_URL=<copy> npm run db:seed:test
+# the API (built with npm run build) on that copy, then the test
+DATABASE_URL=<copy> TRUST_PROXY=1 DATABASE_POOL_MAX=40 npm run start:api
+DATABASE_URL=<copy> npm run perf:load -- --sessions 500 --api http://localhost:4000
+```
+
+Run it where the API will run, next to the database: the response times it reports include the
+network between the API and the database. Each simulated passenger comes from its own address, so
+the API must trust the proxy header (`TRUST_PROXY=1`), as it does behind the web app.
 
 ## How the code is organised
 
