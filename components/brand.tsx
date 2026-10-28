@@ -1,35 +1,21 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// The FIKA mark: an F drawn as a route whose top arm ends at a stop ("fika" means arrive). The same
-// glyph is in scripts/generate-icons.mjs, which renders the app icons and favicon.
-const FIKA_GLYPH = {
-  path: "M6.5 19.5V8A2.5 2.5 0 0 1 9 5.5h4.5M6.5 12.5h5",
-  stop: { cx: 16.25, cy: 5.5, r: 2.75 },
-};
-
+/**
+ * The FIKA mark (public/icons): the black one on light backgrounds, the light one (`inverse`) on the
+ * black portal sidebar. Its height is set by className; the width follows its proportions.
+ */
 export function FikaMark({ className, inverse = false }: { className?: string; inverse?: boolean }) {
   return (
-    <span
-      className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-[8px]",
-        inverse ? "bg-white text-ink" : "bg-ink text-white",
-        className,
-      )}
+    // biome-ignore lint/performance/noImgElement: a small static SVG; nothing for next/image to optimise
+    <img
+      src={inverse ? "/icons/dark-logo.svg" : "/icons/light-logo.svg"}
+      alt=""
       aria-hidden
-    >
-      <svg viewBox="0 0 24 24" className="size-[64%]">
-        <path
-          d={FIKA_GLYPH.path}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={3}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle {...FIKA_GLYPH.stop} fill="currentColor" />
-      </svg>
-    </span>
+      width={349}
+      height={247}
+      className={cn("h-6 w-auto shrink-0", className)}
+    />
   );
 }
 

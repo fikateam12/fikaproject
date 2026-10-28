@@ -1,41 +1,45 @@
-// Renders the FIKA app icons (the route "F" ending at a stop, white on black) to PNG with sharp.
-// The glyph is the one in components/brand.tsx. Run: npm run icons
+// Renders the FIKA app icons from the brand mark in public/icons/dark-logo.svg (the light mark), on
+// the dark rounded tile of public/icons/logo.png, at every size the browsers and phones ask for.
+// Drawn from the vector so they stay sharp. Run: npm run icons
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-const ROUTE = "M6.5 19.5V8A2.5 2.5 0 0 1 9 5.5h4.5M6.5 12.5h5";
-const STOP = { cx: 16.25, cy: 5.5, r: 2.75 };
+const TILE = "#181818";
+// The mark's own size (its viewBox) and its share of the tile's width, as in logo.png.
+const MARK_W = 349;
+const MARK_H = 247;
+const source = fs.readFileSync(path.resolve("public/icons/dark-logo.svg"), "utf8");
+const inner = source
+  .replace(/<\?xml[^>]*>/, "")
+  .replace(/<svg[^>]*>/, "")
+  .replace(/<\/svg>\s*$/, "");
 
-function svg(size, { radius, inset }) {
-  const scale = (size * (1 - inset * 2)) / 24;
-  const offset = size * inset;
+function svg(size, { radius, mark }) {
+  const w = size * mark;
+  const h = (w * MARK_H) / MARK_W;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" rx="${radius}" fill="#000"/>
-  <g transform="translate(${offset} ${offset}) scale(${scale})">
-    <path d="${ROUTE}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${STOP.cx}" cy="${STOP.cy}" r="${STOP.r}" fill="#fff"/>
-  </g>
+  <rect width="${size}" height="${size}" rx="${radius * size}" fill="${TILE}"/>
+  <svg x="${(size - w) / 2}" y="${(size - h) / 2}" width="${w}" height="${h}" viewBox="0 0 ${MARK_W} ${MARK_H}">${inner}</svg>
 </svg>
 `;
 }
 
 const out = path.resolve("public/icons");
-fs.mkdirSync(out, { recursive: true });
-
 const targets = [
-  { file: "icon-192.png", size: 192, radius: 40, inset: 0.2 },
-  { file: "icon-512.png", size: 512, radius: 108, inset: 0.2 },
-  // Maskable icons need the mark inside the central safe zone and a full-bleed background.
-  { file: "icon-maskable-512.png", size: 512, radius: 0, inset: 0.28 },
-  { file: "apple-touch-icon.png", size: 180, radius: 0, inset: 0.22 },
+  { file: "icon-192.png", size: 192, radius: 0.17, mark: 0.47 },
+  { file: "icon-512.png", size: 512, radius: 0.17, mark: 0.47 },
+  // Maskable icons are cropped to a circle or squircle: full-bleed tile, mark inside the safe zone.
+  { file: "icon-maskable-512.png", size: 512, radius: 0, mark: 0.42 },
+  // iOS rounds the corners itself.
+  { file: "apple-touch-icon.png", size: 180, radius: 0, mark: 0.47 },
 ];
 
 for (const t of targets) {
   await sharp(Buffer.from(svg(t.size, t)))
-    .png({ compressionLevel: 9, palette: true })
+    .png({ compressionLevel: 9 })
     .toFile(path.join(out, t.file));
   console.log("wrote", t.file);
 }
-fs.writeFileSync(path.resolve("app/icon.svg"), svg(64, { radius: 14, inset: 0.16 }));
+fs.writeFileSync(path.resolve("app/icon.svg"), svg(64, { radius: 0.17, mark: 0.62 }));
 console.log("wrote app/icon.svg");

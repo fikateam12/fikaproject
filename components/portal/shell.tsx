@@ -67,7 +67,7 @@ function SidebarNav({
     <div className="flex h-full flex-col bg-ink text-white">
       <div className="px-6 pb-6 pt-7">
         <Link href={root} onClick={onNavigate} className="flex items-center gap-3">
-          <FikaMark inverse className="size-9" />
+          <FikaMark inverse className="h-7" />
           <span>
             <span className="block text-2xl font-bold leading-tight tracking-tight">FIKA</span>
             <span className="block text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">

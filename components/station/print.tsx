@@ -99,7 +99,11 @@ function TicketPaper({ ticket }: { ticket: PrintableTicket }) {
         <img src={ticket.companyLogoUrl} alt="" className="mx-auto h-14 w-auto object-contain grayscale" />
       ) : null}
       <p className="text-center text-[14pt] font-bold">{ticket.companyName}</p>
-      <p className="text-center text-[10pt]">FIKA</p>
+      <p className="flex items-center justify-center gap-1.5 text-[10pt]">
+        {/* biome-ignore lint/performance/noImgElement: printed receipt, a static SVG */}
+        <img src="/icons/light-logo.svg" alt="" className="h-[4mm] w-auto" />
+        FIKA
+      </p>
       <hr className="my-1 border-black" />
       <Line label={t("ticket.route")} value={`${ticket.origin} → ${ticket.destination}`} />
       <Line label={t("common.date")} value={formatDate(ticket.departureAt, locale)} />
