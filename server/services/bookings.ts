@@ -1,6 +1,6 @@
 import { type Locale, SEAT_HOLD_SECONDS } from "../../shared/constants";
 import { isLocale } from "../../shared/i18n";
-import { networkOf } from "../../shared/money";
+import { maskPhone, networkOf } from "../../shared/money";
 import type { BookingDTO } from "../../shared/types";
 import { transaction } from "../db";
 import { randomCode, slugify } from "../lib/crypto";
@@ -54,7 +54,9 @@ export function bookingDTO(row: BookingRow, tickets: TicketRow[]): BookingDTO {
     },
     seats: row.seat_numbers,
     passengerName: row.passenger_name,
-    passengerPhone: row.passenger_phone,
+    // Masked for everyone (SRS 8.3): tickets are shown at stations, and staff, agents and the passenger
+    // don't need the full number once the booking exists.
+    passengerPhone: row.passenger_phone ? maskPhone(row.passenger_phone) : null,
     priceRwf: row.price_rwf,
     totalRwf: row.total_amount_rwf,
     holdExpiresAt: row.status === "pending_payment" ? (row.hold_expires_at?.toISOString() ?? null) : null,

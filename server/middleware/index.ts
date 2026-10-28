@@ -29,11 +29,13 @@ export const requestLogger: RequestHandler = (req, res, next) => {
   const started = process.hrtime.bigint();
   res.on("finish", () => {
     // req.path is relative to the router by now; the original URL is not.
-    if (req.originalUrl.split("?")[0] === "/api/v1/health") return;
+    // Without the query string, which can hold a searched name or phone number (SRS 8.3).
+    const url = req.originalUrl.split("?")[0];
+    if (url === "/api/v1/health") return;
     const ms = Number(process.hrtime.bigint() - started) / 1e6;
     const fields = { status: res.statusCode, ms: Math.round(ms), id: req.requestId };
-    if (res.statusCode >= 500) logger.error(`${req.method} ${req.originalUrl}`, fields);
-    else logger.debug(`${req.method} ${req.originalUrl}`, fields);
+    if (res.statusCode >= 500) logger.error(`${req.method} ${url}`, fields);
+    else logger.debug(`${req.method} ${url}`, fields);
     // API monitoring (SRS 2.1): grouped by route pattern, never by the ids in the URL.
     recordApiRequest({
       method: req.method,
@@ -55,6 +57,9 @@ export const securityHeaders: RequestHandler = (_req, res, next) => {
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Cross-Origin-Resource-Policy", "same-site");
+  // Answers carry personal data (SRS 8.3): no browser or proxy keeps them. Public routes that may be
+  // cached (locations, logos) set their own.
+  res.setHeader("Cache-Control", "no-store");
   if (config.isProd) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   next();
 };
@@ -206,7 +211,11 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     res.status(413).json({ error: { code: "FILE_TOO_LARGE", message: t("errors.FILE_TOO_LARGE") } });
     return;
   }
-  logger.error("Unhandled API error", { id: req.requestId, path: req.originalUrl, ...errorFields(err) });
+  logger.error("Unhandled API error", {
+    id: req.requestId,
+    path: req.originalUrl.split("?")[0],
+    ...errorFields(err),
+  });
   res.status(500).json({
     error: { code: "INTERNAL", message: t("errors.INTERNAL"), details: { requestId: req.requestId } },
   });

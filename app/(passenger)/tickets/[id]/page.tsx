@@ -12,7 +12,7 @@ import { Badge, EmptyState, PageLoader, Spinner } from "@/components/ui/feedback
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { formatPhone, formatRwf } from "@/shared/money";
+import { formatRwf } from "@/shared/money";
 import { formatClock } from "@/shared/time";
 import type { BookingDTO, PublicConfigDTO, TicketDTO } from "@/shared/types";
 
@@ -93,7 +93,7 @@ function TicketCard({ booking, ticket }: { booking: BookingDTO; ticket: TicketDT
           {row(t("ticket.seat"), ticket.seatNumber)}
           {row(t("ticket.fare"), formatRwf(booking.priceRwf))}
           {row(t("ticket.traveler"), ticket.passengerName ?? booking.passengerName ?? "—")}
-          {row(t("booking.phone"), formatPhone(booking.passengerPhone) || "—")}
+          {row(t("booking.phone"), booking.passengerPhone || "—")}
         </dl>
         <div className="flex flex-col items-center gap-2">
           <QRCodeSVG value={ticket.qrToken} size={132} level="M" />

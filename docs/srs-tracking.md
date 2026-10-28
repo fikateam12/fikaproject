@@ -153,7 +153,7 @@ Waiting: the SRS says this section will be written later.
 | 8.3 TLS everywhere | Partial | Database connection verified TLS; HTTPS is set up at deployment |
 | 8.3 JWT with role scopes; refresh token in an httpOnly cookie | Done | |
 | 8.3 10 attempts a minute per IP and phone on booking, sign-in and USSD | Done | Shared through PostgreSQL. USSD counts per phone number only: every request comes from the aggregator's address |
-| 8.3 PII masking | Partial | Masked in ticket checks and code responses; full review in phase 7 |
+| 8.3 PII masking | Done | Reviewed in phase 7, see [personal-data.md](personal-data.md): a passenger's full number goes only to the passenger and to the master admin's refunds; bookings, tickets, desk conflicts, agents' lists and telemetry show it masked; payment details only to the master admin; answers are never cached (`Cache-Control: no-store`); logs hold no full numbers, query strings or (in production) SMS texts |
 | 8.4 Queued SMS and logged callbacks when gateways fail | Done | |
 | 8.4 Session restoration after connection drops | Partial | Sign-in restores itself; search keeps its filters in the URL |
 

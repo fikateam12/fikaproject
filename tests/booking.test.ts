@@ -251,6 +251,17 @@ describe("checkout and payment", () => {
     const other = await passenger();
     assert.equal((await other.client.request("GET", `/bookings/${res.body.id}`)).status, 404);
   });
+
+  it("masks the passenger's number and keeps the answer out of caches (SRS 8.3)", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("09:30");
+    const res = await book(client, { tripId: t.id, payerPhone: phone });
+    assert.equal(res.body.passengerPhone, `+250 ${phone.slice(4, 7)} ••• ${phone.slice(-3)}`);
+    const read = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(read.body.passengerPhone, res.body.passengerPhone);
+    assert.ok(!JSON.stringify(read.body).includes(phone.slice(4)), "the full number appears nowhere");
+    assert.equal(read.headers.get("cache-control"), "no-store");
+  });
 });
 
 describe("the 60-second hold (SRS 4.2, 7.1)", () => {

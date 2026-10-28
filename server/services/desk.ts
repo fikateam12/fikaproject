@@ -1,5 +1,6 @@
 import { offlineSaleDigestInput } from "../../shared/desk";
 import { isLocale } from "../../shared/i18n";
+import { maskPhone } from "../../shared/money";
 import { addDays, kigaliDate, kigaliDayRange } from "../../shared/time";
 import type {
   CashEntryDTO,
@@ -94,7 +95,7 @@ function conflictDTO(row: ConflictRow): DeskConflictDTO {
     },
     seats: row.seats,
     passengerName: row.passenger_name,
-    passengerPhone: row.passenger_phone,
+    passengerPhone: maskPhone(row.passenger_phone),
     amountRwf: row.amount_rwf,
     reason: row.reason as DeskConflictDTO["reason"],
     recordedAt: row.recorded_at.toISOString(),

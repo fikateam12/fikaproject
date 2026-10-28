@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { maskEmail, maskPhone } from "../../shared/money";
 import { config } from "../config";
 import { errorFields, logger } from "../lib/logger";
 
@@ -21,7 +22,9 @@ export const consoleOutbox: { to: string; message: string; at: Date }[] = [];
 const consoleSms: SmsProvider = {
   name: "console",
   async send(to, message) {
-    logger.info(`[SMS → ${to}] ${message}`);
+    // Texts hold verification codes and tickets: printed for development only (SRS 8.3).
+    if (config.isProd) logger.warn(`[SMS → ${maskPhone(to)}] not sent: no SMS gateway set (SMS_PROVIDER)`);
+    else logger.info(`[SMS → ${to}] ${message}`);
     consoleOutbox.push({ to, message, at: new Date() });
     if (consoleOutbox.length > 100) consoleOutbox.shift();
     return {};
@@ -62,7 +65,9 @@ const africasTalking: SmsProvider = {
 const consoleEmail: EmailProvider = {
   name: "console",
   async send(to, subject, text) {
-    logger.info(`[EMAIL → ${to}] ${subject}\n${text}`);
+    if (config.isProd)
+      logger.warn(`[EMAIL → ${maskEmail(to)}] not sent: no SMTP server set (EMAIL_PROVIDER)`);
+    else logger.info(`[EMAIL → ${to}] ${subject}\n${text}`);
     return {};
   },
 };
@@ -100,7 +105,7 @@ export async function sendSms(to: string, body: string): Promise<void> {
   try {
     await smsProvider().send(to, body);
   } catch (err) {
-    logger.error("SMS delivery failed", { to, ...errorFields(err) });
+    logger.error("SMS delivery failed", { to: maskPhone(to), ...errorFields(err) });
     throw err;
   }
 }
@@ -109,7 +114,7 @@ export async function sendEmail(to: string, subject: string, body: string): Prom
   try {
     await emailProvider().send(to, subject, body);
   } catch (err) {
-    logger.error("Email delivery failed", { to, ...errorFields(err) });
+    logger.error("Email delivery failed", { to: maskEmail(to), ...errorFields(err) });
     throw err;
   }
 }

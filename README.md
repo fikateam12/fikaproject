@@ -13,7 +13,8 @@ and a REST API on PostgreSQL.
 
 Progress against the SRS, requirement by requirement, is tracked in
 [docs/srs-tracking.md](docs/srs-tracking.md). The API is described in
-[docs/openapi.yaml](docs/openapi.yaml).
+[docs/openapi.yaml](docs/openapi.yaml). Where personal data is kept and who can see it is in
+[docs/personal-data.md](docs/personal-data.md).
 
 ## Prerequisites
 

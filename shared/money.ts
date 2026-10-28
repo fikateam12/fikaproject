@@ -89,6 +89,13 @@ export function maskPhone(phoneE164: string | null | undefined): string {
   return m ? `+250 ${m[1]} ••• ${m[2]}` : "•••";
 }
 
+/** "n•••@gmail.com", for logs (SRS 8.3). */
+export function maskEmail(email: string | null | undefined): string {
+  if (!email) return "";
+  const at = email.indexOf("@");
+  return at > 0 ? `${email[0]}•••${email.slice(at)}` : "•••";
+}
+
 /** Percentage change, rounded, or null when there is no baseline. */
 export function percentChange(current: number, previous: number): number | null {
   if (previous === 0) return current === 0 ? 0 : null;

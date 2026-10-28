@@ -214,6 +214,7 @@ export interface BookingDTO {
   /** Seat numbers, assigned automatically (lowest free first). */
   seats: string[];
   passengerName: string | null;
+  /** Masked, e.g. "+250 788 ••• 456" (SRS 8.3). */
   passengerPhone: string | null;
   priceRwf: number;
   totalRwf: number;
@@ -237,6 +238,7 @@ export interface DeskConflictDTO {
   trip: { id: string; departureAt: string; origin: LocationLite; destination: LocationLite };
   seats: number;
   passengerName: string | null;
+  /** Masked (SRS 8.3). */
   passengerPhone: string;
   amountRwf: number;
   reason: "trip_full" | "trip_not_on_sale";

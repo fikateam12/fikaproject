@@ -232,6 +232,7 @@ describe("offline sales (SRS 3.5)", () => {
     if (res.body.status !== "conflict") return;
     const conflictId = res.body.conflict.id;
     assert.equal(res.body.conflict.reason, "trip_full");
+    assert.match(res.body.conflict.passengerPhone, /^\+250 78\d ••• \d{3}$/, "masked (SRS 8.3)");
 
     const before = await cashier.request<DeskLedgerDTO>("GET", "/desk/ledger");
     assert.ok(before.body.openConflicts.some((c) => c.id === conflictId));
