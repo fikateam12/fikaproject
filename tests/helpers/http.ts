@@ -1,7 +1,33 @@
+import fs from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import path from "node:path";
+import express from "express";
 import { createApp } from "../../server/app";
 import { consoleOutbox } from "../../server/integrations/messaging";
+
+// API documentation (SRS 9.2): with FIKA_CAPTURE_EXAMPLES set to a folder, every JSON answer the
+// tests receive is recorded there with its route, status and request body, and
+// `npm run docs:examples` writes them into docs/openapi.yaml as concrete examples.
+const captureDir = process.env.FIKA_CAPTURE_EXAMPLES;
+if (captureDir) {
+  const file = path.join(captureDir, `${process.pid}.jsonl`);
+  const json = express.response.json;
+  express.response.json = function (this: express.Response, body: unknown) {
+    const req = this.req;
+    if (req.route) {
+      const entry = {
+        method: req.method,
+        path: req.route.path,
+        status: this.statusCode,
+        request: req.body,
+        response: body,
+      };
+      fs.appendFileSync(file, `${JSON.stringify(entry)}\n`);
+    }
+    return json.call(this, body);
+  } as express.Response["json"];
+}
 
 export interface TestResponse<T> {
   status: number;

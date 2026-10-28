@@ -52,7 +52,11 @@ paths:
           description: The API works
           content:
             application/json:
-              example: { ok: true, db: up, time: "2026-10-27T08:00:00.000Z" }
+              example:
+                ok: true
+                db: "up"
+                time: "2026-10-28T12:29:50.756Z"
+        "500": { $ref: "#/components/responses/ServerError" }
         "503":
           description: The configured database does not answer
           content:
@@ -76,6 +80,7 @@ paths:
                 supportEmail: support@fika.rw
                 maxPlacesPerBooking: 6
                 fareCapEnforcement: block
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /locations:
     get:
@@ -87,6 +92,24 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Location" } }
+              example:
+                - id: "5b0e1c2a-3f4d-4e5a-8b6c-7d8e9f0a1b2c"
+                  slug: "kigali-nyabugogo"
+                  name: "Kigali (Nyabugogo)"
+                  isStation: true
+                  district: "Nyarugenge"
+                  province: "Kigali City"
+                  aliases: ["Nyabugogo"]
+                  active: true
+                - id: "9a8b7c6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d"
+                  slug: "musanze"
+                  name: "Musanze"
+                  isStation: true
+                  district: "Musanze"
+                  province: "Northern"
+                  aliases: ["Ruhengeri"]
+                  active: true
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /stations:
     get:
@@ -98,6 +121,24 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Location" } }
+              example:
+                - id: "5b0e1c2a-3f4d-4e5a-8b6c-7d8e9f0a1b2c"
+                  slug: "kigali-nyabugogo"
+                  name: "Kigali (Nyabugogo)"
+                  isStation: true
+                  district: "Nyarugenge"
+                  province: "Kigali City"
+                  aliases: ["Nyabugogo"]
+                  active: true
+                - id: "9a8b7c6d-5e4f-4a3b-2c1d-0e9f8a7b6c5d"
+                  slug: "musanze"
+                  name: "Musanze"
+                  isStation: true
+                  district: "Musanze"
+                  province: "Northern"
+                  aliases: ["Ruhengeri"]
+                  active: true
+        "500": { $ref: "#/components/responses/ServerError" }
 
   # ── Search and ticketing (SRS 4) ──────────────────────────────────────────
 
@@ -115,7 +156,31 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Trip" } }
+              example:
+                - id: "b6efef90-1c93-45ad-9fd6-a5d38412dbf6"
+                  company:
+                    id: "d7bf1dea-eeb1-4fc8-807d-7a6c3b810293"
+                    name: "Horizon Express"
+                    logoUrl: null
+                  origin:
+                    id: "3bbeeeca-3dbb-4ac8-9109-dcc034ecc624"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "5fed04ee-4e53-4768-a658-c8276d35c6e7"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  stops: []
+                  departureAt: "2026-10-29T04:00:00.000Z"
+                  arrivalAt: "2026-10-29T06:00:00.000Z"
+                  durationMinutes: 120
+                  priceRwf: 2000
+                  plateNumber: "RAB 101 A"
+                  seatsTotal: 29
+                  seatsAvailable: 29
+                  status: "scheduled"
         "400": { $ref: "#/components/responses/BadRequest" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /trips/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -128,7 +193,32 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Trip" }
+              example:
+                id: "b6efef90-1c93-45ad-9fd6-a5d38412dbf6"
+                company:
+                  id: "d7bf1dea-eeb1-4fc8-807d-7a6c3b810293"
+                  name: "Horizon Express"
+                  logoUrl: null
+                origin:
+                  id: "3bbeeeca-3dbb-4ac8-9109-dcc034ecc624"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "5fed04ee-4e53-4768-a658-c8276d35c6e7"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                stops: []
+                departureAt: "2026-10-29T04:00:00.000Z"
+                arrivalAt: "2026-10-29T06:00:00.000Z"
+                durationMinutes: 120
+                priceRwf: 2000
+                plateNumber: "RAB 101 A"
+                seatsTotal: 29
+                seatsAvailable: 29
+                status: "scheduled"
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /routes/popular:
     get:
@@ -145,6 +235,7 @@ paths:
                   durationMinutes: 120
                   fromPriceRwf: 2000
                   operators: 1
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /bookings:
     post:
@@ -177,25 +268,73 @@ paths:
                 method: { type: string, enum: [mtn, airtel], description: Defaults to the payer number's network }
                 passengerName: { type: string, nullable: true }
                 passengerPhone: { type: string, nullable: true, description: For assisted bookings }
-            example: { tripId: 4c0a8d1e-6a8b-4f2e-9b1c-2f7e5d3a9c10, seats: 1, payerPhone: "0788123456" }
+            example:
+              tripId: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+              seats: 1
+              payerPhone: "0788000703"
       responses:
         "201":
           description: Seats held, payment requested
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Booking" }
+              example:
+                id: "a03dfbe6-1a9f-442f-aef2-77d1cf818dcd"
+                reference: "BK-XJRRH0T"
+                status: "pending_payment"
+                channel: "web"
+                trip:
+                  id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                  company:
+                    id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                    name: "Kigali Coach"
+                    logoUrl: null
+                  origin:
+                    id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  departureAt: "2026-10-29T07:00:00.000Z"
+                  arrivalAt: "2026-10-29T09:00:00.000Z"
+                  plateNumber: "RAF 701 E"
+                seats:
+                  - "01"
+                passengerName: "Eric Nkusi"
+                passengerPhone: "+250 788 ••• 703"
+                priceRwf: 2000
+                totalRwf: 2000
+                holdExpiresAt: "2026-10-28T12:29:17.127Z"
+                payment:
+                  method: "mtn"
+                  status: "pending"
+                  failureReason: null
+                tickets: []
+                createdAt: "2026-10-28T12:28:17.127Z"
+                confirmedAt: null
         "400":
           description: IDEMPOTENCY_KEY_REQUIRED, PHONE_NOT_MOBILE_MONEY, PAYMENT_METHOD_MISMATCH or VALIDATION_ERROR
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "IDEMPOTENCY_KEY_REQUIRED"
+                  message: "Send an X-Idempotency-Key header with the payment request."
         "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: TRIP_FULL (not enough free seats; nothing is held), TRIP_NOT_BOOKABLE or IDEMPOTENCY_KEY_REUSED
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { error: { code: TRIP_FULL, message: Not enough places left on this trip., details: { seatsAvailable: 1 } } }
+              example:
+                error:
+                  code: "TRIP_FULL"
+                  message: "Not enough places left on this trip."
+                  details:
+                    seatsAvailable: 2
         "429": { $ref: "#/components/responses/TooManyRequests" }
         "500": { $ref: "#/components/responses/ServerError" }
     get:
@@ -208,6 +347,44 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Booking" } }
+              example:
+                - id: "a03dfbe6-1a9f-442f-aef2-77d1cf818dcd"
+                  reference: "BK-XJRRH0T"
+                  status: "pending_payment"
+                  channel: "web"
+                  trip:
+                    id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                    company:
+                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      name: "Kigali Coach"
+                      logoUrl: null
+                    origin:
+                      id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    departureAt: "2026-10-29T07:00:00.000Z"
+                    arrivalAt: "2026-10-29T09:00:00.000Z"
+                    plateNumber: "RAF 701 E"
+                  seats:
+                    - "01"
+                  passengerName: "Eric Nkusi"
+                  passengerPhone: "+250 788 ••• 703"
+                  priceRwf: 2000
+                  totalRwf: 2000
+                  holdExpiresAt: "2026-10-28T12:29:17.127Z"
+                  payment:
+                    method: "mtn"
+                    status: "pending"
+                    failureReason: null
+                  tickets: []
+                  createdAt: "2026-10-28T12:28:17.127Z"
+                  confirmedAt: null
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /bookings/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -221,7 +398,53 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Booking" }
+              example:
+                id: "a03dfbe6-1a9f-442f-aef2-77d1cf818dcd"
+                reference: "BK-XJRRH0T"
+                status: "confirmed"
+                channel: "web"
+                trip:
+                  id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                  company:
+                    id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                    name: "Kigali Coach"
+                    logoUrl: null
+                  origin:
+                    id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  departureAt: "2026-10-29T07:00:00.000Z"
+                  arrivalAt: "2026-10-29T09:00:00.000Z"
+                  plateNumber: "RAF 701 E"
+                seats:
+                  - "01"
+                passengerName: "Eric Nkusi"
+                passengerPhone: "+250 788 ••• 703"
+                priceRwf: 2000
+                totalRwf: 2000
+                holdExpiresAt: null
+                payment:
+                  method: "mtn"
+                  status: "successful"
+                  failureReason: null
+                tickets:
+                  - id: "fc5f1160-c6fe-4c32-ba97-fd4b9838e919"
+                    ticketCode: "FK-557KK"
+                    validationCode: "557KK"
+                    seatNumber: "01"
+                    passengerName: "Eric Nkusi"
+                    qrToken: "FKT1.fc5f1160-c6fe-4c32-ba97-fd4b9838e919.HkUcb2mgsOcLBREzOGRwdlMbGjfli0pN9ffgLQhU4yw"
+                    redeemedAt: null
+                createdAt: "2026-10-28T12:28:17.127Z"
+                confirmedAt: "2026-10-28T12:28:17.191Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /tickets/check:
     post:
@@ -241,13 +464,37 @@ paths:
               properties:
                 code: { type: string, example: 89A2B }
                 redeem: { type: boolean, default: false }
+            example:
+              code: "N28M0"
       responses:
         "200":
           description: Result
           content:
             application/json:
               schema: { $ref: "#/components/schemas/TicketCheck" }
+              example:
+                result: "valid"
+                redeemed: false
+                ticket:
+                  id: "0b2eb680-e011-4d69-948d-c453f2ac5e71"
+                  ticketCode: "FK-N28M0"
+                  validationCode: "N28M0"
+                  seatNumber: "01"
+                  passengerName: "Aline Uwase"
+                  qrToken: "FKT1.0b2eb680-e011-4d69-948d-c453f2ac5e71.4f0wFU8mlYT2qJ0Zs06JA3CDFPoK8uw26lIRHG5SM6o"
+                  redeemedAt: null
+                  companyName: "Horizon Express"
+                  companyLogoUrl: null
+                  origin: "Fixture Kigali"
+                  destination: "Fixture Musanze"
+                  departureAt: "2026-10-29T08:30:00.000Z"
+                  plateNumber: "RAB 140 A"
+                  fareRwf: 2000
+                  passengerPhone: "+250 788 ••• 039"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /payments/callbacks/{provider}:
     parameters:
@@ -263,10 +510,14 @@ paths:
       requestBody:
         content:
           application/json:
-            example: { externalId: 9f6b1c2a-3d4e-4f50-8a1b-2c3d4e5f6a7b, status: SUCCESSFUL }
+            example:
+              externalId: "4836e3a2-0b07-48ee-8681-8ecf30c105d6"
+              status: "SUCCESSFUL"
       responses:
         "200": { description: Received }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /sms/delivery:
     post:
@@ -282,6 +533,8 @@ paths:
                 status: { type: string, example: Success }
       responses:
         "200": { description: Received }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /ussd:
     post:
@@ -327,6 +580,7 @@ paths:
                   value: "END MoMo Push sent to your phone. Enter PIN to complete booking. SMS receipt will follow shortly."
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   # ── Auth ──────────────────────────────────────────────────────────────────
 
@@ -349,13 +603,20 @@ paths:
                 phone: { type: string, description: "Rwandan mobile number in any spelling (07…, +2507…)" }
                 email: { type: string, format: email, nullable: true }
                 password: { type: string, minLength: 8, maxLength: 128 }
-            example: { name: Aline Uwase, phone: "0788123456", email: aline@example.com, password: "correct horse 42" }
+            example:
+              name: "Rose Mukeshimana"
+              phone: "0788000802"
+              password: "correct horse 42"
       responses:
         "201":
           description: Code sent
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CodeSent" }
+              example:
+                destination: "+250 788 ••• 802"
+                expiresIn: 600
+                resendIn: 60
         "400": { $ref: "#/components/responses/BadRequest" }
         "409": { $ref: "#/components/responses/Conflict" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
@@ -376,7 +637,13 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CodeSent" }
+              example:
+                destination: "+250 788 ••• 802"
+                expiresIn: 600
+                resendIn: 60
+        "400": { $ref: "#/components/responses/BadRequest" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/verify:
     post:
@@ -392,7 +659,9 @@ paths:
               properties:
                 phone: { type: string }
                 code: { type: string, pattern: "^\\d{6}$" }
-            example: { phone: "0788123456", code: "482913" }
+            example:
+              phone: "+250789000001"
+              code: "625557"
       responses:
         "200":
           description: Signed in; sets the refresh cookie
@@ -401,17 +670,46 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
+                expiresIn: 7200
+                account:
+                  id: "c549c51a-a093-4731-b20b-0f490e94b40f"
+                  type: "user"
+                  role: "passenger"
+                  name: "Aline Uwase"
+                  phone: "+250789000001"
+                  email: null
+                  verified: true
+                  language: "en"
+                  scopes:
+                    - "trips.search"
+                    - "bookings.self"
+                    - "parcels.track"
+                  company: null
+                  station: null
+                  agentCode: null
         "400":
           description: OTP_INVALID (with attemptsLeft) or OTP_EXPIRED
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { error: { code: OTP_INVALID, message: That code is incorrect., details: { attemptsLeft: 3 } } }
+              example:
+                error:
+                  code: "OTP_INVALID"
+                  message: "That code is incorrect."
+                  details:
+                    attemptsLeft: 4
         "429":
           description: OTP_TOO_MANY_ATTEMPTS (five tries per code) or RATE_LIMITED
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "OTP_TOO_MANY_ATTEMPTS"
+                  message: "Too many incorrect attempts. Request a new code."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/login:
     post:
@@ -432,7 +730,10 @@ paths:
                 account: { type: string, enum: [user, staff, agent, admin], default: user }
                 login: { type: string, minLength: 3, maxLength: 150 }
                 password: { type: string }
-            example: { account: staff, login: operator@fika.test, password: "correct horse 42" }
+            example:
+              account: "admin"
+              login: "telemetry-admin@fika.test"
+              password: "correct horse 42"
       responses:
         "200":
           description: Signed in; sets the refresh cookie
@@ -441,12 +742,35 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJhZG1pbiI…"
+                expiresIn: 7200
+                account:
+                  id: "8e6f8ee1-774d-45d8-be20-612345874368"
+                  type: "admin"
+                  role: "master_admin"
+                  name: "Fixture Admin"
+                  phone: null
+                  email: "telemetry-admin@fika.test"
+                  verified: true
+                  language: null
+                  scopes:
+                    - "agents.manage"
+                    - "apikeys.manage"
+                    - "audit.view"
+                  company: null
+                  station: null
+                  agentCode: null
         "400": { $ref: "#/components/responses/BadRequest" }
         "401":
           description: INVALID_CREDENTIALS (the same answer for an unknown account and a wrong password)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "INVALID_CREDENTIALS"
+                  message: "Wrong phone number, email or password."
         "403":
           description: |
             ACCOUNT_SUSPENDED, or PHONE_NOT_VERIFIED for a passenger who never confirmed the number
@@ -454,7 +778,17 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "PHONE_NOT_VERIFIED"
+                  message: "Confirm your phone number with the code we sent by SMS."
+                  details:
+                    phone: "+250789000011"
+                    destination: "+250 789 ••• 011"
+                    expiresIn: 600
+                    resendIn: 60
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/refresh:
     post:
@@ -469,6 +803,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
+                expiresIn: 7200
+                account:
+                  id: "34c5a0d9-16ea-4082-8a82-b0b1b2e10ae0"
+                  type: "user"
+                  role: "passenger"
+                  name: "Aline Uwase"
+                  phone: "+250789000012"
+                  email: null
+                  verified: true
+                  language: "en"
+                  scopes:
+                    - "trips.search"
+                    - "bookings.self"
+                    - "parcels.track"
+                  company: null
+                  station: null
+                  agentCode: null
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: ACCOUNT_SUSPENDED
@@ -480,6 +833,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "SESSION_REPLACED"
+                  message: "Your session was just renewed in another tab. Please try again."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/logout:
     post:
@@ -488,6 +846,8 @@ paths:
       security: [{ refreshCookie: [] }]
       responses:
         "204": { description: Signed out }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/password/forgot:
     post:
@@ -498,13 +858,21 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/PhoneBody" }
+            example:
+              phone: "0789000017"
       responses:
         "200":
           description: The same answer whether or not the number has an account
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CodeSent" }
+              example:
+                destination: "+250 789 ••• 017"
+                expiresIn: 600
+                resendIn: 60
+        "400": { $ref: "#/components/responses/BadRequest" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/password/reset:
     post:
@@ -521,14 +889,38 @@ paths:
                 phone: { type: string }
                 code: { type: string }
                 password: { type: string, minLength: 8 }
+            example:
+              phone: "+250789000018"
+              code: "415598"
+              password: "a brand new secret"
       responses:
         "200":
           description: Signed in
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
+                expiresIn: 7200
+                account:
+                  id: "0e7b0ebf-417b-4011-9ee3-9615552fdf99"
+                  type: "user"
+                  role: "passenger"
+                  name: "Aline Uwase"
+                  phone: "+250789000018"
+                  email: null
+                  verified: true
+                  language: "en"
+                  scopes:
+                    - "trips.search"
+                    - "bookings.self"
+                    - "parcels.track"
+                  company: null
+                  station: null
+                  agentCode: null
         "400": { $ref: "#/components/responses/BadRequest" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/password/change:
     post:
@@ -545,18 +937,48 @@ paths:
               properties:
                 currentPassword: { type: string }
                 newPassword: { type: string, minLength: 8 }
+            example:
+              currentPassword: "correct horse 42"
+              newPassword: "a fresh secret 9"
       responses:
         "200":
           description: New session
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
+              example:
+                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJzdGFmZiI…"
+                expiresIn: 7200
+                account:
+                  id: "272bfb39-d3de-49ed-8032-14434d90c532"
+                  type: "staff"
+                  role: "operator_admin"
+                  name: "Jean Manager"
+                  phone: null
+                  email: "manager8@volcano.test"
+                  verified: true
+                  language: null
+                  scopes:
+                    - "trips.search"
+                    - "boarding.verify"
+                    - "parcels.track"
+                  company:
+                    id: "161520ec-3a02-4bed-8ca6-3e85a88b7a78"
+                    name: "Volcano Express 8"
+                    approved: true
+                  station: null
+                  agentCode: null
         "400":
           description: WRONG_PASSWORD or VALIDATION_ERROR
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "WRONG_PASSWORD"
+                  message: "Your current password is not correct."
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /me:
     get:
@@ -569,7 +991,24 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Account" }
+              example:
+                id: "c549c51a-a093-4731-b20b-0f490e94b40f"
+                type: "user"
+                role: "passenger"
+                name: "Aline Uwase"
+                phone: "+250789000001"
+                email: null
+                verified: true
+                language: "en"
+                scopes:
+                  - "trips.search"
+                  - "bookings.self"
+                  - "parcels.track"
+                company: null
+                station: null
+                agentCode: null
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     patch:
       tags: [Account]
       summary: Passengers change their name, email or language
@@ -584,13 +1023,35 @@ paths:
                 name: { type: string, minLength: 2 }
                 email: { type: string, format: email, nullable: true }
                 language: { type: string, enum: [rw, en, fr] }
+            example:
+              name: "Aline U."
+              language: "fr"
       responses:
         "200":
           description: Updated account
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Account" }
+              example:
+                id: "8e2e6fc8-813a-4153-850b-f60efa94e36d"
+                type: "user"
+                role: "passenger"
+                name: "Aline U."
+                phone: "+250789000016"
+                email: null
+                verified: true
+                language: "fr"
+                scopes:
+                  - "trips.search"
+                  - "bookings.self"
+                  - "parcels.track"
+                company: null
+                station: null
+                agentCode: null
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   # ── Master System Admin ───────────────────────────────────────────────────
 
@@ -613,8 +1074,51 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Page"
                   - properties: { items: { type: array, items: { $ref: "#/components/schemas/Company" } } }
+              example:
+                items:
+                  - id: "a33e6f2c-0d21-4005-94a8-5acef386492e"
+                    name: "Volcano Express 1"
+                    logoUrl: null
+                    registrationNumber: "RDB-1"
+                    contactPhone: "+250788000100"
+                    contactEmail: null
+                    headquarters:
+                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    status: "active"
+                    suspensionReason: null
+                    approvedAt: "2026-10-28T12:26:33.017Z"
+                    createdAt: "2026-10-28T12:26:33.017Z"
+                    counts:
+                      staff: 1
+                      buses: 0
+                      routes: 0
+                  - id: "4f5ba768-3c57-4a2f-83e8-16273f4a3c70"
+                    name: "Volcano Express 2"
+                    logoUrl: null
+                    registrationNumber: "RDB-2"
+                    contactPhone: "+250788000100"
+                    contactEmail: null
+                    headquarters:
+                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    status: "active"
+                    suspensionReason: null
+                    approvedAt: "2026-10-28T12:26:33.353Z"
+                    createdAt: "2026-10-28T12:26:33.353Z"
+                    counts:
+                      staff: 1
+                      buses: 0
+                      routes: 0
+                total: 3
+                page: 1
+                pageSize: 2
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Admin]
       summary: Onboard a company with its first Transport Operator Admin
@@ -631,20 +1135,50 @@ paths:
                   properties:
                     admin: { $ref: "#/components/schemas/NewAccount" }
             example:
-              name: Volcano Express
-              registrationNumber: RDB-104233
-              contactPhone: "0788000100"
-              contactEmail: office@volcano.rw
-              headquartersId: 7f1c2c7e-1d0b-4a8e-9a37-3c1f0b6f9e21
-              admin: { name: Jean Manager, email: jean@volcano.rw, phone: null, password: "first pass 2026" }
+              name: "Alpha Coaches"
+              registrationNumber: "RDB-TEL-1"
+              contactPhone: "0788000800"
+              admin:
+                name: "Ops"
+                email: "ops@alpha.test"
+                password: "correct horse 42"
       responses:
         "201":
           description: Company with its accounts
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
+              example:
+                id: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                name: "Alpha Coaches"
+                logoUrl: null
+                registrationNumber: "RDB-TEL-1"
+                contactPhone: "+250788000800"
+                contactEmail: null
+                headquarters: null
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:29:50.318Z"
+                createdAt: "2026-10-28T12:29:50.318Z"
+                counts:
+                  staff: 1
+                  buses: 0
+                  routes: 0
+                staff:
+                  - id: "28f13c46-a465-4df4-aa0a-77cd787426e1"
+                    companyId: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                    role: "operator_admin"
+                    name: "Ops"
+                    phone: null
+                    email: "ops@alpha.test"
+                    station: null
+                    active: true
+                    lastLoginAt: null
+                    createdAt: "2026-10-28T12:29:50.318Z"
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/companies/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -658,7 +1192,37 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
+              example:
+                id: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                name: "Stella Express"
+                logoUrl: "/api/v1/companies/f24fe060-fbc3-4b50-89c7-d611e3bda145/logo?v=642a9ec1da"
+                registrationNumber: "RDB-LOGO-1"
+                contactPhone: "+250788000900"
+                contactEmail: null
+                headquarters: null
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:28:52.455Z"
+                createdAt: "2026-10-28T12:28:52.455Z"
+                counts:
+                  staff: 1
+                  buses: 1
+                  routes: 1
+                staff:
+                  - id: "0a852af9-be23-4e0f-9abf-761e1d9b5378"
+                    companyId: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                    role: "operator_admin"
+                    name: "Ops"
+                    phone: null
+                    email: "ops@stella.test"
+                    station: null
+                    active: true
+                    lastLoginAt: "2026-10-28T12:28:52.711Z"
+                    createdAt: "2026-10-28T12:28:52.455Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
     patch:
       tags: [Admin]
       summary: Change a company's details
@@ -674,7 +1238,37 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
+              example:
+                id: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                name: "Alpha Coaches"
+                logoUrl: null
+                registrationNumber: "RDB-TEL-1"
+                contactPhone: "+250788000800"
+                contactEmail: null
+                headquarters: null
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:29:50.318Z"
+                createdAt: "2026-10-28T12:29:50.318Z"
+                counts:
+                  staff: 1
+                  buses: 0
+                  routes: 0
+                staff:
+                  - id: "28f13c46-a465-4df4-aa0a-77cd787426e1"
+                    companyId: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                    role: "operator_admin"
+                    name: "Ops"
+                    phone: null
+                    email: "ops@alpha.test"
+                    station: null
+                    active: true
+                    lastLoginAt: null
+                    createdAt: "2026-10-28T12:29:50.318Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/companies/{id}/logo:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -695,16 +1289,53 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Company" }
+              example:
+                id: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                name: "Stella Express"
+                logoUrl: "/api/v1/companies/f24fe060-fbc3-4b50-89c7-d611e3bda145/logo?v=642a9ec1da"
+                registrationNumber: "RDB-LOGO-1"
+                contactPhone: "+250788000900"
+                contactEmail: null
+                headquarters: null
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:28:52.455Z"
+                createdAt: "2026-10-28T12:28:52.455Z"
+                counts:
+                  staff: 1
+                  buses: 1
+                  routes: 1
+                staff:
+                  - id: "0a852af9-be23-4e0f-9abf-761e1d9b5378"
+                    companyId: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                    role: "operator_admin"
+                    name: "Ops"
+                    phone: null
+                    email: "ops@stella.test"
+                    station: null
+                    active: true
+                    lastLoginAt: "2026-10-28T12:28:52.711Z"
+                    createdAt: "2026-10-28T12:28:52.455Z"
         "400":
           description: LOGO_INVALID
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "LOGO_INVALID"
+                  message: "Use a PNG, JPEG or WebP image of at most 512 KB."
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "413":
           description: FILE_TOO_LARGE
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "FILE_TOO_LARGE"
+                  message: "File is too large (max 10 MB)."
+        "500": { $ref: "#/components/responses/ServerError" }
     delete:
       tags: [Admin]
       summary: Remove the company's logo
@@ -715,6 +1346,36 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Company" }
+              example:
+                id: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                name: "Stella Express"
+                logoUrl: null
+                registrationNumber: "RDB-LOGO-1"
+                contactPhone: "+250788000900"
+                contactEmail: null
+                headquarters: null
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:28:52.455Z"
+                createdAt: "2026-10-28T12:28:52.455Z"
+                counts:
+                  staff: 1
+                  buses: 1
+                  routes: 1
+                staff:
+                  - id: "0a852af9-be23-4e0f-9abf-761e1d9b5378"
+                    companyId: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                    role: "operator_admin"
+                    name: "Ops"
+                    phone: null
+                    email: "ops@stella.test"
+                    station: null
+                    active: true
+                    lastLoginAt: "2026-10-28T12:28:52.711Z"
+                    createdAt: "2026-10-28T12:28:52.455Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /companies/{id}/logo:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -730,7 +1391,9 @@ paths:
             image/jpeg: { schema: { type: string, format: binary } }
             image/webp: { schema: { type: string, format: binary } }
         "302": { description: Redirect to the stored file (S3 storage) }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/companies/{id}/suspend:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -746,12 +1409,47 @@ paths:
               type: object
               required: [reason]
               properties: { reason: { type: string, minLength: 3 } }
+            example:
+              reason: "Licence expired"
       responses:
         "200":
           description: Company
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
+              example:
+                id: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                name: "Volcano Express 4"
+                logoUrl: null
+                registrationNumber: "RDB-4"
+                contactPhone: "+250788000100"
+                contactEmail: null
+                headquarters:
+                  id: "a302b26e-3865-4688-a749-dece58a3d935"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                status: "suspended"
+                suspensionReason: "Licence expired"
+                approvedAt: "2026-10-28T12:26:33.903Z"
+                createdAt: "2026-10-28T12:26:33.903Z"
+                counts:
+                  staff: 1
+                  buses: 0
+                  routes: 0
+                staff:
+                  - id: "931a25dc-44ec-4c70-b02b-1548b28cc914"
+                    companyId: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                    role: "operator_admin"
+                    name: "Jean Manager"
+                    phone: null
+                    email: "manager4@volcano.test"
+                    station: null
+                    active: true
+                    lastLoginAt: "2026-10-28T12:26:34.263Z"
+                    createdAt: "2026-10-28T12:26:33.903Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/companies/{id}/reinstate:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -765,6 +1463,39 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
+              example:
+                id: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                name: "Volcano Express 4"
+                logoUrl: null
+                registrationNumber: "RDB-4"
+                contactPhone: "+250788000100"
+                contactEmail: null
+                headquarters:
+                  id: "a302b26e-3865-4688-a749-dece58a3d935"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:26:33.903Z"
+                createdAt: "2026-10-28T12:26:33.903Z"
+                counts:
+                  staff: 1
+                  buses: 0
+                  routes: 0
+                staff:
+                  - id: "931a25dc-44ec-4c70-b02b-1548b28cc914"
+                    companyId: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                    role: "operator_admin"
+                    name: "Jean Manager"
+                    phone: null
+                    email: "manager4@volcano.test"
+                    station: null
+                    active: true
+                    lastLoginAt: "2026-10-28T12:26:34.263Z"
+                    createdAt: "2026-10-28T12:26:33.903Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/companies/{id}/staff:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -778,6 +1509,23 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } }
+              example:
+                - id: "fb2df0a8-0e73-482e-9465-355918368790"
+                  companyId: "905037fb-ba73-4b7e-a32d-448ef71756d3"
+                  role: "station_agent"
+                  name: "Grace Cashier"
+                  phone: "+250788200300"
+                  email: null
+                  station:
+                    id: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  active: true
+                  lastLoginAt: null
+                  createdAt: "2026-10-28T12:26:35.212Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Admin]
       summary: Add an operator admin or a station cashier
@@ -794,14 +1542,36 @@ paths:
                   properties:
                     role: { type: string, enum: [operator_admin, station_agent] }
                     stationId: { type: string, format: uuid, nullable: true, description: Required for station_agent }
+            example:
+              role: "station_agent"
+              name: "Grace Cashier"
+              phone: "0788200300"
+              password: "correct horse 42"
+              stationId: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
       responses:
         "201":
           description: Account
           content:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
+              example:
+                id: "fb2df0a8-0e73-482e-9465-355918368790"
+                companyId: "905037fb-ba73-4b7e-a32d-448ef71756d3"
+                role: "station_agent"
+                name: "Grace Cashier"
+                phone: "+250788200300"
+                email: null
+                station:
+                  id: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                active: true
+                lastLoginAt: null
+                createdAt: "2026-10-28T12:26:35.212Z"
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/staff/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -814,12 +1584,28 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/StaffChanges" }
+            example:
+              active: false
       responses:
         "200":
           description: Account
           content:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
+              example:
+                id: "837dcc92-970d-4475-9e32-9c9855f883d5"
+                companyId: "6421b770-cb8e-4af0-8c11-8fe426731747"
+                role: "operator_admin"
+                name: "Jean Manager"
+                phone: null
+                email: "manager6@volcano.test"
+                station: null
+                active: false
+                lastLoginAt: "2026-10-28T12:26:36.098Z"
+                createdAt: "2026-10-28T12:26:35.745Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/staff/{id}/password:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -834,6 +1620,9 @@ paths:
             schema: { $ref: "#/components/schemas/PasswordBody" }
       responses:
         "204": { description: Password set }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/companies/{id}/api-keys:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -847,6 +1636,16 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/ApiKey" } }
+              example:
+                - id: "2cee590e-f8a8-45ee-97e6-c71e865d053f"
+                  name: "Ticket office system"
+                  prefix: "fika_live_DTTNvW"
+                  createdAt: "2026-10-28T12:26:39.040Z"
+                  lastUsedAt: null
+                  revokedAt: "2026-10-28T12:26:39.073Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Admin]
       summary: Issue an API key; the key is returned once
@@ -859,12 +1658,25 @@ paths:
               type: object
               required: [name]
               properties: { name: { type: string, minLength: 2, maxLength: 80 } }
+            example:
+              name: "Ticket office system"
       responses:
         "201":
           description: The new key
           content:
             application/json:
               schema: { $ref: "#/components/schemas/IssuedApiKey" }
+              example:
+                id: "2cee590e-f8a8-45ee-97e6-c71e865d053f"
+                name: "Ticket office system"
+                prefix: "fika_live_DTTNvW"
+                createdAt: "2026-10-28T12:26:39.040Z"
+                lastUsedAt: null
+                revokedAt: null
+                key: "fika_live_DTTNvWuX7M1LBr_ktWmD03J6FifcMtePGblTi560jUM"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/api-keys/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -878,6 +1690,16 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApiKey" }
+              example:
+                id: "2cee590e-f8a8-45ee-97e6-c71e865d053f"
+                name: "Ticket office system"
+                prefix: "fika_live_DTTNvW"
+                createdAt: "2026-10-28T12:26:39.040Z"
+                lastUsedAt: null
+                revokedAt: "2026-10-28T12:26:39.073Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/agents:
     get:
@@ -898,6 +1720,26 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Page"
                   - properties: { items: { type: array, items: { $ref: "#/components/schemas/FieldAgent" } } }
+              example:
+                items:
+                  - id: "63253bb5-4cee-4a19-a891-3496931242a3"
+                    agentCode: "FA-00001"
+                    name: "Eric Agent"
+                    phone: "+250788300400"
+                    email: null
+                    homeStation:
+                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    active: true
+                    lastLoginAt: null
+                    createdAt: "2026-10-28T12:26:37.776Z"
+                total: 1
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Admin]
       summary: Add a field agent; they get the next agent code
@@ -915,13 +1757,34 @@ paths:
                 email: { type: string, format: email, nullable: true }
                 homeStationId: { type: string, format: uuid, nullable: true }
                 password: { type: string, minLength: 8 }
+            example:
+              name: "Grace Agent"
+              phone: "0788600700"
+              homeStationId: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+              password: "correct horse 42"
       responses:
         "201":
           description: Field agent
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FieldAgent" }
+              example:
+                id: "d74edfcb-0f15-452f-8580-3bf9b80c728b"
+                agentCode: "FA-00001"
+                name: "Grace Agent"
+                phone: "+250788600700"
+                email: null
+                homeStation:
+                  id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                active: true
+                lastLoginAt: null
+                createdAt: "2026-10-28T12:27:03.678Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/agents/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -941,12 +1804,30 @@ paths:
                 email: { type: string, nullable: true }
                 homeStationId: { type: string, format: uuid, nullable: true }
                 active: { type: boolean }
+            example:
+              active: false
       responses:
         "200":
           description: Field agent
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FieldAgent" }
+              example:
+                id: "d74edfcb-0f15-452f-8580-3bf9b80c728b"
+                agentCode: "FA-00001"
+                name: "Grace Agent"
+                phone: "+250788600700"
+                email: null
+                homeStation:
+                  id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                active: false
+                lastLoginAt: "2026-10-28T12:27:03.894Z"
+                createdAt: "2026-10-28T12:27:03.678Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/agents/{id}/password:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -961,6 +1842,9 @@ paths:
             schema: { $ref: "#/components/schemas/PasswordBody" }
       responses:
         "204": { description: Password set }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/agents/leaderboard:
     get:
@@ -975,6 +1859,43 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AgentLeaderboard" }
+              example:
+                month: "2026-10"
+                agents:
+                  - bookings: 2
+                    seats: 2
+                    valueRwf: 4000
+                    registrations: 2
+                    conversions: 2
+                    conversionRate: 1
+                    activeHours: 1
+                    rank: 1
+                    agent:
+                      id: "d74edfcb-0f15-452f-8580-3bf9b80c728b"
+                      code: "FA-00001"
+                      name: "Grace Agent"
+                      active: true
+                      homeStation:
+                        id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                        slug: "fixture-kigali"
+                        name: "Fixture Kigali"
+                    earnedRwf: 400
+                busParks:
+                  - bookings: 2
+                    seats: 2
+                    valueRwf: 4000
+                    registrations: 2
+                    conversions: 2
+                    conversionRate: 1
+                    activeHours: 1
+                    station:
+                      id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    agents: 1
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/agents/incentives:
     get:
@@ -987,6 +1908,12 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/IncentiveTier" } }
+              example:
+                - minBookings: 0
+                  perBookingRwf: 100
+                  perConversionRwf: 50
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     put:
       tags: [Admin]
       summary: Replace the incentive tiers
@@ -1004,13 +1931,33 @@ paths:
               required: [tiers]
               properties:
                 tiers: { type: array, maxItems: 10, items: { $ref: "#/components/schemas/IncentiveTier" } }
+            example:
+              tiers:
+                - minBookings: 5
+                  perBookingRwf: 200
+                  perConversionRwf: 100
+                - minBookings: 0
+                  perBookingRwf: 100
+                  perConversionRwf: 50
+                - minBookings: 2
+                  perBookingRwf: 150
+                  perConversionRwf: 50
       responses:
         "200":
           description: Saved tiers
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/IncentiveTier" } }
+              example:
+                - minBookings: 0
+                  perBookingRwf: 100
+                  perConversionRwf: 50
+                - minBookings: 2
+                  perBookingRwf: 150
+                  perConversionRwf: 50
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /agent/dashboard:
     get:
@@ -1023,7 +1970,52 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AgentDashboard" }
+              example:
+                agent:
+                  code: "FA-00001"
+                  name: "Grace Agent"
+                  homeStation:
+                    id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                today:
+                  bookings: 2
+                  seats: 2
+                  valueRwf: 4000
+                  registrations: 2
+                  conversions: 2
+                  conversionRate: 1
+                  activeHours: 1
+                month:
+                  bookings: 2
+                  seats: 2
+                  valueRwf: 4000
+                  registrations: 2
+                  conversions: 2
+                  conversionRate: 1
+                  activeHours: 1
+                  earnings:
+                    month: "2026-10"
+                    tier: null
+                    nextTier: null
+                    bookingsToNextTier: null
+                    earnedRwf: 0
+                days:
+                  - date: "2026-10-15"
+                    bookings: 0
+                    registrations: 0
+                    activeHours: 0
+                  - date: "2026-10-16"
+                    bookings: 0
+                    registrations: 0
+                    activeHours: 0
+                  - date: "2026-10-17"
+                    bookings: 0
+                    registrations: 0
+                    activeHours: 0
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /agent/passengers:
     get:
@@ -1044,6 +2036,24 @@ paths:
                   - type: object
                     properties:
                       items: { type: array, items: { $ref: "#/components/schemas/AgentPassenger" } }
+              example:
+                items:
+                  - id: "f5d8dcae-b7f3-4bd0-b9db-c8bd35c5d6bc"
+                    name: "Walk-up"
+                    phone: "+250 788 ••• 702"
+                    registeredAt: "2026-10-28T12:27:05.576Z"
+                    bookings: 1
+                  - id: "272c6a13-9e34-4797-a756-5560a5485396"
+                    name: "Claudine Mukamana"
+                    phone: "+250 788 ••• 701"
+                    registeredAt: "2026-10-28T12:27:03.997Z"
+                    bookings: 1
+                total: 2
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Agent]
       summary: Register a walk-up passenger under the agent's code (scope passengers.register, SRS 2.1)
@@ -1060,17 +2070,34 @@ paths:
                 name: { type: string, minLength: 2, maxLength: 120 }
                 phone: { type: string, example: "0788123456" }
                 language: { type: string, enum: [rw, en, fr], default: rw, description: Language of the welcome SMS }
+            example:
+              name: "Claudine Mukamana"
+              phone: "0788600701"
+              language: "en"
       responses:
         "201":
           description: Registered
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AgentPassenger" }
+              example:
+                id: "272c6a13-9e34-4797-a756-5560a5485396"
+                name: "Claudine Mukamana"
+                phone: "+250 788 ••• 701"
+                registeredAt: "2026-10-28T12:27:04.027Z"
+                bookings: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: PASSENGER_EXISTS
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "PASSENGER_EXISTS"
+                  message: "This number already has a FIKA account. You can still book for it."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/overview:
     get:
@@ -1086,7 +2113,78 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FinanceOverview" }
+              example:
+                from: "2026-10-28"
+                to: "2026-10-28"
+                totals:
+                  bookings: 2
+                  seats: 2
+                  grossRwf: 4000
+                  feesRwf: 400
+                  netRwf: 3600
+                  momoRwf: 2000
+                  cashRwf: 2000
+                days:
+                  - bookings: 2
+                    seats: 2
+                    grossRwf: 4000
+                    feesRwf: 400
+                    netRwf: 3600
+                    momoRwf: 2000
+                    cashRwf: 2000
+                    date: "2026-10-28"
+                companies:
+                  - bookings: 2
+                    seats: 2
+                    grossRwf: 4000
+                    feesRwf: 400
+                    netRwf: 3600
+                    momoRwf: 2000
+                    cashRwf: 2000
+                    company:
+                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      name: "Kigali Coach"
+                channels:
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 200
+                    netRwf: 1800
+                    momoRwf: 0
+                    cashRwf: 2000
+                    channel: "desk"
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 200
+                    netRwf: 1800
+                    momoRwf: 2000
+                    cashRwf: 0
+                    channel: "web"
+                methods:
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 200
+                    netRwf: 1800
+                    momoRwf: 0
+                    cashRwf: 2000
+                    method: "cash"
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 200
+                    netRwf: 1800
+                    momoRwf: 2000
+                    cashRwf: 0
+                    method: "mtn"
+                openDiscrepancies: 0
+                pendingRefunds:
+                  count: 1
+                  amountRwf: 2000
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/reconcile:
     post:
@@ -1103,6 +2201,10 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: { flagged: { type: integer } } }
+              example:
+                flagged: 2
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/discrepancies:
     get:
@@ -1124,6 +2226,44 @@ paths:
                   - type: object
                     properties:
                       items: { type: array, items: { $ref: "#/components/schemas/Discrepancy" } }
+              example:
+                items:
+                  - id: "53d579b5-e020-4489-aa33-9df293918251"
+                    kind: "unmatched_callback"
+                    paymentId: null
+                    bookingId: null
+                    bookingReference: null
+                    company: null
+                    provider: "mtn"
+                    amountRwf: null
+                    details:
+                      provider: "mtn"
+                      providerStatus: "SUCCESSFUL"
+                    detectedAt: "2026-10-28T12:28:17.744Z"
+                    resolvedAt: null
+                    resolvedBy: null
+                    note: null
+                  - id: "3d20481f-463c-4112-abcb-1b49a4139c1b"
+                    kind: "amount_mismatch"
+                    paymentId: "89c3be02-8095-4e94-ba59-13ba50b04094"
+                    bookingId: "311194c0-df56-45f7-878b-67eced8721e9"
+                    bookingReference: "BK-HYXJBHB"
+                    company: "Kigali Coach"
+                    provider: "mtn"
+                    amountRwf: 2500
+                    details:
+                      paymentRwf: 2500
+                      bookingRwf: 2000
+                    detectedAt: "2026-10-28T12:28:17.734Z"
+                    resolvedAt: null
+                    resolvedBy: null
+                    note: null
+                total: 2
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/discrepancies/{id}/resolve:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1141,11 +2281,18 @@ paths:
               properties: { note: { type: string, minLength: 3, maxLength: 500 } }
       responses:
         "204": { description: Resolved }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: INVALID_STATE (already resolved)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "INVALID_STATE"
+                  message: "This action isn't possible right now."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/refunds:
     get:
@@ -1167,6 +2314,26 @@ paths:
                   - type: object
                     properties:
                       items: { type: array, items: { $ref: "#/components/schemas/Refund" } }
+              example:
+                items:
+                  - id: "ab5f8adf-0cbb-46e6-968b-12e4f2b5172c"
+                    paymentId: "89c3be02-8095-4e94-ba59-13ba50b04094"
+                    amountRwf: 2000
+                    reason: "Paid after the 60-second seat hold expired"
+                    status: "pending"
+                    provider: "mtn"
+                    phone: "+250788009999"
+                    bookingReference: "BK-HYXJBHB"
+                    createdAt: "2026-10-28T12:28:17.591Z"
+                    completedAt: null
+                    reference: null
+                    completedBy: null
+                total: 1
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/refunds/{id}/complete:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1184,11 +2351,18 @@ paths:
               properties: { reference: { type: string, minLength: 3, maxLength: 100 } }
       responses:
         "204": { description: Recorded }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: INVALID_STATE (already recorded)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "INVALID_STATE"
+                  message: "This action isn't possible right now."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/finance/payouts:
     get:
@@ -1201,6 +2375,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Payouts" }
+              example:
+                asOf: "2026-10-28T12:28:18.040Z"
+                balances:
+                  - company:
+                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      name: "Kigali Coach"
+                    payments: 2
+                    momoRwf: 2000
+                    momoFeesRwf: 200
+                    cashFeesRwf: 200
+                    netRwf: 1600
+                    since: "2026-10-28T12:28:17.191Z"
+                history: []
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Clearinghouse]
       summary: Record a payout settling every paid ticket of the company up to now
@@ -1220,17 +2409,45 @@ paths:
                 expectedNetRwf: { type: integer }
                 reference: { type: string, minLength: 3, maxLength: 100 }
                 note: { type: string, nullable: true, maxLength: 500 }
+            example:
+              companyId: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+              expectedNetRwf: 1600
+              reference: "BK-TRANSFER-1"
       responses:
         "201":
           description: Payout
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Payout" }
+              example:
+                id: "ea0f7cc5-e042-4011-bf56-79752d58f671"
+                company:
+                  id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                  name: "Kigali Coach"
+                payments: 2
+                momoRwf: 2000
+                momoFeesRwf: 200
+                cashFeesRwf: 200
+                netRwf: 1600
+                coversUntil: "2026-10-28T12:28:18.082Z"
+                reference: "BK-TRANSFER-1"
+                note: null
+                paidAt: "2026-10-28T12:28:18.083Z"
+                paidBy: "Fixture Admin"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: NOTHING_TO_SETTLE, or BALANCE_CHANGED (details.netRwf is the current amount)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "BALANCE_CHANGED"
+                  message: "New payments came in since you opened this page. Check the amount again."
+                  details:
+                    netRwf: 1600
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/telemetry/api:
     get:
@@ -1246,6 +2463,53 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApiTelemetry" }
+              example:
+                from: "2026-10-28T11:29:50.775Z"
+                to: "2026-10-28T12:29:50.775Z"
+                bucket: "minute"
+                totals:
+                  requests: 7
+                  serverErrors: 1
+                  clientErrors: 3
+                  avgMs: 256
+                  p95Ms: 907
+                series:
+                  - at: "2026-10-28T12:29:00.000Z"
+                    requests: 7
+                    serverErrors: 1
+                    p95Ms: 907
+                routes:
+                  - method: "GET"
+                    path: "/api/v1/bookings/:id"
+                    requests: 2
+                    serverErrors: 0
+                    clientErrors: 2
+                    avgMs: 34
+                    p95Ms: 43
+                  - method: "POST"
+                    path: "/api/v1/auth/login"
+                    requests: 2
+                    serverErrors: 0
+                    clientErrors: 0
+                    avgMs: 181
+                    p95Ms: 220
+                  - method: "GET"
+                    path: "(no route)"
+                    requests: 1
+                    serverErrors: 0
+                    clientErrors: 1
+                    avgMs: 3
+                    p95Ms: 3
+                recentErrors:
+                  - at: "2026-10-28T12:29:50.760Z"
+                    method: "POST"
+                    path: "/api/v1/bookings"
+                    status: 503
+                    ms: 1200
+                    requestId: "test-503"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/telemetry/ussd:
     get:
@@ -1260,6 +2524,36 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/UssdTelemetry" }
+              example:
+                from: "2026-10-27T12:29:50.941Z"
+                to: "2026-10-28T12:29:50.941Z"
+                bucket: "hour"
+                totals:
+                  sessions: 1
+                  paymentRequested: 0
+                  completionRate: 0
+                  avgRequests: 3
+                  p95SlowestMs: 13
+                  overLimit: 0
+                outcomes:
+                  - outcome: "no_trips"
+                    sessions: 1
+                series:
+                  - at: "2026-10-28T12:00:00.000Z"
+                    sessions: 1
+                    paymentRequested: 0
+                recent:
+                  - id: "91b4413b-c974-4cf9-a406-5a27ccc30b7a"
+                    phone: "+250 788 ••• 801"
+                    language: "en"
+                    requests: 3
+                    outcome: "no_trips"
+                    slowestMs: 13
+                    startedAt: "2026-10-28T12:29:50.894Z"
+                    bookingReference: null
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/telemetry/sms:
     get:
@@ -1274,6 +2568,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SmsTelemetry" }
+              example:
+                from: "2026-10-28T11:29:51.132Z"
+                to: "2026-10-28T12:29:51.132Z"
+                byStatus:
+                  - status: "sent"
+                    messages: 1
+                byPurpose:
+                  - purpose: "verification"
+                    messages: 1
+                    delivered: 0
+                    failed: 0
+                deliveryRate: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/telemetry/sms/messages:
     get:
@@ -1295,6 +2604,25 @@ paths:
                   - type: object
                     properties:
                       items: { type: array, items: { $ref: "#/components/schemas/SmsLogEntry" } }
+              example:
+                items:
+                  - id: "c2cd2cda-c67d-40bf-b25b-a50e9e4d4699"
+                    phone: "+250 788 ••• 802"
+                    purpose: "verification"
+                    language: "en"
+                    status: "sent"
+                    attempts: 1
+                    provider: "console"
+                    lastError: null
+                    createdAt: "2026-10-28T12:29:51.111Z"
+                    sentAt: "2026-10-28T12:29:51.122Z"
+                    bookingReference: null
+                total: 1
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/audit:
     get:
@@ -1322,6 +2650,35 @@ paths:
                   - type: object
                     properties:
                       items: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
+              example:
+                items:
+                  - id: "74b32094-7fdd-40c8-845d-b3934454a155"
+                    seq: 2
+                    at: "2026-10-28T12:29:50.318Z"
+                    actor:
+                      type: "admin"
+                      id: "8e6f8ee1-774d-45d8-be20-612345874368"
+                      name: "Fixture Admin"
+                    action: "company.onboard"
+                    entity:
+                      type: "company"
+                      id: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                    oldData: null
+                    newData:
+                      name: "Alpha Coaches"
+                      registrationNumber: "RDB-TEL-1"
+                      contactPhone: "+250788000800"
+                      contactEmail: null
+                      headquartersId: null
+                    ip: "10.0.0.2"
+                    hash: "57f8a52a8748980ece173e59d35931f89f6b9b9a1885317417128d7b4b366097"
+                    prevHash: "ec802eeda182fed62dfe11ebb863b88fa68bd3eb5ec15f1e41b77a704c6977e7"
+                total: 1
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/audit/verify:
     get:
@@ -1334,6 +2691,12 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuditVerification" }
+              example:
+                ok: true
+                checked: 5
+                brokenAt: null
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /fare-caps:
     get:
@@ -1354,6 +2717,30 @@ paths:
                 allOf:
                   - $ref: "#/components/schemas/Page"
                   - properties: { items: { type: array, items: { $ref: "#/components/schemas/RuraCap" } } }
+              example:
+                items:
+                  - id: "f1f241d6-f6c5-48fc-9e03-b2135b98438a"
+                    origin:
+                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    via: null
+                    capRwf: 2400
+                    distanceKm: null
+                    source: "admin"
+                    updatedAt: "2026-10-28T12:26:38.411Z"
+                    routes: 0
+                    routesAboveCap: 0
+                total: 1
+                page: 1
+                pageSize: 25
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/fare-caps:
     put:
@@ -1373,13 +2760,36 @@ paths:
                 viaId: { type: string, format: uuid, nullable: true, description: Only for a road-specific cap }
                 capRwf: { type: integer, minimum: 1 }
                 distanceKm: { type: number, nullable: true }
+            example:
+              originId: "710db90a-9194-414b-b715-2d979b856ffb"
+              destinationId: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+              capRwf: 2500
       responses:
         "200":
           description: The cap, with the routes now priced above it
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RuraCap" }
+              example:
+                id: "e3b2151e-4530-4e68-99c2-42871bbb43ab"
+                origin:
+                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                via: null
+                capRwf: 2500
+                distanceKm: null
+                source: "admin"
+                updatedAt: "2026-10-28T12:29:18.996Z"
+                routes: 0
+                routesAboveCap: 0
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/fare-caps/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1401,6 +2811,26 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RuraCap" }
+              example:
+                id: "e3b2151e-4530-4e68-99c2-42871bbb43ab"
+                origin:
+                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                via: null
+                capRwf: 2500
+                distanceKm: null
+                source: "admin"
+                updatedAt: "2026-10-28T12:29:18.996Z"
+                routes: 0
+                routesAboveCap: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/settings/commission:
     get:
@@ -1413,6 +2843,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Commission" }
+              example:
+                model: "flat"
+                value: 150
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     put:
       tags: [Admin]
       summary: Set the commission to a percentage of the fare or a flat fee per ticket
@@ -1422,13 +2857,21 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/Commission" }
-            example: { model: percent, value: 5 }
+            example:
+              model: "percent"
+              value: 10
       responses:
         "200":
           description: Commission
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Commission" }
+              example:
+                model: "percent"
+                value: 10
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   # ── Transport Operator Admin ──────────────────────────────────────────────
 
@@ -1443,6 +2886,24 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Company" }
+              example:
+                id: "eae28cce-1707-467c-a8eb-6498a4042b6d"
+                name: "Horizon Express 1"
+                logoUrl: null
+                registrationNumber: "RDB-OP-1"
+                contactPhone: "+250788000200"
+                contactEmail: null
+                headquarters: null
+                status: "active"
+                suspensionReason: null
+                approvedAt: "2026-10-28T12:29:19.093Z"
+                createdAt: "2026-10-28T12:29:19.093Z"
+                counts:
+                  staff: 2
+                  buses: 4
+                  routes: 4
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/staff:
     get:
@@ -1455,6 +2916,22 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } }
+              example:
+                - id: "07b82fad-b854-45b3-a110-fe06d69f3576"
+                  companyId: "eae28cce-1707-467c-a8eb-6498a4042b6d"
+                  role: "station_agent"
+                  name: "Grace Cashier"
+                  phone: "+250788500600"
+                  email: null
+                  station:
+                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  active: true
+                  lastLoginAt: "2026-10-28T12:29:21.579Z"
+                  createdAt: "2026-10-28T12:29:21.351Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
       summary: Add a station cashier at a bus park
@@ -1469,12 +2946,35 @@ paths:
                 - type: object
                   required: [stationId]
                   properties: { stationId: { type: string, format: uuid } }
+            example:
+              name: "Grace Cashier"
+              phone: "0788500600"
+              stationId: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+              password: "correct horse 42"
+              role: "operator_admin"
       responses:
         "201":
           description: Cashier
           content:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
+              example:
+                id: "07b82fad-b854-45b3-a110-fe06d69f3576"
+                companyId: "eae28cce-1707-467c-a8eb-6498a4042b6d"
+                role: "station_agent"
+                name: "Grace Cashier"
+                phone: "+250788500600"
+                email: null
+                station:
+                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                active: true
+                lastLoginAt: null
+                createdAt: "2026-10-28T12:29:21.351Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/staff/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1493,6 +2993,23 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
+              example:
+                id: "fb2df0a8-0e73-482e-9465-355918368790"
+                companyId: "905037fb-ba73-4b7e-a32d-448ef71756d3"
+                role: "station_agent"
+                name: "Grace Cashier"
+                phone: "+250788200300"
+                email: null
+                station:
+                  id: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                active: true
+                lastLoginAt: null
+                createdAt: "2026-10-28T12:26:35.212Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/staff/{id}/password:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1507,6 +3024,9 @@ paths:
             schema: { $ref: "#/components/schemas/PasswordBody" }
       responses:
         "204": { description: Password set }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/buses:
     get:
@@ -1519,6 +3039,10 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Bus" } }
+              example:
+                []
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
       summary: Register a bus; its seats are numbered 01 to totalSeats
@@ -1534,13 +3058,27 @@ paths:
                 plateNumber: { type: string, example: RAD 123 A }
                 model: { type: string, nullable: true }
                 totalSeats: { type: integer, minimum: 1, maximum: 99 }
+            example:
+              plateNumber: "rad123a"
+              totalSeats: 29
       responses:
         "201":
           description: Bus
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Bus" }
+              example:
+                id: "eaf1e558-c848-4414-8551-1425284668b7"
+                plateNumber: "RAD 123 A"
+                model: null
+                totalSeats: 29
+                status: "active"
+                upcomingTrips: 0
+                createdAt: "2026-10-28T12:29:19.392Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/buses/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1566,7 +3104,18 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Bus" }
+              example:
+                id: "eaf1e558-c848-4414-8551-1425284668b7"
+                plateNumber: "RAD 123 A"
+                model: null
+                totalSeats: 29
+                status: "active"
+                upcomingTrips: 0
+                createdAt: "2026-10-28T12:29:19.392Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/drivers:
     get:
@@ -1579,6 +3128,16 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Driver" } }
+              example:
+                - id: "b582fc13-c69a-47cc-90c9-5238b5e8dd4c"
+                  name: "Paul Driver"
+                  phone: "+250788400500"
+                  licenseNumber: "RW-DL-001"
+                  status: "available"
+                  upcomingTrips: 0
+                  createdAt: "2026-10-28T12:29:19.795Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
       summary: Add a driver
@@ -1594,12 +3153,27 @@ paths:
                 name: { type: string }
                 phone: { type: string }
                 licenseNumber: { type: string }
+            example:
+              name: "Paul Driver"
+              phone: "0788400500"
+              licenseNumber: "rw-dl-001"
       responses:
         "201":
           description: Driver
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Driver" }
+              example:
+                id: "b582fc13-c69a-47cc-90c9-5238b5e8dd4c"
+                name: "Paul Driver"
+                phone: "+250788400500"
+                licenseNumber: "RW-DL-001"
+                status: "available"
+                upcomingTrips: 0
+                createdAt: "2026-10-28T12:29:19.795Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/drivers/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1624,6 +3198,17 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Driver" }
+              example:
+                id: "b582fc13-c69a-47cc-90c9-5238b5e8dd4c"
+                name: "Paul Driver"
+                phone: "+250788400500"
+                licenseNumber: "RW-DL-001"
+                status: "available"
+                upcomingTrips: 0
+                createdAt: "2026-10-28T12:29:19.795Z"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/routes:
     get:
@@ -1636,6 +3221,31 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/CompanyRoute" } }
+              example:
+                - id: "934bef17-5c55-4e3f-8ab7-803145aeaf39"
+                  origin:
+                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  stops:
+                    - location:
+                        id: "21230a27-096e-4511-8dc7-4e0f6cea078c"
+                        slug: "fixture-base"
+                        name: "Fixture Base"
+                      minutesFromOrigin: 45
+                  priceRwf: 2000
+                  capRwf: 2500
+                  durationMinutes: 120
+                  distanceKm: null
+                  active: true
+                  timetables: 0
+                  createdAt: "2026-10-28T12:29:19.861Z"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
       summary: Create a route with its fare per seat
@@ -1662,18 +3272,56 @@ paths:
                 priceRwf: { type: integer, minimum: 1 }
                 durationMinutes: { type: integer, minimum: 10 }
                 distanceKm: { type: number, nullable: true }
+            example:
+              originId: "710db90a-9194-414b-b715-2d979b856ffb"
+              destinationId: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+              stops:
+                - locationId: "21230a27-096e-4511-8dc7-4e0f6cea078c"
+                  minutesFromOrigin: 45
+              priceRwf: 2000
+              durationMinutes: 120
       responses:
         "201":
           description: Route
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyRoute" }
+              example:
+                id: "934bef17-5c55-4e3f-8ab7-803145aeaf39"
+                origin:
+                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                stops:
+                  - location:
+                      id: "21230a27-096e-4511-8dc7-4e0f6cea078c"
+                      slug: "fixture-base"
+                      name: "Fixture Base"
+                    minutesFromOrigin: 45
+                priceRwf: 2000
+                capRwf: 2500
+                durationMinutes: 120
+                distanceKm: null
+                active: true
+                timetables: 0
+                createdAt: "2026-10-28T12:29:19.861Z"
         "400":
           description: FARE_ABOVE_CAP (details.capRwf), FARE_CAP_MISSING or VALIDATION_ERROR
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { error: { code: FARE_ABOVE_CAP, message: Price exceeds the legal RURA cap., details: { capRwf: 2500 } } }
+              example:
+                error:
+                  code: "FARE_ABOVE_CAP"
+                  message: "Price exceeds the legal RURA cap."
+                  details:
+                    capRwf: 2500
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/routes/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1694,14 +3342,41 @@ paths:
                 durationMinutes: { type: integer }
                 distanceKm: { type: number, nullable: true }
                 active: { type: boolean }
+            example:
+              priceRwf: 1800
       responses:
         "200":
           description: Route
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyRoute" }
+              example:
+                id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                origin:
+                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                stops:
+                  - location:
+                      id: "21230a27-096e-4511-8dc7-4e0f6cea078c"
+                      slug: "fixture-base"
+                      name: "Fixture Base"
+                    minutesFromOrigin: 45
+                priceRwf: 1800
+                capRwf: 2500
+                durationMinutes: 120
+                distanceKm: null
+                active: true
+                timetables: 1
+                createdAt: "2026-10-28T12:29:19.942Z"
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/timetables:
     get:
@@ -1714,6 +3389,34 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Timetable" } }
+              example:
+                - id: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                  route:
+                    id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                    origin:
+                      id: "710db90a-9194-414b-b715-2d979b856ffb"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    priceRwf: 2000
+                  departureTime: "23:50"
+                  daysOfWeek:
+                    - 1
+                    - 2
+                    - 3
+                  bus:
+                    id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                    plateNumber: "RAF 300 C"
+                    totalSeats: 29
+                  driver:
+                    id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                    name: "Paul Driver"
+                  active: true
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
       summary: Create a timetable; its trips for the next two weeks are created at once
@@ -1731,18 +3434,61 @@ paths:
                 daysOfWeek: { type: array, items: { type: integer, minimum: 1, maximum: 7 }, description: "ISO weekdays, 1 = Monday" }
                 busId: { type: string, format: uuid }
                 driverId: { type: string, format: uuid }
+            example:
+              routeId: "aa1f62b0-20b6-4124-a166-603de1244e57"
+              departureTime: "23:50"
+              daysOfWeek:
+                - 1
+                - 2
+                - 3
+              busId: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+              driverId: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
       responses:
         "201":
           description: Timetable
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Timetable" }
+              example:
+                id: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                route:
+                  id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                  origin:
+                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  priceRwf: 2000
+                departureTime: "23:50"
+                daysOfWeek:
+                  - 1
+                  - 2
+                  - 3
+                bus:
+                  id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                  plateNumber: "RAF 300 C"
+                  totalSeats: 29
+                driver:
+                  id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                  name: "Paul Driver"
+                active: true
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: BUS_BUSY or DRIVER_BUSY (details.departureAt), or INVALID_STATE
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "BUS_BUSY"
+                  message: "This bus already has a trip at that time."
+                  details:
+                    departureAt: "2026-10-28T21:50:00.000Z"
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/timetables/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1762,13 +3508,44 @@ paths:
                 busId: { type: string, format: uuid }
                 driverId: { type: string, format: uuid }
                 active: { type: boolean }
+            example:
+              departureTime: "23:40"
       responses:
         "200":
           description: Timetable
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Timetable" }
+              example:
+                id: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                route:
+                  id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                  origin:
+                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  priceRwf: 1800
+                departureTime: "23:40"
+                daysOfWeek:
+                  - 1
+                  - 2
+                  - 3
+                bus:
+                  id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                  plateNumber: "RAF 300 C"
+                  totalSeats: 29
+                driver:
+                  id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                  name: "Paul Driver"
+                active: true
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/drivers/{id}/trips:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1786,8 +3563,35 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DriverTripLog" }
+              example:
+                driver:
+                  id: "6fc28f5b-7f20-41a6-9e8d-187a8d920ac6"
+                  name: "Patrick Driver"
+                  licenseNumber: "DL-REP-1"
+                from: "2026-10-28"
+                to: "2026-10-29"
+                summary:
+                  driven: 0
+                  cancelled: 0
+                  upcoming: 1
+                  passengersBoarded: 0
+                  hoursDriven: 0
+                trips:
+                  - id: "e3fb8661-d437-4cdf-b6e0-694ee17c8060"
+                    departureAt: "2026-10-29T06:00:00.000Z"
+                    arrivalAt: "2026-10-29T08:00:00.000Z"
+                    status: "scheduled"
+                    origin: "Fixture Kigali"
+                    destination: "Fixture Musanze"
+                    plateNumber: "RAE 601 D"
+                    seatsTotal: 29
+                    seatsBooked: 2
+                    boarded: 0
+                    cancelReason: null
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/reports/revenue:
     get:
@@ -1806,7 +3610,108 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/RevenueReport" }
+              example:
+                from: "2026-10-26"
+                to: "2026-10-28"
+                totals:
+                  bookings: 2
+                  seats: 2
+                  grossRwf: 4000
+                  feesRwf: 200
+                  netRwf: 3800
+                  momoRwf: 2000
+                  cashRwf: 2000
+                days:
+                  - bookings: 0
+                    seats: 0
+                    grossRwf: 0
+                    feesRwf: 0
+                    netRwf: 0
+                    momoRwf: 0
+                    cashRwf: 0
+                    date: "2026-10-26"
+                    desk:
+                      cashRwf: 0
+                      desks: 0
+                      desksClosed: 0
+                      countedRwf: 0
+                      differenceRwf: 0
+                  - bookings: 0
+                    seats: 0
+                    grossRwf: 0
+                    feesRwf: 0
+                    netRwf: 0
+                    momoRwf: 0
+                    cashRwf: 0
+                    date: "2026-10-27"
+                    desk:
+                      cashRwf: 0
+                      desks: 0
+                      desksClosed: 0
+                      countedRwf: 0
+                      differenceRwf: 0
+                  - bookings: 2
+                    seats: 2
+                    grossRwf: 4000
+                    feesRwf: 200
+                    netRwf: 3800
+                    momoRwf: 2000
+                    cashRwf: 2000
+                    date: "2026-10-28"
+                    desk:
+                      cashRwf: 2000
+                      desks: 1
+                      desksClosed: 0
+                      countedRwf: 0
+                      differenceRwf: 0
+                routes:
+                  - bookings: 2
+                    seats: 2
+                    grossRwf: 4000
+                    feesRwf: 200
+                    netRwf: 3800
+                    momoRwf: 2000
+                    cashRwf: 2000
+                    route:
+                      id: "bc784b25-cd14-47d2-9d53-8750e6cd27b2"
+                      name: "Fixture Kigali → Fixture Musanze"
+                channels:
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 100
+                    netRwf: 1900
+                    momoRwf: 0
+                    cashRwf: 2000
+                    channel: "desk"
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 100
+                    netRwf: 1900
+                    momoRwf: 2000
+                    cashRwf: 0
+                    channel: "web"
+                methods:
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 100
+                    netRwf: 1900
+                    momoRwf: 0
+                    cashRwf: 2000
+                    method: "cash"
+                  - bookings: 1
+                    seats: 1
+                    grossRwf: 2000
+                    feesRwf: 100
+                    netRwf: 1900
+                    momoRwf: 2000
+                    cashRwf: 0
+                    method: "mtn"
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/reports/revenue/export:
     get:
@@ -1827,6 +3732,8 @@ paths:
             text/csv:
               schema: { type: string }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/trips:
     get:
@@ -1843,6 +3750,66 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
+              example:
+                - id: "cb060e81-059e-45d5-9f92-0aa308253587"
+                  route:
+                    id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                    origin:
+                      id: "710db90a-9194-414b-b715-2d979b856ffb"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                  departureAt: "2026-10-28T21:50:00.000Z"
+                  arrivalAt: "2026-10-28T23:50:00.000Z"
+                  status: "scheduled"
+                  priceRwf: 2000
+                  bus:
+                    id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                    plateNumber: "RAF 300 C"
+                  driver:
+                    id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                    name: "Paul Driver"
+                  timetableId: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                  seats:
+                    total: 29
+                    booked: 0
+                    held: 0
+                    available: 29
+                  cancelReason: null
+                - id: "542eb4ad-c177-49ef-a9af-df075b86da8b"
+                  route:
+                    id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                    origin:
+                      id: "710db90a-9194-414b-b715-2d979b856ffb"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                  departureAt: "2026-10-29T21:50:00.000Z"
+                  arrivalAt: "2026-10-29T23:50:00.000Z"
+                  status: "scheduled"
+                  priceRwf: 2000
+                  bus:
+                    id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                    plateNumber: "RAF 300 C"
+                  driver:
+                    id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                    name: "Paul Driver"
+                  timetableId: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                  seats:
+                    total: 29
+                    booked: 0
+                    held: 0
+                    available: 29
+                  cancelReason: null
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
       summary: Add an express trip outside the timetables
@@ -1860,14 +3827,50 @@ paths:
                 busId: { type: string, format: uuid }
                 driverId: { type: string, format: uuid }
                 priceRwf: { type: integer, nullable: true, description: "Defaults to the route's fare; never above the RURA cap" }
+            example:
+              routeId: "d3ca776d-f326-4fc9-959f-8a3bd8b0bf3c"
+              busId: "11b9c9c0-a880-45ff-a3bc-217c097678c7"
+              driverId: "4cbefd26-9ee4-42e8-becf-b9e6fb3b5e3a"
+              departureAt: "2026-10-29T12:00:00.000Z"
       responses:
         "201":
           description: Trip
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyTrip" }
+              example:
+                id: "144439ed-c4df-4d30-a400-5fe23c8f417a"
+                route:
+                  id: "d3ca776d-f326-4fc9-959f-8a3bd8b0bf3c"
+                  origin:
+                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                departureAt: "2026-10-29T12:00:00.000Z"
+                arrivalAt: "2026-10-29T14:00:00.000Z"
+                status: "scheduled"
+                priceRwf: 2000
+                bus:
+                  id: "11b9c9c0-a880-45ff-a3bc-217c097678c7"
+                  plateNumber: "RAG 400 D"
+                driver:
+                  id: "4cbefd26-9ee4-42e8-becf-b9e6fb3b5e3a"
+                  name: "Paul Driver"
+                timetableId: null
+                seats:
+                  total: 54
+                  booked: 0
+                  held: 0
+                  available: 54
+                cancelReason: null
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/trips/{id}/cancel:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1883,17 +3886,51 @@ paths:
               type: object
               required: [reason]
               properties: { reason: { type: string, minLength: 3 } }
+            example:
+              reason: "Bus breakdown"
       responses:
         "200":
           description: Trip
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyTrip" }
+              example:
+                id: "144439ed-c4df-4d30-a400-5fe23c8f417a"
+                route:
+                  id: "d3ca776d-f326-4fc9-959f-8a3bd8b0bf3c"
+                  origin:
+                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                departureAt: "2026-10-29T12:00:00.000Z"
+                arrivalAt: "2026-10-29T14:00:00.000Z"
+                status: "cancelled"
+                priceRwf: 2000
+                bus:
+                  id: "11b9c9c0-a880-45ff-a3bc-217c097678c7"
+                  plateNumber: "RAG 400 D"
+                driver:
+                  id: "4cbefd26-9ee4-42e8-becf-b9e6fb3b5e3a"
+                  name: "Paul Driver"
+                timetableId: null
+                seats:
+                  total: 54
+                  booked: 0
+                  held: 0
+                  available: 54
+                cancelReason: "Bus breakdown"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: TRIP_HAS_BOOKINGS or INVALID_STATE
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /desk/trips:
     get:
@@ -1908,6 +3945,38 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
+              example:
+                - id: "3c23540c-fd38-45ee-97ec-cc6d7e627df6"
+                  route:
+                    id: "4f254719-63a0-49b1-8095-2ab0d9710ebf"
+                    origin:
+                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "c325e5ef-386c-4954-a69c-c07d88271a43"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                  departureAt: "2026-10-28T12:39:36.152Z"
+                  arrivalAt: "2026-10-28T14:39:36.152Z"
+                  status: "scheduled"
+                  priceRwf: 2000
+                  bus:
+                    id: "aca82c18-36c4-49a8-8381-cfce26768933"
+                    plateNumber: "RAC 101 B"
+                  driver:
+                    id: "3472aef7-5ae8-46c5-b2a3-158d764ef920"
+                    name: "Paul Driver"
+                  timetableId: null
+                  seats:
+                    total: 29
+                    booked: 0
+                    held: 0
+                    available: 29
+                  cancelReason: null
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /desk/sales:
     post:
@@ -1951,33 +4020,123 @@ paths:
                     recordedAt: { type: string, format: date-time }
                     amountRwf: { type: integer, minimum: 1 }
                     clientHash: { type: string, pattern: "^[0-9a-f]{64}$" }
+            example:
+              tripId: "5642f64d-e80d-487b-a836-b16c3a5b4660"
+              seats: 1
+              passengerPhone: "+250786000017"
+              offline:
+                recordedAt: "2026-10-28T12:23:38.085Z"
+                amountRwf: 2000
+                clientHash: "edcaea223d3343cb4c289cda454cecf285589461711d68598047c53ea2b7ffcf"
       responses:
         "201":
           description: Tickets issued
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DeskSaleResult" }
+              example:
+                status: "issued"
+                booking:
+                  id: "93958016-64cd-4bcd-84e6-5a2b6d15abe2"
+                  reference: "BK-BK7M20Z"
+                  status: "confirmed"
+                  channel: "desk"
+                  trip:
+                    id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                    company:
+                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      name: "Kigali Coach"
+                      logoUrl: null
+                    origin:
+                      id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    departureAt: "2026-10-29T07:00:00.000Z"
+                    arrivalAt: "2026-10-29T09:00:00.000Z"
+                    plateNumber: "RAF 701 E"
+                  seats:
+                    - "02"
+                  passengerName: null
+                  passengerPhone: "+250 788 ••• 704"
+                  priceRwf: 2000
+                  totalRwf: 2000
+                  holdExpiresAt: null
+                  payment:
+                    method: "cash"
+                    status: "successful"
+                    failureReason: null
+                  tickets:
+                    - id: "5852cbea-61c3-4102-ade5-6f2653b9f746"
+                      ticketCode: "FK-C19TE"
+                      validationCode: "C19TE"
+                      seatNumber: "02"
+                      passengerName: null
+                      qrToken: "FKT1.5852cbea-61c3-4102-ade5-6f2653b9f746.Mu46JE77pM6b-tWwXMnh0rqtZVAi3JARmEo3Ul3iBbQ"
+                      redeemedAt: "2026-10-28T12:28:17.385Z"
+                  createdAt: "2026-10-28T12:28:17.385Z"
+                  confirmedAt: "2026-10-28T12:28:17.385Z"
         "200":
           description: Offline sale that found the bus full (status conflict)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DeskSaleResult" }
+              example:
+                status: "conflict"
+                conflict:
+                  id: "1f1f4678-4bdb-4c8c-a190-eed196834ef4"
+                  trip:
+                    id: "5642f64d-e80d-487b-a836-b16c3a5b4660"
+                    departureAt: "2026-10-28T12:52:37.911Z"
+                    origin:
+                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "c325e5ef-386c-4954-a69c-c07d88271a43"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                  seats: 1
+                  passengerName: null
+                  passengerPhone: "+250 786 ••• 017"
+                  amountRwf: 2000
+                  reason: "trip_full"
+                  recordedAt: "2026-10-28T12:23:38.085Z"
+                  resolvedAt: null
+                  resolution: null
         "400":
           description: VALIDATION_ERROR, IDEMPOTENCY_KEY_REQUIRED or OFFLINE_SALE_INVALID (hash or time doesn't match)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "OFFLINE_SALE_INVALID"
+                  message: "This offline sale was changed or is too old, so it can't be accepted."
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: NOT_YOUR_STATION (the trip doesn't leave from the cashier's bus park) or FORBIDDEN
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "FORBIDDEN"
+                  message: "You don't have permission to do that."
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
           description: TRIP_FULL, TRIP_NOT_BOOKABLE or DESK_CLOSED (the day is already closed)
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "NOT_YOUR_STATION"
+                  message: "This trip doesn't leave from your bus park."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /desk/conflicts/{id}/refund:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -1991,8 +4150,32 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DeskConflict" }
+              example:
+                id: "1f1f4678-4bdb-4c8c-a190-eed196834ef4"
+                trip:
+                  id: "5642f64d-e80d-487b-a836-b16c3a5b4660"
+                  departureAt: "2026-10-28T12:52:37.911Z"
+                  origin:
+                    id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "c325e5ef-386c-4954-a69c-c07d88271a43"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                seats: 1
+                passengerName: null
+                passengerPhone: "+250 786 ••• 017"
+                amountRwf: 2000
+                reason: "trip_full"
+                recordedAt: "2026-10-28T12:23:38.085Z"
+                resolvedAt: "2026-10-28T12:28:38.260Z"
+                resolution: "refunded"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /desk/ledger:
     get:
@@ -2007,6 +4190,33 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DeskLedger" }
+              example:
+                date: "2026-10-28"
+                station:
+                  id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                entries:
+                  - id: "e54b7e8e-0870-4ff7-85fa-fe9090228af3"
+                    type: "ticket_sale"
+                    amountRwf: 4000
+                    bookingReference: "BK-QK44X48"
+                    passengerName: "Jean"
+                    seats:
+                      - "01"
+                      - "02"
+                    offline: false
+                    recordedAt: "2026-10-28T12:28:36.313Z"
+                totals:
+                  salesRwf: 4000
+                  refundsRwf: 0
+                  expectedRwf: 4000
+                  tickets: 2
+                reconciliation: null
+                openConflicts: []
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /desk/close:
     post:
@@ -2025,17 +4235,59 @@ paths:
                 date: { type: string, format: date }
                 countedRwf: { type: integer, minimum: 0 }
                 note: { type: string, nullable: true, maxLength: 500 }
+            example:
+              date: "2026-10-28"
+              countedRwf: 5500
+              note: "500 short"
       responses:
         "200":
           description: Reconciliation
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DeskReconciliation" }
+              example:
+                date: "2026-10-28"
+                station:
+                  id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                entries:
+                  - id: "4346d35d-1176-4022-8848-19511adb4d2e"
+                    type: "ticket_sale"
+                    amountRwf: 6000
+                    bookingReference: "BK-ETVEDNM"
+                    passengerName: null
+                    seats:
+                      - "01"
+                      - "02"
+                      - "03"
+                    offline: false
+                    recordedAt: "2026-10-28T12:28:38.675Z"
+                totals:
+                  salesRwf: 6000
+                  refundsRwf: 0
+                  expectedRwf: 6000
+                  tickets: 3
+                reconciliation:
+                  date: "2026-10-28"
+                  expectedRwf: 6000
+                  countedRwf: 5500
+                  differenceRwf: -500
+                  note: "500 short"
+                  closedAt: "2026-10-28T12:28:38.792Z"
+                openConflicts: []
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "409":
           description: DAY_ALREADY_CLOSED
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "DAY_ALREADY_CLOSED"
+                  message: "This day is already closed for your desk."
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /tickets/board:
     post:
@@ -2052,12 +4304,36 @@ paths:
               required: [code]
               properties:
                 code: { type: string, example: FK-89A2B }
+            example:
+              code: "11ZMD"
       responses:
         "200":
           description: Result
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Boarding" }
+              example:
+                result: "boarded"
+                boardedAt: "2026-10-28T12:28:37.380Z"
+                ticket:
+                  id: "8b016ac8-8b31-43e6-b3c9-bdf80e0f5826"
+                  ticketCode: "FK-11ZMD"
+                  validationCode: "11ZMD"
+                  seatNumber: "01"
+                  passengerName: null
+                  qrToken: "FKT1.8b016ac8-8b31-43e6-b3c9-bdf80e0f5826.JB1orzReo_RD-KBYx3ZbO2XQYFyLxHlrdnJGmkEzbTk"
+                  redeemedAt: "2026-10-28T12:28:37.203Z"
+                  companyName: "Volcano Desk"
+                  companyLogoUrl: null
+                  origin: "Fixture Kigali"
+                  destination: "Fixture Musanze"
+                  departureAt: "2026-10-28T12:44:37.120Z"
+                  plateNumber: "RAC 106 B"
+                  fareRwf: 2000
+                  passengerPhone: "+250 788 ••• 003"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/cash:
     get:
@@ -2072,6 +4348,47 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyCash" }
+              example:
+                date: "2026-10-28"
+                desks:
+                  - station:
+                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    cashier:
+                      id: "9e822adb-b20b-4f03-830f-13747abdf918"
+                      name: "Grace Cashier"
+                    salesRwf: 6000
+                    refundsRwf: 0
+                    expectedRwf: 6000
+                    tickets: 3
+                    reconciliation:
+                      date: "2026-10-28"
+                      expectedRwf: 6000
+                      countedRwf: 5500
+                      differenceRwf: -500
+                      note: "500 short"
+                      closedAt: "2026-10-28T12:28:38.792Z"
+                  - station:
+                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    cashier:
+                      id: "403b1f21-f2c9-44c1-9440-1df85101e03b"
+                      name: "Grace Cashier"
+                    salesRwf: 12000
+                    refundsRwf: 2000
+                    expectedRwf: 10000
+                    tickets: 5
+                    reconciliation: null
+                totals:
+                  salesRwf: 18000
+                  refundsRwf: 2000
+                  expectedRwf: 16000
+                  differenceRwf: -500
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/cash/export:
     get:
@@ -2088,6 +4405,8 @@ paths:
             text/csv:
               schema: { type: string }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
   /admin/cash:
     get:
@@ -2102,6 +4421,20 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/GlobalCash" }
+              example:
+                date: "2026-10-28"
+                companies:
+                  - company:
+                      id: "0b527e34-9a40-44e3-b320-990795f3267b"
+                      name: "Volcano Desk"
+                    salesRwf: 18000
+                    refundsRwf: 2000
+                    desks: 2
+                    desksClosed: 1
+                    differenceRwf: -500
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
 
 components:
   securitySchemes:

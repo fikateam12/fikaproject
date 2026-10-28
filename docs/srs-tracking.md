@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 28 October 2026, phase 7 started (company logos, Mobile Money external ID, ERD).
+Last updated: 28 October 2026, phase 7 hardening: FIKA logo, request log by month, personal-data review, PWA size, load test, API examples.
 
 ## The five roles today
 
@@ -34,7 +34,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
 5. USSD engine. **Done.**
 6. Field agent portal, operator reports, clearinghouse, telemetry, audit viewer. **Done.**
-7. Parcels (once §6 is written) and hardening: ERD image (**done**), performance, PII review. **In progress.**
+7. Parcels (once §6 is written) and hardening. Hardening **done**: ERD image, request log by month, personal-data review, PWA size check, load test, API examples. Parcels still wait for §6.
 
 ## Section by section
 
@@ -142,7 +142,8 @@ Waiting: the SRS says this section will be written later.
 
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
-| 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Partial | Every request's time is now measured (`/admin/telemetry`); load tests in phase 7, with the API next to the database |
+| 8.1 500 concurrent checkouts | Done | `npm run perf:load` (see the README). 28 October 2026, 500 sessions within 5 seconds on a copy of the database (`tega_load`): no errors, no seat sold twice, one ticket per paid seat, no hold left behind; overload answered 503 and retried, payments that came after their 60-second hold flagged for refund |
+| 8.1 95% of requests ≤ 300 ms | Partial | Measured by every request (`/admin/telemetry`) and by the load test. From the development laptop every query crosses the internet to Aiven (≈250 ms each), so searches take 1.5–5 s there; the figure counts only once the API runs next to the database: run `npm run perf:load` on the server |
 | 8.1 PWA ≤ 2 MB | Done | `npm run perf:pwa` opens each passenger entry page of the production build in headless Chrome, as a phone with an empty cache, and adds up every byte transferred. 28 October 2026: 263–288 KB per page (home 288 KB, of which 222 KB scripts), with the API's data, fonts and icons; the command fails if a page passes 2 MB |
 | 8.1 USSD answer ≤ 1.5 s | Partial | Each session records its slowest answer and slow answers are logged. From the development laptop a step takes 0.5–0.8 s and confirming about 2.5 s, because every query crosses the internet to Aiven (≈250 ms each); it must be measured with the API next to the database (phase 7) |
 | 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases (online and cash), desk refunds, day closes, refund flags, refunds paid back, payouts to companies; parcel fees with §6 |
@@ -155,6 +156,7 @@ Waiting: the SRS says this section will be written later.
 | 8.3 10 attempts a minute per IP and phone on booking, sign-in and USSD | Done | Shared through PostgreSQL. USSD counts per phone number only: every request comes from the aggregator's address |
 | 8.3 PII masking | Done | Reviewed in phase 7, see [personal-data.md](personal-data.md): a passenger's full number goes only to the passenger and to the master admin's refunds; bookings, tickets, desk conflicts, agents' lists and telemetry show it masked; payment details only to the master admin; answers are never cached (`Cache-Control: no-store`); logs hold no full numbers, query strings or (in production) SMS texts |
 | 8.4 Queued SMS and logged callbacks when gateways fail | Done | |
+| 8.4 Graceful degradation under a surge | Done | When no database connection frees up in time the API answers 503 `SERVICE_BUSY` with `Retry-After`; the web app retries reads and checkouts (idempotency key) twice. A Mobile Money answer that couldn't be recorded is picked up by the payment polling, for the simulated provider as for live ones |
 | 8.4 Session restoration after connection drops | Partial | Sign-in restores itself; search keeps its filters in the URL |
 
 ### 9. Deliverables
@@ -165,6 +167,7 @@ Waiting: the SRS says this section will be written later.
 | 9.1 Seed with test accounts, routes with RURA caps, fleet, timetables | Done | `npm run db:seed`, `npm run db:seed:test` |
 | 9.1 ERD image in `/docs` | Done | `docs/erd.pdf` (a page per area, then the whole schema) and `docs/erd*.png`, with primary keys, foreign keys and cardinalities. Drawn from the migrations by `npm run docs:erd`; `docs/erd.md` lists the original schema's unused tables |
 | 9.2 OpenAPI 3.0 specification | Done | `docs/openapi.yaml`, updated with each phase |
+| 9.2 Concrete examples for requests, successes and failures | Done | `npm run docs:examples` runs the tests and writes their real answers into the spec: 88 of the 102 operations have a JSON success example (the other 14 answer with no body, a file or a USSD screen), 34 request bodies have one, and every operation lists the shared 400, 401 (signed-in routes) and 500 answers with their examples, plus its own 409s |
 | 9.3 `.env.example`, README | Done | |
 | 9.3 No hardcoded secrets; conventional commits; clean lint | Done | `npm run lint`, `npm test` |
 

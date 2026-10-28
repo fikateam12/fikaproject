@@ -27,6 +27,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "ussd": "node scripts/ussd-simulator.mjs",
     "docs:erd": "tsx server/tools/erd.ts --render",
+    "docs:examples": "tsx server/tools/openapi-examples.ts",
     "perf:pwa": "node scripts/pwa-size.mjs",
     "perf:load": "tsx server/tools/load-test.ts"
   },
