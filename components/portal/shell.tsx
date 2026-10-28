@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Dialog as D } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { ChangePasswordDialog } from "@/components/auth/change-password";
+import { FikaMark } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Avatar } from "@/components/ui/avatar";
 import { Menu, MenuItem, MenuLabel } from "@/components/ui/menu";
@@ -65,10 +66,13 @@ function SidebarNav({
   return (
     <div className="flex h-full flex-col bg-ink text-white">
       <div className="px-6 pb-6 pt-7">
-        <Link href={root} onClick={onNavigate} className="block">
-          <span className="block text-2xl font-bold tracking-tight">FIKA</span>
-          <span className="block text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">
-            {brandLabel}
+        <Link href={root} onClick={onNavigate} className="flex items-center gap-3">
+          <FikaMark inverse className="size-9" />
+          <span>
+            <span className="block text-2xl font-bold leading-tight tracking-tight">FIKA</span>
+            <span className="block text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">
+              {brandLabel}
+            </span>
           </span>
         </Link>
       </div>
