@@ -7,6 +7,7 @@ import { kigaliDate } from "../../shared/time";
 import type { BoardingDTO, TicketCheckDTO, TicketDTO } from "../../shared/types";
 import { type Queryable, transaction } from "../db";
 import { randomCode, signTicket, verifyTicket as verifyTicketToken } from "../lib/crypto";
+import { companyLogoUrl } from "../lib/logos";
 import { insertAuditLog } from "../models/audit";
 import { findBookingById } from "../models/bookings";
 import {
@@ -124,6 +125,7 @@ export async function boardPassenger(
     const ticket = {
       ...ticketDTO(row),
       companyName: row.company_name,
+      companyLogoUrl: companyLogoUrl(row.company_id, row.company_logo),
       origin: row.origin_name,
       destination: row.dest_name,
       departureAt: row.departure_time.toISOString(),
@@ -188,6 +190,7 @@ export async function checkTicket(
     const ticket = {
       ...ticketDTO(row),
       companyName: row.company_name,
+      companyLogoUrl: companyLogoUrl(row.company_id, row.company_logo),
       origin: row.origin_name,
       destination: row.dest_name,
       departureAt: row.departure_time.toISOString(),

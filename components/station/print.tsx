@@ -1,7 +1,7 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { formatPhone, formatRwf } from "@/shared/money";
@@ -13,6 +13,7 @@ import type { BookingDTO, TicketCheckDTO } from "@/shared/types";
 
 export interface PrintableTicket {
   companyName: string;
+  companyLogoUrl: string | null;
   origin: string;
   destination: string;
   departureAt: string;
@@ -47,6 +48,7 @@ export type PrintJob = PrintContent & { id: number };
 export function ticketsOfBooking(booking: BookingDTO): PrintableTicket[] {
   return booking.tickets.map((ticket) => ({
     companyName: booking.trip.company.name,
+    companyLogoUrl: booking.trip.company.logoUrl,
     origin: booking.trip.origin.name,
     destination: booking.trip.destination.name,
     departureAt: booking.trip.departureAt,
@@ -64,6 +66,7 @@ export function ticketsOfBooking(booking: BookingDTO): PrintableTicket[] {
 export function ticketOfCheck(ticket: NonNullable<TicketCheckDTO["ticket"]>): PrintableTicket {
   return {
     companyName: ticket.companyName,
+    companyLogoUrl: ticket.companyLogoUrl,
     origin: ticket.origin,
     destination: ticket.destination,
     departureAt: ticket.departureAt,
@@ -91,6 +94,10 @@ function TicketPaper({ ticket }: { ticket: PrintableTicket }) {
   const { t, locale } = useI18n();
   return (
     <div className="print-ticket space-y-1 pb-4 font-mono">
+      {ticket.companyLogoUrl ? (
+        // biome-ignore lint/performance/noImgElement: printed through the browser, straight from the API
+        <img src={ticket.companyLogoUrl} alt="" className="mx-auto h-14 w-auto object-contain grayscale" />
+      ) : null}
       <p className="text-center text-[14pt] font-bold">{ticket.companyName}</p>
       <p className="text-center text-[10pt]">FIKA</p>
       <hr className="my-1 border-black" />
@@ -137,15 +144,30 @@ function ProvisionalPaper({ receipt }: { receipt: ProvisionalReceipt }) {
 
 /** Renders the job off screen and opens the print dialog each time a new job comes. */
 export function PrintArea({ job }: { job: PrintJob | null }) {
+  const area = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: print once per job id
   useEffect(() => {
     if (!job) return;
-    const timer = setTimeout(() => window.print(), 50);
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    // Wait for the company logo (at most 2 seconds; a ticket without it beats no ticket).
+    const images = [...(area.current?.querySelectorAll("img") ?? [])].filter((img) => !img.complete);
+    const loaded = Promise.all(
+      images.map((img) => new Promise((resolve) => img.addEventListener("load", resolve, { once: true }))),
+    );
+    const ready = Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, 2000))]);
+    const timer = setTimeout(() => {
+      void ready.then(() => {
+        if (!cancelled) window.print();
+      });
+    }, 50);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [job?.id]);
   if (!job) return null;
   return (
-    <div className="print-only" aria-hidden>
+    <div ref={area} className="print-only" aria-hidden>
       {job.kind === "tickets" ? (
         job.tickets.map((ticket) => <TicketPaper key={ticket.ticketCode} ticket={ticket} />)
       ) : (

@@ -31,6 +31,7 @@ export interface BookingRow {
   plate_number: string;
   company_id: string;
   company_name: string;
+  company_logo: string | null;
   payment_id: string | null;
   payment_provider: "mtn" | "airtel" | "cash" | null;
   payment_status: string | null;
@@ -42,7 +43,7 @@ const SELECT_BOOKING = `select b.id, b.booking_reference, b.user_id, b.trip_id, 
   b.seats_count, b.hold_expires_at, b.confirmed_at, b.passenger_name, b.passenger_phone, b.language, b.agent_id,
   b.staff_id, b.booked_at, t.departure_time, t.arrival_time, t.price_rwf, r.origin_id, o.name as origin_name,
   r.dest_id, d.name as dest_name, bus.plate_number, c.id as company_id, c.name as company_name,
-  p.id as payment_id, p.provider as payment_provider, p.status as payment_status, p.failure_reason as payment_failure,
+  c.logo_url as company_logo, p.id as payment_id, p.provider as payment_provider, p.status as payment_status, p.failure_reason as payment_failure,
   coalesce((
     select array_agg(s.seat_number order by s.seat_number)
     from booking_seats x join bus_seats s on s.id = x.bus_seat_id where x.booking_id = b.id

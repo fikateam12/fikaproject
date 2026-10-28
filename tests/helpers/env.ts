@@ -1,3 +1,6 @@
+import os from "node:os";
+import path from "node:path";
+
 // Imported first by every test file, before any server module reads its configuration: tests run
 // with NODE_ENV=test (so .env is never read) against a private in-memory PostgreSQL on this machine.
 process.env.NODE_ENV = "test";
@@ -9,3 +12,7 @@ process.env.TRUST_PROXY = "1";
 process.env.MOCK_PAYMENT_DELAY_MS = "20";
 // The USSD webhook checks its shared secret.
 process.env.USSD_WEBHOOK_SECRET = "ussd-test-secret";
+// Uploaded files (company logos) go to a private temporary folder, never into the project.
+process.env.STORAGE_LOCAL_DIR = path.join(os.tmpdir(), `fika-test-uploads-${process.pid}`);
+// Sign-in tokens outlive a slow test file (the API default is 15 minutes).
+process.env.ACCESS_TOKEN_TTL = "7200";

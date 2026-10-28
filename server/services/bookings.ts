@@ -6,6 +6,7 @@ import { transaction } from "../db";
 import { randomCode, slugify } from "../lib/crypto";
 import { ApiError, badRequest, conflict, forbidden, invalidField, notFound } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
+import { companyLogoUrl } from "../lib/logos";
 import {
   type BookingChannel,
   type BookingRow,
@@ -40,7 +41,11 @@ export function bookingDTO(row: BookingRow, tickets: TicketRow[]): BookingDTO {
     channel: row.channel,
     trip: {
       id: row.trip_id,
-      company: { id: row.company_id, name: row.company_name },
+      company: {
+        id: row.company_id,
+        name: row.company_name,
+        logoUrl: companyLogoUrl(row.company_id, row.company_logo),
+      },
       origin: place(row.origin_id, row.origin_name),
       destination: place(row.dest_id, row.dest_name),
       departureAt: row.departure_time.toISOString(),
@@ -245,6 +250,7 @@ export async function placeBooking(
 
   const push = requestPayment({
     paymentId: created.paymentId,
+    bookingId: created.bookingId,
     method,
     phone: input.payerPhone,
     amountRwf: total,

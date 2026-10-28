@@ -147,7 +147,8 @@ export interface VehicleLite {
 /** A trip on sale, as passengers search for it (SRS 4.1). */
 export interface TripDTO {
   id: string;
-  company: { id: string; name: string };
+  /** logoUrl: served by the API, null when the company has no logo (SRS 4.1). */
+  company: { id: string; name: string; logoUrl: string | null };
   origin: LocationLite;
   destination: LocationLite;
   /** Waypoints, in order. */
@@ -203,7 +204,7 @@ export interface BookingDTO {
   channel: "web" | "ussd" | "desk" | "agent";
   trip: {
     id: string;
-    company: { id: string; name: string };
+    company: { id: string; name: string; logoUrl: string | null };
     origin: LocationLite;
     destination: LocationLite;
     departureAt: string;
@@ -567,6 +568,7 @@ export interface TicketCheckDTO {
   ticket:
     | (TicketDTO & {
         companyName: string;
+        companyLogoUrl: string | null;
         origin: string;
         destination: string;
         departureAt: string;
@@ -932,6 +934,7 @@ export type CompanyStatus = "active" | "pending" | "suspended";
 export interface CompanyDTO {
   id: string;
   name: string;
+  logoUrl: string | null;
   registrationNumber: string;
   contactPhone: string;
   contactEmail: string | null;

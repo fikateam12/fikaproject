@@ -62,11 +62,12 @@ export async function findTripById(id: string, q: Queryable = db()): Promise<Tri
 /** A trip as passengers see it: its company, waypoints and live free seats. */
 export interface PublicTripRow extends TripRow {
   company_name: string;
+  company_logo: string | null;
   est_minutes: number | null;
   stops: { id: string; name: string }[];
 }
 
-const SELECT_PUBLIC_TRIP = `select x.*, c.name as company_name, r.est_minutes,
+const SELECT_PUBLIC_TRIP = `select x.*, c.name as company_name, c.logo_url as company_logo, r.est_minutes,
   coalesce((
     select json_agg(json_build_object('id', s.location_id, 'name', l.name) order by s.stop_order)
     from route_stops s join locations l on l.id = s.location_id where s.route_id = x.route_id

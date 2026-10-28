@@ -47,6 +47,17 @@ export async function findPaymentById(id: string, q: Queryable = db()): Promise<
   return (await q.query<PaymentRow>(`select ${COLUMNS} from payments where id = $1`, [id])).rows[0] ?? null;
 }
 
+/** A booking has one payment; its id is the external ID sent to the provider (SRS 7.1). */
+export async function findPaymentByBookingId(
+  bookingId: string,
+  q: Queryable = db(),
+): Promise<PaymentRow | null> {
+  const { rows } = await q.query<PaymentRow>(`select ${COLUMNS} from payments where booking_id = $1`, [
+    bookingId,
+  ]);
+  return rows[0] ?? null;
+}
+
 export async function findPaymentByIdempotencyKey(
   key: string,
   q: Queryable = db(),

@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { CalendarDays, LogIn } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useState } from "react";
+import { CompanyLogo } from "@/components/company-logo";
 import { FlowHeader, SectionLabel, StickyAction } from "@/components/passenger/shell";
 import { viaLabel } from "@/components/passenger/trip";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -88,7 +89,8 @@ function ReviewBooking() {
       <FlowHeader title={t("booking.title")} />
       <main className="space-y-8 px-6 py-6">
         <section className="rounded-2xl bg-canvas p-6">
-          <p className="font-semibold">
+          <p className="flex items-center gap-2 font-semibold">
+            <CompanyLogo name={tr.company.name} url={tr.company.logoUrl} size={28} />
             {tr.company.name}
             <span className="ml-2 font-mono text-sm font-normal text-muted">{tr.plateNumber}</span>
           </p>

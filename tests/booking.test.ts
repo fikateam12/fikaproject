@@ -298,12 +298,10 @@ describe("the 60-second hold (SRS 4.2, 7.1)", () => {
     const { client } = await passenger();
     const t = await trip("10:00");
     const res = await book(client, { tripId: t.id, payerPhone: newPhone("9999") });
-    const { rows } = await db().query<{ id: string }>("select id from payments where booking_id = $1", [
-      res.body.id,
-    ]);
+    // The provider calls back with the external ID it was given: the booking's id (SRS 7.1).
     const callback = await api
       .client()
-      .request("POST", "/payments/callbacks/mtn", { externalId: rows[0].id, status: "SUCCESSFUL" });
+      .request("POST", "/payments/callbacks/mtn", { externalId: res.body.id, status: "SUCCESSFUL" });
     assert.equal(callback.status, 200);
     const done = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
     assert.equal(done.body.status, "confirmed");

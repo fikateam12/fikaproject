@@ -1,7 +1,9 @@
 import type { CompanyDetailDTO, CompanyDTO, Paginated } from "../../shared/types";
 import { db, transaction } from "../db";
+import { objectKey, putObject } from "../integrations/storage";
 import { slugify } from "../lib/crypto";
-import { notFound } from "../lib/errors";
+import { badRequest, notFound } from "../lib/errors";
+import { companyLogoUrl, logoType } from "../lib/logos";
 import { paginated } from "../lib/pagination";
 import { insertAuditLog } from "../models/audit";
 import {
@@ -10,7 +12,9 @@ import {
   type CompanyRow,
   findCompanies,
   findCompanyById,
+  findCompanyLogo,
   insertCompany,
+  setCompanyLogo,
   setCompanySuspended,
   updateCompany,
 } from "../models/companies";
@@ -26,6 +30,7 @@ export function companyDTO(row: CompanyRow): CompanyDTO {
   return {
     id: row.id,
     name: row.name,
+    logoUrl: companyLogoUrl(row.id, row.logo_url),
     registrationNumber: row.registration_number,
     contactPhone: row.contact_phone,
     contactEmail: row.contact_email,
@@ -120,6 +125,71 @@ export async function changeCompany(
     );
   });
   return getCompany(id);
+}
+
+/** Logos are PNG, JPEG or WebP up to 512 KB (no SVG: it can carry scripts). */
+export const MAX_LOGO_BYTES = 512 * 1024;
+
+/** Stores a company's logo, shown in search results and on tickets (SRS 4.1, 4.4). */
+export async function setLogo(
+  actor: AccessClaims,
+  id: string,
+  data: Buffer,
+  ip: string | null,
+): Promise<CompanyDetailDTO> {
+  if (!(await findCompanyById(id))) throw notFound();
+  const type = logoType(data);
+  if (!type || data.length > MAX_LOGO_BYTES) throw badRequest("LOGO_INVALID");
+  const stored = await putObject(objectKey("logos", `${id}.${type.split("/")[1]}`), data, type);
+  await transaction(async (client) => {
+    const change = await setCompanyLogo(id, stored.key, client);
+    await insertAuditLog(
+      {
+        actorType: actor.typ,
+        actorId: actor.sub,
+        action: "company.logo",
+        entityType: "company",
+        entityId: id,
+        oldData: { logo: change?.previous ?? null },
+        newData: { logo: stored.key, bytes: data.length, type },
+        ip,
+      },
+      client,
+    );
+  });
+  return getCompany(id);
+}
+
+export async function removeLogo(
+  actor: AccessClaims,
+  id: string,
+  ip: string | null,
+): Promise<CompanyDetailDTO> {
+  await transaction(async (client) => {
+    const change = await setCompanyLogo(id, null, client);
+    if (!change) throw notFound();
+    await insertAuditLog(
+      {
+        actorType: actor.typ,
+        actorId: actor.sub,
+        action: "company.logo",
+        entityType: "company",
+        entityId: id,
+        oldData: { logo: change.previous },
+        newData: { logo: null },
+        ip,
+      },
+      client,
+    );
+  });
+  return getCompany(id);
+}
+
+/** The storage key of a company's logo, for the public logo URL. */
+export async function logoKey(id: string): Promise<string> {
+  const key = await findCompanyLogo(id);
+  if (!key) throw notFound();
+  return key;
 }
 
 /** Suspending signs every member of the company's staff out; they can't sign in until reinstated. */

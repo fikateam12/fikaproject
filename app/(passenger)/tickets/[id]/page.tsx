@@ -5,6 +5,7 @@ import { CircleAlert, Smartphone } from "lucide-react";
 import { useParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
+import { CompanyLogo } from "@/components/company-logo";
 import { FlowHeader } from "@/components/passenger/shell";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState, PageLoader, Spinner } from "@/components/ui/feedback";
@@ -75,6 +76,10 @@ function TicketCard({ booking, ticket }: { booking: BookingDTO; ticket: TicketDT
             {t("ticket.usedOn", { time: formatDateTime(ticket.redeemedAt, locale) })}
           </Badge>
         ) : null}
+      </div>
+      <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+        <CompanyLogo name={booking.trip.company.name} url={booking.trip.company.logoUrl} size={40} />
+        <p className="font-semibold">{booking.trip.company.name}</p>
       </div>
       <div className="grid gap-5 p-5 sm:grid-cols-[1fr_auto]">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3">

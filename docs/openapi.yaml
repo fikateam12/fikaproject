@@ -258,7 +258,8 @@ paths:
       description: |
         Stored as received. For live providers the status is confirmed with the provider's API
         before anything changes. With PAYMENT_WEBHOOK_SECRET set, send it as X-Webhook-Secret or
-        ?secret=. MTN posts `{ externalId, status }`, Airtel `{ transaction: { id, status_code } }`.
+        ?secret=. MTN posts `{ externalId, status }`, Airtel `{ transaction: { id, status_code } }`;
+        the external ID is the booking's id (SRS 7.1).
       requestBody:
         content:
           application/json:
@@ -674,6 +675,62 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
         "409": { $ref: "#/components/responses/Conflict" }
+
+  /admin/companies/{id}/logo:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      tags: [Admin]
+      summary: Upload the company's logo, shown in search results and on tickets (scope companies.onboard, SRS 4.1, 4.4)
+      description: The image is the whole request body. PNG, JPEG or WebP (checked from the file's bytes), at most 512 KB; no SVG.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, format: binary } }
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        "200":
+          description: The company, with its logoUrl
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Company" }
+        "400":
+          description: LOGO_INVALID
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "413":
+          description: FILE_TOO_LARGE
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      tags: [Admin]
+      summary: Remove the company's logo
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: The company, without logo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Company" }
+
+  /companies/{id}/logo:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Public]
+      summary: A bus company's logo
+      description: Use the logoUrl the API gives; its ?v= changes with the logo, so the image can be cached for a year.
+      responses:
+        "200":
+          description: The image
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        "302": { description: Redirect to the stored file (S3 storage) }
+        "404": { $ref: "#/components/responses/NotFound" }
 
   /admin/companies/{id}/suspend:
     parameters: [{ $ref: "#/components/parameters/Id" }]
@@ -2130,7 +2187,12 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
-        company: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } }
+        company:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            logoUrl: { type: string, nullable: true, example: "/api/v1/companies/5b0e…/logo?v=3f9a1c22de" }
         origin: { $ref: "#/components/schemas/LocationLite" }
         destination: { $ref: "#/components/schemas/LocationLite" }
         stops: { type: array, items: { $ref: "#/components/schemas/LocationLite" } }
@@ -2165,7 +2227,12 @@ components:
           type: object
           properties:
             id: { type: string, format: uuid }
-            company: { type: object, properties: { id: { type: string }, name: { type: string } } }
+            company:
+              type: object
+              properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+                logoUrl: { type: string, nullable: true, example: "/api/v1/companies/5b0e…/logo?v=3f9a1c22de" }
             origin: { $ref: "#/components/schemas/LocationLite" }
             destination: { $ref: "#/components/schemas/LocationLite" }
             departureAt: { type: string, format: date-time }
@@ -2201,6 +2268,7 @@ components:
         - type: object
           properties:
             companyName: { type: string }
+            companyLogoUrl: { type: string, nullable: true }
             origin: { type: string }
             destination: { type: string }
             departureAt: { type: string, format: date-time }
@@ -2305,6 +2373,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
+        logoUrl: { type: string, nullable: true, example: "/api/v1/companies/5b0e…/logo?v=3f9a1c22de" }
         registrationNumber: { type: string }
         contactPhone: { type: string }
         contactEmail: { type: string, nullable: true }

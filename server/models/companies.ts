@@ -14,6 +14,8 @@ export interface CompanyRow {
   suspension_reason: string | null;
   approved_at: Date | null;
   created_at: Date;
+  /** Storage key of the logo. */
+  logo_url: string | null;
   staff_count: number;
   bus_count: number;
   route_count: number;
@@ -21,7 +23,7 @@ export interface CompanyRow {
 
 const SELECT_COMPANY = `select c.id, c.name, c.registration_number, c.contact_phone, c.contact_email,
   c.headquarters_id, l.name as headquarters_name, c.is_approved, c.is_suspended, c.suspension_reason,
-  c.approved_at, c.created_at,
+  c.approved_at, c.created_at, c.logo_url,
   (select count(*)::int from company_staff s where s.company_id = c.id) as staff_count,
   (select count(*)::int from buses b where b.company_id = c.id and b.status <> 'retired') as bus_count,
   (select count(*)::int from routes r where r.company_id = c.id and r.is_active) as route_count
@@ -113,4 +115,26 @@ export async function setCompanySuspended(
     "update companies set is_suspended = $2, suspension_reason = $3, updated_at = now() where id = $1",
     [id, suspended, suspended ? reason : null],
   );
+}
+
+/** Sets or clears the company's logo (its storage key); returns the previous key. */
+export async function setCompanyLogo(
+  id: string,
+  storageKey: string | null,
+  q: Queryable = db(),
+): Promise<{ previous: string | null } | null> {
+  const { rows } = await q.query<{ previous: string | null }>(
+    `update companies c set logo_url = $2, updated_at = now() from (select logo_url as previous from companies where id = $1) p
+     where c.id = $1 returning p.previous`,
+    [id, storageKey],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findCompanyLogo(id: string, q: Queryable = db()): Promise<string | null> {
+  const { rows } = await q.query<{ logo_url: string | null }>(
+    "select logo_url from companies where id = $1",
+    [id],
+  );
+  return rows[0]?.logo_url ?? null;
 }

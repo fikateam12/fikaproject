@@ -1,4 +1,4 @@
-import { type Request, Router } from "express";
+import express, { type Request, Router } from "express";
 import { z } from "zod";
 import type { IncentiveTierDTO } from "../../shared/types";
 import { pageQuery } from "../lib/pagination";
@@ -10,8 +10,11 @@ import {
   changeCompany,
   getCompany,
   listCompanies,
+  MAX_LOGO_BYTES,
   onboardCompany,
+  removeLogo,
   setCompanySuspension,
+  setLogo,
 } from "../services/companies";
 import { changeCapAmount, listCaps, setCap } from "../services/fare-caps";
 import { getSettings, setCommission } from "../services/settings";
@@ -89,6 +92,27 @@ adminRouter.patch(
   validate({ params: id, body: z.object(companyFields).partial() }),
   async (req, res) => {
     res.json(await changeCompany(claimsOf(req), params(req).id, body(req), ip(req)));
+  },
+);
+
+// The logo is sent as the request body, with its image type as Content-Type (SRS 4.1, 4.4).
+adminRouter.put(
+  "/admin/companies/:id/logo",
+  requireScope("companies.onboard"),
+  express.raw({ type: ["image/png", "image/jpeg", "image/webp"], limit: MAX_LOGO_BYTES }),
+  validate({ params: id }),
+  async (req, res) => {
+    const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    res.json(await setLogo(claimsOf(req), params(req).id, data, ip(req)));
+  },
+);
+
+adminRouter.delete(
+  "/admin/companies/:id/logo",
+  requireScope("companies.onboard"),
+  validate({ params: id }),
+  async (req, res) => {
+    res.json(await removeLogo(claimsOf(req), params(req).id, ip(req)));
   },
 );
 

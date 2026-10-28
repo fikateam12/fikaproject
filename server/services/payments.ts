@@ -20,6 +20,7 @@ import {
 } from "../models/bookings";
 import {
   expirePendingPayment,
+  findPaymentByBookingId,
   findPaymentById,
   findPendingPayments,
   insertCallback,
@@ -194,6 +195,7 @@ export async function settlePayment(paymentId: string, outcome: Outcome, source:
  */
 export async function requestPayment(input: {
   paymentId: string;
+  bookingId: string;
   method: ProviderMethod;
   phone: string;
   amountRwf: number;
@@ -203,7 +205,7 @@ export async function requestPayment(input: {
   let result: { providerRef: string | null; status: "pending" | "failed"; reason?: string };
   try {
     result = await provider.initiate({
-      paymentId: input.paymentId,
+      externalId: input.bookingId,
       amount: input.amountRwf,
       phone: input.phone,
       description: `FIKA ${input.reference}`,
@@ -276,9 +278,12 @@ export async function handlePaymentCallback(provider: ProviderMethod, payload: u
     reason?: unknown;
     transaction?: { id?: string; status_code?: string; message?: string };
   };
-  const paymentId = body.externalId ?? body.transaction?.id ?? "";
+  // The external ID is the booking's id (SRS 7.1); pushes sent before that used the payment's id.
+  const externalId = body.externalId ?? body.transaction?.id ?? "";
   const claimed = body.status ?? body.transaction?.status_code ?? "UNKNOWN";
-  const payment = /^[0-9a-f-]{36}$/i.test(paymentId) ? await findPaymentById(paymentId) : null;
+  const payment = /^[0-9a-f-]{36}$/i.test(externalId)
+    ? ((await findPaymentByBookingId(externalId)) ?? (await findPaymentById(externalId)))
+    : null;
   await insertCallback({ paymentId: payment?.id ?? null, provider, payload, status: claimed });
   if (!payment || payment.provider !== provider || !payment.provider_ref) return;
 

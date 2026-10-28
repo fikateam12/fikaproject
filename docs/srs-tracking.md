@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 27 October 2026, after phase 6 (field agents, operator reports, clearinghouse, telemetry and audit).
+Last updated: 28 October 2026, phase 7 started (company logos, Mobile Money external ID, ERD).
 
 ## The five roles today
 
@@ -34,7 +34,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
 5. USSD engine. **Done.**
 6. Field agent portal, operator reports, clearinghouse, telemetry, audit viewer. **Done.**
-7. Parcels (once §6 is written) and hardening: performance, PII review, ERD image. **Next.**
+7. Parcels (once §6 is written) and hardening: ERD image (**done**), performance, PII review. **In progress.**
 
 ## Section by section
 
@@ -99,13 +99,13 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | --- | --- | --- |
 | 4.1 Routes with waypoints | Done | |
 | 4.1 Recurring and express trips, each with its own seat inventory | Done | Trips generated 14 days ahead (hourly job) |
-| 4.1 Live search with free seats, plates, operator, times, prices | Partial | `GET /trips/search`; operator logos are not stored yet |
+| 4.1 Live search with free seats, plates, operator, times, prices | Done | `GET /trips/search`, with each company's logo (uploaded by the master admin on the company's page) |
 | 4.2 Lowest-numbered free seat, no manual picking | Done | |
 | 4.2 60-second hold, released automatically | Done | Expiry job every 5 seconds |
 | 4.3 Cap matrix kept by FIKA | Done | `location_fares` (RURA registry plus admin changes) |
 | 4.3 Fare checked when a schedule is created or a price changes | Done | Routes, timetables and express trips |
 | 4.3 Hard 400 "Price exceeds legal RURA cap" | Done | FARE_ABOVE_CAP; a route with no cap can't be priced (FARE_CAP_MISSING) |
-| 4.4 Ticket fields identical to the agency's paper ticket | Partial | All fields except the company logo (not stored yet) |
+| 4.4 Ticket fields identical to the agency's paper ticket | Done | Company logo and name, route, date, time, seat, plate, fare, passenger, ticket ID, validation code and QR, on screen and on the printed ticket |
 | 4.4 SMS receipt to present at the desk | Done | |
 | 4.4 Ticket ID and validation code locked to one booking; ALREADY REDEEMED | Done | `/station/collect` prints the paper ticket once; `/station/board` checks each ticket once at the bus door |
 | 4.4 Paper ticket printed at the desk | Done | `components/station/print.tsx`, laid out for 80 mm receipt paper |
@@ -127,7 +127,7 @@ Waiting: the SRS says this section will be written later.
 
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
-| 7.1 MoMo push with amount, phone, RWF, external ID | Partial | Works against the simulated provider only. The external ID sent is the payment ID (one payment per booking) rather than the booking ID the SRS names; to align |
+| 7.1 MoMo push with amount, phone, RWF, external ID | Partial | The external ID sent is the booking's id, as the SRS names it; callbacks are matched by it. Works against the simulated provider only until the agency connects MTN and Airtel |
 | 7.1 Callback listener (SUCCESSFUL, FAILED, CANCELLED, EXPIRED) | Partial | `/payments/callbacks/mtn` and `/airtel`; tested with simulated callbacks only, never with a real provider |
 | 7.1 60-second rollback to EXPIRED | Done | |
 | 7.1 Late success flagged for refund | Done | `refund_due` and a pending refund; the master admin sends the money back and records the transfer in `/admin/finance/reconciliation` (the payment becomes `refunded`). Automatic refunds need the providers' refund APIs |
@@ -163,7 +163,7 @@ Waiting: the SRS says this section will be written later.
 | --- | --- | --- |
 | 9.1 SQL migrations | Done | `npm run db:migrate` |
 | 9.1 Seed with test accounts, routes with RURA caps, fleet, timetables | Done | `npm run db:seed`, `npm run db:seed:test` |
-| 9.1 ERD image in `/docs` | Not started | Phase 7 |
+| 9.1 ERD image in `/docs` | Done | `docs/erd.pdf` (a page per area, then the whole schema) and `docs/erd*.png`, with primary keys, foreign keys and cardinalities. Drawn from the migrations by `npm run docs:erd`; `docs/erd.md` lists the original schema's unused tables |
 | 9.2 OpenAPI 3.0 specification | Done | `docs/openapi.yaml`, updated with each phase |
 | 9.3 `.env.example`, README | Done | |
 | 9.3 No hardcoded secrets; conventional commits; clean lint | Done | `npm run lint`, `npm test` |

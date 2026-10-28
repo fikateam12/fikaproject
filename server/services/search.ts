@@ -2,6 +2,7 @@ import { kigaliDate, kigaliDayRange } from "../../shared/time";
 import type { PopularRouteDTO, TripDTO } from "../../shared/types";
 import { slugify } from "../lib/crypto";
 import { notFound } from "../lib/errors";
+import { companyLogoUrl } from "../lib/logos";
 import { findPopularRoutes } from "../models/routes";
 import { findTripOnSale, findTripsOnSale, type PublicTripRow } from "../models/trips";
 
@@ -13,7 +14,11 @@ const place = (id: string, name: string) => ({ id, slug: slugify(name), name });
 export function publicTripDTO(row: PublicTripRow): TripDTO {
   return {
     id: row.id,
-    company: { id: row.company_id, name: row.company_name },
+    company: {
+      id: row.company_id,
+      name: row.company_name,
+      logoUrl: companyLogoUrl(row.company_id, row.company_logo),
+    },
     origin: place(row.origin_id, row.origin_name),
     destination: place(row.dest_id, row.dest_name),
     stops: row.stops.map((s) => place(s.id, s.name)),

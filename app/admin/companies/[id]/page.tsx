@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, KeyRound, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, Copy, ImageUp, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CompanyLogo } from "@/components/company-logo";
 import { LocationSelect } from "@/components/portal/location-select";
 import { SetPasswordDialog } from "@/components/portal/set-password";
 import { StatusBadge } from "@/components/status";
@@ -127,6 +128,60 @@ function EditCompanyDialog({
         </Field>
       </div>
     </Dialog>
+  );
+}
+
+/** The company's logo, shown in search results and on tickets (SRS 4.1, 4.4). */
+function LogoCard({ company }: { company: CompanyDetailDTO }) {
+  const t = useT();
+  const queryClient = useQueryClient();
+  const input = useRef<HTMLInputElement>(null);
+  const saved = (updated: CompanyDetailDTO) => {
+    queryClient.setQueryData(["admin", "company", company.id], updated);
+    void queryClient.invalidateQueries({ queryKey: ["admin", "companies"] });
+  };
+  const upload = useMutation({
+    mutationFn: (file: File) =>
+      apiFetch<CompanyDetailDTO>(`/admin/companies/${company.id}/logo`, { method: "PUT", file }),
+    onSuccess: (updated) => {
+      saved(updated);
+      toast.success(t("backoffice.company.logoSaved"));
+    },
+    onError: (err) => toastError(err, t),
+  });
+  const remove = useMutation({
+    mutationFn: () => apiFetch<CompanyDetailDTO>(`/admin/companies/${company.id}/logo`, { method: "DELETE" }),
+    onSuccess: saved,
+    onError: (err) => toastError(err, t),
+  });
+  return (
+    <Card>
+      <CardHeader title={t("backoffice.company.logo")} subtitle={t("backoffice.company.logoHint")} />
+      <CardBody className="flex flex-wrap items-center gap-4">
+        <CompanyLogo name={company.name} url={company.logoUrl} size={64} className="border border-line" />
+        <input
+          ref={input}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) upload.mutate(file);
+            e.target.value = "";
+          }}
+        />
+        <Button variant="outline" loading={upload.isPending} onClick={() => input.current?.click()}>
+          <ImageUp aria-hidden />
+          {company.logoUrl ? t("backoffice.company.logoChange") : t("backoffice.company.logoUpload")}
+        </Button>
+        {company.logoUrl ? (
+          <Button variant="ghost" loading={remove.isPending} onClick={() => remove.mutate()}>
+            <Trash2 aria-hidden />
+            {t("common.remove")}
+          </Button>
+        ) : null}
+      </CardBody>
+    </Card>
   );
 }
 
@@ -585,6 +640,7 @@ export default function AdminCompanyPage() {
           </CardBody>
         </Card>
         <div className="space-y-6 xl:col-span-2">
+          <LogoCard company={company} />
           <Accounts company={company} />
           <ApiKeys companyId={company.id} />
         </div>

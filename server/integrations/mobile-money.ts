@@ -9,7 +9,8 @@ import { logger } from "../lib/logger";
 export type ProviderMethod = "mtn" | "airtel";
 
 export interface InitiateInput {
-  paymentId: string;
+  /** The booking's id, sent as the provider's external ID (SRS 7.1 "ExternalId: BookingID"). */
+  externalId: string;
   amount: number;
   /** E.164, e.g. +250788123456 */
   phone: string;
@@ -96,7 +97,7 @@ async function mtnAccessToken(): Promise<string> {
 const mtnLive: PaymentProvider = {
   method: "mtn",
   mode: "live",
-  async initiate({ paymentId, amount, phone, description }) {
+  async initiate({ externalId, amount, phone, description }) {
     const c = config.payments.mtn;
     const referenceId = crypto.randomUUID();
     const headers: Record<string, string> = {
@@ -114,7 +115,7 @@ const mtnLive: PaymentProvider = {
         amount: String(Math.round(amount)),
         // The MTN sandbox only accepts EUR.
         currency: c.targetEnvironment === "sandbox" ? "EUR" : "RWF",
-        externalId: paymentId,
+        externalId,
         payer: { partyIdType: "MSISDN", partyId: phone.replace("+", "") },
         payerMessage: description.slice(0, 160),
         payeeNote: description.slice(0, 160),
@@ -189,7 +190,7 @@ function airtelHeaders(token: string): Record<string, string> {
 const airtelLive: PaymentProvider = {
   method: "airtel",
   mode: "live",
-  async initiate({ paymentId, amount, phone, description }) {
+  async initiate({ externalId, amount, phone, description }) {
     const c = config.payments.airtel;
     const res = await fetch(`${c.baseUrl}/merchant/v1/payments/`, {
       method: "POST",
@@ -197,18 +198,18 @@ const airtelLive: PaymentProvider = {
       body: JSON.stringify({
         reference: description.slice(0, 64),
         subscriber: { country: "RW", currency: "RWF", msisdn: phone.replace("+250", "") },
-        transaction: { amount: Math.round(amount), country: "RW", currency: "RWF", id: paymentId },
+        transaction: { amount: Math.round(amount), country: "RW", currency: "RWF", id: externalId },
       }),
     });
     const json = (await res.json().catch(() => ({}))) as { status?: { success?: boolean; message?: string } };
     if (!res.ok || json.status?.success === false) {
       return {
-        providerRef: paymentId,
+        providerRef: externalId,
         status: "failed",
         reason: json.status?.message ?? `Airtel error ${res.status}`,
       };
     }
-    return { providerRef: paymentId, status: "pending" };
+    return { providerRef: externalId, status: "pending" };
   },
   async checkStatus(providerRef) {
     const c = config.payments.airtel;

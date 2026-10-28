@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyLogo } from "@/components/company-logo";
 import { Dot } from "@/components/ui/feedback";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,8 @@ export function TripCard({
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
-          <p className={cn("text-[15px] font-semibold", disabled && "text-faint")}>
+          <p className={cn("flex items-center gap-2 text-[15px] font-semibold", disabled && "text-faint")}>
+            <CompanyLogo name={trip.company.name} url={trip.company.logoUrl} size={24} />
             {trip.company.name}
             <span className="ml-2 font-mono text-sm font-normal text-muted">{trip.plateNumber}</span>
           </p>
