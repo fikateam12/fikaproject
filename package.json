@@ -26,7 +26,9 @@
     "format": "biome format --write",
     "icons": "node scripts/generate-icons.mjs",
     "ussd": "node scripts/ussd-simulator.mjs",
-    "docs:erd": "tsx server/tools/erd.ts --render"
+    "docs:erd": "tsx server/tools/erd.ts --render",
+    "perf:pwa": "node scripts/pwa-size.mjs",
+    "perf:load": "tsx server/tools/load-test.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.5",

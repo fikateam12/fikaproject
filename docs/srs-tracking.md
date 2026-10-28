@@ -143,7 +143,7 @@ Waiting: the SRS says this section will be written later.
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
 | 8.1 95% of requests ≤ 300 ms; 500 concurrent checkouts | Partial | Every request's time is now measured (`/admin/telemetry`); load tests in phase 7, with the API next to the database |
-| 8.1 PWA ≤ 2 MB | Not started | Phase 7 |
+| 8.1 PWA ≤ 2 MB | Done | `npm run perf:pwa` opens each passenger entry page of the production build in headless Chrome, as a phone with an empty cache, and adds up every byte transferred. 28 October 2026: 263–288 KB per page (home 288 KB, of which 222 KB scripts), with the API's data, fonts and icons; the command fails if a page passes 2 MB |
 | 8.1 USSD answer ≤ 1.5 s | Partial | Each session records its slowest answer and slow answers are logged. From the development laptop a step takes 0.5–0.8 s and confirming about 2.5 s, because every query crosses the internet to Aiven (≈250 ms each); it must be measured with the API next to the database (phase 7) |
 | 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases (online and cash), desk refunds, day closes, refund flags, refunds paid back, payouts to companies; parcel fees with §6 |
 | 8.2 Station cash ledger | Done | `cash_ledger_entries`, append-only (a database trigger refuses changes and deletes); `desk_reconciliations`, one per cashier per day |
