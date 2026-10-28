@@ -25,7 +25,8 @@
     "lint": "biome check",
     "format": "biome format --write",
     "icons": "node scripts/generate-icons.mjs",
-    "ussd": "node scripts/ussd-simulator.mjs"
+    "ussd": "node scripts/ussd-simulator.mjs",
+    "docs:erd": "tsx server/tools/erd.ts --render"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.5",

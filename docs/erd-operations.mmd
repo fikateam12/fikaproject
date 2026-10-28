@@ -1,0 +1,146 @@
+erDiagram
+  agent_activity_hours {
+    uuid agent_id PK, FK
+    timestamptz hour PK
+  }
+  agent_incentive_tiers {
+    uuid id PK
+    integer min_bookings UK
+    integer per_booking_rwf
+    integer per_conversion_rwf
+    timestamptz created_at
+  }
+  cash_ledger_entries {
+    uuid id PK
+    uuid company_id FK
+    uuid station_id FK
+    uuid staff_id FK
+    date business_date
+    varchar entry_type
+    integer amount_rwf
+    uuid booking_id FK
+    uuid conflict_id FK
+    varchar offline_client_id
+    char client_hash
+    timestamptz recorded_at
+    timestamptz created_at
+  }
+  desk_reconciliations {
+    uuid id PK
+    uuid company_id FK
+    uuid station_id FK
+    uuid staff_id FK
+    date business_date
+    integer expected_rwf
+    integer counted_rwf
+    integer difference_rwf
+    text note
+    timestamptz closed_at
+  }
+  desk_sale_conflicts {
+    uuid id PK
+    uuid company_id FK
+    uuid station_id FK
+    uuid staff_id FK
+    uuid trip_id FK
+    integer seats
+    varchar passenger_name
+    varchar passenger_phone
+    integer amount_rwf
+    varchar offline_client_id UK
+    char client_hash
+    timestamptz recorded_at
+    varchar reason
+    timestamptz created_at
+    timestamptz resolved_at
+    varchar resolution
+    uuid resolved_by FK
+  }
+  partner_payouts {
+    uuid id PK
+    uuid company_id FK
+    timestamptz covers_until
+    integer payments
+    integer momo_rwf
+    integer momo_fees_rwf
+    integer cash_fees_rwf
+    integer net_rwf
+    varchar reference
+    text note
+    timestamptz paid_at
+    uuid created_by FK
+  }
+  payment_discrepancies {
+    uuid id PK
+    varchar kind
+    uuid subject_id
+    uuid payment_id FK
+    uuid booking_id FK
+    uuid callback_id FK
+    text details
+    timestamptz detected_at
+    timestamptz resolved_at
+    uuid resolved_by FK
+    text resolution_note
+  }
+  platform_fees {
+    uuid id PK
+    uuid payment_id FK, UK
+    uuid company_id FK
+    float fee_rwf
+    float percentage
+    boolean settled
+    timestamptz settled_at
+    timestamptz created_at
+    uuid payout_id FK
+  }
+  field_agents {
+    uuid id PK
+  }
+  bookings {
+    uuid id PK
+  }
+  companies {
+    uuid id PK
+  }
+  company_staff {
+    uuid id PK
+  }
+  locations {
+    uuid id PK
+  }
+  trips {
+    uuid id PK
+  }
+  admins {
+    uuid id PK
+  }
+  mobile_money_callbacks {
+    uuid id PK
+  }
+  payments {
+    uuid id PK
+  }
+  field_agents ||--o{ agent_activity_hours : "agent_id"
+  bookings |o--o{ cash_ledger_entries : "booking_id"
+  companies ||--o{ cash_ledger_entries : "company_id"
+  desk_sale_conflicts |o--o{ cash_ledger_entries : "conflict_id"
+  company_staff ||--o{ cash_ledger_entries : "staff_id"
+  locations ||--o{ cash_ledger_entries : "station_id"
+  companies ||--o{ desk_reconciliations : "company_id"
+  company_staff ||--o{ desk_reconciliations : "staff_id"
+  locations ||--o{ desk_reconciliations : "station_id"
+  companies ||--o{ desk_sale_conflicts : "company_id"
+  company_staff |o--o{ desk_sale_conflicts : "resolved_by"
+  company_staff ||--o{ desk_sale_conflicts : "staff_id"
+  locations ||--o{ desk_sale_conflicts : "station_id"
+  trips ||--o{ desk_sale_conflicts : "trip_id"
+  companies ||--o{ partner_payouts : "company_id"
+  admins ||--o{ partner_payouts : "created_by"
+  bookings |o--o{ payment_discrepancies : "booking_id"
+  mobile_money_callbacks |o--o{ payment_discrepancies : "callback_id"
+  payments |o--o{ payment_discrepancies : "payment_id"
+  admins |o--o{ payment_discrepancies : "resolved_by"
+  companies ||--o{ platform_fees : "company_id"
+  payments ||--o| platform_fees : "payment_id"
+  partner_payouts |o--o{ platform_fees : "payout_id"

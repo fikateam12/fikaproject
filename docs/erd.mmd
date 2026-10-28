@@ -1,0 +1,590 @@
+erDiagram
+  admin_role_permissions {
+    uuid id PK
+    uuid role_id FK
+    varchar permission
+  }
+  admin_roles {
+    uuid id PK
+    varchar name UK
+    text description
+    timestamptz created_at
+  }
+  admin_sessions {
+    uuid id PK
+    uuid admin_id FK
+    text refresh_token UK
+    varchar ip_address
+    timestamptz expires_at
+    boolean revoked
+    timestamptz created_at
+    timestamptz replaced_at
+  }
+  admins {
+    uuid id PK
+    varchar full_name
+    varchar email UK
+    text password_hash
+    uuid role_id FK
+    boolean is_active
+    timestamptz last_login_at
+    timestamptz created_at
+  }
+  agent_activity_hours {
+    uuid agent_id PK, FK
+    timestamptz hour PK
+  }
+  agent_incentive_tiers {
+    uuid id PK
+    integer min_bookings UK
+    integer per_booking_rwf
+    integer per_conversion_rwf
+    timestamptz created_at
+  }
+  api_request_logs {
+    uuid id PK
+    varchar method
+    text path
+    integer status_code
+    integer duration_ms
+    uuid user_id FK
+    uuid admin_id FK
+    varchar ip_address
+    timestamptz created_at
+    varchar actor_type
+    uuid actor_id
+    varchar request_id
+  }
+  app_settings {
+    uuid id PK
+    varchar key UK
+    text value
+    text description
+    uuid updated_by FK
+    timestamptz updated_at
+  }
+  audit_logs {
+    uuid id PK
+    varchar actor_type
+    uuid actor_id
+    varchar action
+    varchar entity_type
+    uuid entity_id
+    text old_data
+    text new_data
+    varchar ip_address
+    timestamptz created_at
+    bigint seq
+    char prev_hash
+    char hash
+  }
+  booking_seats {
+    uuid id PK
+    uuid booking_id FK
+    uuid bus_seat_id FK
+    varchar passenger_name
+  }
+  bookings {
+    uuid id PK
+    uuid user_id FK
+    uuid trip_id FK
+    varchar booking_reference UK
+    varchar status
+    float total_amount_rwf
+    integer seats_count
+    timestamptz booked_at
+    timestamptz updated_at
+    varchar channel
+    timestamptz hold_expires_at
+    timestamptz confirmed_at
+    varchar passenger_name
+    varchar passenger_phone
+    varchar language
+    uuid agent_id FK
+    uuid staff_id FK
+    timestamptz offline_recorded_at
+  }
+  bus_seats {
+    uuid id PK
+    uuid bus_id FK
+    varchar seat_number
+  }
+  buses {
+    uuid id PK
+    uuid company_id FK
+    varchar plate_number UK
+    varchar model
+    integer total_seats
+    varchar status
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  cash_ledger_entries {
+    uuid id PK
+    uuid company_id FK
+    uuid station_id FK
+    uuid staff_id FK
+    date business_date
+    varchar entry_type
+    integer amount_rwf
+    uuid booking_id FK
+    uuid conflict_id FK
+    varchar offline_client_id
+    char client_hash
+    timestamptz recorded_at
+    timestamptz created_at
+  }
+  companies {
+    uuid id PK
+    varchar name
+    varchar registration_number UK
+    text logo_url
+    varchar contact_phone
+    varchar contact_email
+    uuid headquarters_id FK
+    boolean is_approved
+    boolean is_suspended
+    timestamptz approved_at
+    timestamptz created_at
+    timestamptz updated_at
+    text suspension_reason
+  }
+  company_api_keys {
+    uuid id PK
+    uuid company_id FK
+    varchar name
+    varchar key_prefix
+    char key_hash UK
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz last_used_at
+    timestamptz revoked_at
+  }
+  company_staff {
+    uuid id PK
+    uuid company_id FK
+    varchar role
+    varchar full_name
+    varchar phone_number UK
+    varchar email UK
+    text password_hash
+    uuid station_id FK
+    boolean is_active
+    timestamptz last_login_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  desk_reconciliations {
+    uuid id PK
+    uuid company_id FK
+    uuid station_id FK
+    uuid staff_id FK
+    date business_date
+    integer expected_rwf
+    integer counted_rwf
+    integer difference_rwf
+    text note
+    timestamptz closed_at
+  }
+  desk_sale_conflicts {
+    uuid id PK
+    uuid company_id FK
+    uuid station_id FK
+    uuid staff_id FK
+    uuid trip_id FK
+    integer seats
+    varchar passenger_name
+    varchar passenger_phone
+    integer amount_rwf
+    varchar offline_client_id UK
+    char client_hash
+    timestamptz recorded_at
+    varchar reason
+    timestamptz created_at
+    timestamptz resolved_at
+    varchar resolution
+    uuid resolved_by FK
+  }
+  districts {
+    uuid id PK
+    uuid province_id FK
+    varchar name
+  }
+  drivers {
+    uuid id PK
+    uuid company_id FK
+    varchar phone_number UK
+    varchar license_number UK
+    text photo_url
+    varchar status
+    timestamptz created_at
+    varchar full_name
+  }
+  field_agents {
+    uuid id PK
+    varchar agent_code UK
+    varchar full_name
+    varchar phone_number UK
+    varchar email UK
+    text password_hash
+    uuid home_station_id FK
+    boolean is_active
+    timestamptz last_login_at
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  location_fares {
+    uuid id PK
+    uuid origin_id FK
+    uuid destination_id FK
+    float base_price_rwf
+    float distance_km
+    timestamptz updated_at
+    uuid via_id FK
+    varchar source
+    uuid updated_by FK
+  }
+  locations {
+    uuid id PK
+    uuid district_id FK
+    varchar name
+    varchar short_name
+    float lat
+    float lng
+    boolean is_terminal
+    boolean is_active
+    timestamptz created_at
+  }
+  mobile_money_callbacks {
+    uuid id PK
+    uuid payment_id FK
+    varchar provider
+    text raw_payload
+    varchar status
+    timestamptz received_at
+  }
+  partner_payouts {
+    uuid id PK
+    uuid company_id FK
+    timestamptz covers_until
+    integer payments
+    integer momo_rwf
+    integer momo_fees_rwf
+    integer cash_fees_rwf
+    integer net_rwf
+    varchar reference
+    text note
+    timestamptz paid_at
+    uuid created_by FK
+  }
+  payment_discrepancies {
+    uuid id PK
+    varchar kind
+    uuid subject_id
+    uuid payment_id FK
+    uuid booking_id FK
+    uuid callback_id FK
+    text details
+    timestamptz detected_at
+    timestamptz resolved_at
+    uuid resolved_by FK
+    text resolution_note
+  }
+  payment_refunds {
+    uuid id PK
+    uuid payment_id FK
+    float amount_rwf
+    text reason
+    varchar status
+    uuid initiated_by FK
+    timestamptz created_at
+    timestamptz completed_at
+    uuid completed_by FK
+    varchar reference
+  }
+  payments {
+    uuid id PK
+    uuid booking_id FK, UK
+    varchar provider
+    varchar phone_number
+    varchar status
+    float amount_rwf
+    float platform_fee_rwf
+    timestamptz paid_at
+    timestamptz created_at
+    varchar provider_ref
+    varchar idempotency_key
+    text failure_reason
+    timestamptz updated_at
+  }
+  platform_fees {
+    uuid id PK
+    uuid payment_id FK, UK
+    uuid company_id FK
+    float fee_rwf
+    float percentage
+    boolean settled
+    timestamptz settled_at
+    timestamptz created_at
+    uuid payout_id FK
+  }
+  provinces {
+    uuid id PK
+    varchar name UK
+  }
+  rate_limits {
+    varchar key PK
+    timestamptz window_start
+    integer hits
+  }
+  route_schedules {
+    uuid id PK
+    uuid route_id FK
+    time_without_time_zone departure_time
+    varchar days_of_week
+    boolean is_active
+    uuid bus_id FK
+    uuid driver_id FK
+    timestamptz created_at
+  }
+  route_stops {
+    uuid id PK
+    uuid route_id FK
+    uuid location_id FK
+    integer stop_order
+    integer est_minutes_from_origin
+  }
+  routes {
+    uuid id PK
+    uuid company_id FK
+    uuid origin_id FK
+    uuid dest_id FK
+    float distance_km
+    integer est_minutes
+    boolean is_active
+    timestamptz created_at
+    float price_rwf
+    timestamptz updated_at
+  }
+  sms_messages {
+    uuid id PK
+    varchar to_phone
+    varchar purpose
+    varchar language
+    text body_encrypted
+    varchar status
+    varchar provider
+    varchar provider_ref
+    integer attempts
+    text last_error
+    timestamptz next_attempt_at
+    uuid booking_id FK
+    timestamptz created_at
+    timestamptz sent_at
+    timestamptz updated_at
+  }
+  staff_sessions {
+    uuid id PK
+    uuid staff_id FK
+    uuid agent_id FK
+    text refresh_token UK
+    varchar ip_address
+    timestamptz expires_at
+    boolean revoked
+    timestamptz created_at
+    timestamptz replaced_at
+  }
+  ticket_scans {
+    uuid id PK
+    uuid ticket_id FK
+    uuid scanned_by FK
+    timestamptz scanned_at
+    varchar result
+    uuid location_id FK
+    uuid staff_id FK
+    uuid admin_id FK
+  }
+  tickets {
+    uuid id PK
+    uuid booking_id FK
+    uuid seat_id FK
+    text qr_code UK
+    boolean is_used
+    timestamptz issued_at
+    varchar ticket_code
+    varchar validation_code
+    timestamptz redeemed_at
+    timestamptz boarded_at
+  }
+  trip_seats {
+    uuid id PK
+    uuid trip_id FK
+    uuid bus_seat_id FK
+    varchar seat_number
+    integer position
+    varchar status
+    timestamptz held_until
+    uuid booking_id FK
+    timestamptz updated_at
+  }
+  trips {
+    uuid id PK
+    uuid route_id FK
+    uuid bus_id FK
+    uuid driver_id FK
+    uuid schedule_id FK
+    timestamptz departure_time
+    timestamptz arrival_time
+    varchar status
+    integer available_seats
+    float price_rwf
+    timestamptz created_at
+    text cancel_reason
+  }
+  user_preferences {
+    uuid id PK
+    uuid user_id FK, UK
+    varchar language
+    boolean notifications_on
+    varchar seat_preference
+    timestamptz updated_at
+  }
+  user_sessions {
+    uuid id PK
+    uuid user_id FK
+    text refresh_token UK
+    uuid device_id FK
+    varchar ip_address
+    timestamptz expires_at
+    boolean revoked
+    timestamptz created_at
+    timestamptz replaced_at
+  }
+  users {
+    uuid id PK
+    varchar full_name
+    varchar phone_number UK
+    varchar email UK
+    text password_hash
+    boolean is_verified
+    boolean is_active
+    text profile_photo_url
+    timestamptz created_at
+    timestamptz updated_at
+    varchar registration_channel
+    uuid registered_by_agent_id FK
+  }
+  ussd_sessions {
+    uuid id PK
+    varchar session_id
+    varchar phone_number
+    varchar service_code
+    varchar language
+    varchar step
+    jsonb state
+    text last_text
+    text last_response
+    integer requests
+    integer slowest_ms
+    uuid booking_id FK
+    varchar outcome
+    timestamptz started_at
+    timestamptz updated_at
+  }
+  verification_codes {
+    uuid id PK
+    uuid user_id FK
+    text code
+    varchar type
+    timestamptz expires_at
+    boolean used
+    timestamptz created_at
+    integer attempts
+  }
+  admin_roles ||--o{ admin_role_permissions : "role_id"
+  admins ||--o{ admin_sessions : "admin_id"
+  admin_roles ||--o{ admins : "role_id"
+  field_agents ||--o{ agent_activity_hours : "agent_id"
+  admins |o--o{ api_request_logs : "admin_id"
+  users |o--o{ api_request_logs : "user_id"
+  admins |o--o{ app_settings : "updated_by"
+  bookings ||--o{ booking_seats : "booking_id"
+  bus_seats ||--o{ booking_seats : "bus_seat_id"
+  field_agents |o--o{ bookings : "agent_id"
+  company_staff |o--o{ bookings : "staff_id"
+  trips ||--o{ bookings : "trip_id"
+  users ||--o{ bookings : "user_id"
+  buses ||--o{ bus_seats : "bus_id"
+  companies ||--o{ buses : "company_id"
+  bookings |o--o{ cash_ledger_entries : "booking_id"
+  companies ||--o{ cash_ledger_entries : "company_id"
+  desk_sale_conflicts |o--o{ cash_ledger_entries : "conflict_id"
+  company_staff ||--o{ cash_ledger_entries : "staff_id"
+  locations ||--o{ cash_ledger_entries : "station_id"
+  locations |o--o{ companies : "headquarters_id"
+  companies ||--o{ company_api_keys : "company_id"
+  admins |o--o{ company_api_keys : "created_by"
+  companies ||--o{ company_staff : "company_id"
+  locations |o--o{ company_staff : "station_id"
+  companies ||--o{ desk_reconciliations : "company_id"
+  company_staff ||--o{ desk_reconciliations : "staff_id"
+  locations ||--o{ desk_reconciliations : "station_id"
+  companies ||--o{ desk_sale_conflicts : "company_id"
+  company_staff |o--o{ desk_sale_conflicts : "resolved_by"
+  company_staff ||--o{ desk_sale_conflicts : "staff_id"
+  locations ||--o{ desk_sale_conflicts : "station_id"
+  trips ||--o{ desk_sale_conflicts : "trip_id"
+  provinces ||--o{ districts : "province_id"
+  companies ||--o{ drivers : "company_id"
+  admins |o--o{ field_agents : "created_by"
+  locations |o--o{ field_agents : "home_station_id"
+  locations ||--o{ location_fares : "destination_id"
+  locations ||--o{ location_fares : "origin_id"
+  admins |o--o{ location_fares : "updated_by"
+  locations |o--o{ location_fares : "via_id"
+  districts ||--o{ locations : "district_id"
+  payments |o--o{ mobile_money_callbacks : "payment_id"
+  companies ||--o{ partner_payouts : "company_id"
+  admins ||--o{ partner_payouts : "created_by"
+  bookings |o--o{ payment_discrepancies : "booking_id"
+  mobile_money_callbacks |o--o{ payment_discrepancies : "callback_id"
+  payments |o--o{ payment_discrepancies : "payment_id"
+  admins |o--o{ payment_discrepancies : "resolved_by"
+  admins |o--o{ payment_refunds : "completed_by"
+  admins |o--o{ payment_refunds : "initiated_by"
+  payments ||--o{ payment_refunds : "payment_id"
+  bookings ||--o| payments : "booking_id"
+  companies ||--o{ platform_fees : "company_id"
+  payments ||--o| platform_fees : "payment_id"
+  partner_payouts |o--o{ platform_fees : "payout_id"
+  buses ||--o{ route_schedules : "bus_id"
+  drivers ||--o{ route_schedules : "driver_id"
+  routes ||--o{ route_schedules : "route_id"
+  locations ||--o{ route_stops : "location_id"
+  routes ||--o{ route_stops : "route_id"
+  companies ||--o{ routes : "company_id"
+  locations ||--o{ routes : "dest_id"
+  locations ||--o{ routes : "origin_id"
+  bookings |o--o{ sms_messages : "booking_id"
+  field_agents |o--o{ staff_sessions : "agent_id"
+  company_staff |o--o{ staff_sessions : "staff_id"
+  admins |o--o{ ticket_scans : "admin_id"
+  locations |o--o{ ticket_scans : "location_id"
+  drivers |o--o{ ticket_scans : "scanned_by"
+  company_staff |o--o{ ticket_scans : "staff_id"
+  tickets ||--o{ ticket_scans : "ticket_id"
+  bookings ||--o{ tickets : "booking_id"
+  booking_seats ||--o{ tickets : "seat_id"
+  bookings |o--o{ trip_seats : "booking_id"
+  bus_seats ||--o{ trip_seats : "bus_seat_id"
+  trips ||--o{ trip_seats : "trip_id"
+  buses ||--o{ trips : "bus_id"
+  drivers ||--o{ trips : "driver_id"
+  routes ||--o{ trips : "route_id"
+  route_schedules |o--o{ trips : "schedule_id"
+  users ||--o| user_preferences : "user_id"
+  users ||--o{ user_sessions : "user_id"
+  field_agents |o--o{ users : "registered_by_agent_id"
+  bookings |o--o{ ussd_sessions : "booking_id"
+  users ||--o{ verification_codes : "user_id"

@@ -110,6 +110,7 @@ npm start
 npm test             # API and database tests
 npm run typecheck    # TypeScript, web app and server
 npm run lint         # Biome lint and formatting checks
+npm run docs:erd     # redraws the ERD in docs/ from the migrations (needs Chrome or Edge)
 ```
 
 Tests never touch the database in `.env`: they start a private in-memory PostgreSQL (PGlite) and

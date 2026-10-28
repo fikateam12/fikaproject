@@ -1,0 +1,178 @@
+erDiagram
+  admin_role_permissions {
+    uuid id PK
+    uuid role_id FK
+    varchar permission
+  }
+  admin_roles {
+    uuid id PK
+    varchar name UK
+    text description
+    timestamptz created_at
+  }
+  admin_sessions {
+    uuid id PK
+    uuid admin_id FK
+    text refresh_token UK
+    varchar ip_address
+    timestamptz expires_at
+    boolean revoked
+    timestamptz created_at
+    timestamptz replaced_at
+  }
+  admins {
+    uuid id PK
+    varchar full_name
+    varchar email UK
+    text password_hash
+    uuid role_id FK
+    boolean is_active
+    timestamptz last_login_at
+    timestamptz created_at
+  }
+  api_request_logs {
+    uuid id PK
+    varchar method
+    text path
+    integer status_code
+    integer duration_ms
+    uuid user_id FK
+    uuid admin_id FK
+    varchar ip_address
+    timestamptz created_at
+    varchar actor_type
+    uuid actor_id
+    varchar request_id
+  }
+  app_settings {
+    uuid id PK
+    varchar key UK
+    text value
+    text description
+    uuid updated_by FK
+    timestamptz updated_at
+  }
+  audit_logs {
+    uuid id PK
+    varchar actor_type
+    uuid actor_id
+    varchar action
+    varchar entity_type
+    uuid entity_id
+    text old_data
+    text new_data
+    varchar ip_address
+    timestamptz created_at
+    bigint seq
+    char prev_hash
+    char hash
+  }
+  company_staff {
+    uuid id PK
+    uuid company_id FK
+    varchar role
+    varchar full_name
+    varchar phone_number UK
+    varchar email UK
+    text password_hash
+    uuid station_id FK
+    boolean is_active
+    timestamptz last_login_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  field_agents {
+    uuid id PK
+    varchar agent_code UK
+    varchar full_name
+    varchar phone_number UK
+    varchar email UK
+    text password_hash
+    uuid home_station_id FK
+    boolean is_active
+    timestamptz last_login_at
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  rate_limits {
+    varchar key PK
+    timestamptz window_start
+    integer hits
+  }
+  staff_sessions {
+    uuid id PK
+    uuid staff_id FK
+    uuid agent_id FK
+    text refresh_token UK
+    varchar ip_address
+    timestamptz expires_at
+    boolean revoked
+    timestamptz created_at
+    timestamptz replaced_at
+  }
+  user_preferences {
+    uuid id PK
+    uuid user_id FK, UK
+    varchar language
+    boolean notifications_on
+    varchar seat_preference
+    timestamptz updated_at
+  }
+  user_sessions {
+    uuid id PK
+    uuid user_id FK
+    text refresh_token UK
+    uuid device_id FK
+    varchar ip_address
+    timestamptz expires_at
+    boolean revoked
+    timestamptz created_at
+    timestamptz replaced_at
+  }
+  users {
+    uuid id PK
+    varchar full_name
+    varchar phone_number UK
+    varchar email UK
+    text password_hash
+    boolean is_verified
+    boolean is_active
+    text profile_photo_url
+    timestamptz created_at
+    timestamptz updated_at
+    varchar registration_channel
+    uuid registered_by_agent_id FK
+  }
+  verification_codes {
+    uuid id PK
+    uuid user_id FK
+    text code
+    varchar type
+    timestamptz expires_at
+    boolean used
+    timestamptz created_at
+    integer attempts
+  }
+  companies {
+    uuid id PK
+  }
+  locations {
+    uuid id PK
+  }
+  admin_roles ||--o{ admin_role_permissions : "role_id"
+  admins ||--o{ admin_sessions : "admin_id"
+  admin_roles ||--o{ admins : "role_id"
+  admins |o--o{ api_request_logs : "admin_id"
+  users |o--o{ api_request_logs : "user_id"
+  admins |o--o{ app_settings : "updated_by"
+  companies ||--o{ company_staff : "company_id"
+  locations |o--o{ company_staff : "station_id"
+  admins |o--o{ field_agents : "created_by"
+  locations |o--o{ field_agents : "home_station_id"
+  field_agents |o--o{ staff_sessions : "agent_id"
+  company_staff |o--o{ staff_sessions : "staff_id"
+  users ||--o| user_preferences : "user_id"
+  users ||--o{ user_sessions : "user_id"
+  field_agents |o--o{ users : "registered_by_agent_id"
+  users ||--o{ verification_codes : "user_id"

@@ -1,0 +1,162 @@
+erDiagram
+  booking_seats {
+    uuid id PK
+    uuid booking_id FK
+    uuid bus_seat_id FK
+    varchar passenger_name
+  }
+  bookings {
+    uuid id PK
+    uuid user_id FK
+    uuid trip_id FK
+    varchar booking_reference UK
+    varchar status
+    float total_amount_rwf
+    integer seats_count
+    timestamptz booked_at
+    timestamptz updated_at
+    varchar channel
+    timestamptz hold_expires_at
+    timestamptz confirmed_at
+    varchar passenger_name
+    varchar passenger_phone
+    varchar language
+    uuid agent_id FK
+    uuid staff_id FK
+    timestamptz offline_recorded_at
+  }
+  mobile_money_callbacks {
+    uuid id PK
+    uuid payment_id FK
+    varchar provider
+    text raw_payload
+    varchar status
+    timestamptz received_at
+  }
+  payment_refunds {
+    uuid id PK
+    uuid payment_id FK
+    float amount_rwf
+    text reason
+    varchar status
+    uuid initiated_by FK
+    timestamptz created_at
+    timestamptz completed_at
+    uuid completed_by FK
+    varchar reference
+  }
+  payments {
+    uuid id PK
+    uuid booking_id FK, UK
+    varchar provider
+    varchar phone_number
+    varchar status
+    float amount_rwf
+    float platform_fee_rwf
+    timestamptz paid_at
+    timestamptz created_at
+    varchar provider_ref
+    varchar idempotency_key
+    text failure_reason
+    timestamptz updated_at
+  }
+  sms_messages {
+    uuid id PK
+    varchar to_phone
+    varchar purpose
+    varchar language
+    text body_encrypted
+    varchar status
+    varchar provider
+    varchar provider_ref
+    integer attempts
+    text last_error
+    timestamptz next_attempt_at
+    uuid booking_id FK
+    timestamptz created_at
+    timestamptz sent_at
+    timestamptz updated_at
+  }
+  ticket_scans {
+    uuid id PK
+    uuid ticket_id FK
+    uuid scanned_by FK
+    timestamptz scanned_at
+    varchar result
+    uuid location_id FK
+    uuid staff_id FK
+    uuid admin_id FK
+  }
+  tickets {
+    uuid id PK
+    uuid booking_id FK
+    uuid seat_id FK
+    text qr_code UK
+    boolean is_used
+    timestamptz issued_at
+    varchar ticket_code
+    varchar validation_code
+    timestamptz redeemed_at
+    timestamptz boarded_at
+  }
+  ussd_sessions {
+    uuid id PK
+    varchar session_id
+    varchar phone_number
+    varchar service_code
+    varchar language
+    varchar step
+    jsonb state
+    text last_text
+    text last_response
+    integer requests
+    integer slowest_ms
+    uuid booking_id FK
+    varchar outcome
+    timestamptz started_at
+    timestamptz updated_at
+  }
+  bus_seats {
+    uuid id PK
+  }
+  field_agents {
+    uuid id PK
+  }
+  company_staff {
+    uuid id PK
+  }
+  trips {
+    uuid id PK
+  }
+  users {
+    uuid id PK
+  }
+  admins {
+    uuid id PK
+  }
+  locations {
+    uuid id PK
+  }
+  drivers {
+    uuid id PK
+  }
+  bookings ||--o{ booking_seats : "booking_id"
+  bus_seats ||--o{ booking_seats : "bus_seat_id"
+  field_agents |o--o{ bookings : "agent_id"
+  company_staff |o--o{ bookings : "staff_id"
+  trips ||--o{ bookings : "trip_id"
+  users ||--o{ bookings : "user_id"
+  payments |o--o{ mobile_money_callbacks : "payment_id"
+  admins |o--o{ payment_refunds : "completed_by"
+  admins |o--o{ payment_refunds : "initiated_by"
+  payments ||--o{ payment_refunds : "payment_id"
+  bookings ||--o| payments : "booking_id"
+  bookings |o--o{ sms_messages : "booking_id"
+  admins |o--o{ ticket_scans : "admin_id"
+  locations |o--o{ ticket_scans : "location_id"
+  drivers |o--o{ ticket_scans : "scanned_by"
+  company_staff |o--o{ ticket_scans : "staff_id"
+  tickets ||--o{ ticket_scans : "ticket_id"
+  bookings ||--o{ tickets : "booking_id"
+  booking_seats ||--o{ tickets : "seat_id"
+  bookings |o--o{ ussd_sessions : "booking_id"

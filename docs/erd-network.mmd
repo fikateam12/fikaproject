@@ -1,0 +1,170 @@
+erDiagram
+  bus_seats {
+    uuid id PK
+    uuid bus_id FK
+    varchar seat_number
+  }
+  buses {
+    uuid id PK
+    uuid company_id FK
+    varchar plate_number UK
+    varchar model
+    integer total_seats
+    varchar status
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  companies {
+    uuid id PK
+    varchar name
+    varchar registration_number UK
+    text logo_url
+    varchar contact_phone
+    varchar contact_email
+    uuid headquarters_id FK
+    boolean is_approved
+    boolean is_suspended
+    timestamptz approved_at
+    timestamptz created_at
+    timestamptz updated_at
+    text suspension_reason
+  }
+  company_api_keys {
+    uuid id PK
+    uuid company_id FK
+    varchar name
+    varchar key_prefix
+    char key_hash UK
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz last_used_at
+    timestamptz revoked_at
+  }
+  districts {
+    uuid id PK
+    uuid province_id FK
+    varchar name
+  }
+  drivers {
+    uuid id PK
+    uuid company_id FK
+    varchar phone_number UK
+    varchar license_number UK
+    text photo_url
+    varchar status
+    timestamptz created_at
+    varchar full_name
+  }
+  location_fares {
+    uuid id PK
+    uuid origin_id FK
+    uuid destination_id FK
+    float base_price_rwf
+    float distance_km
+    timestamptz updated_at
+    uuid via_id FK
+    varchar source
+    uuid updated_by FK
+  }
+  locations {
+    uuid id PK
+    uuid district_id FK
+    varchar name
+    varchar short_name
+    float lat
+    float lng
+    boolean is_terminal
+    boolean is_active
+    timestamptz created_at
+  }
+  provinces {
+    uuid id PK
+    varchar name UK
+  }
+  route_schedules {
+    uuid id PK
+    uuid route_id FK
+    time_without_time_zone departure_time
+    varchar days_of_week
+    boolean is_active
+    uuid bus_id FK
+    uuid driver_id FK
+    timestamptz created_at
+  }
+  route_stops {
+    uuid id PK
+    uuid route_id FK
+    uuid location_id FK
+    integer stop_order
+    integer est_minutes_from_origin
+  }
+  routes {
+    uuid id PK
+    uuid company_id FK
+    uuid origin_id FK
+    uuid dest_id FK
+    float distance_km
+    integer est_minutes
+    boolean is_active
+    timestamptz created_at
+    float price_rwf
+    timestamptz updated_at
+  }
+  trip_seats {
+    uuid id PK
+    uuid trip_id FK
+    uuid bus_seat_id FK
+    varchar seat_number
+    integer position
+    varchar status
+    timestamptz held_until
+    uuid booking_id FK
+    timestamptz updated_at
+  }
+  trips {
+    uuid id PK
+    uuid route_id FK
+    uuid bus_id FK
+    uuid driver_id FK
+    uuid schedule_id FK
+    timestamptz departure_time
+    timestamptz arrival_time
+    varchar status
+    integer available_seats
+    float price_rwf
+    timestamptz created_at
+    text cancel_reason
+  }
+  admins {
+    uuid id PK
+  }
+  bookings {
+    uuid id PK
+  }
+  buses ||--o{ bus_seats : "bus_id"
+  companies ||--o{ buses : "company_id"
+  locations |o--o{ companies : "headquarters_id"
+  companies ||--o{ company_api_keys : "company_id"
+  admins |o--o{ company_api_keys : "created_by"
+  provinces ||--o{ districts : "province_id"
+  companies ||--o{ drivers : "company_id"
+  locations ||--o{ location_fares : "destination_id"
+  locations ||--o{ location_fares : "origin_id"
+  admins |o--o{ location_fares : "updated_by"
+  locations |o--o{ location_fares : "via_id"
+  districts ||--o{ locations : "district_id"
+  buses ||--o{ route_schedules : "bus_id"
+  drivers ||--o{ route_schedules : "driver_id"
+  routes ||--o{ route_schedules : "route_id"
+  locations ||--o{ route_stops : "location_id"
+  routes ||--o{ route_stops : "route_id"
+  companies ||--o{ routes : "company_id"
+  locations ||--o{ routes : "dest_id"
+  locations ||--o{ routes : "origin_id"
+  bookings |o--o{ trip_seats : "booking_id"
+  bus_seats ||--o{ trip_seats : "bus_seat_id"
+  trips ||--o{ trip_seats : "trip_id"
+  buses ||--o{ trips : "bus_id"
+  drivers ||--o{ trips : "driver_id"
+  routes ||--o{ trips : "route_id"
+  route_schedules |o--o{ trips : "schedule_id"
