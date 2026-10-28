@@ -143,6 +143,8 @@ async function readSchema() {
        from information_schema.columns c join information_schema.tables t
          on t.table_name = c.table_name and t.table_schema = c.table_schema
        where c.table_schema = 'public' and t.table_type = 'BASE TABLE'
+         -- a partitioned table is drawn once, not once per month
+         and not (select relispartition from pg_class where oid = format('%I', c.table_name)::regclass)
        order by c.table_name, c.ordinal_position`,
     )
   ).rows.map((r): Column => ({ ...r, nullable: r.nullable === "YES" }));
@@ -165,7 +167,7 @@ async function readSchema() {
        join pg_class rf on rf.oid = c.confrelid
        join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
        join pg_namespace n on n.oid = cl.relnamespace
-       where c.contype = 'f' and n.nspname = 'public'
+       where c.contype = 'f' and n.nspname = 'public' and not cl.relispartition
        order by 1, 2`,
     )
   ).rows;

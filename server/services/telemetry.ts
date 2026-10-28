@@ -13,6 +13,7 @@ import { paginated } from "../lib/pagination";
 import {
   type ApiRequestEntry,
   type AuditFilters,
+  addApiRequestPartitions,
   findApiErrors,
   findApiRoutes,
   findApiSeries,
@@ -63,6 +64,14 @@ export async function flushApiRequests(): Promise<number> {
     logger.warn("API request log not written", errorFields(err));
     return 0;
   }
+}
+
+/**
+ * Keeps a partition ready for this month and the next two (the log is split by month). Requests of
+ * a month without one land in the default partition and move when it is created.
+ */
+export async function prepareApiRequestPartitions(): Promise<number> {
+  return addApiRequestPartitions();
 }
 
 export async function apiTelemetry(hours: number): Promise<ApiTelemetryDTO> {

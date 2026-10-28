@@ -36,6 +36,12 @@ export async function insertApiRequests(entries: ApiRequestEntry[], q: Queryable
   );
 }
 
+/** Creates the monthly partitions of this month and the next two, if missing; returns how many. */
+export async function addApiRequestPartitions(q: Queryable = db()): Promise<number> {
+  const { rows } = await q.query<{ n: number }>("select api_request_logs_add_partitions(2) as n");
+  return rows[0]?.n ?? 0;
+}
+
 const API_SUMS = `count(*)::int as requests,
   count(*) filter (where status_code >= 500)::int as server_errors,
   count(*) filter (where status_code between 400 and 499)::int as client_errors,

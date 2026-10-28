@@ -79,6 +79,52 @@ describe("API monitoring", () => {
     assert.ok(res.body.totals.serverErrors >= 1);
     assert.ok(res.body.series.length >= 1);
   });
+
+  it("splits the request log by Kigali month, with the coming months made ahead", async () => {
+    const partitionOf = async (requestId: string) =>
+      (
+        await db().query<{ part: string }>(
+          "select tableoid::regclass::text as part from api_request_logs where request_id = $1",
+          [requestId],
+        )
+      ).rows[0]?.part;
+    const { rows: parts } = await db().query<{ name: string }>(
+      `select c.relname as name from pg_inherits i join pg_class c on c.oid = i.inhrelid
+       where i.inhparent = 'api_request_logs'::regclass order by 1`,
+    );
+    // This month, the next two, and the default that catches anything else.
+    assert.equal(parts.length, 4, JSON.stringify(parts));
+    assert.ok(parts.some((p) => p.name === "api_request_logs_default"));
+    assert.equal((await db().query("select api_request_logs_add_partitions(2) as n")).rows[0].n, 0);
+
+    // 23:30 on 31 March 2031 in Kigali is still March there, though already 21:30 UTC on the 31st:
+    // the month is Kigali's. No partition exists that far ahead, so the default partition takes it.
+    const at = new Date("2031-03-31T21:30:00Z");
+    recordApiRequest({
+      method: "GET",
+      path: "/api/v1/trips/search",
+      status: 200,
+      ms: 12,
+      actorType: null,
+      actorId: null,
+      ip: null,
+      requestId: "test-2031",
+      at,
+    });
+    await flushApiRequests();
+    assert.equal(await partitionOf("test-2031"), "api_request_logs_default");
+    // Making that month's partition moves it there.
+    assert.equal(
+      (await db().query("select api_request_logs_add_partition($1) as made", [at])).rows[0].made,
+      true,
+    );
+    assert.equal(await partitionOf("test-2031"), "api_request_logs_y2031m03");
+    const april = await db().query("select api_request_logs_add_partition($1) as made", [
+      new Date("2031-03-31T22:30:00Z"),
+    ]);
+    assert.equal(april.rows[0].made, true);
+    assert.equal(await partitionOf("test-2031"), "api_request_logs_y2031m03");
+  });
 });
 
 describe("USSD and SMS telemetry", () => {

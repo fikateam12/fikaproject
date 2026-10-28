@@ -149,7 +149,7 @@ Waiting: the SRS says this section will be written later.
 | 8.2 Station cash ledger | Done | `cash_ledger_entries`, append-only (a database trigger refuses changes and deletes); `desk_reconciliations`, one per cashier per day |
 | 8.2 Discrepancy reports for the master admin | Done | Every 10 minutes payments, provider callbacks and bookings are compared; each mismatch (paid but not booked, booked but not paid, amount differs, provider disagrees, unknown callback, stuck payment) is flagged once until resolved with a note. Desk count differences in `/admin/cash` |
 | 8.2 Encryption at rest (AES-256) | Partial | SMS texts encrypted by the app; disk encryption is the database host's (to confirm with Aiven) |
-| 8.2 Five-year retention | Done | Nothing deletes transactions or logs |
+| 8.2 Five-year retention | Done | Nothing deletes transactions or logs. The API request log, the largest, is partitioned by month (migration 013) |
 | 8.3 TLS everywhere | Partial | Database connection verified TLS; HTTPS is set up at deployment |
 | 8.3 JWT with role scopes; refresh token in an httpOnly cookie | Done | |
 | 8.3 10 attempts a minute per IP and phone on booking, sign-in and USSD | Done | Shared through PostgreSQL. USSD counts per phone number only: every request comes from the aggregator's address |
@@ -195,7 +195,8 @@ Waiting: the SRS says this section will be written later.
 | Trips become departed at their departure time and arrived at their arrival time automatically | Nothing in the SRS records actual departures; driver logs need trip states |
 | A payout settles every paid ticket of a company up to that moment: Mobile Money collected less FIKA's commission on all tickets, cash ones included | §2.1 payout settlements; companies keep their desk cash |
 | Refunds and payouts are recorded after the admin moves the money | No provider payout or refund API is connected yet |
-| Every API request is logged with its route pattern, status, time and account; health checks are left out | §2.1 real-time API monitoring. At the §8.2 five-year retention these logs grow large; partitioning them by month is for phase 7 |
+| Every API request is logged with its route pattern, status, time and account; health checks are left out | §2.1 real-time API monitoring |
+| The request log is split into one partition per Kigali month, made three months ahead by a daily job; a request of a month without one goes to a default partition and moves when it is made | At the §8.2 five-year retention it is the largest table; queries read only the months they ask about, and a month past retention can be detached and archived whole |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 
 ## Handled by the agency

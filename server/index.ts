@@ -9,7 +9,7 @@ import { expireStaleHolds, pollPendingPayments } from "./services/payments";
 import { purgeRateLimits } from "./services/rate-limits";
 import { moveTripsAlong } from "./services/reports";
 import { retryDueSms } from "./services/sms";
-import { flushApiRequests } from "./services/telemetry";
+import { flushApiRequests, prepareApiRequestPartitions } from "./services/telemetry";
 import { runTripGeneration } from "./services/timetables";
 
 /** Runs a background job on an interval; a run never overlaps the previous one. */
@@ -54,6 +54,11 @@ async function main() {
     every(10 * 60_000, "Payment reconciliation", reconcilePayments);
     // API requests are written in batches, for monitoring (SRS 2.1).
     every(5_000, "API request log", flushApiRequests);
+    // The request log is split by month; the coming months' partitions are made ahead.
+    void prepareApiRequestPartitions().catch((err) =>
+      logger.warn("Request log partitions failed", errorFields(err)),
+    );
+    every(24 * 60 * 60_000, "Request log partitions", prepareApiRequestPartitions);
   } else {
     logger.warn("No DATABASE_URL set: the API runs without a database and only answers its health check.");
   }
