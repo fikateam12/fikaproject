@@ -2,6 +2,7 @@ import "./helpers/env";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { db } from "../server/db";
+import { backgroundSettled } from "../server/lib/background";
 import { claimJob } from "../server/models/jobs";
 import { runDueJobs } from "../server/services/jobs";
 import { startTestDatabase } from "./helpers/database";
@@ -19,7 +20,11 @@ before(async () => {
 });
 after(async () => {
   await api.close();
+  await backgroundSettled();
   await stopDatabase();
+  // Let the database's sockets finish closing before the runner force-exits: on Windows, exiting
+  // while one closes aborts the process (libuv "UV_HANDLE_CLOSING").
+  await new Promise((resolve) => setTimeout(resolve, 1000));
 });
 
 describe("background jobs", () => {
