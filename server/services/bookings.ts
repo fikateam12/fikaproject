@@ -3,9 +3,9 @@ import { isLocale } from "../../shared/i18n";
 import { maskPhone, networkOf } from "../../shared/money";
 import type { BookingDTO } from "../../shared/types";
 import { transaction } from "../db";
+import { background } from "../lib/background";
 import { randomCode, slugify } from "../lib/crypto";
 import { ApiError, badRequest, conflict, forbidden, invalidField, notFound } from "../lib/errors";
-import { errorFields, logger } from "../lib/logger";
 import { companyLogoUrl } from "../lib/logos";
 import {
   type BookingChannel,
@@ -20,7 +20,7 @@ import { findPaymentByIdempotencyKey, insertPayment } from "../models/payments";
 import { findTicketsByBooking, type TicketRow } from "../models/tickets";
 import { findTripOnSale } from "../models/trips";
 import { findOrCreatePassenger, findUserById } from "../models/users";
-import { requestPayment } from "./payments";
+import { refreshPendingBooking, requestPayment } from "./payments";
 import { getSettings } from "./settings";
 import { ticketDTO } from "./tickets";
 import type { AccessClaims } from "./tokens";
@@ -260,9 +260,7 @@ export async function placeBooking(
   });
   if (ctx.payInBackground) {
     // An unanswered push leaves the booking pending; its seats are freed after 60 seconds.
-    push.catch((err) =>
-      logger.error("Mobile Money push failed", { booking: created.bookingId, ...errorFields(err) }),
-    );
+    background(`Mobile Money push failed (booking ${created.bookingId})`, push);
   } else {
     await push;
   }
@@ -270,8 +268,10 @@ export async function placeBooking(
 }
 
 export async function getBooking(actor: AccessClaims, id: string): Promise<BookingDTO> {
-  const row = await findBookingById(id);
+  let row = await findBookingById(id);
   if (!row || !mayView(actor, row)) throw notFound();
+  // The payment screen asks every 2 seconds: its answer is due now, not at the next background run.
+  if (await refreshPendingBooking(row)) row = (await findBookingById(id)) ?? row;
   return bookingDTO(row, await findTicketsByBooking(id));
 }
 

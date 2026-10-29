@@ -4,7 +4,8 @@ import { BRAND_NAME, DEFAULT_SETTINGS, LOCALES } from "../../shared/constants";
 import type { PublicConfigDTO } from "../../shared/types";
 import { config } from "../config";
 import { databaseStatus } from "../db";
-import { readLocalObject, signedObjectUrl } from "../integrations/storage";
+import { readStoredObject, signedObjectUrl } from "../integrations/storage";
+import { notFound } from "../lib/errors";
 import { validate } from "../middleware";
 import { logoKey } from "../services/companies";
 import { listLocations } from "../services/locations";
@@ -56,11 +57,14 @@ publicRouter.get(
       res.redirect(302, signedObjectUrl(key, 300));
       return;
     }
-    res.setHeader("Content-Type", LOGO_TYPES[key.split(".").pop() ?? ""] ?? "application/octet-stream");
+    const file = await readStoredObject(key);
+    if (!file) throw notFound();
+    res.setHeader(
+      "Content-Type",
+      file.contentType ?? LOGO_TYPES[key.split(".").pop() ?? ""] ?? "application/octet-stream",
+    );
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    readLocalObject(key)
-      .on("error", () => res.status(404).end())
-      .pipe(res);
+    res.end(file.data);
   },
 );

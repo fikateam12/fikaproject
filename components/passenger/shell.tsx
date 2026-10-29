@@ -23,7 +23,7 @@ function isActive(pathname: string, href: string): boolean {
 /** Top-level passenger screens: logo header + bottom tab bar (Home · Bookings · Profile). */
 export function PassengerShell({ children, hideHeader }: { children: ReactNode; hideHeader?: boolean }) {
   const t = useT();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const mainId = useId();
   return (
     <div className="flex min-h-dvh flex-col">

@@ -22,7 +22,7 @@ function withNext(path: string, next: string | null): string {
 function Login() {
   const t = useT();
   const router = useRouter();
-  const params = useSearchParams();
+  const params = useSearchParams() ?? new URLSearchParams();
   const { user, status, signIn } = useAuth();
   const next = safeNextPath(params.get("next"));
   const [login, setLogin] = useState("");

@@ -40,7 +40,7 @@ function SidebarNav({
   footer: ReactNode;
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const link = (item: NavItem) => {
     const active = isActive(pathname, item.href, root);
     const Icon = item.icon;

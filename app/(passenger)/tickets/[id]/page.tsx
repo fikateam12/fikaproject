@@ -107,7 +107,7 @@ function TicketCard({ booking, ticket }: { booking: BookingDTO; ticket: TicketDT
 
 export default function TicketPage() {
   const { t } = useI18n();
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>() ?? { id: "" };
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
     queryFn: () => apiFetch<BookingDTO>(`/bookings/${id}`),

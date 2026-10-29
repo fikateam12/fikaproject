@@ -1,6 +1,7 @@
 import "./helpers/env";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
+import { db } from "../server/db";
 import { addDays, kigaliDate, kigaliDateTime } from "../shared/time";
 import type { CompanyDetailDTO, CompanyRouteDTO, CompanyTripDTO, TripDTO } from "../shared/types";
 import { startTestDatabase } from "./helpers/database";
@@ -97,6 +98,9 @@ describe("company logos (SRS 4.1, 4.4)", () => {
     assert.equal(image.headers.get("content-type"), "image/png");
     assert.match(image.headers.get("cache-control") ?? "", /immutable/);
     assert.deepEqual(Buffer.from(await image.arrayBuffer()), PNG);
+    // Kept in the database by default: Vercel functions have no lasting disk.
+    const stored = await db().query("select content_type from stored_files where key like 'logos/%'");
+    assert.equal(stored.rows[0]?.content_type, "image/png");
 
     const trips = await api
       .client()

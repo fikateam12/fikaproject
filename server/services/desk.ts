@@ -13,10 +13,10 @@ import type {
   GlobalCashDTO,
 } from "../../shared/types";
 import { transaction } from "../db";
+import { background } from "../lib/background";
 import { randomCode, sha256, slugify } from "../lib/crypto";
 import { toCsv } from "../lib/csv";
 import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
-import { errorFields, logger } from "../lib/logger";
 import { insertAuditLog } from "../models/audit";
 import { findBookingById, holdLowestSeats, insertBooking, insertBookingSeats } from "../models/bookings";
 import {
@@ -306,9 +306,7 @@ async function bookCashSale(
     );
     return id;
   });
-  void sendTicketReceipts(bookingId).catch((err) =>
-    logger.error("Desk receipts not queued", errorFields(err)),
-  );
+  background("Desk receipts not queued", sendTicketReceipts(bookingId));
   return issued(desk, bookingId);
 }
 

@@ -2,13 +2,15 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "../config";
+import { db } from "../db";
 import { randomToken } from "../lib/crypto";
 
-// File storage for operator and vehicle documents. "local" writes to disk (development, single
-// server); "s3" works with any S3-compatible service using AWS Signature V4 (no SDK needed).
+// File storage (company logos). "database" keeps files in PostgreSQL (the default: works on Vercel,
+// whose functions have no lasting disk); "local" writes to disk (a single long-running server); "s3"
+// works with any S3-compatible service using AWS Signature V4 (no SDK needed).
 
 export interface StoredObject {
-  driver: "local" | "s3";
+  driver: "database" | "local" | "s3";
   key: string;
 }
 
@@ -135,6 +137,14 @@ function s3Config(): S3Target {
 // ── Public API ───────────────────────────────────────────────────────────────
 
 export async function putObject(key: string, body: Buffer, contentType: string): Promise<StoredObject> {
+  if (config.storage.driver === "database") {
+    await db().query(
+      `insert into stored_files (key, content_type, data) values ($1, $2, $3)
+       on conflict (key) do update set content_type = excluded.content_type, data = excluded.data`,
+      [key, contentType, body],
+    );
+    return { driver: "database", key };
+  }
   if (config.storage.driver === "s3") {
     const t = s3Config();
     const { url, headers } = signedHeadersFor(t, "PUT", key, body);
@@ -152,13 +162,27 @@ export async function putObject(key: string, body: Buffer, contentType: string):
   return { driver: "local", key };
 }
 
-/** Local files are streamed by the API; S3 files are served through a short-lived signed URL. */
-export function readLocalObject(key: string): fs.ReadStream {
+/**
+ * A file kept in the database or on local disk, with its type; null when there is none. Files saved
+ * on disk before the database driver (development uploads) are still found there.
+ */
+export async function readStoredObject(
+  key: string,
+): Promise<{ data: Buffer; contentType: string | null } | null> {
+  if (config.storage.driver === "database") {
+    const { rows } = await db().query<{ data: Buffer; content_type: string }>(
+      "select data, content_type from stored_files where key = $1",
+      [key],
+    );
+    if (rows[0]) return { data: rows[0].data, contentType: rows[0].content_type };
+  }
   const full = path.resolve(config.storage.localDir, key);
-  if (!full.startsWith(path.resolve(config.storage.localDir))) throw new Error("Invalid key");
-  return fs.createReadStream(full);
+  if (!full.startsWith(path.resolve(config.storage.localDir))) return null;
+  const data = await fs.promises.readFile(full).catch(() => null);
+  return data ? { data, contentType: null } : null;
 }
 
+/** S3 files are served through a short-lived signed URL. */
 export function signedObjectUrl(key: string, expiresSeconds = 300): string {
   return presignGetUrl(s3Config(), key, expiresSeconds);
 }

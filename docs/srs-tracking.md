@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 28 October 2026, phase 7 hardening: FIKA logo, request log by month, personal-data review, PWA size, load test, API examples.
+Last updated: 29 October 2026, the API moved into the Next.js app for Vercel.
 
 ## The five roles today
 
@@ -201,6 +201,7 @@ Waiting: the SRS says this section will be written later.
 | Every API request is logged with its route pattern, status, time and account; health checks are left out | §2.1 real-time API monitoring |
 | The request log is split into one partition per Kigali month, made three months ahead by a daily job; a request of a month without one goes to a default partition and moves when it is made | At the §8.2 five-year retention it is the largest table; queries read only the months they ask about, and a month past retention can be detached and archived whole |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
+| The API runs inside the Next.js app (`pages/api/[...path].ts`), so one Vercel project serves everything | Chosen by you, to host on Vercel only. The routes, services and models are unchanged; the background jobs run after answers and from a scheduler, each at most once per interval (`job_runs`); a booking's payment screen settles or releases it on the spot; logos are kept in the database. See `docs/deploy-vercel.md` |
 
 ## Handled by the agency
 

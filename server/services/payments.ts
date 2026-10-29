@@ -5,6 +5,7 @@ import type { CommissionDTO } from "../../shared/types";
 import { config } from "../config";
 import { type Queryable, transaction } from "../db";
 import { getProvider, mockOutcome, type ProviderMethod } from "../integrations/mobile-money";
+import { background } from "../lib/background";
 import { errorFields, logger } from "../lib/logger";
 import { insertAuditLog } from "../models/audit";
 import {
@@ -169,23 +170,27 @@ export async function settlePayment(paymentId: string, outcome: Outcome, source:
     emit(rooms.account(booking.user_id), "booking.updated", { id: booking.id, status: booking.status });
   if (result.kind === "confirmed") {
     // SRS 7.2: the receipt leaves within seconds, without holding up the confirmation.
-    void sendTicketReceipts(result.bookingId).catch((err) =>
-      logger.error("Ticket receipts not queued", { booking: result.bookingId, ...errorFields(err) }),
+    background(
+      `Ticket receipts not queued (booking ${result.bookingId})`,
+      sendTicketReceipts(result.bookingId),
     );
   }
   if (result.kind === "late" && booking) {
     const t = getTranslator(isLocale(booking.language) ? booking.language : "rw");
-    void sendTextMessage({
-      to: result.payment.phone_number,
-      purpose: "late_payment",
-      language: booking.language,
-      bookingId: booking.id,
-      body: t("notifications.latePaymentSms", {
-        amount: formatRwf(result.payment.amount_rwf),
-        reference: booking.booking_reference,
-        phone: formatPhone(result.payment.phone_number),
+    background(
+      "Late payment SMS not queued",
+      sendTextMessage({
+        to: result.payment.phone_number,
+        purpose: "late_payment",
+        language: booking.language,
+        bookingId: booking.id,
+        body: t("notifications.latePaymentSms", {
+          amount: formatRwf(result.payment.amount_rwf),
+          reference: booking.booking_reference,
+          phone: formatPhone(result.payment.phone_number),
+        }),
       }),
-    }).catch((err) => logger.error("Late payment SMS not queued", errorFields(err)));
+    );
   }
 }
 
@@ -221,14 +226,43 @@ export async function requestPayment(input: {
   }
   const outcome = mockOutcome(input.phone);
   if (provider.mode === "mock" && outcome.status !== "pending") {
-    setTimeout(() => {
-      const answer: Outcome =
-        outcome.status === "success" ? { status: "success" } : { status: "failed", reason: outcome.reason };
-      settlePayment(input.paymentId, answer, "mock").catch((err) =>
-        logger.error("Mock payment settlement failed", errorFields(err)),
-      );
-    }, config.payments.mockDelayMs).unref();
+    background(
+      "Mock payment settlement failed",
+      new Promise((resolve) => setTimeout(resolve, config.payments.mockDelayMs)).then(() =>
+        settlePayment(input.paymentId, mockAnswer(outcome), "mock"),
+      ),
+    );
   }
+}
+
+const mockAnswer = (outcome: ReturnType<typeof mockOutcome>): Outcome =>
+  outcome.status === "success" ? { status: "success" } : { status: "failed", reason: outcome.reason };
+
+/**
+ * Brings a booking whose payment screen is waiting up to date, without waiting for the background
+ * jobs (on Vercel they don't run every few seconds): a simulated payment whose answer is due is
+ * settled, and a hold past its 60 seconds is released. Returns whether anything changed.
+ */
+export async function refreshPendingBooking(booking: {
+  id: string;
+  status: string;
+  hold_expires_at: Date | null;
+}): Promise<boolean> {
+  if (booking.status !== "pending_payment") return false;
+  const payment = await findPaymentByBookingId(booking.id);
+  if (payment?.status === "pending" && payment.provider !== "cash" && payment.provider_ref) {
+    const due = Date.now() - payment.created_at.getTime() >= config.payments.mockDelayMs;
+    const outcome = mockOutcome(payment.phone_number);
+    if (getProvider(payment.provider).mode === "mock" && due && outcome.status !== "pending") {
+      await settlePayment(payment.id, mockAnswer(outcome), "mock");
+      return true;
+    }
+  }
+  if (booking.hold_expires_at && booking.hold_expires_at.getTime() <= Date.now()) {
+    await expireStaleHolds();
+    return true;
+  }
+  return false;
 }
 
 /** SRS 4.2, 7.1: bookings not paid within their 60 seconds expire and free their seats (run every 5 s). */

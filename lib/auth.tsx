@@ -100,7 +100,7 @@ export function useRequireAuth(
 ): { ready: boolean; allowed: boolean; user: AccountDTO | null } {
   const { user, status } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   useEffect(() => {
     if (status === "anonymous") {
       const next = typeof window !== "undefined" ? `${pathname}${window.location.search}` : pathname;

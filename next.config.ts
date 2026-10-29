@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
-// The web app talks to the API through same-origin `/api/*` requests, which Next proxies to the
-// Express API. This keeps auth cookies first-party. Realtime (socket.io) connects to the API directly.
-const apiUrl = (process.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+// The API runs inside Next.js: pages/api/[...path].ts answers every /api/* request (see
+// server/next-adapter.ts), so one deployment (Vercel) serves the whole of FIKA. To send /api/* to a
+// separately hosted API instead (server/index.ts), set EXTERNAL_API_URL when building.
+const externalApi = process.env.EXTERNAL_API_URL?.replace(/\/$/, "");
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -17,8 +18,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: process.cwd(),
   turbopack: { root: process.cwd() },
+  // Server-only packages of the API, loaded by Node.js as they are rather than bundled.
+  serverExternalPackages: ["pg", "express", "nodemailer", "socket.io"],
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    return externalApi ? [{ source: "/api/:path*", destination: `${externalApi}/api/:path*` }] : [];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

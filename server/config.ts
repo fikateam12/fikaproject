@@ -38,7 +38,9 @@ const DEV_SECRET = "dev-only-insecure-secret-change-me-0123456789";
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  API_PORT: z.coerce.number().int().positive().default(4000),
+  API_PORT: z.coerce.number().int().positive().optional(),
+  /** Set by hosts such as Render; API_PORT wins when both are set. */
+  PORT: z.coerce.number().int().positive().optional(),
   WEB_URL: z.string().default("http://localhost:4544"),
   CORS_ORIGINS: z.string().default("http://localhost:4544,http://127.0.0.1:4544"),
   /** Number of proxies in front of the API; "true" counts as one. */
@@ -49,6 +51,13 @@ const schema = z.object({
       v && /^\d+$/.test(v.trim()) ? Number(v.trim()) : v?.trim().toLowerCase() === "true" ? 1 : 0,
     ),
   DATABASE_URL: optionalString,
+  /** Lets a scheduler (Vercel Cron, cron-job.org) start the background jobs: Bearer <CRON_SECRET>. */
+  CRON_SECRET: optionalString,
+  /**
+   * The database's CA certificate (PEM text), for hosts where certs/ can't be uploaded. When set,
+   * it replaces any sslrootcert in DATABASE_URL and the server's certificate is verified with it.
+   */
+  DATABASE_CA_CERT: optionalString,
   DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
   JWT_SECRET: optionalString,
   TICKET_SECRET: optionalString,
@@ -83,7 +92,7 @@ const schema = z.object({
   PAYMENT_WEBHOOK_SECRET: optionalString,
   MOCK_PAYMENT_DELAY_MS: z.coerce.number().int().nonnegative().default(4000),
   USSD_WEBHOOK_SECRET: optionalString,
-  STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+  STORAGE_DRIVER: z.enum(["database", "local", "s3"]).default("database"),
   STORAGE_LOCAL_DIR: z.string().default("uploads"),
   S3_ENDPOINT: optionalString,
   S3_REGION: z.string().default("auto"),
@@ -124,13 +133,16 @@ function buildConfig(env: NodeJS.ProcessEnv) {
     isProd,
     isDev: e.NODE_ENV === "development",
     isTest: e.NODE_ENV === "test",
-    port: e.API_PORT,
+    port: e.API_PORT ?? e.PORT ?? 4000,
     webUrl: e.WEB_URL.replace(/\/$/, ""),
     corsOrigins: e.CORS_ORIGINS.split(",")
       .map((o) => o.trim().replace(/\/$/, ""))
       .filter(Boolean),
     trustProxy: e.TRUST_PROXY,
     databaseUrl: e.DATABASE_URL,
+    cronSecret: e.CRON_SECRET,
+    // Hosts often store a multi-line value with literal "\n" in place of line breaks.
+    databaseCaCert: e.DATABASE_CA_CERT?.replace(/\\n/g, "\n"),
     databasePoolMax: e.DATABASE_POOL_MAX,
     jwtSecret: e.JWT_SECRET ?? DEV_SECRET,
     ticketSecret: e.TICKET_SECRET ?? `${DEV_SECRET}-tickets`,

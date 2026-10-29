@@ -23,7 +23,7 @@ type Filter = "all" | TimeOfDay;
 function SearchResults() {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const params = useSearchParams();
+  const params = useSearchParams() ?? new URLSearchParams();
   const today = kigaliDate();
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";

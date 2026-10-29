@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n";
 /** Shown on passenger tabs that need an account (My trips, Profile) when nobody is signed in. */
 export function GuestPrompt() {
   const t = useT();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   return (
     <div className="mt-10 rounded-2xl border border-line p-8 text-center">
       <LogIn className="mx-auto size-9 text-muted" aria-hidden />

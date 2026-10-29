@@ -22,7 +22,7 @@ function StaffLogin() {
   const t = useT();
   const router = useRouter();
   const { user, status, signIn } = useAuth();
-  const next = safeNextPath(useSearchParams().get("next"));
+  const next = safeNextPath(useSearchParams()?.get("next") ?? null);
   const [kind, setKind] = useState<Kind>("staff");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");

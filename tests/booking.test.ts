@@ -336,6 +336,38 @@ describe("under a surge (SRS 8.1, 8.4)", () => {
     assert.equal(done.body.status, "confirmed");
   });
 
+  it("settles a payment when its screen asks, without waiting for the background jobs (Vercel)", async () => {
+    const { client } = await passenger();
+    const t = await trip("11:30");
+    // The simulated answer was due but its timer never ran (a frozen function).
+    const res = await book(client, { tripId: t.id, payerPhone: newPhone("9999") });
+    await db().query(
+      "update payments set phone_number = '+250788123457', created_at = now() - interval '10 seconds' where booking_id = $1",
+      [res.body.id],
+    );
+    const done = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(done.body.status, "confirmed");
+    assert.equal(done.body.tickets.length, 1);
+  });
+
+  it("releases a hold past its 60 seconds when the booking is read", async () => {
+    const { client } = await passenger();
+    const t = await trip("12:00");
+    const res = await book(client, { tripId: t.id, payerPhone: newPhone("9999") });
+    await db().query("update bookings set hold_expires_at = now() - interval '1 second' where id = $1", [
+      res.body.id,
+    ]);
+    await db().query("update trip_seats set held_until = now() - interval '1 second' where booking_id = $1", [
+      res.body.id,
+    ]);
+    const read = await client.request<BookingDTO>("GET", `/bookings/${res.body.id}`);
+    assert.equal(read.body.status, "expired");
+    const held = await db().query("select 1 from trip_seats where booking_id = $1 and status = 'held'", [
+      res.body.id,
+    ]);
+    assert.equal(held.rowCount, 0, "the seat is back on sale");
+  });
+
   it("answers 503 SERVICE_BUSY with Retry-After when no database connection frees up", () => {
     const headers: Record<string, string> = {};
     let status = 0;

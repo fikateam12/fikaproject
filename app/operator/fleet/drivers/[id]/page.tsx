@@ -20,7 +20,7 @@ import type { DriverTripLogDTO } from "@/shared/types";
 
 export default function DriverTripLogPage() {
   const { t, locale } = useI18n();
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>() ?? { id: "" };
   const today = kigaliDate();
   const [from, setFrom] = useState(addDays(today, -30));
   const [to, setTo] = useState(addDays(today, 14));

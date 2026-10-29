@@ -18,7 +18,7 @@ import type { CodeSentResponse } from "@/shared/types";
 function Register() {
   const t = useT();
   const router = useRouter();
-  const next = safeNextPath(useSearchParams().get("next"));
+  const next = safeNextPath(useSearchParams()?.get("next") ?? null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");

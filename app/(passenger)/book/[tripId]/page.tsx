@@ -28,8 +28,8 @@ const inlineInput =
 function ReviewBooking() {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const { tripId } = useParams<{ tripId: string }>();
-  const params = useSearchParams();
+  const { tripId } = useParams<{ tripId: string }>() ?? { tripId: "" };
+  const params = useSearchParams() ?? new URLSearchParams();
   const { user, status } = useAuth();
   const nameId = useId();
   const payerId = useId();

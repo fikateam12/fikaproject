@@ -17,6 +17,17 @@ export interface Queryable {
 }
 
 /**
+ * The URL as is; or, with a CA certificate given as text (DATABASE_CA_CERT, for hosts without the
+ * certs/ folder), the URL without its SSL settings and TLS verified against that certificate.
+ */
+function connectionOptions(url: string, caCert: string | undefined): pg.PoolConfig {
+  if (!caCert) return { connectionString: url };
+  const parsed = new URL(url);
+  for (const key of ["sslmode", "sslrootcert", "sslcert", "sslkey", "ssl"]) parsed.searchParams.delete(key);
+  return { connectionString: parsed.toString(), ssl: { ca: caCert, rejectUnauthorized: true } };
+}
+
+/**
  * Opens the connection pool and checks that the database answers. Without DATABASE_URL (allowed in
  * development only) nothing is opened and false is returned.
  */
@@ -26,7 +37,7 @@ export async function connectDatabase(): Promise<boolean> {
     return false;
   }
   pool = new pg.Pool({
-    connectionString: config.databaseUrl,
+    ...connectionOptions(config.databaseUrl, config.databaseCaCert),
     max: config.databasePoolMax,
     connectionTimeoutMillis: 15_000,
   });
@@ -49,6 +60,33 @@ export function isDatabaseBusy(err: unknown): boolean {
     message === "timeout exceeded when trying to connect" ||
     message === "Connection terminated due to connection timeout"
   );
+}
+
+let connecting: Promise<boolean> | null = null;
+// Next.js loads this module once for the API route and again for server-rendered pages: they share
+// one pool through the process, so an instance never holds more than DATABASE_POOL_MAX connections.
+const shared = globalThis as { fikaPool?: Promise<pg.Pool | null> };
+
+/**
+ * Opens the pool on first use, once per process, for hosts where the API starts with a request
+ * (Next.js on Vercel). Concurrent first requests share the attempt; a failed one is retried by the
+ * next request.
+ */
+export function ensureDatabase(): Promise<boolean> {
+  if (pool) return Promise.resolve(true);
+  connecting ??= (async () => {
+    shared.fikaPool ??= connectDatabase().then((ok) => (ok ? pool : null));
+    try {
+      pool = await shared.fikaPool;
+      return pool !== null;
+    } catch (err) {
+      shared.fikaPool = undefined;
+      throw err;
+    } finally {
+      connecting = null;
+    }
+  })();
+  return connecting;
 }
 
 /** The connection pool, for queries: db().query("select … where id = $1", [id]). */
@@ -99,4 +137,6 @@ export async function databaseStatus(): Promise<"up" | "down" | "not_configured"
 export async function closeDatabase(): Promise<void> {
   await pool?.end();
   pool = null;
+  connecting = null;
+  shared.fikaPool = undefined;
 }

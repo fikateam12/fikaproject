@@ -14,5 +14,7 @@ process.env.MOCK_PAYMENT_DELAY_MS = "20";
 process.env.USSD_WEBHOOK_SECRET = "ussd-test-secret";
 // Uploaded files (company logos) go to a private temporary folder, never into the project.
 process.env.STORAGE_LOCAL_DIR = path.join(os.tmpdir(), `fika-test-uploads-${process.pid}`);
+// The scheduler's secret for /internal/jobs.
+process.env.CRON_SECRET = "cron-test-secret";
 // Sign-in tokens outlive a slow test file (the API default is 15 minutes).
 process.env.ACCESS_TOKEN_TTL = "7200";

@@ -547,7 +547,7 @@ function ApiKeys({ companyId }: { companyId: string }) {
 
 export default function AdminCompanyPage() {
   const { t, locale } = useI18n();
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>() ?? { id: "" };
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [suspending, setSuspending] = useState(false);

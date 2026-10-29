@@ -7,7 +7,7 @@ and a REST API on PostgreSQL.
 | Part | Technology | Folder |
 | --- | --- | --- |
 | Web app (passenger PWA and staff portals) | Next.js 16, React 19, Tailwind CSS 4 | `app/`, `components/`, `lib/` |
-| API | Node.js, Express 5, TypeScript | `server/` |
+| API, served by the web app at `/api/v1` | Node.js, TypeScript, Express 5 as its router | `server/`, `pages/api/` |
 | Database | PostgreSQL 15 or later (developed on 18) | `server/migrations/` |
 | Code shared by both | TypeScript | `shared/` |
 
@@ -75,12 +75,12 @@ Passengers create their own accounts at `/auth/register`.
 npm run dev
 ```
 
-starts the API on http://localhost:4000 (restarts when server code changes) and the web app on
-http://localhost:4544 (hot reload). The web app forwards `/api/*` to the API, so open
-http://localhost:4544 only.
+starts the web app on http://localhost:4544 with hot reload. The API runs inside it, at
+http://localhost:4544/api/v1, exactly as on Vercel: one app, one address. (`npm run dev:api` still
+runs the API as a separate server on port 4000, for hosts that keep a process running.)
 
 With `SMS_PROVIDER=console` (the default), text messages such as verification codes and ticket
-receipts are printed in the API's output instead of being sent.
+receipts are printed in the terminal running `npm run dev` instead of being sent.
 
 With `PAYMENTS_MTN_MODE=mock` and `PAYMENTS_AIRTEL_MODE=mock` (the defaults), Mobile Money is
 simulated: a payment succeeds after `MOCK_PAYMENT_DELAY_MS`, a number ending in `0000` fails, and a
@@ -104,6 +104,9 @@ For production:
 npm run build
 npm start
 ```
+
+To deploy on Vercel (one project serves everything), see [docs/deploy-vercel.md](docs/deploy-vercel.md).
+`npm run smoke -- <address>` checks a running deployment end to end.
 
 ## Tests and code quality
 

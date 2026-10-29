@@ -1,23 +1,21 @@
-// `npm start`: runs the production build of the API and the web app. Build first with `npm run build`.
+// `npm start`: runs the production build of the web app, with the API inside it at /api/v1. Build
+// first with `npm run build`. (`npm run start:api` runs the API as a separate server instead.)
 import { cpSync, existsSync } from "node:fs";
 import path from "node:path";
 import { assertPortFree, paint, readEnvFiles, root, runServices } from "./run-services.mjs";
 
 const env = readEnvFiles();
-const apiPort = env.API_PORT || "4000";
 const webPort = process.env.WEB_PORT || "4545";
 
-const apiEntry = path.join(root, "dist", "server", "index.js");
 const standalone = path.join(root, ".next", "standalone", "server.js");
 const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
 
-if (!existsSync(apiEntry) || !existsSync(path.join(root, ".next", "BUILD_ID"))) {
+if (!existsSync(path.join(root, ".next", "BUILD_ID"))) {
   console.error("No production build found. Run `npm run build` first.");
   process.exit(1);
 }
 
 try {
-  await assertPortFree(apiPort, "API");
   await assertPortFree(webPort, "web app");
 } catch (err) {
   console.error(err.message);
@@ -50,7 +48,7 @@ if (existsSync(standalone)) {
 
 console.log(paint("1", "FIKA production"));
 console.log(`  web  ${paint("4", `http://localhost:${webPort}`)}`);
-console.log(`  api  ${paint("4", `http://localhost:${apiPort}/api/v1/health`)}`);
+console.log(`  api  ${paint("4", `http://localhost:${webPort}/api/v1/health`)}`);
 console.log("");
 
-runServices([{ name: "api", color: "36", args: [apiEntry], env: { NODE_ENV: "production" } }, web]);
+runServices([web]);

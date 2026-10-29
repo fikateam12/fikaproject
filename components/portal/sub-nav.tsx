@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** Tabs between the pages of one portal section, e.g. Accounts · Leaderboard · Incentive tiers. */
 export function SubNav({ label, items }: { label: string; items: { href: string; label: string }[] }) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   return (
     <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line scrollbar-none">
       {items.map((item) => {

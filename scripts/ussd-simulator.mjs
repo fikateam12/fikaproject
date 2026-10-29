@@ -6,7 +6,8 @@ import { readEnvFiles } from "./run-services.mjs";
 
 const env = readEnvFiles();
 const phone = process.argv[2] || "0780000104";
-const base = process.env.USSD_URL || `http://localhost:${env.API_PORT || "4000"}/api/v1/ussd`;
+// The API answers inside the web app (npm run dev); USSD_URL points elsewhere, e.g. a deployment.
+const base = process.env.USSD_URL || `http://localhost:${process.env.WEB_PORT || "4544"}/api/v1/ussd`;
 const url = env.USSD_WEBHOOK_SECRET ? `${base}?secret=${encodeURIComponent(env.USSD_WEBHOOK_SECRET)}` : base;
 const sessionId = `sim-${randomUUID()}`;
 

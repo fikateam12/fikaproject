@@ -13,9 +13,9 @@ import type {
 } from "../../shared/types";
 import { config } from "../config";
 import { transaction } from "../db";
+import { background } from "../lib/background";
 import { slugify } from "../lib/crypto";
 import { conflict, forbidden, invalidField, notFound } from "../lib/errors";
-import { errorFields, logger } from "../lib/logger";
 import { paginated } from "../lib/pagination";
 import {
   type AgentPerformanceRow,
@@ -251,16 +251,19 @@ export async function registerPassenger(
   });
   // The passenger learns how to use FIKA; a gateway failure doesn't undo the registration (SRS 8.4).
   const t = getTranslator(language);
-  void sendTextMessage({
-    to: input.phone,
-    purpose: "welcome",
-    language,
-    body: t("notifications.agentWelcomeSms", {
-      name: input.name.split(" ")[0],
-      agentCode: agent.agent_code,
-      url: config.webUrl,
+  background(
+    "Welcome SMS not queued",
+    sendTextMessage({
+      to: input.phone,
+      purpose: "welcome",
+      language,
+      body: t("notifications.agentWelcomeSms", {
+        name: input.name.split(" ")[0],
+        agentCode: agent.agent_code,
+        url: config.webUrl,
+      }),
     }),
-  }).catch((err) => logger.error("Welcome SMS not queued", errorFields(err)));
+  );
   return {
     id,
     name: input.name,
@@ -303,8 +306,11 @@ export function noteAgentActivity(agentId: string): void {
   const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
   if (recordedHour.get(agentId) === hour) return;
   recordedHour.set(agentId, hour);
-  insertAgentHour(agentId, new Date(hour)).catch((err) => {
-    recordedHour.delete(agentId);
-    logger.warn("Agent activity not recorded", errorFields(err));
-  });
+  background(
+    "Agent activity not recorded",
+    insertAgentHour(agentId, new Date(hour)).catch((err) => {
+      recordedHour.delete(agentId);
+      throw err;
+    }),
+  );
 }

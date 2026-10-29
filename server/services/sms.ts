@@ -1,4 +1,5 @@
 import { smsProvider } from "../integrations/messaging";
+import { background } from "../lib/background";
 import { decrypt, encrypt } from "../lib/crypto";
 import { errorFields, logger } from "../lib/logger";
 import {
@@ -70,6 +71,7 @@ export async function sendTextMessage(message: TextMessage, options: { wait?: bo
     return false;
   });
   if (options.wait) await sending;
+  else background("SMS attempt crashed", sending);
 }
 
 /** Retries the messages whose next attempt is due (run every 30 seconds). */

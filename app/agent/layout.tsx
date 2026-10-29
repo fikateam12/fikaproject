@@ -23,7 +23,7 @@ const NAV = [
 
 function AgentFrame({ children }: { children: ReactNode }) {
   const t = useT();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const { user, signOut } = useAuth();
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
