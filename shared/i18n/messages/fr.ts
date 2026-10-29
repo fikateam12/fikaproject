@@ -6,6 +6,8 @@ export const fr: Messages = {
   ...en,
   notifications: {
     ...en.notifications,
+    parcelShare:
+      "Colis FIKA {code} ({company})\n{from} -> {to}\nPour : {receiver}\nCode de retrait : {pickupCode}\nPrésentez ce code et votre numéro de téléphone au guichet de {to}.\nReçu : {url}",
     otpSms: "Votre code FIKA est {code}. Il expire dans {minutes} minutes. Ne le partagez jamais.",
     ticketSms:
       "[FIKA] Votre billet est confirmé.\nCompagnie : {operator}\nTrajet : {from} -> {to}\nDate : {date} | Heure : {time}\nSiège : {seat} | Plaque : {plate}\nTarif : {fare}\nN° de billet : {ticketCode}\nCode de validation : {validationCode}",

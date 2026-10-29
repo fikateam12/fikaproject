@@ -38,9 +38,32 @@ export interface ProvisionalReceipt {
   recordedAt: string;
 }
 
+/** A parcel receipt (SRS 6.2.1 stage 4), also as a [DUPLICATE REPRINT] (6.2.2 A). */
+export interface PrintableParcel {
+  code: string;
+  pickupCode: string;
+  companyName: string;
+  companyLogoUrl: string | null;
+  origin: string;
+  destination: string;
+  senderName: string;
+  senderPhone: string;
+  receiverName: string;
+  receiverPhone: string;
+  description: string;
+  feeRwf: number;
+  paymentMethod: "cash" | "momo";
+  loggedAt: string;
+  agentName: string | null;
+  duplicate: boolean;
+  offline: boolean;
+  receiptUrl: string | null;
+}
+
 export type PrintContent =
   | { kind: "tickets"; tickets: PrintableTicket[] }
-  | { kind: "provisional"; receipt: ProvisionalReceipt };
+  | { kind: "provisional"; receipt: ProvisionalReceipt }
+  | { kind: "parcel"; parcel: PrintableParcel };
 
 /** A new id prints again, even the same content. */
 export type PrintJob = PrintContent & { id: number };
@@ -146,6 +169,55 @@ function ProvisionalPaper({ receipt }: { receipt: ProvisionalReceipt }) {
   );
 }
 
+function ParcelPaper({ parcel }: { parcel: PrintableParcel }) {
+  const { t, locale } = useI18n();
+  return (
+    <div className="print-ticket space-y-1 pb-4 font-mono">
+      {parcel.duplicate ? (
+        <p className="text-center text-[12pt] font-bold">{t("parcels.print.duplicate")}</p>
+      ) : null}
+      {parcel.companyLogoUrl ? (
+        // biome-ignore lint/performance/noImgElement: printed through the browser, straight from the API
+        <img src={parcel.companyLogoUrl} alt="" className="mx-auto h-14 w-auto object-contain grayscale" />
+      ) : null}
+      <p className="text-center text-[14pt] font-bold">{parcel.companyName}</p>
+      <p className="flex items-center justify-center gap-1.5 text-[10pt]">
+        {/* biome-ignore lint/performance/noImgElement: printed receipt, a static SVG */}
+        <img src="/icons/light-logo.svg" alt="" className="h-[4mm] w-auto" />
+        FIKA · {t("parcels.print.title")}
+      </p>
+      {parcel.offline ? <p className="text-center text-[9pt]">{t("parcels.print.offline")}</p> : null}
+      <hr className="my-1 border-black" />
+      <Line label={t("parcels.print.parcelId")} value={parcel.code} />
+      <Line label={t("ticket.route")} value={`${parcel.origin} → ${parcel.destination}`} />
+      <Line
+        label={t("parcels.print.loggedAt")}
+        value={`${formatDate(parcel.loggedAt, locale)} ${formatClock(parcel.loggedAt)}`}
+      />
+      <Line label={t("parcels.print.sender")} value={parcel.senderName} />
+      <Line label={t("common.phone")} value={formatPhone(parcel.senderPhone)} />
+      <Line label={t("parcels.print.receiver")} value={parcel.receiverName} />
+      <Line label={t("common.phone")} value={formatPhone(parcel.receiverPhone)} />
+      <Line label={t("parcels.print.contents")} value={parcel.description} />
+      <Line label={t("parcels.print.fee")} value={formatRwf(parcel.feeRwf)} />
+      <Line label={t("parcels.print.paid")} value={t(`parcels.payment.${parcel.paymentMethod}`)} />
+      {parcel.agentName ? <Line label={t("parcels.print.agent")} value={parcel.agentName} /> : null}
+      <hr className="my-1 border-black" />
+      {/* The agent circles this box in red before handing the receipt over (6.2.1 stage 4). */}
+      <p className="text-center text-[10pt] font-bold">{t("parcels.print.pickupCode")}</p>
+      <p className="mx-auto w-fit border-[3px] border-black px-4 py-1 text-center text-[26pt] font-bold tracking-[0.2em]">
+        {parcel.pickupCode}
+      </p>
+      <p className="text-center text-[9pt]">{t("parcels.print.keep", { station: parcel.destination })}</p>
+      {parcel.receiptUrl ? (
+        <div className="flex justify-center pt-2">
+          <QRCodeSVG value={parcel.receiptUrl} size={110} level="M" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** Renders the job off screen and opens the print dialog each time a new job comes. */
 export function PrintArea({ job }: { job: PrintJob | null }) {
   const area = useRef<HTMLDivElement>(null);
@@ -174,6 +246,8 @@ export function PrintArea({ job }: { job: PrintJob | null }) {
     <div ref={area} className="print-only" aria-hidden>
       {job.kind === "tickets" ? (
         job.tickets.map((ticket) => <TicketPaper key={ticket.ticketCode} ticket={ticket} />)
+      ) : job.kind === "parcel" ? (
+        <ParcelPaper parcel={job.parcel} />
       ) : (
         <ProvisionalPaper receipt={job.receipt} />
       )}

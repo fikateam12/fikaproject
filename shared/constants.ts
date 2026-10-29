@@ -80,24 +80,6 @@ export const PAYMENT_STATUSES = [
 ] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-export const PARCEL_STATUSES = [
-  "pending_payment",
-  "awaiting_dropoff",
-  "received",
-  "loaded",
-  "in_transit",
-  "arrived",
-  "collected",
-  "cancelled",
-  "expired",
-] as const;
-export type ParcelStatus = (typeof PARCEL_STATUSES)[number];
-
-export const PARCEL_SIZES = ["small", "medium", "large"] as const;
-export type ParcelSize = (typeof PARCEL_SIZES)[number];
-/** Maximum weight in kilograms accepted for each parcel size. */
-export const PARCEL_SIZE_MAX_KG: Record<ParcelSize, number> = { small: 5, medium: 15, large: 30 };
-
 export const PAYOUT_STATUSES = ["pending", "processing", "paid", "failed"] as const;
 export type PayoutStatus = (typeof PAYOUT_STATUSES)[number];
 

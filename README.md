@@ -2,7 +2,7 @@
 
 Intercity bus ticketing for Rwanda, built to the FIKA Software Requirements Specification (SRS v1.0):
 a passenger web app, portals for bus companies, station desks, field agents and FIKA administrators,
-and a REST API on PostgreSQL.
+parcel logistics, and a REST API on PostgreSQL.
 
 | Part | Technology | Folder |
 | --- | --- | --- |
@@ -97,6 +97,14 @@ receipt paper. Make the receipt printer the default; Chrome started with `--kios
 without asking. When the connection drops, the desk keeps selling for cash: the sales wait in the
 browser's storage and are sent when it returns, so don't clear browser data on a desk computer while
 the banner shows sales waiting.
+
+Parcels (SRS 6) are handled at the same desks (`/station/parcels`): the agent logs a parcel with the
+fee agreed with the sender and prints a receipt with its parcel ID (`FK-761932`) and 6-digit pickup
+code; the destination desk hands it over against the receiver's phone number and that code. A desk
+keeps its bus park's parcels for an hour in the browser (IndexedDB) and can log and hand over parcels
+offline; everything is sent back in one batch when the connection returns. Agency owners see their
+parcel earnings and exceptions at `/operator/parcels`, FIKA at `/admin/parcels`; anyone can track a
+parcel by its ID at `/track`.
 
 For production:
 

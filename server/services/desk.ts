@@ -110,6 +110,7 @@ function entryDTO(row: LedgerEntryRow): CashEntryDTO {
     type: row.entry_type,
     amountRwf: row.amount_rwf,
     bookingReference: row.booking_reference,
+    parcelCode: row.parcel_code,
     passengerName: row.passenger_name,
     seats: row.seat_numbers ?? [],
     offline: !!row.offline_client_id,
@@ -434,8 +435,9 @@ export async function deskLedger(actor: AccessClaims, date?: string): Promise<De
     entries: entries.map(entryDTO),
     totals: {
       salesRwf: totals.sales,
+      parcelsRwf: totals.parcels,
       refundsRwf: totals.refunds,
-      expectedRwf: totals.sales - totals.refunds,
+      expectedRwf: totals.sales + totals.parcels - totals.refunds,
       tickets: totals.tickets,
     },
     reconciliation: reconciliation ? reconciliationDTO(reconciliation) : null,
@@ -455,7 +457,8 @@ export async function closeDesk(
     if (await findReconciliation(desk.staffId, input.date, client))
       throw new ApiError(409, "DAY_ALREADY_CLOSED");
     const totals = await sumLedger(desk.staffId, input.date, client);
-    const expectedRwf = totals.sales - totals.refunds;
+    // Parcel fees paid in cash are in the drawer too (SRS 8.2).
+    const expectedRwf = totals.sales + totals.parcels - totals.refunds;
     await insertReconciliation(
       { ...desk, date: input.date, expectedRwf, countedRwf: input.countedRwf, note: input.note },
       client,
@@ -492,8 +495,9 @@ export async function companyCash(actor: AccessClaims, date?: string): Promise<C
     station: place(r.station_id, r.station_name),
     cashier: { id: r.staff_id, name: r.staff_name },
     salesRwf: r.sales_rwf,
+    parcelsRwf: r.parcels_rwf,
     refundsRwf: r.refunds_rwf,
-    expectedRwf: r.sales_rwf - r.refunds_rwf,
+    expectedRwf: r.sales_rwf + r.parcels_rwf - r.refunds_rwf,
     tickets: r.tickets,
     reconciliation:
       r.closed_at && r.expected_rwf !== null && r.counted_rwf !== null && r.difference_rwf !== null
@@ -513,6 +517,7 @@ export async function companyCash(actor: AccessClaims, date?: string): Promise<C
     desks,
     totals: {
       salesRwf: sum((d) => d.salesRwf),
+      parcelsRwf: sum((d) => d.parcelsRwf),
       refundsRwf: sum((d) => d.refundsRwf),
       expectedRwf: sum((d) => d.expectedRwf),
       differenceRwf: sum((d) => d.reconciliation?.differenceRwf ?? 0),
@@ -526,7 +531,7 @@ export async function companyCashCsv(actor: AccessClaims, from: string, to: stri
   if (to < from || addDays(from, 92) < to) throw badRequest();
   const rows = await findCompanyLedger(actor.cid, from, to);
   return toCsv([
-    ["date", "bus_park", "cashier", "type", "amount_rwf", "booking", "sold_offline", "recorded_at"],
+    ["date", "bus_park", "cashier", "type", "amount_rwf", "booking", "parcel", "sold_offline", "recorded_at"],
     ...rows.map((r) => [
       r.business_date,
       r.station_name,
@@ -534,6 +539,7 @@ export async function companyCashCsv(actor: AccessClaims, from: string, to: stri
       r.entry_type,
       r.amount_rwf,
       r.booking_reference,
+      r.parcel_code,
       r.offline ? "yes" : "no",
       r.recorded_at.toISOString(),
     ]),
@@ -549,6 +555,7 @@ export async function globalCash(date?: string): Promise<GlobalCashDTO> {
     companies: rows.map((r) => ({
       company: { id: r.company_id, name: r.company_name },
       salesRwf: r.sales_rwf,
+      parcelsRwf: r.parcels_rwf,
       refundsRwf: r.refunds_rwf,
       desks: r.desks,
       desksClosed: r.desks_closed,

@@ -113,29 +113,69 @@ if (!password) {
       const r = await call("POST", "/auth/login", { body: { account, login, password } });
       expect(r.status === 200, `sign-in answered ${r.status}: ${r.json?.error?.code ?? r.text.slice(0, 80)}`);
       expect(/HttpOnly/i.test(r.headers.get("set-cookie") ?? ""), "no session cookie");
-      tokens[account] = r.json.accessToken;
+      tokens[login] = r.json.accessToken;
       const data = await call("GET", path, { token: r.json.accessToken });
       expect(data.status === 200, `${path} answered ${data.status}`);
     });
   }
 }
 
-if (book && tokens.user && trip) {
+const passengerToken = tokens["passenger@fika.test"];
+if (book && passengerToken && trip) {
   await check("Passenger books a seat and Mobile Money (simulated) confirms it", async () => {
     const r = await call("POST", "/bookings", {
-      token: tokens.user,
+      token: passengerToken,
       headers: { "x-idempotency-key": `smoke-${Date.now()}` },
       body: { tripId: trip.id, seats: 1, payerPhone: "0788123456" },
     });
     expect(r.status === 201, `checkout answered ${r.status}: ${r.json?.error?.code ?? ""}`);
     for (let i = 0; i < 30; i++) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
-      const b = await call("GET", `/bookings/${r.json.id}`, { token: tokens.user });
+      const b = await call("GET", `/bookings/${r.json.id}`, { token: passengerToken });
       if (b.json?.status === "confirmed")
         return `${b.json.reference}, ticket ${b.json.tickets[0]?.ticketCode}`;
       expect(b.json?.status === "pending_payment", `booking became ${b.json?.status}`);
     }
     throw new Error("still pending after 60 s");
+  });
+}
+
+// Parcels (SRS 6): the Nyabugogo cashier logs one for Musanze; the agency owner, who may hand over
+// at any branch, releases it against the receiver's number and pickup code.
+const cashierToken = tokens["cashier@fika.test"];
+const ownerToken = tokens["operator@fika.test"];
+if (book && cashierToken && ownerToken) {
+  await check("Parcel logged at the desk, handed over with its pickup code, receipt link valid", async () => {
+    const musanze = stops.find((s) => s.name === "Musanze");
+    expect(musanze, "Musanze not found");
+    const receiver = "0788765432";
+    const r = await call("POST", "/desk/parcels", {
+      token: cashierToken,
+      headers: { "x-idempotency-key": `smoke-parcel-${Date.now()}` },
+      body: {
+        destinationStationId: musanze.id,
+        senderName: "Smoke Sender",
+        senderPhone: "0788765431",
+        receiverName: "Smoke Receiver",
+        receiverPhone: receiver,
+        description: "Smoke test envelope",
+        feeRwf: 500,
+        paymentMethod: "cash",
+      },
+    });
+    expect(r.status === 201, `intake answered ${r.status}: ${r.json?.error?.code ?? r.text.slice(0, 80)}`);
+    const token = r.json.receiptUrl.split("/p/")[1];
+    const receipt = await call("GET", `/parcels/receipt/${token}`);
+    expect(receipt.json?.pickupCode === r.json.pickupCode, "the receipt link doesn't show the pickup code");
+    const handover = await call("POST", "/desk/parcels/handover", {
+      token: ownerToken,
+      body: { receiverPhone: receiver, pickupCode: r.json.pickupCode },
+    });
+    expect(
+      handover.json?.status === "delivered",
+      `handover answered ${handover.status}: ${handover.json?.error?.code ?? ""}`,
+    );
+    return `${r.json.parcel.code}, delivered`;
   });
 }
 

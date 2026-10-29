@@ -24,6 +24,7 @@ erDiagram
     char client_hash
     timestamptz recorded_at
     timestamptz created_at
+    uuid parcel_id FK
   }
   desk_reconciliations {
     uuid id PK
@@ -55,6 +56,14 @@ erDiagram
     timestamptz resolved_at
     varchar resolution
     uuid resolved_by FK
+  }
+  job_runs {
+    varchar name PK
+    integer every_seconds
+    timestamptz last_started_at
+    timestamptz last_finished_at
+    text last_result
+    text last_error
   }
   partner_payouts {
     uuid id PK
@@ -94,6 +103,12 @@ erDiagram
     timestamptz created_at
     uuid payout_id FK
   }
+  stored_files {
+    varchar key PK
+    varchar content_type
+    bytea data
+    timestamptz created_at
+  }
   field_agents {
     uuid id PK
   }
@@ -101,6 +116,9 @@ erDiagram
     uuid id PK
   }
   companies {
+    uuid id PK
+  }
+  parcels {
     uuid id PK
   }
   company_staff {
@@ -125,6 +143,7 @@ erDiagram
   bookings |o--o{ cash_ledger_entries : "booking_id"
   companies ||--o{ cash_ledger_entries : "company_id"
   desk_sale_conflicts |o--o{ cash_ledger_entries : "conflict_id"
+  parcels |o--o{ cash_ledger_entries : "parcel_id"
   company_staff ||--o{ cash_ledger_entries : "staff_id"
   locations ||--o{ cash_ledger_entries : "station_id"
   companies ||--o{ desk_reconciliations : "company_id"

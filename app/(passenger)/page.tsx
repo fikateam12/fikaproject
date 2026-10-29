@@ -1,7 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ArrowUpDown, CalendarDays, ChevronRight, Search, Ticket, User } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpDown,
+  CalendarDays,
+  ChevronRight,
+  Package,
+  Search,
+  Ticket,
+  User,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -178,6 +187,16 @@ export default function HomePage() {
       </Button>
 
       <section className="mt-10">
+        <Link
+          href="/track"
+          className="mb-8 flex items-center gap-4 rounded-card border border-line px-4 py-4 hover:bg-canvas"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-canvas">
+            <Package className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 text-[17px]">{t("parcels.track.title")}</span>
+          <ChevronRight className="size-5 shrink-0 text-faint" aria-hidden />
+        </Link>
         <SectionLabel>{t("home.popularRoutes")}</SectionLabel>
         {popular.isLoading ? (
           <div className="space-y-3">

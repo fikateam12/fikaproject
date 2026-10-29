@@ -63,17 +63,7 @@ const TONES: Record<string, Record<string, Tone>> = {
   driver: { available: "success", inactive: "neutral" },
   timetable: { active: "success", inactive: "neutral" },
   companyRoute: { active: "success", inactive: "neutral" },
-  parcel: {
-    pending_payment: "warning",
-    awaiting_dropoff: "warning",
-    received: "info",
-    loaded: "info",
-    in_transit: "info",
-    arrived: "success",
-    collected: "neutral",
-    cancelled: "error",
-    expired: "neutral",
-  },
+  parcel: { logged: "warning", in_transit: "info", ready_for_pickup: "success", delivered: "neutral" },
 };
 
 export type StatusKind = keyof typeof TONES;

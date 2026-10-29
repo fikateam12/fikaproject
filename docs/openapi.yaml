@@ -39,6 +39,8 @@ tags:
     description: FIKA Field Agent portal - assisted registration and the agent's own results (SRS 2.1)
   - name: Clearinghouse
     description: FIKA's financial clearinghouse - volume, Mobile Money reconciliation, refunds, payouts (SRS 2.1, 7.1, 8.2)
+  - name: Parcels
+    description: Parcel logistics - desk intake, custody, handover, lost receipts, offline sync and the dashboards (SRS 6)
   - name: Telemetry
     description: Master admin telemetry - API monitoring, USSD sessions, SMS delivery - and the audit log (SRS 2.1, 8.2)
 
@@ -55,7 +57,7 @@ paths:
               example:
                 ok: true
                 db: "up"
-                time: "2026-10-28T12:29:50.756Z"
+                time: "2026-10-29T13:51:50.940Z"
         "500": { $ref: "#/components/responses/ServerError" }
         "503":
           description: The configured database does not answer
@@ -157,25 +159,25 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Trip" } }
               example:
-                - id: "b6efef90-1c93-45ad-9fd6-a5d38412dbf6"
+                - id: "fa6f386e-f87e-4d6d-ad2b-3bac7eda7c45"
                   company:
-                    id: "d7bf1dea-eeb1-4fc8-807d-7a6c3b810293"
-                    name: "Horizon Express"
-                    logoUrl: null
+                    id: "55a07da6-390c-4ad9-a309-15779868f6c4"
+                    name: "Stella Express"
+                    logoUrl: "/api/v1/companies/55a07da6-390c-4ad9-a309-15779868f6c4/logo?v=2ba142607f"
                   origin:
-                    id: "3bbeeeca-3dbb-4ac8-9109-dcc034ecc624"
+                    id: "afdc230b-8e0f-449a-b617-425ae7c418ef"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "5fed04ee-4e53-4768-a658-c8276d35c6e7"
+                    id: "d7097e8d-a4e6-49cf-9ac8-c9167d354e1e"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
                   stops: []
-                  departureAt: "2026-10-29T04:00:00.000Z"
-                  arrivalAt: "2026-10-29T06:00:00.000Z"
+                  departureAt: "2026-10-30T09:00:00.000Z"
+                  arrivalAt: "2026-10-30T11:00:00.000Z"
                   durationMinutes: 120
                   priceRwf: 2000
-                  plateNumber: "RAB 101 A"
+                  plateNumber: "RAG 901 F"
                   seatsTotal: 29
                   seatsAvailable: 29
                   status: "scheduled"
@@ -269,9 +271,11 @@ paths:
                 passengerName: { type: string, nullable: true }
                 passengerPhone: { type: string, nullable: true, description: For assisted bookings }
             example:
-              tripId: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+              tripId: "e9534799-c11d-47e0-9555-2bbe2f16385f"
               seats: 1
-              payerPhone: "0788000703"
+              payerPhone: "0788600701"
+              passengerPhone: "0788600701"
+              passengerName: "Walk-up"
       responses:
         "201":
           description: Seats held, payment requested
@@ -279,40 +283,40 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Booking" }
               example:
-                id: "a03dfbe6-1a9f-442f-aef2-77d1cf818dcd"
-                reference: "BK-XJRRH0T"
+                id: "479c1438-9dfc-4159-9480-12dcdf39dd6c"
+                reference: "BK-JMCPQ2Y"
                 status: "pending_payment"
-                channel: "web"
+                channel: "agent"
                 trip:
-                  id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                  id: "e9534799-c11d-47e0-9555-2bbe2f16385f"
                   company:
-                    id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
-                    name: "Kigali Coach"
+                    id: "61773edd-6d79-4863-a5e5-c9ae24d3394a"
+                    name: "Volcano Express"
                     logoUrl: null
                   origin:
-                    id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                    id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                    id: "1691f203-be74-49d2-94d7-45168fe77fc4"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
-                  departureAt: "2026-10-29T07:00:00.000Z"
-                  arrivalAt: "2026-10-29T09:00:00.000Z"
-                  plateNumber: "RAF 701 E"
+                  departureAt: "2026-10-30T08:00:00.000Z"
+                  arrivalAt: "2026-10-30T10:00:00.000Z"
+                  plateNumber: "RAD 501 C"
                 seats:
                   - "01"
-                passengerName: "Eric Nkusi"
-                passengerPhone: "+250 788 ••• 703"
+                passengerName: "Walk-up"
+                passengerPhone: "+250 788 ••• 701"
                 priceRwf: 2000
                 totalRwf: 2000
-                holdExpiresAt: "2026-10-28T12:29:17.127Z"
+                holdExpiresAt: "2026-10-29T13:49:09.882Z"
                 payment:
                   method: "mtn"
                   status: "pending"
                   failureReason: null
                 tickets: []
-                createdAt: "2026-10-28T12:28:17.127Z"
+                createdAt: "2026-10-29T13:48:09.881Z"
                 confirmedAt: null
         "400":
           description: IDEMPOTENCY_KEY_REQUIRED, PHONE_NOT_MOBILE_MONEY, PAYMENT_METHOD_MISMATCH or VALIDATION_ERROR
@@ -399,31 +403,31 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Booking" }
               example:
-                id: "a03dfbe6-1a9f-442f-aef2-77d1cf818dcd"
-                reference: "BK-XJRRH0T"
+                id: "479c1438-9dfc-4159-9480-12dcdf39dd6c"
+                reference: "BK-JMCPQ2Y"
                 status: "confirmed"
-                channel: "web"
+                channel: "agent"
                 trip:
-                  id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                  id: "e9534799-c11d-47e0-9555-2bbe2f16385f"
                   company:
-                    id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
-                    name: "Kigali Coach"
+                    id: "61773edd-6d79-4863-a5e5-c9ae24d3394a"
+                    name: "Volcano Express"
                     logoUrl: null
                   origin:
-                    id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                    id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                    id: "1691f203-be74-49d2-94d7-45168fe77fc4"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
-                  departureAt: "2026-10-29T07:00:00.000Z"
-                  arrivalAt: "2026-10-29T09:00:00.000Z"
-                  plateNumber: "RAF 701 E"
+                  departureAt: "2026-10-30T08:00:00.000Z"
+                  arrivalAt: "2026-10-30T10:00:00.000Z"
+                  plateNumber: "RAD 501 C"
                 seats:
                   - "01"
-                passengerName: "Eric Nkusi"
-                passengerPhone: "+250 788 ••• 703"
+                passengerName: "Walk-up"
+                passengerPhone: "+250 788 ••• 701"
                 priceRwf: 2000
                 totalRwf: 2000
                 holdExpiresAt: null
@@ -432,15 +436,15 @@ paths:
                   status: "successful"
                   failureReason: null
                 tickets:
-                  - id: "fc5f1160-c6fe-4c32-ba97-fd4b9838e919"
-                    ticketCode: "FK-557KK"
-                    validationCode: "557KK"
+                  - id: "67763cc5-a1a9-49d9-bd2e-ec5e22961dd3"
+                    ticketCode: "FK-CND3T"
+                    validationCode: "CND3T"
                     seatNumber: "01"
-                    passengerName: "Eric Nkusi"
-                    qrToken: "FKT1.fc5f1160-c6fe-4c32-ba97-fd4b9838e919.HkUcb2mgsOcLBREzOGRwdlMbGjfli0pN9ffgLQhU4yw"
+                    passengerName: "Walk-up"
+                    qrToken: "FKT1.67763cc5-a1a9-49d9-bd2e-ec5e22961dd3.A3U0hbRkO951kCsrN1BuXZ3y7Ec4eCWzQ9JwG0qqoKc"
                     redeemedAt: null
-                createdAt: "2026-10-28T12:28:17.127Z"
-                confirmedAt: "2026-10-28T12:28:17.191Z"
+                createdAt: "2026-10-29T13:48:09.881Z"
+                confirmedAt: "2026-10-29T13:48:09.942Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -465,7 +469,7 @@ paths:
                 code: { type: string, example: 89A2B }
                 redeem: { type: boolean, default: false }
             example:
-              code: "N28M0"
+              code: "5SHR7"
       responses:
         "200":
           description: Result
@@ -476,21 +480,21 @@ paths:
                 result: "valid"
                 redeemed: false
                 ticket:
-                  id: "0b2eb680-e011-4d69-948d-c453f2ac5e71"
-                  ticketCode: "FK-N28M0"
-                  validationCode: "N28M0"
+                  id: "53abbe1e-b43b-48ef-9c18-87512ade1386"
+                  ticketCode: "FK-5SHR7"
+                  validationCode: "5SHR7"
                   seatNumber: "01"
                   passengerName: "Aline Uwase"
-                  qrToken: "FKT1.0b2eb680-e011-4d69-948d-c453f2ac5e71.4f0wFU8mlYT2qJ0Zs06JA3CDFPoK8uw26lIRHG5SM6o"
+                  qrToken: "FKT1.53abbe1e-b43b-48ef-9c18-87512ade1386.9LWrM57Cp7U6KPYWJxQvQQ-J4q8QrYXT7OYb_x9fxhU"
                   redeemedAt: null
                   companyName: "Horizon Express"
                   companyLogoUrl: null
                   origin: "Fixture Kigali"
                   destination: "Fixture Musanze"
-                  departureAt: "2026-10-29T08:30:00.000Z"
-                  plateNumber: "RAB 140 A"
+                  departureAt: "2026-10-30T08:30:00.000Z"
+                  plateNumber: "RAB 148 A"
                   fareRwf: 2000
-                  passengerPhone: "+250 788 ••• 039"
+                  passengerPhone: "+250 788 ••• 047"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -511,7 +515,7 @@ paths:
         content:
           application/json:
             example:
-              externalId: "4836e3a2-0b07-48ee-8681-8ecf30c105d6"
+              externalId: "307784d8-ecd4-461a-8115-cde82ce7f789"
               status: "SUCCESSFUL"
       responses:
         "200": { description: Received }
@@ -604,8 +608,8 @@ paths:
                 email: { type: string, format: email, nullable: true }
                 password: { type: string, minLength: 8, maxLength: 128 }
             example:
-              name: "Rose Mukeshimana"
-              phone: "0788000802"
+              name: "Aline Uwase"
+              phone: "0789000001"
               password: "correct horse 42"
       responses:
         "201":
@@ -614,7 +618,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CodeSent" }
               example:
-                destination: "+250 788 ••• 802"
+                destination: "+250 789 ••• 001"
                 expiresIn: 600
                 resendIn: 60
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -661,7 +665,7 @@ paths:
                 code: { type: string, pattern: "^\\d{6}$" }
             example:
               phone: "+250789000001"
-              code: "625557"
+              code: "960522"
       responses:
         "200":
           description: Signed in; sets the refresh cookie
@@ -674,7 +678,7 @@ paths:
                 accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
                 expiresIn: 7200
                 account:
-                  id: "c549c51a-a093-4731-b20b-0f490e94b40f"
+                  id: "3e8a5bee-4bfb-45a1-b159-3aeb1b1f7272"
                   type: "user"
                   role: "passenger"
                   name: "Aline Uwase"
@@ -731,8 +735,8 @@ paths:
                 login: { type: string, minLength: 3, maxLength: 150 }
                 password: { type: string }
             example:
-              account: "admin"
-              login: "telemetry-admin@fika.test"
+              account: "user"
+              login: "+250789000008"
               password: "correct horse 42"
       responses:
         "200":
@@ -743,21 +747,21 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AuthResponse" }
               example:
-                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJhZG1pbiI…"
+                accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
                 expiresIn: 7200
                 account:
-                  id: "8e6f8ee1-774d-45d8-be20-612345874368"
-                  type: "admin"
-                  role: "master_admin"
-                  name: "Fixture Admin"
-                  phone: null
-                  email: "telemetry-admin@fika.test"
+                  id: "2160fc85-3b39-4e4f-9c41-92f7b1c6fb87"
+                  type: "user"
+                  role: "passenger"
+                  name: "Aline Uwase"
+                  phone: "+250789000008"
+                  email: "aline.uwase@example.test"
                   verified: true
-                  language: null
+                  language: "en"
                   scopes:
-                    - "agents.manage"
-                    - "apikeys.manage"
-                    - "audit.view"
+                    - "trips.search"
+                    - "bookings.self"
+                    - "parcels.track"
                   company: null
                   station: null
                   agentCode: null
@@ -807,7 +811,7 @@ paths:
                 accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
                 expiresIn: 7200
                 account:
-                  id: "34c5a0d9-16ea-4082-8a82-b0b1b2e10ae0"
+                  id: "b3c6a236-59b9-496a-883b-4f7c617f0d59"
                   type: "user"
                   role: "passenger"
                   name: "Aline Uwase"
@@ -891,7 +895,7 @@ paths:
                 password: { type: string, minLength: 8 }
             example:
               phone: "+250789000018"
-              code: "415598"
+              code: "878263"
               password: "a brand new secret"
       responses:
         "200":
@@ -903,7 +907,7 @@ paths:
                 accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJ1c2VyIiw…"
                 expiresIn: 7200
                 account:
-                  id: "0e7b0ebf-417b-4011-9ee3-9615552fdf99"
+                  id: "28148f2a-3c4f-4870-987a-4a3843e9514d"
                   type: "user"
                   role: "passenger"
                   name: "Aline Uwase"
@@ -950,7 +954,7 @@ paths:
                 accessToken: "eyJhbGciOiJIUzI1NiJ9.eyJ0eXAiOiJzdGFmZiI…"
                 expiresIn: 7200
                 account:
-                  id: "272bfb39-d3de-49ed-8032-14434d90c532"
+                  id: "4dd83b1f-afd7-4cb4-bad1-e3a8ae4f0fb2"
                   type: "staff"
                   role: "operator_admin"
                   name: "Jean Manager"
@@ -961,9 +965,9 @@ paths:
                   scopes:
                     - "trips.search"
                     - "boarding.verify"
-                    - "parcels.track"
+                    - "parcels.register"
                   company:
-                    id: "161520ec-3a02-4bed-8ca6-3e85a88b7a78"
+                    id: "272d3357-c1c1-4746-a917-36e12bc382b6"
                     name: "Volcano Express 8"
                     approved: true
                   station: null
@@ -992,7 +996,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Account" }
               example:
-                id: "c549c51a-a093-4731-b20b-0f490e94b40f"
+                id: "3e8a5bee-4bfb-45a1-b159-3aeb1b1f7272"
                 type: "user"
                 role: "passenger"
                 name: "Aline Uwase"
@@ -1033,7 +1037,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Account" }
               example:
-                id: "8e2e6fc8-813a-4153-850b-f60efa94e36d"
+                id: "7ef37662-4659-463d-b966-38b652eb2bea"
                 type: "user"
                 role: "passenger"
                 name: "Aline U."
@@ -1076,38 +1080,38 @@ paths:
                   - properties: { items: { type: array, items: { $ref: "#/components/schemas/Company" } } }
               example:
                 items:
-                  - id: "a33e6f2c-0d21-4005-94a8-5acef386492e"
+                  - id: "49bc9656-b6c6-4cb0-a1a8-114590283814"
                     name: "Volcano Express 1"
                     logoUrl: null
                     registrationNumber: "RDB-1"
                     contactPhone: "+250788000100"
                     contactEmail: null
                     headquarters:
-                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      id: "be9bceb8-1d9f-413a-81f1-66818bc14105"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     status: "active"
                     suspensionReason: null
-                    approvedAt: "2026-10-28T12:26:33.017Z"
-                    createdAt: "2026-10-28T12:26:33.017Z"
+                    approvedAt: "2026-10-29T13:47:44.083Z"
+                    createdAt: "2026-10-29T13:47:44.083Z"
                     counts:
                       staff: 1
                       buses: 0
                       routes: 0
-                  - id: "4f5ba768-3c57-4a2f-83e8-16273f4a3c70"
+                  - id: "8bd9f8bb-47fc-412c-9fa2-8f030231d03a"
                     name: "Volcano Express 2"
                     logoUrl: null
                     registrationNumber: "RDB-2"
                     contactPhone: "+250788000100"
                     contactEmail: null
                     headquarters:
-                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      id: "be9bceb8-1d9f-413a-81f1-66818bc14105"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     status: "active"
                     suspensionReason: null
-                    approvedAt: "2026-10-28T12:26:33.353Z"
-                    createdAt: "2026-10-28T12:26:33.353Z"
+                    approvedAt: "2026-10-29T13:47:44.457Z"
+                    createdAt: "2026-10-29T13:47:44.457Z"
                     counts:
                       staff: 1
                       buses: 0
@@ -1135,12 +1139,12 @@ paths:
                   properties:
                     admin: { $ref: "#/components/schemas/NewAccount" }
             example:
-              name: "Alpha Coaches"
-              registrationNumber: "RDB-TEL-1"
-              contactPhone: "0788000800"
+              name: "Horizon Express"
+              registrationNumber: "RDB-USSD-1"
+              contactPhone: "0788000400"
               admin:
                 name: "Ops"
-                email: "ops@alpha.test"
+                email: "ops@ussd.test"
                 password: "correct horse 42"
       responses:
         "201":
@@ -1149,32 +1153,32 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
               example:
-                id: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
-                name: "Alpha Coaches"
+                id: "c1d452ec-9ceb-4481-bb8c-17d3f82831e0"
+                name: "Horizon Express"
                 logoUrl: null
-                registrationNumber: "RDB-TEL-1"
-                contactPhone: "+250788000800"
+                registrationNumber: "RDB-USSD-1"
+                contactPhone: "+250788000400"
                 contactEmail: null
                 headquarters: null
                 status: "active"
                 suspensionReason: null
-                approvedAt: "2026-10-28T12:29:50.318Z"
-                createdAt: "2026-10-28T12:29:50.318Z"
+                approvedAt: "2026-10-29T13:52:10.956Z"
+                createdAt: "2026-10-29T13:52:10.956Z"
                 counts:
                   staff: 1
                   buses: 0
                   routes: 0
                 staff:
-                  - id: "28f13c46-a465-4df4-aa0a-77cd787426e1"
-                    companyId: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                  - id: "be48b840-440f-46db-b497-7d4aaf7a521e"
+                    companyId: "c1d452ec-9ceb-4481-bb8c-17d3f82831e0"
                     role: "operator_admin"
                     name: "Ops"
                     phone: null
-                    email: "ops@alpha.test"
+                    email: "ops@ussd.test"
                     station: null
                     active: true
                     lastLoginAt: null
-                    createdAt: "2026-10-28T12:29:50.318Z"
+                    createdAt: "2026-10-29T13:52:10.956Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -1193,32 +1197,32 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
               example:
-                id: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                id: "55a07da6-390c-4ad9-a309-15779868f6c4"
                 name: "Stella Express"
-                logoUrl: "/api/v1/companies/f24fe060-fbc3-4b50-89c7-d611e3bda145/logo?v=642a9ec1da"
+                logoUrl: "/api/v1/companies/55a07da6-390c-4ad9-a309-15779868f6c4/logo?v=2ba142607f"
                 registrationNumber: "RDB-LOGO-1"
                 contactPhone: "+250788000900"
                 contactEmail: null
                 headquarters: null
                 status: "active"
                 suspensionReason: null
-                approvedAt: "2026-10-28T12:28:52.455Z"
-                createdAt: "2026-10-28T12:28:52.455Z"
+                approvedAt: "2026-10-29T13:50:13.683Z"
+                createdAt: "2026-10-29T13:50:13.683Z"
                 counts:
                   staff: 1
                   buses: 1
                   routes: 1
                 staff:
-                  - id: "0a852af9-be23-4e0f-9abf-761e1d9b5378"
-                    companyId: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                  - id: "02074b91-0522-48e8-87cc-e7dcdf74ee80"
+                    companyId: "55a07da6-390c-4ad9-a309-15779868f6c4"
                     role: "operator_admin"
                     name: "Ops"
                     phone: null
                     email: "ops@stella.test"
                     station: null
                     active: true
-                    lastLoginAt: "2026-10-28T12:28:52.711Z"
-                    createdAt: "2026-10-28T12:28:52.455Z"
+                    lastLoginAt: "2026-10-29T13:50:13.943Z"
+                    createdAt: "2026-10-29T13:50:13.683Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -1290,32 +1294,32 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Company" }
               example:
-                id: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                id: "55a07da6-390c-4ad9-a309-15779868f6c4"
                 name: "Stella Express"
-                logoUrl: "/api/v1/companies/f24fe060-fbc3-4b50-89c7-d611e3bda145/logo?v=642a9ec1da"
+                logoUrl: "/api/v1/companies/55a07da6-390c-4ad9-a309-15779868f6c4/logo?v=2ba142607f"
                 registrationNumber: "RDB-LOGO-1"
                 contactPhone: "+250788000900"
                 contactEmail: null
                 headquarters: null
                 status: "active"
                 suspensionReason: null
-                approvedAt: "2026-10-28T12:28:52.455Z"
-                createdAt: "2026-10-28T12:28:52.455Z"
+                approvedAt: "2026-10-29T13:50:13.683Z"
+                createdAt: "2026-10-29T13:50:13.683Z"
                 counts:
                   staff: 1
                   buses: 1
                   routes: 1
                 staff:
-                  - id: "0a852af9-be23-4e0f-9abf-761e1d9b5378"
-                    companyId: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                  - id: "02074b91-0522-48e8-87cc-e7dcdf74ee80"
+                    companyId: "55a07da6-390c-4ad9-a309-15779868f6c4"
                     role: "operator_admin"
                     name: "Ops"
                     phone: null
                     email: "ops@stella.test"
                     station: null
                     active: true
-                    lastLoginAt: "2026-10-28T12:28:52.711Z"
-                    createdAt: "2026-10-28T12:28:52.455Z"
+                    lastLoginAt: "2026-10-29T13:50:13.943Z"
+                    createdAt: "2026-10-29T13:50:13.683Z"
         "400":
           description: LOGO_INVALID
           content:
@@ -1347,7 +1351,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Company" }
               example:
-                id: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                id: "55a07da6-390c-4ad9-a309-15779868f6c4"
                 name: "Stella Express"
                 logoUrl: null
                 registrationNumber: "RDB-LOGO-1"
@@ -1356,23 +1360,23 @@ paths:
                 headquarters: null
                 status: "active"
                 suspensionReason: null
-                approvedAt: "2026-10-28T12:28:52.455Z"
-                createdAt: "2026-10-28T12:28:52.455Z"
+                approvedAt: "2026-10-29T13:50:13.683Z"
+                createdAt: "2026-10-29T13:50:13.683Z"
                 counts:
                   staff: 1
                   buses: 1
                   routes: 1
                 staff:
-                  - id: "0a852af9-be23-4e0f-9abf-761e1d9b5378"
-                    companyId: "f24fe060-fbc3-4b50-89c7-d611e3bda145"
+                  - id: "02074b91-0522-48e8-87cc-e7dcdf74ee80"
+                    companyId: "55a07da6-390c-4ad9-a309-15779868f6c4"
                     role: "operator_admin"
                     name: "Ops"
                     phone: null
                     email: "ops@stella.test"
                     station: null
                     active: true
-                    lastLoginAt: "2026-10-28T12:28:52.711Z"
-                    createdAt: "2026-10-28T12:28:52.455Z"
+                    lastLoginAt: "2026-10-29T13:50:13.943Z"
+                    createdAt: "2026-10-29T13:50:13.683Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1418,35 +1422,35 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
               example:
-                id: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                id: "374a804c-d153-4665-91f2-fb091bf2180b"
                 name: "Volcano Express 4"
                 logoUrl: null
                 registrationNumber: "RDB-4"
                 contactPhone: "+250788000100"
                 contactEmail: null
                 headquarters:
-                  id: "a302b26e-3865-4688-a749-dece58a3d935"
+                  id: "be9bceb8-1d9f-413a-81f1-66818bc14105"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 status: "suspended"
                 suspensionReason: "Licence expired"
-                approvedAt: "2026-10-28T12:26:33.903Z"
-                createdAt: "2026-10-28T12:26:33.903Z"
+                approvedAt: "2026-10-29T13:47:45.019Z"
+                createdAt: "2026-10-29T13:47:45.019Z"
                 counts:
                   staff: 1
                   buses: 0
                   routes: 0
                 staff:
-                  - id: "931a25dc-44ec-4c70-b02b-1548b28cc914"
-                    companyId: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                  - id: "fa4076a0-2269-4fda-99d8-bfce9964d5dd"
+                    companyId: "374a804c-d153-4665-91f2-fb091bf2180b"
                     role: "operator_admin"
                     name: "Jean Manager"
                     phone: null
                     email: "manager4@volcano.test"
                     station: null
                     active: true
-                    lastLoginAt: "2026-10-28T12:26:34.263Z"
-                    createdAt: "2026-10-28T12:26:33.903Z"
+                    lastLoginAt: "2026-10-29T13:47:45.266Z"
+                    createdAt: "2026-10-29T13:47:45.019Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1464,35 +1468,35 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyDetail" }
               example:
-                id: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                id: "374a804c-d153-4665-91f2-fb091bf2180b"
                 name: "Volcano Express 4"
                 logoUrl: null
                 registrationNumber: "RDB-4"
                 contactPhone: "+250788000100"
                 contactEmail: null
                 headquarters:
-                  id: "a302b26e-3865-4688-a749-dece58a3d935"
+                  id: "be9bceb8-1d9f-413a-81f1-66818bc14105"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 status: "active"
                 suspensionReason: null
-                approvedAt: "2026-10-28T12:26:33.903Z"
-                createdAt: "2026-10-28T12:26:33.903Z"
+                approvedAt: "2026-10-29T13:47:45.019Z"
+                createdAt: "2026-10-29T13:47:45.019Z"
                 counts:
                   staff: 1
                   buses: 0
                   routes: 0
                 staff:
-                  - id: "931a25dc-44ec-4c70-b02b-1548b28cc914"
-                    companyId: "ef468cdd-b9f0-456d-84ca-0e1a32c4d9e7"
+                  - id: "fa4076a0-2269-4fda-99d8-bfce9964d5dd"
+                    companyId: "374a804c-d153-4665-91f2-fb091bf2180b"
                     role: "operator_admin"
                     name: "Jean Manager"
                     phone: null
                     email: "manager4@volcano.test"
                     station: null
                     active: true
-                    lastLoginAt: "2026-10-28T12:26:34.263Z"
-                    createdAt: "2026-10-28T12:26:33.903Z"
+                    lastLoginAt: "2026-10-29T13:47:45.266Z"
+                    createdAt: "2026-10-29T13:47:45.019Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1547,7 +1551,7 @@ paths:
               name: "Grace Cashier"
               phone: "0788200300"
               password: "correct horse 42"
-              stationId: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+              stationId: "b4f100ff-5bf1-46ca-ae54-bd78b15db53c"
       responses:
         "201":
           description: Account
@@ -1555,19 +1559,19 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
               example:
-                id: "fb2df0a8-0e73-482e-9465-355918368790"
-                companyId: "905037fb-ba73-4b7e-a32d-448ef71756d3"
+                id: "2ec1f637-ea2b-41a7-a6b4-6726cca7b9c2"
+                companyId: "6fde66e0-7828-4f6d-a927-9cc78bcb630c"
                 role: "station_agent"
                 name: "Grace Cashier"
                 phone: "+250788200300"
                 email: null
                 station:
-                  id: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+                  id: "b4f100ff-5bf1-46ca-ae54-bd78b15db53c"
                   slug: "fixture-musanze"
                   name: "Fixture Musanze"
                 active: true
                 lastLoginAt: null
-                createdAt: "2026-10-28T12:26:35.212Z"
+                createdAt: "2026-10-29T13:47:45.802Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -1593,16 +1597,16 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
               example:
-                id: "837dcc92-970d-4475-9e32-9c9855f883d5"
-                companyId: "6421b770-cb8e-4af0-8c11-8fe426731747"
+                id: "432cc326-cfcc-4fa7-9df9-bc570f51e169"
+                companyId: "c969da01-6101-460f-b6ad-ba1942cb002f"
                 role: "operator_admin"
                 name: "Jean Manager"
                 phone: null
                 email: "manager6@volcano.test"
                 station: null
                 active: false
-                lastLoginAt: "2026-10-28T12:26:36.098Z"
-                createdAt: "2026-10-28T12:26:35.745Z"
+                lastLoginAt: "2026-10-29T13:47:46.180Z"
+                createdAt: "2026-10-29T13:47:45.926Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1637,12 +1641,12 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/ApiKey" } }
               example:
-                - id: "2cee590e-f8a8-45ee-97e6-c71e865d053f"
+                - id: "107f6344-205c-4f14-bed0-a7263d804ad8"
                   name: "Ticket office system"
-                  prefix: "fika_live_DTTNvW"
-                  createdAt: "2026-10-28T12:26:39.040Z"
+                  prefix: "fika_live_Kncdds"
+                  createdAt: "2026-10-29T13:47:49.166Z"
                   lastUsedAt: null
-                  revokedAt: "2026-10-28T12:26:39.073Z"
+                  revokedAt: "2026-10-29T13:47:49.200Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1667,13 +1671,13 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/IssuedApiKey" }
               example:
-                id: "2cee590e-f8a8-45ee-97e6-c71e865d053f"
+                id: "107f6344-205c-4f14-bed0-a7263d804ad8"
                 name: "Ticket office system"
-                prefix: "fika_live_DTTNvW"
-                createdAt: "2026-10-28T12:26:39.040Z"
+                prefix: "fika_live_Kncdds"
+                createdAt: "2026-10-29T13:47:49.166Z"
                 lastUsedAt: null
                 revokedAt: null
-                key: "fika_live_DTTNvWuX7M1LBr_ktWmD03J6FifcMtePGblTi560jUM"
+                key: "fika_live_KncddsSrEushLAem4ifclGtsum7kEof5mkk_zZDO8AU"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1691,12 +1695,12 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ApiKey" }
               example:
-                id: "2cee590e-f8a8-45ee-97e6-c71e865d053f"
+                id: "107f6344-205c-4f14-bed0-a7263d804ad8"
                 name: "Ticket office system"
-                prefix: "fika_live_DTTNvW"
-                createdAt: "2026-10-28T12:26:39.040Z"
+                prefix: "fika_live_Kncdds"
+                createdAt: "2026-10-29T13:47:49.166Z"
                 lastUsedAt: null
-                revokedAt: "2026-10-28T12:26:39.073Z"
+                revokedAt: "2026-10-29T13:47:49.200Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1722,18 +1726,18 @@ paths:
                   - properties: { items: { type: array, items: { $ref: "#/components/schemas/FieldAgent" } } }
               example:
                 items:
-                  - id: "63253bb5-4cee-4a19-a891-3496931242a3"
+                  - id: "93cb043e-9938-485e-9e59-6e1cd72f79f3"
                     agentCode: "FA-00001"
                     name: "Eric Agent"
                     phone: "+250788300400"
                     email: null
                     homeStation:
-                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      id: "be9bceb8-1d9f-413a-81f1-66818bc14105"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     active: true
                     lastLoginAt: null
-                    createdAt: "2026-10-28T12:26:37.776Z"
+                    createdAt: "2026-10-29T13:47:48.145Z"
                 total: 1
                 page: 1
                 pageSize: 25
@@ -1760,7 +1764,7 @@ paths:
             example:
               name: "Grace Agent"
               phone: "0788600700"
-              homeStationId: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+              homeStationId: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
               password: "correct horse 42"
       responses:
         "201":
@@ -1769,18 +1773,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FieldAgent" }
               example:
-                id: "d74edfcb-0f15-452f-8580-3bf9b80c728b"
+                id: "5af0ed6b-4796-4ac9-bad6-253542f896ca"
                 agentCode: "FA-00001"
                 name: "Grace Agent"
                 phone: "+250788600700"
                 email: null
                 homeStation:
-                  id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                  id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 active: true
                 lastLoginAt: null
-                createdAt: "2026-10-28T12:27:03.678Z"
+                createdAt: "2026-10-29T13:48:09.488Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -1813,18 +1817,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FieldAgent" }
               example:
-                id: "d74edfcb-0f15-452f-8580-3bf9b80c728b"
+                id: "5af0ed6b-4796-4ac9-bad6-253542f896ca"
                 agentCode: "FA-00001"
                 name: "Grace Agent"
                 phone: "+250788600700"
                 email: null
                 homeStation:
-                  id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                  id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 active: false
-                lastLoginAt: "2026-10-28T12:27:03.894Z"
-                createdAt: "2026-10-28T12:27:03.678Z"
+                lastLoginAt: "2026-10-29T13:48:09.671Z"
+                createdAt: "2026-10-29T13:48:09.488Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -1871,12 +1875,12 @@ paths:
                     activeHours: 1
                     rank: 1
                     agent:
-                      id: "d74edfcb-0f15-452f-8580-3bf9b80c728b"
+                      id: "5af0ed6b-4796-4ac9-bad6-253542f896ca"
                       code: "FA-00001"
                       name: "Grace Agent"
                       active: true
                       homeStation:
-                        id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                        id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                         slug: "fixture-kigali"
                         name: "Fixture Kigali"
                     earnedRwf: 400
@@ -1889,7 +1893,7 @@ paths:
                     conversionRate: 1
                     activeHours: 1
                     station:
-                      id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                      id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     agents: 1
@@ -1975,7 +1979,7 @@ paths:
                   code: "FA-00001"
                   name: "Grace Agent"
                   homeStation:
-                    id: "30617f25-78ee-4f5e-97ec-96d4dc55b1cf"
+                    id: "a21eb849-1e11-41ad-915b-f9335b38bd3b"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                 today:
@@ -2001,15 +2005,15 @@ paths:
                     bookingsToNextTier: null
                     earnedRwf: 0
                 days:
-                  - date: "2026-10-15"
-                    bookings: 0
-                    registrations: 0
-                    activeHours: 0
                   - date: "2026-10-16"
                     bookings: 0
                     registrations: 0
                     activeHours: 0
                   - date: "2026-10-17"
+                    bookings: 0
+                    registrations: 0
+                    activeHours: 0
+                  - date: "2026-10-18"
                     bookings: 0
                     registrations: 0
                     activeHours: 0
@@ -2038,15 +2042,15 @@ paths:
                       items: { type: array, items: { $ref: "#/components/schemas/AgentPassenger" } }
               example:
                 items:
-                  - id: "f5d8dcae-b7f3-4bd0-b9db-c8bd35c5d6bc"
+                  - id: "0befb01c-fb95-4485-ae7b-eac84617e4af"
                     name: "Walk-up"
                     phone: "+250 788 ••• 702"
-                    registeredAt: "2026-10-28T12:27:05.576Z"
+                    registeredAt: "2026-10-29T13:48:10.191Z"
                     bookings: 1
-                  - id: "272c6a13-9e34-4797-a756-5560a5485396"
+                  - id: "b10f5c7e-17a8-40ea-b73e-6499a394d515"
                     name: "Claudine Mukamana"
                     phone: "+250 788 ••• 701"
-                    registeredAt: "2026-10-28T12:27:03.997Z"
+                    registeredAt: "2026-10-29T13:48:09.718Z"
                     bookings: 1
                 total: 2
                 page: 1
@@ -2081,10 +2085,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/AgentPassenger" }
               example:
-                id: "272c6a13-9e34-4797-a756-5560a5485396"
+                id: "b10f5c7e-17a8-40ea-b73e-6499a394d515"
                 name: "Claudine Mukamana"
                 phone: "+250 788 ••• 701"
-                registeredAt: "2026-10-28T12:27:04.027Z"
+                registeredAt: "2026-10-29T13:48:09.740Z"
                 bookings: 0
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -2114,8 +2118,8 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/FinanceOverview" }
               example:
-                from: "2026-10-28"
-                to: "2026-10-28"
+                from: "2026-10-29"
+                to: "2026-10-29"
                 totals:
                   bookings: 2
                   seats: 2
@@ -2132,7 +2136,7 @@ paths:
                     netRwf: 3600
                     momoRwf: 2000
                     cashRwf: 2000
-                    date: "2026-10-28"
+                    date: "2026-10-29"
                 companies:
                   - bookings: 2
                     seats: 2
@@ -2142,7 +2146,7 @@ paths:
                     momoRwf: 2000
                     cashRwf: 2000
                     company:
-                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      id: "d4489a41-f9b3-4219-b203-979e157d5782"
                       name: "Kigali Coach"
                 channels:
                   - bookings: 1
@@ -2228,7 +2232,7 @@ paths:
                       items: { type: array, items: { $ref: "#/components/schemas/Discrepancy" } }
               example:
                 items:
-                  - id: "53d579b5-e020-4489-aa33-9df293918251"
+                  - id: "447d4f22-2259-4546-9270-0d108f5cd8d7"
                     kind: "unmatched_callback"
                     paymentId: null
                     bookingId: null
@@ -2239,22 +2243,22 @@ paths:
                     details:
                       provider: "mtn"
                       providerStatus: "SUCCESSFUL"
-                    detectedAt: "2026-10-28T12:28:17.744Z"
+                    detectedAt: "2026-10-29T13:49:19.757Z"
                     resolvedAt: null
                     resolvedBy: null
                     note: null
-                  - id: "3d20481f-463c-4112-abcb-1b49a4139c1b"
+                  - id: "7d3b9fbc-b92d-4a5a-baea-a626fb0ba055"
                     kind: "amount_mismatch"
-                    paymentId: "89c3be02-8095-4e94-ba59-13ba50b04094"
-                    bookingId: "311194c0-df56-45f7-878b-67eced8721e9"
-                    bookingReference: "BK-HYXJBHB"
+                    paymentId: "49b80ce2-68cb-4c75-a3b4-9fe82ae9584c"
+                    bookingId: "d08b1ad7-c6f8-4bf6-ba49-923ab76031ad"
+                    bookingReference: "BK-5D9Y1ZE"
                     company: "Kigali Coach"
                     provider: "mtn"
                     amountRwf: 2500
                     details:
                       paymentRwf: 2500
                       bookingRwf: 2000
-                    detectedAt: "2026-10-28T12:28:17.734Z"
+                    detectedAt: "2026-10-29T13:49:19.740Z"
                     resolvedAt: null
                     resolvedBy: null
                     note: null
@@ -2316,15 +2320,15 @@ paths:
                       items: { type: array, items: { $ref: "#/components/schemas/Refund" } }
               example:
                 items:
-                  - id: "ab5f8adf-0cbb-46e6-968b-12e4f2b5172c"
-                    paymentId: "89c3be02-8095-4e94-ba59-13ba50b04094"
+                  - id: "7dca1300-a371-4f7b-8e2f-09ef32f9a4af"
+                    paymentId: "49b80ce2-68cb-4c75-a3b4-9fe82ae9584c"
                     amountRwf: 2000
                     reason: "Paid after the 60-second seat hold expired"
                     status: "pending"
                     provider: "mtn"
                     phone: "+250788009999"
-                    bookingReference: "BK-HYXJBHB"
-                    createdAt: "2026-10-28T12:28:17.591Z"
+                    bookingReference: "BK-5D9Y1ZE"
+                    createdAt: "2026-10-29T13:49:19.603Z"
                     completedAt: null
                     reference: null
                     completedBy: null
@@ -2376,17 +2380,17 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Payouts" }
               example:
-                asOf: "2026-10-28T12:28:18.040Z"
+                asOf: "2026-10-29T13:49:20.126Z"
                 balances:
                   - company:
-                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      id: "d4489a41-f9b3-4219-b203-979e157d5782"
                       name: "Kigali Coach"
                     payments: 2
                     momoRwf: 2000
                     momoFeesRwf: 200
                     cashFeesRwf: 200
                     netRwf: 1600
-                    since: "2026-10-28T12:28:17.191Z"
+                    since: "2026-10-29T13:49:19.142Z"
                 history: []
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -2410,7 +2414,7 @@ paths:
                 reference: { type: string, minLength: 3, maxLength: 100 }
                 note: { type: string, nullable: true, maxLength: 500 }
             example:
-              companyId: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+              companyId: "d4489a41-f9b3-4219-b203-979e157d5782"
               expectedNetRwf: 1600
               reference: "BK-TRANSFER-1"
       responses:
@@ -2420,19 +2424,19 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Payout" }
               example:
-                id: "ea0f7cc5-e042-4011-bf56-79752d58f671"
+                id: "c6a73754-76f1-4447-acbb-818aee0cb140"
                 company:
-                  id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                  id: "d4489a41-f9b3-4219-b203-979e157d5782"
                   name: "Kigali Coach"
                 payments: 2
                 momoRwf: 2000
                 momoFeesRwf: 200
                 cashFeesRwf: 200
                 netRwf: 1600
-                coversUntil: "2026-10-28T12:28:18.082Z"
+                coversUntil: "2026-10-29T13:49:20.168Z"
                 reference: "BK-TRANSFER-1"
                 note: null
-                paidAt: "2026-10-28T12:28:18.083Z"
+                paidAt: "2026-10-29T13:49:20.169Z"
                 paidBy: "Fixture Admin"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -2464,35 +2468,35 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ApiTelemetry" }
               example:
-                from: "2026-10-28T11:29:50.775Z"
-                to: "2026-10-28T12:29:50.775Z"
+                from: "2026-10-29T12:51:50.961Z"
+                to: "2026-10-29T13:51:50.961Z"
                 bucket: "minute"
                 totals:
                   requests: 7
                   serverErrors: 1
                   clientErrors: 3
-                  avgMs: 256
-                  p95Ms: 907
+                  avgMs: 268
+                  p95Ms: 914
                 series:
-                  - at: "2026-10-28T12:29:00.000Z"
+                  - at: "2026-10-29T13:51:00.000Z"
                     requests: 7
                     serverErrors: 1
-                    p95Ms: 907
+                    p95Ms: 914
                 routes:
                   - method: "GET"
                     path: "/api/v1/bookings/:id"
                     requests: 2
                     serverErrors: 0
                     clientErrors: 2
-                    avgMs: 34
-                    p95Ms: 43
+                    avgMs: 36
+                    p95Ms: 44
                   - method: "POST"
                     path: "/api/v1/auth/login"
                     requests: 2
                     serverErrors: 0
                     clientErrors: 0
-                    avgMs: 181
-                    p95Ms: 220
+                    avgMs: 186
+                    p95Ms: 240
                   - method: "GET"
                     path: "(no route)"
                     requests: 1
@@ -2501,7 +2505,7 @@ paths:
                     avgMs: 3
                     p95Ms: 3
                 recentErrors:
-                  - at: "2026-10-28T12:29:50.760Z"
+                  - at: "2026-10-29T13:51:50.944Z"
                     method: "POST"
                     path: "/api/v1/bookings"
                     status: 503
@@ -2525,31 +2529,31 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/UssdTelemetry" }
               example:
-                from: "2026-10-27T12:29:50.941Z"
-                to: "2026-10-28T12:29:50.941Z"
+                from: "2026-10-28T13:51:51.145Z"
+                to: "2026-10-29T13:51:51.145Z"
                 bucket: "hour"
                 totals:
                   sessions: 1
                   paymentRequested: 0
                   completionRate: 0
                   avgRequests: 3
-                  p95SlowestMs: 13
+                  p95SlowestMs: 11
                   overLimit: 0
                 outcomes:
                   - outcome: "no_trips"
                     sessions: 1
                 series:
-                  - at: "2026-10-28T12:00:00.000Z"
+                  - at: "2026-10-29T13:00:00.000Z"
                     sessions: 1
                     paymentRequested: 0
                 recent:
-                  - id: "91b4413b-c974-4cf9-a406-5a27ccc30b7a"
+                  - id: "bb3b715f-c799-45dd-924e-3a9d04542552"
                     phone: "+250 788 ••• 801"
                     language: "en"
                     requests: 3
                     outcome: "no_trips"
-                    slowestMs: 13
-                    startedAt: "2026-10-28T12:29:50.894Z"
+                    slowestMs: 11
+                    startedAt: "2026-10-29T13:51:51.085Z"
                     bookingReference: null
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -2569,8 +2573,8 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/SmsTelemetry" }
               example:
-                from: "2026-10-28T11:29:51.132Z"
-                to: "2026-10-28T12:29:51.132Z"
+                from: "2026-10-29T12:51:51.341Z"
+                to: "2026-10-29T13:51:51.341Z"
                 byStatus:
                   - status: "sent"
                     messages: 1
@@ -2606,7 +2610,7 @@ paths:
                       items: { type: array, items: { $ref: "#/components/schemas/SmsLogEntry" } }
               example:
                 items:
-                  - id: "c2cd2cda-c67d-40bf-b25b-a50e9e4d4699"
+                  - id: "717e6306-b479-49af-82b5-5759bf0dc1ab"
                     phone: "+250 788 ••• 802"
                     purpose: "verification"
                     language: "en"
@@ -2614,8 +2618,8 @@ paths:
                     attempts: 1
                     provider: "console"
                     lastError: null
-                    createdAt: "2026-10-28T12:29:51.111Z"
-                    sentAt: "2026-10-28T12:29:51.122Z"
+                    createdAt: "2026-10-29T13:51:51.325Z"
+                    sentAt: "2026-10-29T13:51:51.332Z"
                     bookingReference: null
                 total: 1
                 page: 1
@@ -2652,17 +2656,17 @@ paths:
                       items: { type: array, items: { $ref: "#/components/schemas/AuditEntry" } }
               example:
                 items:
-                  - id: "74b32094-7fdd-40c8-845d-b3934454a155"
+                  - id: "20af6145-2d63-4648-b19b-e90a04a7413d"
                     seq: 2
-                    at: "2026-10-28T12:29:50.318Z"
+                    at: "2026-10-29T13:51:50.528Z"
                     actor:
                       type: "admin"
-                      id: "8e6f8ee1-774d-45d8-be20-612345874368"
+                      id: "fb0c5de9-493e-470b-9e8c-b0b01132ad2b"
                       name: "Fixture Admin"
                     action: "company.onboard"
                     entity:
                       type: "company"
-                      id: "98a8a958-abd8-4c5c-819c-1fb230acaa0b"
+                      id: "27a314d1-0ae0-4e1f-b07b-a9e2653e39b2"
                     oldData: null
                     newData:
                       name: "Alpha Coaches"
@@ -2671,8 +2675,8 @@ paths:
                       contactEmail: null
                       headquartersId: null
                     ip: "10.0.0.2"
-                    hash: "57f8a52a8748980ece173e59d35931f89f6b9b9a1885317417128d7b4b366097"
-                    prevHash: "ec802eeda182fed62dfe11ebb863b88fa68bd3eb5ec15f1e41b77a704c6977e7"
+                    hash: "9c4fd769af3d62e78dd2686bed498b947b08a0e1d46b8d6b8e7f507b058887a0"
+                    prevHash: "8d2d3026d3a6981ac422590f6c96bdc0e2d5878490242075524e1e6862e909ca"
                 total: 1
                 page: 1
                 pageSize: 25
@@ -2719,20 +2723,20 @@ paths:
                   - properties: { items: { type: array, items: { $ref: "#/components/schemas/RuraCap" } } }
               example:
                 items:
-                  - id: "f1f241d6-f6c5-48fc-9e03-b2135b98438a"
+                  - id: "97f657ce-0f79-42ca-986a-c3b1ccd05a3f"
                     origin:
-                      id: "a302b26e-3865-4688-a749-dece58a3d935"
+                      id: "be9bceb8-1d9f-413a-81f1-66818bc14105"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     destination:
-                      id: "3ceb215b-a7a1-4d1e-9071-3d9d3ad59a2e"
+                      id: "b4f100ff-5bf1-46ca-ae54-bd78b15db53c"
                       slug: "fixture-musanze"
                       name: "Fixture Musanze"
                     via: null
                     capRwf: 2400
                     distanceKm: null
                     source: "admin"
-                    updatedAt: "2026-10-28T12:26:38.411Z"
+                    updatedAt: "2026-10-29T13:47:48.520Z"
                     routes: 0
                     routesAboveCap: 0
                 total: 1
@@ -2761,8 +2765,8 @@ paths:
                 capRwf: { type: integer, minimum: 1 }
                 distanceKm: { type: number, nullable: true }
             example:
-              originId: "710db90a-9194-414b-b715-2d979b856ffb"
-              destinationId: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+              originId: "1f254b9f-d73d-4cf1-8ae2-dca98a0d8c20"
+              destinationId: "748e6b08-4ff6-4060-8605-9560f80e0abe"
               capRwf: 2500
       responses:
         "200":
@@ -2771,20 +2775,20 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RuraCap" }
               example:
-                id: "e3b2151e-4530-4e68-99c2-42871bbb43ab"
+                id: "c602b93e-61c3-4a31-a688-a46346a0288c"
                 origin:
-                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  id: "1f254b9f-d73d-4cf1-8ae2-dca98a0d8c20"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 destination:
-                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  id: "748e6b08-4ff6-4060-8605-9560f80e0abe"
                   slug: "fixture-musanze"
                   name: "Fixture Musanze"
                 via: null
                 capRwf: 2500
                 distanceKm: null
                 source: "admin"
-                updatedAt: "2026-10-28T12:29:18.996Z"
+                updatedAt: "2026-10-29T13:52:10.847Z"
                 routes: 0
                 routesAboveCap: 0
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -2887,7 +2891,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Company" }
               example:
-                id: "eae28cce-1707-467c-a8eb-6498a4042b6d"
+                id: "9811831d-ff60-47aa-b901-7604aed63400"
                 name: "Horizon Express 1"
                 logoUrl: null
                 registrationNumber: "RDB-OP-1"
@@ -2896,8 +2900,8 @@ paths:
                 headquarters: null
                 status: "active"
                 suspensionReason: null
-                approvedAt: "2026-10-28T12:29:19.093Z"
-                createdAt: "2026-10-28T12:29:19.093Z"
+                approvedAt: "2026-10-29T13:50:41.573Z"
+                createdAt: "2026-10-29T13:50:41.573Z"
                 counts:
                   staff: 2
                   buses: 4
@@ -2917,19 +2921,19 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/StaffMember" } }
               example:
-                - id: "07b82fad-b854-45b3-a110-fe06d69f3576"
-                  companyId: "eae28cce-1707-467c-a8eb-6498a4042b6d"
+                - id: "89c0bc57-a1d6-4f2d-b461-05ba6cbe2265"
+                  companyId: "9811831d-ff60-47aa-b901-7604aed63400"
                   role: "station_agent"
                   name: "Grace Cashier"
                   phone: "+250788500600"
                   email: null
                   station:
-                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    id: "d604a977-d6c2-44e9-bd93-2726b6116794"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
                   active: true
-                  lastLoginAt: "2026-10-28T12:29:21.579Z"
-                  createdAt: "2026-10-28T12:29:21.351Z"
+                  lastLoginAt: "2026-10-29T13:50:44.103Z"
+                  createdAt: "2026-10-29T13:50:43.871Z"
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
     post:
@@ -2948,10 +2952,9 @@ paths:
                   properties: { stationId: { type: string, format: uuid } }
             example:
               name: "Grace Cashier"
-              phone: "0788500600"
-              stationId: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+              phone: "0788900100"
+              stationId: "fca014b2-b678-4a57-8486-cb68680cb401"
               password: "correct horse 42"
-              role: "operator_admin"
       responses:
         "201":
           description: Cashier
@@ -2959,19 +2962,19 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/StaffMember" }
               example:
-                id: "07b82fad-b854-45b3-a110-fe06d69f3576"
-                companyId: "eae28cce-1707-467c-a8eb-6498a4042b6d"
+                id: "2c89db09-7b8c-4d22-828c-ea8f6479474e"
+                companyId: "057608f2-5cfc-4368-8464-c3b2ec6bfed1"
                 role: "station_agent"
                 name: "Grace Cashier"
-                phone: "+250788500600"
+                phone: "+250788900100"
                 email: null
                 station:
-                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
-                  slug: "fixture-musanze"
-                  name: "Fixture Musanze"
+                  id: "fca014b2-b678-4a57-8486-cb68680cb401"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
                 active: true
                 lastLoginAt: null
-                createdAt: "2026-10-28T12:29:21.351Z"
+                createdAt: "2026-10-29T13:48:59.589Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -3059,7 +3062,7 @@ paths:
                 model: { type: string, nullable: true }
                 totalSeats: { type: integer, minimum: 1, maximum: 99 }
             example:
-              plateNumber: "rad123a"
+              plateNumber: "RAC 102 B"
               totalSeats: 29
       responses:
         "201":
@@ -3068,13 +3071,13 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Bus" }
               example:
-                id: "eaf1e558-c848-4414-8551-1425284668b7"
-                plateNumber: "RAD 123 A"
+                id: "17b6b0c9-d029-4eef-baab-0fbf1b00a078"
+                plateNumber: "RAC 102 B"
                 model: null
                 totalSeats: 29
                 status: "active"
                 upcomingTrips: 0
-                createdAt: "2026-10-28T12:29:19.392Z"
+                createdAt: "2026-10-29T13:52:11.591Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -3154,9 +3157,9 @@ paths:
                 phone: { type: string }
                 licenseNumber: { type: string }
             example:
-              name: "Paul Driver"
-              phone: "0788400500"
-              licenseNumber: "rw-dl-001"
+              name: "Eric Driver"
+              phone: "+250787000003"
+              licenseNumber: "DL-U3"
       responses:
         "201":
           description: Driver
@@ -3164,13 +3167,13 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Driver" }
               example:
-                id: "b582fc13-c69a-47cc-90c9-5238b5e8dd4c"
-                name: "Paul Driver"
-                phone: "+250788400500"
-                licenseNumber: "RW-DL-001"
+                id: "ed3db29b-a960-46d3-a8be-8275d228fd48"
+                name: "Eric Driver"
+                phone: "+250787000003"
+                licenseNumber: "DL-U3"
                 status: "available"
                 upcomingTrips: 0
-                createdAt: "2026-10-28T12:29:19.795Z"
+                createdAt: "2026-10-29T13:52:11.670Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
@@ -3273,11 +3276,8 @@ paths:
                 durationMinutes: { type: integer, minimum: 10 }
                 distanceKm: { type: number, nullable: true }
             example:
-              originId: "710db90a-9194-414b-b715-2d979b856ffb"
-              destinationId: "151c2c1f-7c65-451e-8620-2e918c8387e8"
-              stops:
-                - locationId: "21230a27-096e-4511-8dc7-4e0f6cea078c"
-                  minutesFromOrigin: 45
+              originId: "1f254b9f-d73d-4cf1-8ae2-dca98a0d8c20"
+              destinationId: "748e6b08-4ff6-4060-8605-9560f80e0abe"
               priceRwf: 2000
               durationMinutes: 120
       responses:
@@ -3287,28 +3287,23 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyRoute" }
               example:
-                id: "934bef17-5c55-4e3f-8ab7-803145aeaf39"
+                id: "9abb585a-7782-4099-bcff-7a5234b86b6d"
                 origin:
-                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  id: "1f254b9f-d73d-4cf1-8ae2-dca98a0d8c20"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 destination:
-                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  id: "748e6b08-4ff6-4060-8605-9560f80e0abe"
                   slug: "fixture-musanze"
                   name: "Fixture Musanze"
-                stops:
-                  - location:
-                      id: "21230a27-096e-4511-8dc7-4e0f6cea078c"
-                      slug: "fixture-base"
-                      name: "Fixture Base"
-                    minutesFromOrigin: 45
+                stops: []
                 priceRwf: 2000
                 capRwf: 2500
                 durationMinutes: 120
                 distanceKm: null
                 active: true
                 timetables: 0
-                createdAt: "2026-10-28T12:29:19.861Z"
+                createdAt: "2026-10-29T13:52:11.360Z"
         "400":
           description: FARE_ABOVE_CAP (details.capRwf), FARE_CAP_MISSING or VALIDATION_ERROR
           content:
@@ -3351,18 +3346,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyRoute" }
               example:
-                id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                id: "1a224cca-bae7-465e-9522-fa12d25d1515"
                 origin:
-                  id: "710db90a-9194-414b-b715-2d979b856ffb"
+                  id: "2b9d81c4-2a00-40f1-bf94-eeb0fdf9802d"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 destination:
-                  id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                  id: "d604a977-d6c2-44e9-bd93-2726b6116794"
                   slug: "fixture-musanze"
                   name: "Fixture Musanze"
                 stops:
                   - location:
-                      id: "21230a27-096e-4511-8dc7-4e0f6cea078c"
+                      id: "06f5a144-6a69-4078-aa05-8ca74df658fb"
                       slug: "fixture-base"
                       name: "Fixture Base"
                     minutesFromOrigin: 45
@@ -3372,7 +3367,7 @@ paths:
                 distanceKm: null
                 active: true
                 timetables: 1
-                createdAt: "2026-10-28T12:29:19.942Z"
+                createdAt: "2026-10-29T13:50:42.453Z"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "409": { $ref: "#/components/responses/Conflict" }
@@ -3435,14 +3430,14 @@ paths:
                 busId: { type: string, format: uuid }
                 driverId: { type: string, format: uuid }
             example:
-              routeId: "aa1f62b0-20b6-4124-a166-603de1244e57"
+              routeId: "1a224cca-bae7-465e-9522-fa12d25d1515"
               departureTime: "23:50"
               daysOfWeek:
                 - 1
                 - 2
                 - 3
-              busId: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
-              driverId: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+              busId: "8cb63c8c-963d-4d68-a02b-5363d4678150"
+              driverId: "88b06b16-d2a4-48d6-96f6-d1e4cd399c0a"
       responses:
         "201":
           description: Timetable
@@ -3450,15 +3445,15 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Timetable" }
               example:
-                id: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                id: "be37790a-f275-4614-b553-b0084706485e"
                 route:
-                  id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                  id: "1a224cca-bae7-465e-9522-fa12d25d1515"
                   origin:
-                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    id: "2b9d81c4-2a00-40f1-bf94-eeb0fdf9802d"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    id: "d604a977-d6c2-44e9-bd93-2726b6116794"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
                   priceRwf: 2000
@@ -3468,11 +3463,11 @@ paths:
                   - 2
                   - 3
                 bus:
-                  id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                  id: "8cb63c8c-963d-4d68-a02b-5363d4678150"
                   plateNumber: "RAF 300 C"
                   totalSeats: 29
                 driver:
-                  id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                  id: "88b06b16-d2a4-48d6-96f6-d1e4cd399c0a"
                   name: "Paul Driver"
                 active: true
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -3487,7 +3482,7 @@ paths:
                   code: "BUS_BUSY"
                   message: "This bus already has a trip at that time."
                   details:
-                    departureAt: "2026-10-28T21:50:00.000Z"
+                    departureAt: "2026-10-29T21:50:00.000Z"
         "500": { $ref: "#/components/responses/ServerError" }
 
   /operator/timetables/{id}:
@@ -3517,15 +3512,15 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Timetable" }
               example:
-                id: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                id: "be37790a-f275-4614-b553-b0084706485e"
                 route:
-                  id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                  id: "1a224cca-bae7-465e-9522-fa12d25d1515"
                   origin:
-                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    id: "2b9d81c4-2a00-40f1-bf94-eeb0fdf9802d"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    id: "d604a977-d6c2-44e9-bd93-2726b6116794"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
                   priceRwf: 1800
@@ -3535,11 +3530,11 @@ paths:
                   - 2
                   - 3
                 bus:
-                  id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                  id: "8cb63c8c-963d-4d68-a02b-5363d4678150"
                   plateNumber: "RAF 300 C"
                   totalSeats: 29
                 driver:
-                  id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                  id: "88b06b16-d2a4-48d6-96f6-d1e4cd399c0a"
                   name: "Paul Driver"
                 active: true
         "400": { $ref: "#/components/responses/BadRequest" }
@@ -3565,11 +3560,11 @@ paths:
               schema: { $ref: "#/components/schemas/DriverTripLog" }
               example:
                 driver:
-                  id: "6fc28f5b-7f20-41a6-9e8d-187a8d920ac6"
+                  id: "a514b649-a476-4e5a-8b13-b3d62f435f1c"
                   name: "Patrick Driver"
                   licenseNumber: "DL-REP-1"
-                from: "2026-10-28"
-                to: "2026-10-29"
+                from: "2026-10-29"
+                to: "2026-10-30"
                 summary:
                   driven: 0
                   cancelled: 0
@@ -3577,9 +3572,9 @@ paths:
                   passengersBoarded: 0
                   hoursDriven: 0
                 trips:
-                  - id: "e3fb8661-d437-4cdf-b6e0-694ee17c8060"
-                    departureAt: "2026-10-29T06:00:00.000Z"
-                    arrivalAt: "2026-10-29T08:00:00.000Z"
+                  - id: "ca7e8cf6-7e57-48d4-973d-a46d1e5c5102"
+                    departureAt: "2026-10-30T06:00:00.000Z"
+                    arrivalAt: "2026-10-30T08:00:00.000Z"
                     status: "scheduled"
                     origin: "Fixture Kigali"
                     destination: "Fixture Musanze"
@@ -3611,8 +3606,8 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/RevenueReport" }
               example:
-                from: "2026-10-26"
-                to: "2026-10-28"
+                from: "2026-10-27"
+                to: "2026-10-29"
                 totals:
                   bookings: 2
                   seats: 2
@@ -3629,7 +3624,7 @@ paths:
                     netRwf: 0
                     momoRwf: 0
                     cashRwf: 0
-                    date: "2026-10-26"
+                    date: "2026-10-27"
                     desk:
                       cashRwf: 0
                       desks: 0
@@ -3643,7 +3638,7 @@ paths:
                     netRwf: 0
                     momoRwf: 0
                     cashRwf: 0
-                    date: "2026-10-27"
+                    date: "2026-10-28"
                     desk:
                       cashRwf: 0
                       desks: 0
@@ -3657,7 +3652,7 @@ paths:
                     netRwf: 3800
                     momoRwf: 2000
                     cashRwf: 2000
-                    date: "2026-10-28"
+                    date: "2026-10-29"
                     desk:
                       cashRwf: 2000
                       desks: 1
@@ -3673,7 +3668,7 @@ paths:
                     momoRwf: 2000
                     cashRwf: 2000
                     route:
-                      id: "bc784b25-cd14-47d2-9d53-8750e6cd27b2"
+                      id: "321cedf9-e039-4bd5-9d6c-617264e4b228"
                       name: "Fixture Kigali → Fixture Musanze"
                 channels:
                   - bookings: 1
@@ -3751,43 +3746,15 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
               example:
-                - id: "cb060e81-059e-45d5-9f92-0aa308253587"
+                - id: "b7b830d3-fee4-4215-a62f-dda9a43ab6d1"
                   route:
-                    id: "aa1f62b0-20b6-4124-a166-603de1244e57"
+                    id: "1a224cca-bae7-465e-9522-fa12d25d1515"
                     origin:
-                      id: "710db90a-9194-414b-b715-2d979b856ffb"
+                      id: "2b9d81c4-2a00-40f1-bf94-eeb0fdf9802d"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     destination:
-                      id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
-                      slug: "fixture-musanze"
-                      name: "Fixture Musanze"
-                  departureAt: "2026-10-28T21:50:00.000Z"
-                  arrivalAt: "2026-10-28T23:50:00.000Z"
-                  status: "scheduled"
-                  priceRwf: 2000
-                  bus:
-                    id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
-                    plateNumber: "RAF 300 C"
-                  driver:
-                    id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
-                    name: "Paul Driver"
-                  timetableId: "ca60e909-5fcf-4f83-82c6-522f013328aa"
-                  seats:
-                    total: 29
-                    booked: 0
-                    held: 0
-                    available: 29
-                  cancelReason: null
-                - id: "542eb4ad-c177-49ef-a9af-df075b86da8b"
-                  route:
-                    id: "aa1f62b0-20b6-4124-a166-603de1244e57"
-                    origin:
-                      id: "710db90a-9194-414b-b715-2d979b856ffb"
-                      slug: "fixture-kigali"
-                      name: "Fixture Kigali"
-                    destination:
-                      id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                      id: "d604a977-d6c2-44e9-bd93-2726b6116794"
                       slug: "fixture-musanze"
                       name: "Fixture Musanze"
                   departureAt: "2026-10-29T21:50:00.000Z"
@@ -3795,12 +3762,40 @@ paths:
                   status: "scheduled"
                   priceRwf: 2000
                   bus:
-                    id: "f463ff5a-6044-4e44-9c1f-fe82096421dd"
+                    id: "8cb63c8c-963d-4d68-a02b-5363d4678150"
                     plateNumber: "RAF 300 C"
                   driver:
-                    id: "cda89b15-80c0-41e4-9c92-5027aa6ba53f"
+                    id: "88b06b16-d2a4-48d6-96f6-d1e4cd399c0a"
                     name: "Paul Driver"
-                  timetableId: "ca60e909-5fcf-4f83-82c6-522f013328aa"
+                  timetableId: "be37790a-f275-4614-b553-b0084706485e"
+                  seats:
+                    total: 29
+                    booked: 0
+                    held: 0
+                    available: 29
+                  cancelReason: null
+                - id: "6173955c-6c7a-46d3-91d3-29fe4972c739"
+                  route:
+                    id: "1a224cca-bae7-465e-9522-fa12d25d1515"
+                    origin:
+                      id: "2b9d81c4-2a00-40f1-bf94-eeb0fdf9802d"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "d604a977-d6c2-44e9-bd93-2726b6116794"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                  departureAt: "2026-10-30T21:50:00.000Z"
+                  arrivalAt: "2026-10-30T23:50:00.000Z"
+                  status: "scheduled"
+                  priceRwf: 2000
+                  bus:
+                    id: "8cb63c8c-963d-4d68-a02b-5363d4678150"
+                    plateNumber: "RAF 300 C"
+                  driver:
+                    id: "88b06b16-d2a4-48d6-96f6-d1e4cd399c0a"
+                    name: "Paul Driver"
+                  timetableId: "be37790a-f275-4614-b553-b0084706485e"
                   seats:
                     total: 29
                     booked: 0
@@ -3828,10 +3823,10 @@ paths:
                 driverId: { type: string, format: uuid }
                 priceRwf: { type: integer, nullable: true, description: "Defaults to the route's fare; never above the RURA cap" }
             example:
-              routeId: "d3ca776d-f326-4fc9-959f-8a3bd8b0bf3c"
-              busId: "11b9c9c0-a880-45ff-a3bc-217c097678c7"
-              driverId: "4cbefd26-9ee4-42e8-becf-b9e6fb3b5e3a"
-              departureAt: "2026-10-29T12:00:00.000Z"
+              routeId: "9abb585a-7782-4099-bcff-7a5234b86b6d"
+              busId: "17b6b0c9-d029-4eef-baab-0fbf1b00a078"
+              driverId: "ed3db29b-a960-46d3-a8be-8275d228fd48"
+              departureAt: "2026-10-30T07:30:00.000Z"
       responses:
         "201":
           description: Trip
@@ -3839,33 +3834,33 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyTrip" }
               example:
-                id: "144439ed-c4df-4d30-a400-5fe23c8f417a"
+                id: "b56af8c7-5d5d-46fa-9e21-07e6edc038be"
                 route:
-                  id: "d3ca776d-f326-4fc9-959f-8a3bd8b0bf3c"
+                  id: "9abb585a-7782-4099-bcff-7a5234b86b6d"
                   origin:
-                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    id: "1f254b9f-d73d-4cf1-8ae2-dca98a0d8c20"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    id: "748e6b08-4ff6-4060-8605-9560f80e0abe"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
-                departureAt: "2026-10-29T12:00:00.000Z"
-                arrivalAt: "2026-10-29T14:00:00.000Z"
+                departureAt: "2026-10-30T07:30:00.000Z"
+                arrivalAt: "2026-10-30T09:30:00.000Z"
                 status: "scheduled"
                 priceRwf: 2000
                 bus:
-                  id: "11b9c9c0-a880-45ff-a3bc-217c097678c7"
-                  plateNumber: "RAG 400 D"
+                  id: "17b6b0c9-d029-4eef-baab-0fbf1b00a078"
+                  plateNumber: "RAC 102 B"
                 driver:
-                  id: "4cbefd26-9ee4-42e8-becf-b9e6fb3b5e3a"
-                  name: "Paul Driver"
+                  id: "ed3db29b-a960-46d3-a8be-8275d228fd48"
+                  name: "Eric Driver"
                 timetableId: null
                 seats:
-                  total: 54
+                  total: 29
                   booked: 0
                   held: 0
-                  available: 54
+                  available: 29
                 cancelReason: null
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -3895,26 +3890,26 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyTrip" }
               example:
-                id: "144439ed-c4df-4d30-a400-5fe23c8f417a"
+                id: "97653883-a91e-454c-bf78-fdfd3a4b3e8e"
                 route:
-                  id: "d3ca776d-f326-4fc9-959f-8a3bd8b0bf3c"
+                  id: "42d40ab3-4bd7-42b4-8771-fc6f64641878"
                   origin:
-                    id: "710db90a-9194-414b-b715-2d979b856ffb"
+                    id: "2b9d81c4-2a00-40f1-bf94-eeb0fdf9802d"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "151c2c1f-7c65-451e-8620-2e918c8387e8"
+                    id: "d604a977-d6c2-44e9-bd93-2726b6116794"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
-                departureAt: "2026-10-29T12:00:00.000Z"
-                arrivalAt: "2026-10-29T14:00:00.000Z"
+                departureAt: "2026-10-30T12:00:00.000Z"
+                arrivalAt: "2026-10-30T14:00:00.000Z"
                 status: "cancelled"
                 priceRwf: 2000
                 bus:
-                  id: "11b9c9c0-a880-45ff-a3bc-217c097678c7"
+                  id: "56703e43-73ae-4306-8e68-9980797331cf"
                   plateNumber: "RAG 400 D"
                 driver:
-                  id: "4cbefd26-9ee4-42e8-becf-b9e6fb3b5e3a"
+                  id: "18643c9b-d6c6-4076-8bf3-fc2f3d708f40"
                   name: "Paul Driver"
                 timetableId: null
                 seats:
@@ -3946,26 +3941,26 @@ paths:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
               example:
-                - id: "3c23540c-fd38-45ee-97ec-cc6d7e627df6"
+                - id: "ad74ac55-6515-418b-9358-209b29edf9ac"
                   route:
-                    id: "4f254719-63a0-49b1-8095-2ab0d9710ebf"
+                    id: "fc7af154-cfa0-478e-81c6-e1379ad2674e"
                     origin:
-                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     destination:
-                      id: "c325e5ef-386c-4954-a69c-c07d88271a43"
+                      id: "1d49c3c4-6fa7-4676-ba67-0cda24359e02"
                       slug: "fixture-musanze"
                       name: "Fixture Musanze"
-                  departureAt: "2026-10-28T12:39:36.152Z"
-                  arrivalAt: "2026-10-28T14:39:36.152Z"
+                  departureAt: "2026-10-29T14:00:37.405Z"
+                  arrivalAt: "2026-10-29T16:00:37.405Z"
                   status: "scheduled"
                   priceRwf: 2000
                   bus:
-                    id: "aca82c18-36c4-49a8-8381-cfce26768933"
+                    id: "2fb143ec-4e6e-4be7-810b-31b64dd50ad4"
                     plateNumber: "RAC 101 B"
                   driver:
-                    id: "3472aef7-5ae8-46c5-b2a3-158d764ef920"
+                    id: "2b92a610-6715-4858-b58a-9188e72e165b"
                     name: "Paul Driver"
                   timetableId: null
                   seats:
@@ -4021,13 +4016,13 @@ paths:
                     amountRwf: { type: integer, minimum: 1 }
                     clientHash: { type: string, pattern: "^[0-9a-f]{64}$" }
             example:
-              tripId: "5642f64d-e80d-487b-a836-b16c3a5b4660"
+              tripId: "ef824430-dfac-47f4-a026-f23f3240ca2b"
               seats: 1
               passengerPhone: "+250786000017"
               offline:
-                recordedAt: "2026-10-28T12:23:38.085Z"
+                recordedAt: "2026-10-29T13:44:39.456Z"
                 amountRwf: 2000
-                clientHash: "edcaea223d3343cb4c289cda454cecf285589461711d68598047c53ea2b7ffcf"
+                clientHash: "dd1a227cd710c630c1ddc28c52a8293dbb35d3939ad147627ee47477c59cfaf4"
       responses:
         "201":
           description: Tickets issued
@@ -4037,26 +4032,26 @@ paths:
               example:
                 status: "issued"
                 booking:
-                  id: "93958016-64cd-4bcd-84e6-5a2b6d15abe2"
-                  reference: "BK-BK7M20Z"
+                  id: "1fad2249-d029-447b-9e84-be6c87d3fbbd"
+                  reference: "BK-A9C6G36"
                   status: "confirmed"
                   channel: "desk"
                   trip:
-                    id: "ccc5d482-947d-4e92-9b73-44a4102c524a"
+                    id: "dd378f15-bcc8-4c5e-a87e-1466cb1dc517"
                     company:
-                      id: "cf84969a-1631-4202-b757-d4503cb1f1ed"
+                      id: "d4489a41-f9b3-4219-b203-979e157d5782"
                       name: "Kigali Coach"
                       logoUrl: null
                     origin:
-                      id: "5270744b-7656-4736-9bd8-26ff0ebcb243"
+                      id: "d5a81534-f920-43cb-827d-681af37c7cd6"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     destination:
-                      id: "de904090-6ba1-4d2c-801d-a1392a88364c"
+                      id: "b3b7528c-660f-4a51-89ef-35e5de0384a2"
                       slug: "fixture-musanze"
                       name: "Fixture Musanze"
-                    departureAt: "2026-10-29T07:00:00.000Z"
-                    arrivalAt: "2026-10-29T09:00:00.000Z"
+                    departureAt: "2026-10-30T07:00:00.000Z"
+                    arrivalAt: "2026-10-30T09:00:00.000Z"
                     plateNumber: "RAF 701 E"
                   seats:
                     - "02"
@@ -4070,15 +4065,15 @@ paths:
                     status: "successful"
                     failureReason: null
                   tickets:
-                    - id: "5852cbea-61c3-4102-ade5-6f2653b9f746"
-                      ticketCode: "FK-C19TE"
-                      validationCode: "C19TE"
+                    - id: "aa070dba-2d51-4b4c-a4b5-492f1e012225"
+                      ticketCode: "FK-MEV46"
+                      validationCode: "MEV46"
                       seatNumber: "02"
                       passengerName: null
-                      qrToken: "FKT1.5852cbea-61c3-4102-ade5-6f2653b9f746.Mu46JE77pM6b-tWwXMnh0rqtZVAi3JARmEo3Ul3iBbQ"
-                      redeemedAt: "2026-10-28T12:28:17.385Z"
-                  createdAt: "2026-10-28T12:28:17.385Z"
-                  confirmedAt: "2026-10-28T12:28:17.385Z"
+                      qrToken: "FKT1.aa070dba-2d51-4b4c-a4b5-492f1e012225.Us9SOOJVroONeF-O6ocloVNBCssPZdfO1wJBc3tP9oE"
+                      redeemedAt: "2026-10-29T13:49:19.383Z"
+                  createdAt: "2026-10-29T13:49:19.383Z"
+                  confirmedAt: "2026-10-29T13:49:19.383Z"
         "200":
           description: Offline sale that found the bus full (status conflict)
           content:
@@ -4087,16 +4082,16 @@ paths:
               example:
                 status: "conflict"
                 conflict:
-                  id: "1f1f4678-4bdb-4c8c-a190-eed196834ef4"
+                  id: "210f6955-e4d5-4ecd-a11e-6706ca2d8200"
                   trip:
-                    id: "5642f64d-e80d-487b-a836-b16c3a5b4660"
-                    departureAt: "2026-10-28T12:52:37.911Z"
+                    id: "ef824430-dfac-47f4-a026-f23f3240ca2b"
+                    departureAt: "2026-10-29T14:13:39.294Z"
                     origin:
-                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     destination:
-                      id: "c325e5ef-386c-4954-a69c-c07d88271a43"
+                      id: "1d49c3c4-6fa7-4676-ba67-0cda24359e02"
                       slug: "fixture-musanze"
                       name: "Fixture Musanze"
                   seats: 1
@@ -4104,7 +4099,7 @@ paths:
                   passengerPhone: "+250 786 ••• 017"
                   amountRwf: 2000
                   reason: "trip_full"
-                  recordedAt: "2026-10-28T12:23:38.085Z"
+                  recordedAt: "2026-10-29T13:44:39.456Z"
                   resolvedAt: null
                   resolution: null
         "400":
@@ -4151,16 +4146,16 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/DeskConflict" }
               example:
-                id: "1f1f4678-4bdb-4c8c-a190-eed196834ef4"
+                id: "210f6955-e4d5-4ecd-a11e-6706ca2d8200"
                 trip:
-                  id: "5642f64d-e80d-487b-a836-b16c3a5b4660"
-                  departureAt: "2026-10-28T12:52:37.911Z"
+                  id: "ef824430-dfac-47f4-a026-f23f3240ca2b"
+                  departureAt: "2026-10-29T14:13:39.294Z"
                   origin:
-                    id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                    id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                     slug: "fixture-kigali"
                     name: "Fixture Kigali"
                   destination:
-                    id: "c325e5ef-386c-4954-a69c-c07d88271a43"
+                    id: "1d49c3c4-6fa7-4676-ba67-0cda24359e02"
                     slug: "fixture-musanze"
                     name: "Fixture Musanze"
                 seats: 1
@@ -4168,8 +4163,8 @@ paths:
                 passengerPhone: "+250 786 ••• 017"
                 amountRwf: 2000
                 reason: "trip_full"
-                recordedAt: "2026-10-28T12:23:38.085Z"
-                resolvedAt: "2026-10-28T12:28:38.260Z"
+                recordedAt: "2026-10-29T13:44:39.456Z"
+                resolvedAt: "2026-10-29T13:49:39.577Z"
                 resolution: "refunded"
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -4191,24 +4186,26 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/DeskLedger" }
               example:
-                date: "2026-10-28"
+                date: "2026-10-29"
                 station:
-                  id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                  id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 entries:
-                  - id: "e54b7e8e-0870-4ff7-85fa-fe9090228af3"
+                  - id: "71ae1f92-1861-4c20-8391-605a58dbd524"
                     type: "ticket_sale"
                     amountRwf: 4000
-                    bookingReference: "BK-QK44X48"
+                    bookingReference: "BK-Z1BAH8J"
+                    parcelCode: null
                     passengerName: "Jean"
                     seats:
                       - "01"
                       - "02"
                     offline: false
-                    recordedAt: "2026-10-28T12:28:36.313Z"
+                    recordedAt: "2026-10-29T13:49:37.634Z"
                 totals:
                   salesRwf: 4000
+                  parcelsRwf: 0
                   refundsRwf: 0
                   expectedRwf: 4000
                   tickets: 2
@@ -4236,7 +4233,7 @@ paths:
                 countedRwf: { type: integer, minimum: 0 }
                 note: { type: string, nullable: true, maxLength: 500 }
             example:
-              date: "2026-10-28"
+              date: "2026-10-29"
               countedRwf: 5500
               note: "500 short"
       responses:
@@ -4246,35 +4243,37 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/DeskReconciliation" }
               example:
-                date: "2026-10-28"
+                date: "2026-10-29"
                 station:
-                  id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                  id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                   slug: "fixture-kigali"
                   name: "Fixture Kigali"
                 entries:
-                  - id: "4346d35d-1176-4022-8848-19511adb4d2e"
+                  - id: "16293e61-81cf-427f-8f55-bf35d5b7ae15"
                     type: "ticket_sale"
                     amountRwf: 6000
-                    bookingReference: "BK-ETVEDNM"
+                    bookingReference: "BK-P8P074Z"
+                    parcelCode: null
                     passengerName: null
                     seats:
                       - "01"
                       - "02"
                       - "03"
                     offline: false
-                    recordedAt: "2026-10-28T12:28:38.675Z"
+                    recordedAt: "2026-10-29T13:49:39.989Z"
                 totals:
                   salesRwf: 6000
+                  parcelsRwf: 0
                   refundsRwf: 0
                   expectedRwf: 6000
                   tickets: 3
                 reconciliation:
-                  date: "2026-10-28"
+                  date: "2026-10-29"
                   expectedRwf: 6000
                   countedRwf: 5500
                   differenceRwf: -500
                   note: "500 short"
-                  closedAt: "2026-10-28T12:28:38.792Z"
+                  closedAt: "2026-10-29T13:49:40.107Z"
                 openConflicts: []
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
@@ -4305,7 +4304,7 @@ paths:
               properties:
                 code: { type: string, example: FK-89A2B }
             example:
-              code: "11ZMD"
+              code: "KSRAS"
       responses:
         "200":
           description: Result
@@ -4314,20 +4313,20 @@ paths:
               schema: { $ref: "#/components/schemas/Boarding" }
               example:
                 result: "boarded"
-                boardedAt: "2026-10-28T12:28:37.380Z"
+                boardedAt: "2026-10-29T13:49:38.706Z"
                 ticket:
-                  id: "8b016ac8-8b31-43e6-b3c9-bdf80e0f5826"
-                  ticketCode: "FK-11ZMD"
-                  validationCode: "11ZMD"
+                  id: "3dccccea-da71-40cb-ad3f-369fa7efac70"
+                  ticketCode: "FK-KSRAS"
+                  validationCode: "KSRAS"
                   seatNumber: "01"
                   passengerName: null
-                  qrToken: "FKT1.8b016ac8-8b31-43e6-b3c9-bdf80e0f5826.JB1orzReo_RD-KBYx3ZbO2XQYFyLxHlrdnJGmkEzbTk"
-                  redeemedAt: "2026-10-28T12:28:37.203Z"
+                  qrToken: "FKT1.3dccccea-da71-40cb-ad3f-369fa7efac70.EcDnsyHVto9jUqRBsJa-F3qQrlopG-X0kmS1Tbjl5D4"
+                  redeemedAt: "2026-10-29T13:49:38.563Z"
                   companyName: "Volcano Desk"
                   companyLogoUrl: null
                   origin: "Fixture Kigali"
                   destination: "Fixture Musanze"
-                  departureAt: "2026-10-28T12:44:37.120Z"
+                  departureAt: "2026-10-29T14:05:38.456Z"
                   plateNumber: "RAC 106 B"
                   fareRwf: 2000
                   passengerPhone: "+250 788 ••• 003"
@@ -4349,40 +4348,43 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CompanyCash" }
               example:
-                date: "2026-10-28"
+                date: "2026-10-29"
                 desks:
                   - station:
-                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     cashier:
-                      id: "9e822adb-b20b-4f03-830f-13747abdf918"
+                      id: "a7cdd917-ff4f-42bc-9618-0515e6230050"
                       name: "Grace Cashier"
                     salesRwf: 6000
+                    parcelsRwf: 0
                     refundsRwf: 0
                     expectedRwf: 6000
                     tickets: 3
                     reconciliation:
-                      date: "2026-10-28"
+                      date: "2026-10-29"
                       expectedRwf: 6000
                       countedRwf: 5500
                       differenceRwf: -500
                       note: "500 short"
-                      closedAt: "2026-10-28T12:28:38.792Z"
+                      closedAt: "2026-10-29T13:49:40.107Z"
                   - station:
-                      id: "4d9be5f8-41b0-4486-88f3-4e6b85c647da"
+                      id: "41df0e1f-a21a-4b34-9136-f1aba5c7af0f"
                       slug: "fixture-kigali"
                       name: "Fixture Kigali"
                     cashier:
-                      id: "403b1f21-f2c9-44c1-9440-1df85101e03b"
+                      id: "59f4ad45-503e-4ec8-b843-3d514f091471"
                       name: "Grace Cashier"
                     salesRwf: 12000
+                    parcelsRwf: 0
                     refundsRwf: 2000
                     expectedRwf: 10000
                     tickets: 5
                     reconciliation: null
                 totals:
                   salesRwf: 18000
+                  parcelsRwf: 0
                   refundsRwf: 2000
                   expectedRwf: 16000
                   differenceRwf: -500
@@ -4422,18 +4424,1554 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/GlobalCash" }
               example:
-                date: "2026-10-28"
+                date: "2026-10-29"
                 companies:
                   - company:
-                      id: "0b527e34-9a40-44e3-b320-990795f3267b"
+                      id: "0f4126b9-8929-4cd1-b34f-2dd7f7f97723"
                       name: "Volcano Desk"
                     salesRwf: 18000
+                    parcelsRwf: 0
                     refundsRwf: 2000
                     desks: 2
                     desksClosed: 1
                     differenceRwf: -500
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  # ── Parcel logistics (SRS 6) ──────────────────────────────────────────────
+
+  /desk/parcels:
+    post:
+      tags: [Parcels]
+      summary: Log a parcel at the origin desk and get its receipt (scope parcels.register, SRS 6.2.1 stages 1-4)
+      description: |
+        The fee is the one agreed with the sender (FIKA computes no price). The API stamps the agent,
+        company, date and time, generates the parcel ID (FK-761932) and the 6-digit pickup code, and
+        writes a cash fee into the desk's cash ledger (SRS 8.2). A station agent logs at their own bus
+        park; an agency owner gives originStationId. A desk whose day is closed answers 409 DESK_CLOSED.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 100 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ParcelInput" }
+            example:
+              destinationStationId: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+              senderName: "Aline Sender"
+              senderPhone: "+250788100004"
+              receiverName: "Eric Receiver"
+              receiverPhone: "+250788100005"
+              description: "2 small boxes"
+              feeRwf: 1500
+              paymentMethod: "cash"
+      responses:
+        "201":
+          description: The parcel's receipt, with the pickup code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelReceipt" }
+              example:
+                parcel:
+                  id: "08a20057-a289-4849-8a4b-7cc8cc31e571"
+                  code: "FK-090712"
+                  status: "logged"
+                  company:
+                    id: "5be40a01-5660-4564-870c-d1969d903a67"
+                    name: "Virunga Express"
+                    logoUrl: null
+                  origin:
+                    id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  sender:
+                    name: "Aline Sender"
+                    phone: "+250788100004"
+                  receiver:
+                    name: "Eric Receiver"
+                    phone: "+250788100005"
+                  description: "2 small boxes"
+                  feeRwf: 1500
+                  paymentMethod: "cash"
+                  loggedAt: "2026-10-29T13:51:04.914Z"
+                  loggedBy:
+                    id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                    name: "Desk 201"
+                  dispatchedAt: null
+                  arrivedAt: null
+                  deliveredAt: null
+                  deliveredBy: null
+                  offlineVerifiedAt: null
+                  unclaimed: false
+                  dispute: null
+                  reprints: 0
+                pickupCode: "258149"
+                duplicate: false
+                receiptUrl: "http://localhost:4544/p/FKP1.08a20057-a2…"
+                shareText: "FIKA parcel FK-090712 (Virunga Express)\n…"
+                whatsapp:
+                  sender: "https://wa.me/250788100004?text=FIKA%20p…"
+                  receiver: "https://wa.me/250788100005?text=FIKA%20p…"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: DESK_CLOSED or IDEMPOTENCY_KEY_REUSED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /desk/parcels/summary:
+    get:
+      tags: [Parcels]
+      summary: The station agent's parcel dashboard (SRS 6.3.3 A)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Today's counts, the agent's shift balance, incoming, outgoing and unclaimed parcels, guide prices
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelDeskSummary" }
+              example:
+                station:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                today:
+                  logged: 0
+                  handedOver: 1
+                pendingPickup: 9
+                shift:
+                  cashRwf: 0
+                  momoRwf: 0
+                  parcels: 0
+                unclaimed:
+                  - id: "ac2206f3-c205-4552-91c1-f80b5e162be6"
+                    code: "FK-758275"
+                    status: "ready_for_pickup"
+                    company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                      logoUrl: null
+                    origin:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    sender:
+                      name: "Aline Sender"
+                      phone: "+250 788 ••• 042"
+                    receiver:
+                      name: "Eric Receiver"
+                      phone: "+250 788 ••• 043"
+                    description: "2 small boxes"
+                    feeRwf: 1500
+                    paymentMethod: "cash"
+                    loggedAt: "2026-10-29T13:51:06.412Z"
+                    loggedBy:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    dispatchedAt: "2026-10-29T13:51:06.471Z"
+                    arrivedAt: "2026-10-26T12:51:06.517Z"
+                    deliveredAt: null
+                    deliveredBy: null
+                    offlineVerifiedAt: null
+                    unclaimed: true
+                    dispute: null
+                    reprints: 0
+                incoming:
+                  - id: "08a20057-a289-4849-8a4b-7cc8cc31e571"
+                    code: "FK-090712"
+                    status: "logged"
+                    company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                      logoUrl: null
+                    origin:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    sender:
+                      name: "Aline Sender"
+                      phone: "+250 788 ••• 004"
+                    receiver:
+                      name: "Eric Receiver"
+                      phone: "+250 788 ••• 005"
+                    description: "2 small boxes"
+                    feeRwf: 1500
+                    paymentMethod: "cash"
+                    loggedAt: "2026-10-29T13:51:04.914Z"
+                    loggedBy:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    dispatchedAt: null
+                    arrivedAt: null
+                    deliveredAt: null
+                    deliveredBy: null
+                    offlineVerifiedAt: null
+                    unclaimed: false
+                    dispute: null
+                    reprints: 0
+                  - id: "6031a89e-1c2c-4eec-9d5b-b2968ed72023"
+                    code: "FK-389766"
+                    status: "logged"
+                    company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                      logoUrl: null
+                    origin:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    sender:
+                      name: "Aline Sender"
+                      phone: "+250 788 ••• 007"
+                    receiver:
+                      name: "Eric Receiver"
+                      phone: "+250 788 ••• 008"
+                    description: "2 small boxes"
+                    feeRwf: 1500
+                    paymentMethod: "cash"
+                    loggedAt: "2026-10-29T13:51:05.022Z"
+                    loggedBy:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    dispatchedAt: null
+                    arrivedAt: null
+                    deliveredAt: null
+                    deliveredBy: null
+                    offlineVerifiedAt: null
+                    unclaimed: false
+                    dispute: null
+                    reprints: 0
+                  - id: "b7fb6513-4ebc-4f21-88e3-dfdcd14d3785"
+                    code: "FK-359318"
+                    status: "logged"
+                    company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                      logoUrl: null
+                    origin:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    sender:
+                      name: "Aline Sender"
+                      phone: "+250 788 ••• 012"
+                    receiver:
+                      name: "Eric Receiver"
+                      phone: "+250 788 ••• 013"
+                    description: "2 small boxes"
+                    feeRwf: 2000
+                    paymentMethod: "cash"
+                    loggedAt: "2026-10-29T13:51:05.152Z"
+                    loggedBy:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    dispatchedAt: null
+                    arrivedAt: null
+                    deliveredAt: null
+                    deliveredBy: null
+                    offlineVerifiedAt: null
+                    unclaimed: false
+                    dispute: null
+                    reprints: 0
+                outgoing: []
+                rates: []
+                deskClosed: false
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /desk/parcels/manifest:
+    get:
+      tags: [Parcels]
+      summary: The bus park's parcels with pickup code hashes, and parcel IDs set aside, for the offline desk (SRS 6.2.3 B)
+      description: |
+        A pickup code is checked offline by comparing SHA-256("fika-pickup:" + salt + ":" + code) with
+        the parcel's hash. The desk keeps this copy for at most one hour.
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Manifest
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelManifest" }
+              example:
+                station:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                fetchedAt: "2026-10-29T13:51:07.078Z"
+                parcels:
+                  - id: "62557e36-1d92-4169-87a8-80541b8216c9"
+                    code: "FK-868303"
+                    status: "logged"
+                    receiverName: "Eric Receiver"
+                    receiverPhone: "+250788100045"
+                    senderName: "Aline Sender"
+                    description: "2 small boxes"
+                    origin: "Fixture Kigali"
+                    salt: "224ef3708526c97c8534bfdd56868ea7"
+                    hash: "3225e0fdf68f98c2b2cb23a4d86acabff24273dd349e10bc5ff1a3d9797a7145"
+                  - id: "654ca75e-8525-4ce2-810b-eff037b0cf74"
+                    code: "FK-362140"
+                    status: "logged"
+                    receiverName: "Eric Receiver"
+                    receiverPhone: "+250788100044"
+                    senderName: "Aline Sender"
+                    description: "2 small boxes"
+                    origin: "Fixture Kigali"
+                    salt: "b839fcc322c1689a00e4309645d8ab9d"
+                    hash: "e38c55455d9be6a5953c6907e9001d093850281add688247cda56a3c584a65b4"
+                  - id: "ac2206f3-c205-4552-91c1-f80b5e162be6"
+                    code: "FK-758275"
+                    status: "ready_for_pickup"
+                    receiverName: "Eric Receiver"
+                    receiverPhone: "+250788100043"
+                    senderName: "Aline Sender"
+                    description: "2 small boxes"
+                    origin: "Fixture Kigali"
+                    salt: "54e177ae0d328d9cbe88c56b108a6899"
+                    hash: "d9fc3627021268fdb14e5b1c84510b2df2cb247116511962e7f2c0b4d9a85cec"
+                reservedCodes:
+                  - "FK-952460"
+                  - "FK-912270"
+                  - "FK-175412"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /desk/parcels/sync:
+    post:
+      tags: [Parcels]
+      summary: Send what the desk did offline in one batch (SRS 6.2.3 B)
+      description: |
+        Parcels logged offline under reserved IDs and handovers checked against the manifest. All
+        are applied in one transaction, each on its own savepoint; every item is answered applied,
+        conflict (the server's record wins, e.g. a parcel already handed over elsewhere) or rejected.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                parcels:
+                  type: array
+                  maxItems: 200
+                  items:
+                    allOf:
+                      - { $ref: "#/components/schemas/ParcelInput" }
+                      - type: object
+                        required: [clientId, code, pickupCode, recordedAt]
+                        properties:
+                          clientId: { type: string }
+                          code: { type: string, pattern: "^FK-\\d{6}$", description: A reserved parcel ID }
+                          pickupCode: { type: string, pattern: "^\\d{6}$" }
+                          recordedAt: { type: string, format: date-time }
+                handovers:
+                  type: array
+                  maxItems: 200
+                  items:
+                    type: object
+                    required: [clientId, parcelId, receiverPhone, pickupCode, verifiedAt]
+                    properties:
+                      clientId: { type: string }
+                      parcelId: { type: string, format: uuid }
+                      receiverPhone: { type: string }
+                      pickupCode: { type: string, pattern: "^\\d{6}$" }
+                      verifiedAt: { type: string, format: date-time }
+            example:
+              parcels:
+                - clientId: "offline-parcel-52-1793281867128"
+                  code: "FK-952460"
+                  pickupCode: "123456"
+                  recordedAt: "2026-10-29T13:49:07.128Z"
+                  destinationStationId: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  senderName: "Offline Sender"
+                  senderPhone: "+250788100053"
+                  receiverName: "Offline Receiver"
+                  receiverPhone: "+250788100054"
+                  description: "Envelope"
+                  feeRwf: 800
+                  paymentMethod: "cash"
+                - clientId: "offline-parcel-55-1793281867128"
+                  code: "FK-000001"
+                  pickupCode: "123456"
+                  recordedAt: "2026-10-29T13:51:07.128Z"
+                  destinationStationId: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  senderName: "Someone"
+                  senderPhone: "+250788100056"
+                  receiverName: "Someone Else"
+                  receiverPhone: "+250788100057"
+                  description: "Box"
+                  feeRwf: 500
+                  paymentMethod: "momo"
+              handovers:
+                - clientId: "h-parcel-58-1793281867128"
+                  parcelId: "654ca75e-8525-4ce2-810b-eff037b0cf74"
+                  receiverPhone: "+250788100044"
+                  pickupCode: "406922"
+                  verifiedAt: "2026-10-29T13:50:07.128Z"
+                - clientId: "h-parcel-59-1793281867128"
+                  parcelId: "62557e36-1d92-4169-87a8-80541b8216c9"
+                  receiverPhone: "+250788100045"
+                  pickupCode: "114145"
+                  verifiedAt: "2026-10-29T13:50:07.128Z"
+                - clientId: "h-parcel-60-1793281867128"
+                  parcelId: "654ca75e-8525-4ce2-810b-eff037b0cf74"
+                  receiverPhone: "+250788100044"
+                  pickupCode: "000000"
+                  verifiedAt: "2026-10-29T13:50:07.128Z"
+      responses:
+        "200":
+          description: One result per item
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelSyncResult" }
+              example:
+                results:
+                  - clientId: "offline-parcel-52-1793281867128"
+                    status: "applied"
+                    parcel:
+                      id: "c32b311c-e644-4426-9367-1eab265dd490"
+                      code: "FK-952460"
+                      status: "logged"
+                      company:
+                        id: "5be40a01-5660-4564-870c-d1969d903a67"
+                        name: "Virunga Express"
+                        logoUrl: null
+                      origin:
+                        id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                        slug: "fixture-musanze"
+                        name: "Fixture Musanze"
+                      destination:
+                        id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                        slug: "fixture-kigali"
+                        name: "Fixture Kigali"
+                      sender:
+                        name: "Offline Sender"
+                        phone: "+250 788 ••• 053"
+                      receiver:
+                        name: "Offline Receiver"
+                        phone: "+250 788 ••• 054"
+                      description: "Envelope"
+                      feeRwf: 800
+                      paymentMethod: "cash"
+                      loggedAt: "2026-10-29T13:49:07.128Z"
+                      loggedBy:
+                        id: "596211c7-cbd8-4623-a819-12767368113b"
+                        name: "Desk 202"
+                      dispatchedAt: null
+                      arrivedAt: null
+                      deliveredAt: null
+                      deliveredBy: null
+                      offlineVerifiedAt: null
+                      unclaimed: false
+                      dispute: null
+                      reprints: 0
+                  - clientId: "offline-parcel-55-1793281867128"
+                    status: "rejected"
+                    reason: "PARCEL_CODE_NOT_RESERVED"
+                  - clientId: "h-parcel-58-1793281867128"
+                    status: "applied"
+                    parcel:
+                      id: "654ca75e-8525-4ce2-810b-eff037b0cf74"
+                      code: "FK-362140"
+                      status: "delivered"
+                      company:
+                        id: "5be40a01-5660-4564-870c-d1969d903a67"
+                        name: "Virunga Express"
+                        logoUrl: null
+                      origin:
+                        id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                        slug: "fixture-kigali"
+                        name: "Fixture Kigali"
+                      destination:
+                        id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                        slug: "fixture-musanze"
+                        name: "Fixture Musanze"
+                      sender:
+                        name: "Aline Sender"
+                        phone: "+250 788 ••• 047"
+                      receiver:
+                        name: "Eric Receiver"
+                        phone: "+250 788 ••• 044"
+                      description: "2 small boxes"
+                      feeRwf: 1500
+                      paymentMethod: "cash"
+                      loggedAt: "2026-10-29T13:51:06.892Z"
+                      loggedBy:
+                        id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                        name: "Desk 201"
+                      dispatchedAt: null
+                      arrivedAt: null
+                      deliveredAt: "2026-10-29T13:50:07.128Z"
+                      deliveredBy:
+                        id: "596211c7-cbd8-4623-a819-12767368113b"
+                        name: "Desk 202"
+                      offlineVerifiedAt: "2026-10-29T13:50:07.128Z"
+                      unclaimed: false
+                      dispute: null
+                      reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /desk/parcels/handover:
+    post:
+      tags: [Parcels]
+      summary: Hand a parcel over against the receiver's phone number and pickup code (SRS 6.2.1 stage 5)
+      description: At most 10 tries a minute per receiver and desk (SRS 8.3).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receiverPhone, pickupCode]
+              properties:
+                receiverPhone: { type: string }
+                pickupCode: { type: string, pattern: "^\\d{6}$" }
+            example:
+              receiverPhone: "+250788100026"
+              pickupCode: "621975"
+      responses:
+        "200":
+          description: The parcel, now delivered, with the releasing agent and time
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Parcel" }
+              example:
+                id: "4e132383-8472-4ac4-9cb1-c8043f8f6c3d"
+                code: "FK-703869"
+                status: "delivered"
+                company:
+                  id: "5be40a01-5660-4564-870c-d1969d903a67"
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                sender:
+                  name: "Aline Sender"
+                  phone: "+250 788 ••• 028"
+                receiver:
+                  name: "Eric Receiver"
+                  phone: "+250 788 ••• 026"
+                description: "2 small boxes"
+                feeRwf: 1500
+                paymentMethod: "cash"
+                loggedAt: "2026-10-29T13:51:05.379Z"
+                loggedBy:
+                  id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                  name: "Desk 201"
+                dispatchedAt: "2026-10-29T13:51:05.433Z"
+                arrivedAt: "2026-10-29T13:51:05.469Z"
+                deliveredAt: "2026-10-29T13:51:05.620Z"
+                deliveredBy:
+                  id: "596211c7-cbd8-4623-a819-12767368113b"
+                  name: "Desk 202"
+                offlineVerifiedAt: null
+                unclaimed: false
+                dispute: null
+                reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/search:
+    get:
+      tags: [Parcels]
+      summary: Lost receipt lookup by sender phone, receiver phone or parcel ID (SRS 6.2.2 A)
+      description: Staff search their company's parcels, FIKA every parcel. Phone numbers are masked.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 3 } }
+      responses:
+        "200":
+          description: Matching parcels, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+              example:
+                - id: "c5af4c63-871a-4168-9673-17441f50bd06"
+                  code: "FK-801808"
+                  status: "logged"
+                  company:
+                    id: "5be40a01-5660-4564-870c-d1969d903a67"
+                    name: "Virunga Express"
+                    logoUrl: null
+                  origin:
+                    id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  sender:
+                    name: "Aline Sender"
+                    phone: "+250 788 ••• 034"
+                  receiver:
+                    name: "Eric Receiver"
+                    phone: "+250 788 ••• 037"
+                  description: "2 small boxes"
+                  feeRwf: 1500
+                  paymentMethod: "cash"
+                  loggedAt: "2026-10-29T13:51:06.037Z"
+                  loggedBy:
+                    id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                    name: "Desk 201"
+                  dispatchedAt: null
+                  arrivedAt: null
+                  deliveredAt: null
+                  deliveredBy: null
+                  offlineVerifiedAt: null
+                  unclaimed: false
+                  dispute: null
+                  reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Parcels]
+      summary: A parcel with its custody history
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Parcel and events
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelDetail" }
+              example:
+                parcel:
+                  id: "4e132383-8472-4ac4-9cb1-c8043f8f6c3d"
+                  code: "FK-703869"
+                  status: "delivered"
+                  company:
+                    id: "5be40a01-5660-4564-870c-d1969d903a67"
+                    name: "Virunga Express"
+                    logoUrl: null
+                  origin:
+                    id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  sender:
+                    name: "Aline Sender"
+                    phone: "+250 788 ••• 028"
+                  receiver:
+                    name: "Eric Receiver"
+                    phone: "+250 788 ••• 026"
+                  description: "2 small boxes"
+                  feeRwf: 1500
+                  paymentMethod: "cash"
+                  loggedAt: "2026-10-29T13:51:05.379Z"
+                  loggedBy:
+                    id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                    name: "Desk 201"
+                  dispatchedAt: "2026-10-29T13:51:05.433Z"
+                  arrivedAt: "2026-10-29T13:51:05.469Z"
+                  deliveredAt: "2026-10-29T13:51:05.620Z"
+                  deliveredBy:
+                    id: "596211c7-cbd8-4623-a819-12767368113b"
+                    name: "Desk 202"
+                  offlineVerifiedAt: null
+                  unclaimed: false
+                  dispute: null
+                  reprints: 0
+                events:
+                  - event: "logged"
+                    at: "2026-10-29T13:51:05.379Z"
+                    actor: "Desk 201"
+                    station: "Fixture Kigali"
+                    offline: false
+                    details: null
+                  - event: "dispatched"
+                    at: "2026-10-29T13:51:05.433Z"
+                    actor: "Desk 201"
+                    station: "Fixture Kigali"
+                    offline: false
+                    details: null
+                  - event: "arrived"
+                    at: "2026-10-29T13:51:05.469Z"
+                    actor: "Desk 202"
+                    station: "Fixture Musanze"
+                    offline: false
+                    details: null
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}/dispatch:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Parcels]
+      summary: The parcel left on a bus (origin desk, scope parcels.custody)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Parcel in transit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Parcel" }
+              example:
+                id: "4e132383-8472-4ac4-9cb1-c8043f8f6c3d"
+                code: "FK-703869"
+                status: "in_transit"
+                company:
+                  id: "5be40a01-5660-4564-870c-d1969d903a67"
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                sender:
+                  name: "Aline Sender"
+                  phone: "+250 788 ••• 028"
+                receiver:
+                  name: "Eric Receiver"
+                  phone: "+250 788 ••• 026"
+                description: "2 small boxes"
+                feeRwf: 1500
+                paymentMethod: "cash"
+                loggedAt: "2026-10-29T13:51:05.379Z"
+                loggedBy:
+                  id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                  name: "Desk 201"
+                dispatchedAt: "2026-10-29T13:51:05.433Z"
+                arrivedAt: null
+                deliveredAt: null
+                deliveredBy: null
+                offlineVerifiedAt: null
+                unclaimed: false
+                dispute: null
+                reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: NOT_YOUR_STATION or PARCEL_STATUS_CHANGED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: "NOT_YOUR_STATION"
+                  message: "This trip doesn't leave from your bus park."
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}/arrive:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Parcels]
+      summary: The parcel reached its destination desk and waits for the receiver (scope parcels.custody)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Parcel ready for pickup
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Parcel" }
+              example:
+                id: "4e132383-8472-4ac4-9cb1-c8043f8f6c3d"
+                code: "FK-703869"
+                status: "ready_for_pickup"
+                company:
+                  id: "5be40a01-5660-4564-870c-d1969d903a67"
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                sender:
+                  name: "Aline Sender"
+                  phone: "+250 788 ••• 028"
+                receiver:
+                  name: "Eric Receiver"
+                  phone: "+250 788 ••• 026"
+                description: "2 small boxes"
+                feeRwf: 1500
+                paymentMethod: "cash"
+                loggedAt: "2026-10-29T13:51:05.379Z"
+                loggedBy:
+                  id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                  name: "Desk 201"
+                dispatchedAt: "2026-10-29T13:51:05.433Z"
+                arrivedAt: "2026-10-29T13:51:05.469Z"
+                deliveredAt: null
+                deliveredBy: null
+                offlineVerifiedAt: null
+                unclaimed: false
+                dispute: null
+                reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}/reprint:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Parcels]
+      summary: Reissue the receipt for a [DUPLICATE REPRINT] (staff only; audited, SRS 6.2.2 A)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: The receipt with the original pickup code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelReceipt" }
+              example:
+                parcel:
+                  id: "c5af4c63-871a-4168-9673-17441f50bd06"
+                  code: "FK-801808"
+                  status: "logged"
+                  company:
+                    id: "5be40a01-5660-4564-870c-d1969d903a67"
+                    name: "Virunga Express"
+                    logoUrl: null
+                  origin:
+                    id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  sender:
+                    name: "Aline Sender"
+                    phone: "+250788100034"
+                  receiver:
+                    name: "Eric Receiver"
+                    phone: "+250788100037"
+                  description: "2 small boxes"
+                  feeRwf: 1500
+                  paymentMethod: "cash"
+                  loggedAt: "2026-10-29T13:51:06.037Z"
+                  loggedBy:
+                    id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                    name: "Desk 201"
+                  dispatchedAt: null
+                  arrivedAt: null
+                  deliveredAt: null
+                  deliveredBy: null
+                  offlineVerifiedAt: null
+                  unclaimed: false
+                  dispute: null
+                  reprints: 1
+                pickupCode: "207430"
+                duplicate: true
+                receiptUrl: "http://localhost:4544/p/FKP1.c5af4c63-87…"
+                shareText: "FIKA parcel FK-801808 (Virunga Express)\n…"
+                whatsapp:
+                  sender: "https://wa.me/250788100034?text=FIKA%20p…"
+                  receiver: "https://wa.me/250788100037?text=FIKA%20p…"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}/resend:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Parcels]
+      summary: Reissue the digital receipt to share by WhatsApp (staff and FIKA; audited)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: The receipt with the original pickup code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelReceipt" }
+              example:
+                parcel:
+                  id: "c5af4c63-871a-4168-9673-17441f50bd06"
+                  code: "FK-801808"
+                  status: "logged"
+                  company:
+                    id: "5be40a01-5660-4564-870c-d1969d903a67"
+                    name: "Virunga Express"
+                    logoUrl: null
+                  origin:
+                    id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                    slug: "fixture-kigali"
+                    name: "Fixture Kigali"
+                  destination:
+                    id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                    slug: "fixture-musanze"
+                    name: "Fixture Musanze"
+                  sender:
+                    name: "Aline Sender"
+                    phone: "+250788100034"
+                  receiver:
+                    name: "Eric Receiver"
+                    phone: "+250788100037"
+                  description: "2 small boxes"
+                  feeRwf: 1500
+                  paymentMethod: "cash"
+                  loggedAt: "2026-10-29T13:51:06.037Z"
+                  loggedBy:
+                    id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                    name: "Desk 201"
+                  dispatchedAt: null
+                  arrivedAt: null
+                  deliveredAt: null
+                  deliveredBy: null
+                  offlineVerifiedAt: null
+                  unclaimed: false
+                  dispute: null
+                  reprints: 1
+                pickupCode: "207430"
+                duplicate: true
+                receiptUrl: "http://localhost:4544/p/FKP1.c5af4c63-87…"
+                shareText: "FIKA parcel FK-801808 (Virunga Express)\n…"
+                whatsapp:
+                  sender: "https://wa.me/250788100034?text=FIKA%20p…"
+                  receiver: "https://wa.me/250788100037?text=FIKA%20p…"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}/dispute:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Parcels]
+      summary: Flag a disputed parcel (SRS 6.3.2)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties: { reason: { type: string, minLength: 3, maxLength: 500 } }
+            example:
+              reason: "Receiver says a box is missing"
+      responses:
+        "200":
+          description: Parcel with its open dispute
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Parcel" }
+              example:
+                id: "ac2206f3-c205-4552-91c1-f80b5e162be6"
+                code: "FK-758275"
+                status: "ready_for_pickup"
+                company:
+                  id: "5be40a01-5660-4564-870c-d1969d903a67"
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                sender:
+                  name: "Aline Sender"
+                  phone: "+250 788 ••• 042"
+                receiver:
+                  name: "Eric Receiver"
+                  phone: "+250 788 ••• 043"
+                description: "2 small boxes"
+                feeRwf: 1500
+                paymentMethod: "cash"
+                loggedAt: "2026-10-29T13:51:06.412Z"
+                loggedBy:
+                  id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                  name: "Desk 201"
+                dispatchedAt: "2026-10-29T13:51:06.471Z"
+                arrivedAt: "2026-10-26T12:51:06.517Z"
+                deliveredAt: null
+                deliveredBy: null
+                offlineVerifiedAt: null
+                unclaimed: true
+                dispute:
+                  reason: "Receiver says a box is missing"
+                  at: "2026-10-29T13:51:06.695Z"
+                  resolvedAt: null
+                  resolution: null
+                reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/{id}/resolve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      tags: [Parcels]
+      summary: Resolve a parcel's dispute
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resolution]
+              properties: { resolution: { type: string, minLength: 3, maxLength: 500 } }
+            example:
+              resolution: "Found in the luggage hold"
+      responses:
+        "200":
+          description: Parcel with its dispute resolved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Parcel" }
+              example:
+                id: "ac2206f3-c205-4552-91c1-f80b5e162be6"
+                code: "FK-758275"
+                status: "ready_for_pickup"
+                company:
+                  id: "5be40a01-5660-4564-870c-d1969d903a67"
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                sender:
+                  name: "Aline Sender"
+                  phone: "+250 788 ••• 042"
+                receiver:
+                  name: "Eric Receiver"
+                  phone: "+250 788 ••• 043"
+                description: "2 small boxes"
+                feeRwf: 1500
+                paymentMethod: "cash"
+                loggedAt: "2026-10-29T13:51:06.412Z"
+                loggedBy:
+                  id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                  name: "Desk 201"
+                dispatchedAt: "2026-10-29T13:51:06.471Z"
+                arrivedAt: "2026-10-26T12:51:06.517Z"
+                deliveredAt: null
+                deliveredBy: null
+                offlineVerifiedAt: null
+                unclaimed: true
+                dispute:
+                  reason: "Receiver says a box is missing"
+                  at: "2026-10-29T13:51:06.695Z"
+                  resolvedAt: "2026-10-29T13:51:06.844Z"
+                  resolution: "Found in the luggage hold"
+                reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: PARCEL_NOT_DISPUTED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /operator/parcels/report:
+    get:
+      tags: [Parcels]
+      summary: Agency owner's parcel dashboard (scope reconciliation.company, SRS 6.3.3 B)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: period, in: query, schema: { type: string, enum: [day, week, month], default: day } }
+      responses:
+        "200":
+          description: Earnings by period, payment type, branch and agent; reissues; disputes and unclaimed parcels
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelReport" }
+              example:
+                from: "2026-10-29"
+                to: "2026-10-29"
+                period: "day"
+                totals:
+                  parcels: 10
+                  grossRwf: 17000
+                  cashRwf: 14000
+                  momoRwf: 3000
+                  delivered: 1
+                series:
+                  - period: "2026-10-29"
+                    parcels: 10
+                    grossRwf: 17000
+                    cashRwf: 14000
+                    momoRwf: 3000
+                branches:
+                  - station:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    parcels: 10
+                    grossRwf: 17000
+                    cashRwf: 14000
+                    momoRwf: 3000
+                    received: 0
+                    delivered: 0
+                  - station:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    parcels: 0
+                    grossRwf: 0
+                    cashRwf: 0
+                    momoRwf: 0
+                    received: 10
+                    delivered: 1
+                agents:
+                  - agent:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    parcels: 9
+                    grossRwf: 15500
+                    cashRwf: 12500
+                    momoRwf: 3000
+                    handovers: 0
+                    reprints: 0
+                  - agent:
+                      id: "adfa8930-5153-4d58-aca8-b6a36915159e"
+                      name: "Owner"
+                    parcels: 1
+                    grossRwf: 1500
+                    cashRwf: 1500
+                    momoRwf: 0
+                    handovers: 0
+                    reprints: 0
+                  - agent:
+                      id: "596211c7-cbd8-4623-a819-12767368113b"
+                      name: "Desk 202"
+                    parcels: 0
+                    grossRwf: 0
+                    cashRwf: 0
+                    momoRwf: 0
+                    handovers: 1
+                    reprints: 1
+                reprints:
+                  - at: "2026-10-29T13:51:06.213Z"
+                    parcelCode: "FK-801808"
+                    agent: "Fixture Admin"
+                    action: "resent"
+                    station: null
+                  - at: "2026-10-29T13:51:06.144Z"
+                    parcelCode: "FK-801808"
+                    agent: "Desk 202"
+                    action: "reprinted"
+                    station: "Fixture Musanze"
+                exceptions:
+                  - id: "ac2206f3-c205-4552-91c1-f80b5e162be6"
+                    code: "FK-758275"
+                    status: "ready_for_pickup"
+                    company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                      logoUrl: null
+                    origin:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    sender:
+                      name: "Aline Sender"
+                      phone: "+250 788 ••• 042"
+                    receiver:
+                      name: "Eric Receiver"
+                      phone: "+250 788 ••• 043"
+                    description: "2 small boxes"
+                    feeRwf: 1500
+                    paymentMethod: "cash"
+                    loggedAt: "2026-10-29T13:51:06.412Z"
+                    loggedBy:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    dispatchedAt: "2026-10-29T13:51:06.471Z"
+                    arrivedAt: "2026-10-26T12:51:06.517Z"
+                    deliveredAt: null
+                    deliveredBy: null
+                    offlineVerifiedAt: null
+                    unclaimed: true
+                    dispute:
+                      reason: "Receiver says a box is missing"
+                      at: "2026-10-29T13:51:06.695Z"
+                      resolvedAt: null
+                      resolution: null
+                    reprints: 0
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /operator/parcels/export:
+    get:
+      tags: [Parcels]
+      summary: The company's parcels between two days as CSV
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: CSV
+          content:
+            text/csv: { schema: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /operator/parcels/rates:
+    get:
+      tags: [Parcels]
+      summary: The company's parcel guide prices (SRS 6.3.2 "Manage Pricing Rates / Size Rules")
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Guide prices
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ParcelRate" } }
+              example:
+                - id: "2687246d-5999-4b37-99f7-4918c64cc902"
+                  label: "Envelope"
+                  feeRwf: 500
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    put:
+      tags: [Parcels]
+      summary: Replace the company's guide prices (agency owner, scope timetables.manage)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ParcelRatesInput" }
+            example:
+              rates:
+                - label: "Envelope"
+                  feeRwf: 500
+                - label: "Small box"
+                  feeRwf: 1500
+      responses:
+        "200":
+          description: Guide prices
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ParcelRate" } }
+              example:
+                - id: "2687246d-5999-4b37-99f7-4918c64cc902"
+                  label: "Envelope"
+                  feeRwf: 500
+                - id: "f8288646-27d8-4ef5-b907-49051a078a73"
+                  label: "Small box"
+                  feeRwf: 1500
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /admin/parcels/overview:
+    get:
+      tags: [Parcels]
+      summary: FIKA's parcel console (scope reconciliation.global, SRS 6.3.3 C)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: Throughput, value, FIKA commission per agency, unclaimed parcels, offline sync health
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelOverview" }
+              example:
+                from: "2026-10-29"
+                to: "2026-10-29"
+                totals:
+                  parcels: 10
+                  grossRwf: 17000
+                  cashRwf: 14000
+                  momoRwf: 3000
+                  delivered: 1
+                  agencies: 1
+                  commissionRwf: 850
+                agencies:
+                  - company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                    parcels: 10
+                    grossRwf: 17000
+                    cashRwf: 14000
+                    momoRwf: 3000
+                    commissionRwf: 850
+                    delivered: 1
+                    unclaimed: 1
+                    disputed: 0
+                unclaimed:
+                  - id: "ac2206f3-c205-4552-91c1-f80b5e162be6"
+                    code: "FK-758275"
+                    status: "ready_for_pickup"
+                    company:
+                      id: "5be40a01-5660-4564-870c-d1969d903a67"
+                      name: "Virunga Express"
+                      logoUrl: null
+                    origin:
+                      id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                      slug: "fixture-kigali"
+                      name: "Fixture Kigali"
+                    destination:
+                      id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                      slug: "fixture-musanze"
+                      name: "Fixture Musanze"
+                    sender:
+                      name: "Aline Sender"
+                      phone: "+250 788 ••• 042"
+                    receiver:
+                      name: "Eric Receiver"
+                      phone: "+250 788 ••• 043"
+                    description: "2 small boxes"
+                    feeRwf: 1500
+                    paymentMethod: "cash"
+                    loggedAt: "2026-10-29T13:51:06.412Z"
+                    loggedBy:
+                      id: "5cc0d27b-586d-43b2-afcd-630ee80412ae"
+                      name: "Desk 201"
+                    dispatchedAt: "2026-10-29T13:51:06.471Z"
+                    arrivedAt: "2026-10-26T12:51:06.517Z"
+                    deliveredAt: null
+                    deliveredBy: null
+                    offlineVerifiedAt: null
+                    unclaimed: true
+                    dispute: null
+                    reprints: 0
+                sync:
+                  batches: 0
+                  parcels: 0
+                  handovers: 0
+                  conflicts: 0
+                  rejected: 0
+                  recent: []
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /admin/parcels/export:
+    get:
+      tags: [Parcels]
+      summary: Every agency's parcels between two days as CSV
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: CSV
+          content:
+            text/csv: { schema: { type: string } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /admin/companies/{id}/parcel-rates:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      tags: [Parcels]
+      summary: A company's parcel guide prices (FIKA)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Guide prices
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ParcelRate" } }
+              example:
+                - id: "2687246d-5999-4b37-99f7-4918c64cc902"
+                  label: "Envelope"
+                  feeRwf: 500
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    put:
+      tags: [Parcels]
+      summary: Override a company's guide prices (platform override, SRS 6.3.2)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ParcelRatesInput" }
+            example:
+              rates:
+                - label: "Sack of grain"
+                  feeRwf: 3000
+      responses:
+        "200":
+          description: Guide prices
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ParcelRate" } }
+              example:
+                - id: "9ee3d91a-8a25-445a-8350-c3f9d5d7e4c5"
+                  label: "Sack of grain"
+                  feeRwf: 3000
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/track/{code}:
+    get:
+      tags: [Public]
+      summary: Track a parcel by its ID (status only, SRS 2.2)
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, example: FK-761932 } }
+      responses:
+        "200":
+          description: Where the parcel is
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelTracking" }
+              example:
+                code: "FK-778641"
+                status: "logged"
+                company:
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                loggedAt: "2026-10-29T13:51:07.886Z"
+                deliveredAt: null
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /parcels/receipt/{token}:
+    get:
+      tags: [Public]
+      summary: The digital receipt behind a link the desk shared (SRS 6.2.1 stage 4)
+      description: The pickup code is shown until the parcel is handed over.
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Receipt
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ParcelPublicReceipt" }
+              example:
+                code: "FK-778641"
+                status: "logged"
+                company:
+                  name: "Virunga Express"
+                  logoUrl: null
+                origin:
+                  id: "c0e9bc52-da5a-4858-b165-d40d11a667ab"
+                  slug: "fixture-kigali"
+                  name: "Fixture Kigali"
+                destination:
+                  id: "f7ca6240-9d92-4864-aeee-98c28d8c9cb6"
+                  slug: "fixture-musanze"
+                  name: "Fixture Musanze"
+                loggedAt: "2026-10-29T13:51:07.886Z"
+                deliveredAt: null
+                senderName: "Aline Sender"
+                receiverName: "Eric Receiver"
+                receiverPhone: "+250 788 ••• 067"
+                description: "2 small boxes"
+                feeRwf: 1500
+                paymentMethod: "cash"
+                pickupCode: "201301"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  # ── Background jobs (hosting without a long-running process) ──────────────
+
+  /internal/jobs:
+    get:
+      tags: [Telemetry]
+      summary: Run the background jobs whose turn has come (Vercel Cron or another scheduler)
+      description: |
+        Needs "Authorization: Bearer <CRON_SECRET>". Each job (seat holds, payment checks, SMS
+        retries, trip status, reconciliation, ...) runs at most once per interval across instances.
+      responses:
+        "200":
+          description: What each job did, or "skipped" when not due
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ranAt: { type: string, format: date-time }
+                  jobs: { type: object, additionalProperties: { type: string } }
+              example:
+                ranAt: "2026-10-29T13:49:56.263Z"
+                jobs:
+                  "api-log": "2"
+                  "seat-holds": "skipped"
+                  payments: "skipped"
+                  "sms-retries": "skipped"
+                  "trip-status": "skipped"
+                  reconciliation: "skipped"
+                  "rate-limits": "skipped"
+                  "trip-generation": "skipped"
+                  "log-partitions": "skipped"
+        "403": { $ref: "#/components/responses/Forbidden" }
         "500": { $ref: "#/components/responses/ServerError" }
 
 components:
@@ -5487,3 +7025,204 @@ components:
             id: { type: string, format: uuid }
             at: { type: string, format: date-time }
             reason: { type: string, enum: [hash, link] }
+
+    ParcelInput:
+      type: object
+      required: [destinationStationId, senderName, senderPhone, receiverName, receiverPhone, description, feeRwf, paymentMethod]
+      properties:
+        originStationId: { type: string, format: uuid, nullable: true, description: Agency owners only; a station agent logs at their bus park }
+        destinationStationId: { type: string, format: uuid }
+        senderName: { type: string }
+        senderPhone: { type: string }
+        receiverName: { type: string }
+        receiverPhone: { type: string }
+        description: { type: string, maxLength: 300, example: 2 small boxes }
+        feeRwf: { type: integer, minimum: 0, description: Agreed with the sender }
+        paymentMethod: { type: string, enum: [cash, momo] }
+
+    Parcel:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: FK-761932 }
+        status: { type: string, enum: [logged, in_transit, ready_for_pickup, delivered] }
+        company:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            logoUrl: { type: string, nullable: true }
+        origin: { $ref: "#/components/schemas/LocationLite" }
+        destination: { $ref: "#/components/schemas/LocationLite" }
+        sender: { type: object, properties: { name: { type: string }, phone: { type: string } } }
+        receiver: { type: object, properties: { name: { type: string }, phone: { type: string } } }
+        description: { type: string }
+        feeRwf: { type: integer }
+        paymentMethod: { type: string, enum: [cash, momo] }
+        loggedAt: { type: string, format: date-time }
+        loggedBy: { type: object, properties: { id: { type: string }, name: { type: string } } }
+        dispatchedAt: { type: string, format: date-time, nullable: true }
+        arrivedAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+        deliveredBy: { type: object, nullable: true, properties: { id: { type: string }, name: { type: string } } }
+        offlineVerifiedAt: { type: string, format: date-time, nullable: true }
+        unclaimed: { type: boolean, description: Ready for pickup for more than 72 hours }
+        dispute:
+          type: object
+          nullable: true
+          properties:
+            reason: { type: string }
+            at: { type: string, format: date-time }
+            resolvedAt: { type: string, format: date-time, nullable: true }
+            resolution: { type: string, nullable: true }
+        reprints: { type: integer }
+
+    ParcelReceipt:
+      type: object
+      properties:
+        parcel: { $ref: "#/components/schemas/Parcel" }
+        pickupCode: { type: string, example: "482913" }
+        duplicate: { type: boolean, description: "Printed with a [DUPLICATE REPRINT] header" }
+        receiptUrl: { type: string }
+        shareText: { type: string }
+        whatsapp: { type: object, properties: { sender: { type: string }, receiver: { type: string } } }
+
+    ParcelDetail:
+      type: object
+      properties:
+        parcel: { $ref: "#/components/schemas/Parcel" }
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              event: { type: string, enum: [logged, dispatched, arrived, delivered, reprinted, resent, disputed, resolved] }
+              at: { type: string, format: date-time }
+              actor: { type: string }
+              station: { type: string, nullable: true }
+              offline: { type: boolean }
+              details: { type: string, nullable: true }
+
+    ParcelRate:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string }
+        feeRwf: { type: integer }
+
+    ParcelRatesInput:
+      type: object
+      required: [rates]
+      properties:
+        rates:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required: [label, feeRwf]
+            properties:
+              label: { type: string, maxLength: 60 }
+              feeRwf: { type: integer, minimum: 0 }
+
+    ParcelDeskSummary:
+      type: object
+      properties:
+        station: { $ref: "#/components/schemas/LocationLite" }
+        today: { type: object, properties: { logged: { type: integer }, handedOver: { type: integer } } }
+        pendingPickup: { type: integer }
+        shift: { type: object, properties: { cashRwf: { type: integer }, momoRwf: { type: integer }, parcels: { type: integer } } }
+        unclaimed: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+        incoming: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+        outgoing: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+        rates: { type: array, items: { $ref: "#/components/schemas/ParcelRate" } }
+        deskClosed: { type: boolean }
+
+    ParcelManifest:
+      type: object
+      properties:
+        station: { $ref: "#/components/schemas/LocationLite" }
+        fetchedAt: { type: string, format: date-time }
+        parcels:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              code: { type: string }
+              status: { type: string }
+              receiverName: { type: string }
+              receiverPhone: { type: string }
+              senderName: { type: string }
+              description: { type: string }
+              origin: { type: string }
+              salt: { type: string }
+              hash: { type: string }
+        reservedCodes: { type: array, items: { type: string } }
+
+    ParcelSyncResult:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              clientId: { type: string }
+              status: { type: string, enum: [applied, conflict, rejected] }
+              reason: { type: string }
+              parcel: { allOf: [{ $ref: "#/components/schemas/Parcel" }], nullable: true }
+
+    ParcelMoney:
+      type: object
+      properties:
+        parcels: { type: integer }
+        grossRwf: { type: integer }
+        cashRwf: { type: integer }
+        momoRwf: { type: integer }
+
+    ParcelReport:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        period: { type: string, enum: [day, week, month] }
+        totals: { $ref: "#/components/schemas/ParcelMoney" }
+        series: { type: array, items: { $ref: "#/components/schemas/ParcelMoney" } }
+        branches: { type: array, items: { $ref: "#/components/schemas/ParcelMoney" } }
+        agents: { type: array, items: { $ref: "#/components/schemas/ParcelMoney" } }
+        reprints: { type: array, items: { type: object } }
+        exceptions: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+
+    ParcelOverview:
+      type: object
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        totals: { $ref: "#/components/schemas/ParcelMoney" }
+        agencies: { type: array, items: { $ref: "#/components/schemas/ParcelMoney" } }
+        unclaimed: { type: array, items: { $ref: "#/components/schemas/Parcel" } }
+        sync: { type: object }
+
+    ParcelTracking:
+      type: object
+      properties:
+        code: { type: string }
+        status: { type: string, enum: [logged, in_transit, ready_for_pickup, delivered] }
+        company: { type: object, properties: { name: { type: string }, logoUrl: { type: string, nullable: true } } }
+        origin: { $ref: "#/components/schemas/LocationLite" }
+        destination: { $ref: "#/components/schemas/LocationLite" }
+        loggedAt: { type: string, format: date-time }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+
+    ParcelPublicReceipt:
+      allOf:
+        - { $ref: "#/components/schemas/ParcelTracking" }
+        - type: object
+          properties:
+            senderName: { type: string }
+            receiverName: { type: string }
+            receiverPhone: { type: string, description: Masked }
+            description: { type: string }
+            feeRwf: { type: integer }
+            paymentMethod: { type: string, enum: [cash, momo] }
+            pickupCode: { type: string, nullable: true }

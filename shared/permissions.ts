@@ -51,7 +51,10 @@ export const ROLE_SCOPES = {
   operator_admin: [
     "trips.search",
     "boarding.verify",
+    // SRS 6.3.2: the agency owner has full access to parcel intake, handover and recovery.
+    "parcels.register",
     "parcels.track",
+    "parcels.custody",
     "fleet.manage",
     "staff.manage",
     "timetables.manage",

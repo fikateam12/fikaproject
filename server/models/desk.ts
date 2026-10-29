@@ -3,12 +3,15 @@ import { db, type Queryable } from "../db";
 // The station desk's cash ledger, end-of-day reconciliations and offline-sale conflicts (SRS 3.5,
 // 8.2). Dates are Kigali business days as "YYYY-MM-DD".
 
+export type LedgerEntryType = "ticket_sale" | "parcel_fee" | "refund";
+
 export interface LedgerEntryRow {
   id: string;
-  entry_type: "ticket_sale" | "refund";
+  entry_type: LedgerEntryType;
   amount_rwf: number;
   booking_id: string | null;
   booking_reference: string | null;
+  parcel_code: string | null;
   passenger_name: string | null;
   seat_numbers: string[] | null;
   conflict_id: string | null;
@@ -22,9 +25,10 @@ export async function insertLedgerEntry(
     stationId: string;
     staffId: string;
     businessDate: string;
-    type: "ticket_sale" | "refund";
+    type: LedgerEntryType;
     amountRwf: number;
     bookingId?: string | null;
+    parcelId?: string | null;
     conflictId?: string | null;
     offlineClientId?: string | null;
     clientHash?: string | null;
@@ -34,8 +38,8 @@ export async function insertLedgerEntry(
 ): Promise<void> {
   await q.query(
     `insert into cash_ledger_entries (company_id, station_id, staff_id, business_date, entry_type, amount_rwf,
-       booking_id, conflict_id, offline_client_id, client_hash, recorded_at)
-     values ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11)`,
+       booking_id, conflict_id, offline_client_id, client_hash, recorded_at, parcel_id)
+     values ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [
       input.companyId,
       input.stationId,
@@ -48,6 +52,7 @@ export async function insertLedgerEntry(
       input.offlineClientId ?? null,
       input.clientHash ?? null,
       input.recordedAt,
+      input.parcelId ?? null,
     ],
   );
 }
@@ -58,14 +63,15 @@ export async function findLedgerEntries(
   q: Queryable = db(),
 ): Promise<LedgerEntryRow[]> {
   const { rows } = await q.query<LedgerEntryRow>(
-    `select e.id, e.entry_type, e.amount_rwf, e.booking_id, b.booking_reference,
-       coalesce(b.passenger_name, c.passenger_name) as passenger_name,
+    `select e.id, e.entry_type, e.amount_rwf, e.booking_id, b.booking_reference, p.parcel_code,
+       coalesce(b.passenger_name, c.passenger_name, p.sender_name) as passenger_name,
        (select array_agg(s.seat_number order by s.seat_number) from booking_seats x
           join bus_seats s on s.id = x.bus_seat_id where x.booking_id = e.booking_id) as seat_numbers,
        e.conflict_id, e.offline_client_id, e.recorded_at
      from cash_ledger_entries e
      left join bookings b on b.id = e.booking_id
      left join desk_sale_conflicts c on c.id = e.conflict_id
+     left join parcels p on p.id = e.parcel_id
      where e.staff_id = $1 and e.business_date = $2::date
      order by e.recorded_at, e.created_at`,
     [staffId, date],
@@ -78,9 +84,10 @@ export async function sumLedger(
   staffId: string,
   date: string,
   q: Queryable = db(),
-): Promise<{ sales: number; refunds: number; tickets: number }> {
-  const { rows } = await q.query<{ sales: number; refunds: number; tickets: number }>(
+): Promise<{ sales: number; parcels: number; refunds: number; tickets: number }> {
+  const { rows } = await q.query<{ sales: number; parcels: number; refunds: number; tickets: number }>(
     `select coalesce(sum(amount_rwf) filter (where entry_type = 'ticket_sale'), 0)::int as sales,
+       coalesce(sum(amount_rwf) filter (where entry_type = 'parcel_fee'), 0)::int as parcels,
        coalesce(-sum(amount_rwf) filter (where entry_type = 'refund'), 0)::int as refunds,
        (select count(*)::int from tickets t join cash_ledger_entries x on x.booking_id = t.booking_id
          where x.staff_id = $1 and x.business_date = $2::date) as tickets
@@ -252,6 +259,7 @@ export interface DeskCashRow {
   station_id: string;
   station_name: string;
   sales_rwf: number;
+  parcels_rwf: number;
   refunds_rwf: number;
   tickets: number;
   expected_rwf: number | null;
@@ -275,6 +283,8 @@ export async function findCompanyDeskCash(
      select d.staff_id, s.full_name as staff_name, d.station_id, l.name as station_name,
        coalesce((select sum(amount_rwf) from cash_ledger_entries e where e.staff_id = d.staff_id
          and e.business_date = $2::date and e.entry_type = 'ticket_sale'), 0)::int as sales_rwf,
+       coalesce((select sum(amount_rwf) from cash_ledger_entries e where e.staff_id = d.staff_id
+         and e.business_date = $2::date and e.entry_type = 'parcel_fee'), 0)::int as parcels_rwf,
        coalesce((select -sum(amount_rwf) from cash_ledger_entries e where e.staff_id = d.staff_id
          and e.business_date = $2::date and e.entry_type = 'refund'), 0)::int as refunds_rwf,
        (select count(*)::int from tickets t join cash_ledger_entries e on e.booking_id = t.booking_id
@@ -297,6 +307,7 @@ export interface LedgerExportRow {
   entry_type: string;
   amount_rwf: number;
   booking_reference: string | null;
+  parcel_code: string | null;
   offline: boolean;
   recorded_at: Date;
 }
@@ -310,11 +321,12 @@ export async function findCompanyLedger(
 ): Promise<LedgerExportRow[]> {
   const { rows } = await q.query<LedgerExportRow>(
     `select e.business_date::text as business_date, l.name as station_name, s.full_name as staff_name, e.entry_type,
-       e.amount_rwf, b.booking_reference, e.offline_client_id is not null as offline, e.recorded_at
+       e.amount_rwf, b.booking_reference, p.parcel_code, e.offline_client_id is not null as offline, e.recorded_at
      from cash_ledger_entries e
      join locations l on l.id = e.station_id
      join company_staff s on s.id = e.staff_id
      left join bookings b on b.id = e.booking_id
+     left join parcels p on p.id = e.parcel_id
      where e.company_id = $1 and e.business_date between $2::date and $3::date
      order by e.business_date, l.name, s.full_name, e.recorded_at`,
     [companyId, from, to],
@@ -326,6 +338,7 @@ export interface CompanyCashRow {
   company_id: string;
   company_name: string;
   sales_rwf: number;
+  parcels_rwf: number;
   refunds_rwf: number;
   desks: number;
   desks_closed: number;
@@ -336,6 +349,7 @@ export async function findGlobalCash(date: string, q: Queryable = db()): Promise
   const { rows } = await q.query<CompanyCashRow>(
     `select c.id as company_id, c.name as company_name,
        coalesce(sum(e.amount_rwf) filter (where e.entry_type = 'ticket_sale'), 0)::int as sales_rwf,
+       coalesce(sum(e.amount_rwf) filter (where e.entry_type = 'parcel_fee'), 0)::int as parcels_rwf,
        coalesce(-sum(e.amount_rwf) filter (where e.entry_type = 'refund'), 0)::int as refunds_rwf,
        count(distinct e.staff_id)::int as desks,
        (select count(*)::int from desk_reconciliations r where r.company_id = c.id and r.business_date = $1::date)

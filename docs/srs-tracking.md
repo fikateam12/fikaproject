@@ -12,17 +12,17 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 29 October 2026, the API moved into the Next.js app for Vercel.
+Last updated: 29 October 2026, SRS section 6 (parcel logistics) implemented.
 
 ## The five roles today
 
 | Role (SRS 2.1) | Sign-in | Web portal | What works | Still to build |
 | --- | --- | --- | --- | --- |
-| Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone | Parcel tracking (§6) |
-| FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | Parcel tracking (§6) |
-| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5) | Parcel desk work (§6); a print test on a real 80 mm printer |
+| Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone; parcel tracking by parcel ID (`/track`) and the digital parcel receipt (`/p/…`) | — |
+| FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | — (§6 gives field agents no parcel role) |
+| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5); parcels: intake with receipt, dispatch, arrival, handover, lost-receipt reprint and resend, disputes, offline intake and handover (§6) | A print test on a real 80 mm printer |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers with trip logs, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier, revenue reports with daily reconciliation, CSV and Excel export | — |
-| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company, clearinghouse (volume, revenue, Mobile Money reconciliation, refunds, payouts), telemetry (API, USSD, SMS) and the audit log with chain verification | An API that accepts the company API keys; parcel weight tiers (§6) |
+| Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company, clearinghouse (volume, revenue, Mobile Money reconciliation, refunds, payouts), telemetry (API, USSD, SMS) and the audit log with chain verification | An API that accepts the company API keys |
 
 Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
@@ -34,7 +34,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 4. Station desk: cash sales, printing, boarding, cash ledger, offline queue. **Done.**
 5. USSD engine. **Done.**
 6. Field agent portal, operator reports, clearinghouse, telemetry, audit viewer. **Done.**
-7. Parcels (once §6 is written) and hardening. Hardening **done**: ERD image, request log by month, personal-data review, PWA size check, load test, API examples. Parcels still wait for §6.
+7. Parcels (§6) and hardening. **Done**: parcel logistics, ERD image, request log by month, personal-data review, PWA size check, load test, API examples.
 
 ## Section by section
 
@@ -42,7 +42,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
 | Requirement | Status | Where / notes |
 | --- | --- | --- |
-| 1.2 Passenger web app (PWA) | Partial | `app/(passenger)`; parcel tracking waits for §6 |
+| 1.2 Passenger web app (PWA) | Done | `app/(passenger)`, with parcel tracking (`/track`) |
 | 1.2 Station operations and gate terminal | Done | `/station`: sell, collect, boarding, cash and close day |
 | 1.2 USSD gateway handler | Done | `POST /api/v1/ussd`, `server/services/ussd.ts` |
 | 1.2 ACID relational database | Done | PostgreSQL, `server/migrations/` |
@@ -67,7 +67,7 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 | 2.1 Master Admin: onboard, suspend, configure companies; operator accounts | Done | `/admin/companies` |
 | 2.1 Master Admin: company API keys | Partial | Issued and revoked (hash only); no API accepts them yet |
 | 2.1 Master Admin: commission (percentage or flat fee) | Done | `/admin/settings`; fee recorded per payment in `platform_fees` |
-| 2.1 Master Admin: parcel weight tiers | Waiting | §6 |
+| 2.1 Master Admin: parcel weight tiers | Done | §6 replaced automated pricing by the fee agreed at the desk; the matching right is the platform override of each company's guide prices (`/admin/parcels`) |
 | 2.1 Master Admin: override RURA ceilings | Done | `/admin/fare-caps` |
 | 2.1 Master Admin: field agent activation | Done | `/admin/agents` |
 | 2.1 Master Admin: leaderboards, metrics per bus park, incentive tiers | Done | `/admin/agents/performance` (by month), `/admin/agents/incentives` |
@@ -121,7 +121,32 @@ Test accounts for every role are listed in the README (`npm run db:seed:test`).
 
 ### 6. Parcels
 
-Waiting: the SRS says this section will be written later.
+Section 6 (supplement to SRS v1.0) received 29 October 2026. Built on PostgreSQL like the rest of the
+platform where §6 says MongoDB, and on the station desk's existing offline queue, printing and cash
+ledger.
+
+| Requirement | Status | Where / notes |
+| --- | --- | --- |
+| 6.2.1 Stage 1: the agent assesses the parcel and agrees the fee; no pricing formula | Done | The fee is typed in; the company's guide prices (6.3.2) can fill it in |
+| 6.2.1 Stage 2: sender and receiver name and phone, origin (auto) and destination branch, free-text contents; agent, operator, date and time stamped | Done | `POST /desk/parcels`, `/station/parcels/new`; an agency owner chooses the origin |
+| 6.2.1 Stage 3: cash or Mobile Money recorded; parcel ID (FK-761932) and 6-digit pickup code | Done | IDs unique; the code is stored encrypted (for reissues) and as a salted SHA-256 hash (for offline checks), never in clear. Cash fees go into the desk's ledger and day count |
+| 6.2.1 Stage 4: thermal receipt; agent circles the pickup code; WhatsApp share, web receipt link, QR on screen | Done | 80 mm receipt from the desk's print path (silent with Chrome `--kiosk-printing`) with the pickup code boxed; `wa.me` links to sender and receiver; signed link to `/p/…`; QR. Web Serial/Bluetooth ESC/POS printing isn't used: the desk prints through the browser, as for tickets |
+| 6.2.1 Stage 5: receiver's phone and pickup code at the destination desk; DELIVERED with releasing agent and time | Done | `POST /desk/parcels/handover`, `/station/parcels/pickup`; 10 tries a minute per receiver (§8.3). Custody steps in between: put on bus (IN_TRANSIT) at the origin, arrived (READY_FOR_PICKUP) at the destination |
+| 6.2.2 A Lost receipt: search by sender phone, receiver phone or parcel ID; [DUPLICATE REPRINT]; digital resend; audit entry with agent, time, action, terminal | Done | `/station/parcels/search`; every reprint and resend in `parcel_events` and the hash-chained audit log |
+| 6.2.2 B Offline handover: cached manifest in IndexedDB, hash check, DELIVERED with offline time and agent, SYNC_PENDING | Done | `lib/parcel-offline.ts`; the API checks the code again at sync |
+| 6.2.2 C Ready for pickup over 72 hours flagged on the destination desk and the admin console | Done | Desk dashboard, operator exception centre, `/admin/parcels` |
+| 6.2.3 A FCP < 1.2 s, TTI < 1.8 s on low-end Android | Partial | The pages are light (see 8.1 PWA size); to be measured on a 2 GB Android phone |
+| 6.2.3 A Silent printing | Done | Through the browser with kiosk printing, as chosen for the desk (80 mm USB) |
+| 6.2.3 A Multi-column desktop, single-column touch layout | Done | Responsive grid |
+| 6.2.3 B Service worker caching of the app | Done | `public/station-sw.js`, scope `/station`, production only; API answers are never cached |
+| 6.2.3 B IndexedDB manifest and verification hashes, rolling 1-hour cache | Done | Refreshed every 5 minutes online; not used once older than an hour |
+| 6.2.3 B Background sync in one batched atomic payload; server wins | Done | `POST /desk/parcels/sync`: one transaction, a savepoint per item; applied, conflict or rejected per item. Sync runs while a desk page is open (on reconnection and every 20 s) rather than through the Background Sync API, which needs the sign-in inside the service worker |
+| 6.2.3 B Offline intake | Done | Under parcel IDs set aside for the desk while online (20 kept), so the printed receipt stays valid |
+| 6.3.1 Roles: station agent, agency owner, super admin | Done | The station cashier, the operator admin and the master admin |
+| 6.3.2 Permission matrix | Done | Agency owners log, print and hand over parcels; FIKA reads, looks up and resends digital receipts but prints nothing; guide prices: owner per company, FIKA overrides; exports for owners and FIKA |
+| 6.3.3 A Station agent dashboard | Done | `/station/parcels`: today's counters, shift cash vs Mobile Money, big action buttons, ONLINE/OFFLINE badge with pending syncs, incoming and outgoing lists |
+| 6.3.3 B Agency owner dashboard | Done | `/operator/parcels`: earnings by day/week/month, cash vs MoMo, by branch; agent accountability with reissues; dispute and unclaimed centre; CSV export. PDF: print the page |
+| 6.3.3 C Super admin dashboard | Done | `/admin/parcels`: throughput, value, active agencies, FIKA commission per agency (the platform commission setting), offline sync health, unclaimed parcels, lookup, export |
 
 ### 7. External gateways
 
@@ -146,7 +171,7 @@ Waiting: the SRS says this section will be written later.
 | 8.1 95% of requests ≤ 300 ms | Partial | Measured by every request (`/admin/telemetry`) and by the load test. From the development laptop every query crosses the internet to Aiven (≈250 ms each), so searches take 1.5–5 s there; the figure counts only once the API runs next to the database: run `npm run perf:load` on the server |
 | 8.1 PWA ≤ 2 MB | Done | `npm run perf:pwa` opens each passenger entry page of the production build in headless Chrome, as a phone with an empty cache, and adds up every byte transferred. 28 October 2026: 263–288 KB per page (home 288 KB, of which 222 KB scripts), with the API's data, fonts and icons; the command fails if a page passes 2 MB |
 | 8.1 USSD answer ≤ 1.5 s | Partial | Each session records its slowest answer and slow answers are logged. From the development laptop a step takes 0.5–0.8 s and confirming about 2.5 s, because every query crosses the internet to Aiven (≈250 ms each); it must be measured with the API next to the database (phase 7) |
-| 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Partial | Ticket purchases (online and cash), desk refunds, day closes, refund flags, refunds paid back, payouts to companies; parcel fees with §6 |
+| 8.2 Append-only audit entry with hash, time, actor and channel for each financial transaction | Done | Ticket purchases (online and cash), desk refunds, day closes, refund flags, refunds paid back, payouts to companies, parcel fees (`parcel.log`, channel desk-cash or desk-momo) |
 | 8.2 Station cash ledger | Done | `cash_ledger_entries`, append-only (a database trigger refuses changes and deletes); `desk_reconciliations`, one per cashier per day |
 | 8.2 Discrepancy reports for the master admin | Done | Every 10 minutes payments, provider callbacks and bookings are compared; each mismatch (paid but not booked, booked but not paid, amount differs, provider disagrees, unknown callback, stuck payment) is flagged once until resolved with a note. Desk count differences in `/admin/cash` |
 | 8.2 Encryption at rest (AES-256) | Partial | SMS texts encrypted by the app; disk encryption is the database host's (to confirm with Aiven) |
@@ -177,7 +202,7 @@ Waiting: the SRS says this section will be written later.
 | --- | --- |
 | Seat hold of 60 seconds | §4.2, §5.3 and §7.1 say 60 s; §3.3's 5 minutes conflicts. Chosen by you |
 | SRS 9.1 test data in the real database | Chosen by you; remove it with `npm run db:unseed:test` before launch |
-| Parcels wait for §6 | Chosen by you |
+| Parcel fees paid by Mobile Money are recorded as paid, not pushed | §6.2.1 stage 3: "the agent records the payment method"; cash fees go into the desk's cash ledger (§8.2) |
 | USSD sessions and rate limits in PostgreSQL (no Redis) | §5.1 allows either; keeps the API stateless |
 | Web sign-in with phone and password, number confirmed by SMS code | §8.3 needs authenticated, scoped requests |
 | Ticket ID `FK-89A2B`, validation code `89A2B` | The §7.2 template shows both |

@@ -7,8 +7,6 @@ import type {
   FareCapEnforcement,
   Locale,
   OperatorStatus,
-  ParcelSize,
-  ParcelStatus,
   PaymentMethod,
   PaymentState,
   PlatformSettings,
@@ -253,9 +251,11 @@ export type DeskSaleResultDTO =
 
 export interface CashEntryDTO {
   id: string;
-  type: "ticket_sale" | "refund";
+  type: "ticket_sale" | "parcel_fee" | "refund";
   amountRwf: number;
   bookingReference: string | null;
+  /** A parcel fee paid in cash (SRS 6, 8.2). */
+  parcelCode: string | null;
   passengerName: string | null;
   seats: string[];
   /** Sold while the desk was offline. */
@@ -278,7 +278,8 @@ export interface DeskLedgerDTO {
   date: string;
   station: LocationLite;
   entries: CashEntryDTO[];
-  totals: { salesRwf: number; refundsRwf: number; expectedRwf: number; tickets: number };
+  /** expectedRwf = tickets sold + parcel fees - refunds: the cash that should be in the drawer. */
+  totals: { salesRwf: number; parcelsRwf: number; refundsRwf: number; expectedRwf: number; tickets: number };
   reconciliation: DeskReconciliationDTO | null;
   openConflicts: DeskConflictDTO[];
 }
@@ -290,12 +291,19 @@ export interface CompanyCashDTO {
     station: LocationLite;
     cashier: { id: string; name: string };
     salesRwf: number;
+    parcelsRwf: number;
     refundsRwf: number;
     expectedRwf: number;
     tickets: number;
     reconciliation: DeskReconciliationDTO | null;
   }[];
-  totals: { salesRwf: number; refundsRwf: number; expectedRwf: number; differenceRwf: number };
+  totals: {
+    salesRwf: number;
+    parcelsRwf: number;
+    refundsRwf: number;
+    expectedRwf: number;
+    differenceRwf: number;
+  };
 }
 
 /** FIKA's view of desk cash across companies on a day. */
@@ -304,6 +312,7 @@ export interface GlobalCashDTO {
   companies: {
     company: { id: string; name: string };
     salesRwf: number;
+    parcelsRwf: number;
     refundsRwf: number;
     desks: number;
     desksClosed: number;
@@ -581,44 +590,6 @@ export interface TicketCheckDTO {
     | null;
 }
 
-export interface ParcelEventDTO {
-  status: ParcelStatus;
-  at: string;
-  station: LocationLite | null;
-  note: string | null;
-}
-
-export interface ParcelDTO {
-  id: string;
-  code: string;
-  status: ParcelStatus;
-  paymentStatus: PaymentState;
-  paymentMethod: PaymentMethod | null;
-  origin: LocationLite;
-  destination: LocationLite;
-  operator: OperatorLite;
-  description: string;
-  weightKg: number;
-  size: ParcelSize;
-  priceRwf: number;
-  sender: { name: string; phone: string };
-  receiver: { name: string; phone: string };
-  trip: { id: string; departureAt: string; status: TripStatus; plateNumber: string } | null;
-  events: ParcelEventDTO[];
-  /** Only visible to the sender once paid, to share with the receiver. */
-  pickupCode: string | null;
-  holdExpiresAt: string | null;
-  createdAt: string;
-}
-
-export interface ParcelQuoteDTO {
-  operator: OperatorLite;
-  perKg: number;
-  minimum: number;
-  priceRwf: number;
-  nextDeparture: string | null;
-}
-
 export interface NotificationDTO {
   id: string;
   type: string;
@@ -798,34 +769,6 @@ export interface StationTripDTO {
 export interface StationTripDetailDTO {
   trip: StationTripDTO;
   passengers: ManifestBookingDTO[];
-  /** Parcels already on this bus. */
-  parcels: StationParcelDTO[];
-  /** Parcels received at this station for the same operator and destination, ready to load. */
-  loadable: StationParcelDTO[];
-}
-
-export interface StationParcelDTO {
-  id: string;
-  code: string;
-  status: ParcelStatus;
-  paymentStatus: PaymentState;
-  origin: LocationLite;
-  destination: LocationLite;
-  operator: OperatorLite;
-  description: string;
-  weightKg: number;
-  size: ParcelSize;
-  priceRwf: number;
-  receiverName: string;
-  receiverPhone: string;
-  senderName: string;
-  tripId: string | null;
-}
-
-export interface StationParcelsDTO {
-  toReceive: StationParcelDTO[];
-  toLoad: StationParcelDTO[];
-  toRelease: StationParcelDTO[];
 }
 
 export interface TrendPoint {
@@ -1150,4 +1093,195 @@ export interface CompanyTripDTO {
   /** Live seat occupancy (SRS 2.1). */
   seats: { total: number; booked: number; held: number; available: number };
   cancelReason: string | null;
+}
+
+// ── Parcel logistics (SRS 6) ─────────────────────────────────────────────────
+
+export type ParcelStatusDTO = "logged" | "in_transit" | "ready_for_pickup" | "delivered";
+
+/** A parcel as desks, operators and FIKA see it. */
+export interface ParcelDTO {
+  id: string;
+  /** e.g. "FK-761932" */
+  code: string;
+  status: ParcelStatusDTO;
+  company: { id: string; name: string; logoUrl: string | null };
+  origin: LocationLite;
+  destination: LocationLite;
+  sender: { name: string; phone: string };
+  receiver: { name: string; phone: string };
+  description: string;
+  feeRwf: number;
+  paymentMethod: "cash" | "momo";
+  loggedAt: string;
+  loggedBy: { id: string; name: string };
+  dispatchedAt: string | null;
+  arrivedAt: string | null;
+  deliveredAt: string | null;
+  deliveredBy: { id: string; name: string } | null;
+  /** Handed over while the destination desk was offline, checked against its cached manifest. */
+  offlineVerifiedAt: string | null;
+  /** Ready for pickup for more than 72 hours (6.2.2 C). */
+  unclaimed: boolean;
+  dispute: { reason: string; at: string; resolvedAt: string | null; resolution: string | null } | null;
+  reprints: number;
+}
+
+export interface ParcelEventDTO {
+  event: "logged" | "dispatched" | "arrived" | "delivered" | "reprinted" | "resent" | "disputed" | "resolved";
+  at: string;
+  actor: string;
+  station: string | null;
+  offline: boolean;
+  details: string | null;
+}
+
+/** What the desk prints and shares: the parcel with its pickup code (6.2.1 stage 4, 6.2.2 A). */
+export interface ParcelReceiptDTO {
+  parcel: ParcelDTO;
+  pickupCode: string;
+  /** A reissued receipt, printed with a [DUPLICATE REPRINT] header. */
+  duplicate: boolean;
+  /** Public page with the digital receipt (6.2.1 stage 4). */
+  receiptUrl: string;
+  /** Text for the WhatsApp share button. */
+  shareText: string;
+  /** WhatsApp links with that text, to the sender's and the receiver's number. */
+  whatsapp: { sender: string; receiver: string };
+}
+
+export interface ParcelDetailDTO {
+  parcel: ParcelDTO;
+  events: ParcelEventDTO[];
+}
+
+export interface ParcelRateDTO {
+  id: string;
+  label: string;
+  feeRwf: number;
+}
+
+/** Station agent dashboard (6.3.3 A). */
+export interface ParcelDeskSummaryDTO {
+  station: LocationLite;
+  today: { logged: number; handedOver: number };
+  /** Parcels for this branch not yet handed over. */
+  pendingPickup: number;
+  /** The agent's own parcel fees today (shift balance). */
+  shift: { cashRwf: number; momoRwf: number; parcels: number };
+  unclaimed: ParcelDTO[];
+  incoming: ParcelDTO[];
+  outgoing: ParcelDTO[];
+  rates: ParcelRateDTO[];
+  /** The desk's cash day is closed: parcels can't be logged until tomorrow. */
+  deskClosed: boolean;
+}
+
+/** The branch's parcels cached on the desk for offline handovers (6.2.2 B, 6.2.3 B). */
+export interface ParcelManifestDTO {
+  station: LocationLite;
+  fetchedAt: string;
+  parcels: {
+    id: string;
+    code: string;
+    status: ParcelStatusDTO;
+    receiverName: string;
+    receiverPhone: string;
+    senderName: string;
+    description: string;
+    origin: string;
+    salt: string;
+    hash: string;
+  }[];
+  /** Parcel IDs set aside for this desk, for parcels logged offline. */
+  reservedCodes: string[];
+}
+
+export type ParcelSyncItemResultDTO =
+  | { clientId: string; status: "applied"; parcel: ParcelDTO }
+  | { clientId: string; status: "conflict"; reason: string; parcel: ParcelDTO | null }
+  | { clientId: string; status: "rejected"; reason: string };
+
+export interface ParcelSyncResultDTO {
+  results: ParcelSyncItemResultDTO[];
+}
+
+export interface ParcelMoneyDTO {
+  parcels: number;
+  grossRwf: number;
+  cashRwf: number;
+  momoRwf: number;
+}
+
+/** Agency owner / operator dashboard (6.3.3 B). */
+export interface ParcelReportDTO {
+  from: string;
+  to: string;
+  period: "day" | "week" | "month";
+  totals: ParcelMoneyDTO & { delivered: number };
+  series: (ParcelMoneyDTO & { period: string })[];
+  branches: (ParcelMoneyDTO & { station: LocationLite; received: number; delivered: number })[];
+  agents: (ParcelMoneyDTO & { agent: { id: string; name: string }; handovers: number; reprints: number })[];
+  reprints: {
+    at: string;
+    parcelCode: string;
+    agent: string;
+    action: "reprinted" | "resent";
+    station: string | null;
+  }[];
+  exceptions: ParcelDTO[];
+}
+
+/** FIKA Super Admin dashboard (6.3.3 C). */
+export interface ParcelOverviewDTO {
+  from: string;
+  to: string;
+  totals: ParcelMoneyDTO & { agencies: number; commissionRwf: number; delivered: number };
+  agencies: (ParcelMoneyDTO & {
+    company: { id: string; name: string };
+    commissionRwf: number;
+    delivered: number;
+    unclaimed: number;
+    disputed: number;
+  })[];
+  unclaimed: ParcelDTO[];
+  sync: {
+    batches: number;
+    parcels: number;
+    handovers: number;
+    conflicts: number;
+    rejected: number;
+    recent: {
+      at: string;
+      agent: string;
+      company: string;
+      parcels: number;
+      handovers: number;
+      conflicts: number;
+      rejected: number;
+    }[];
+  };
+}
+
+/** Public tracking by parcel ID: status only (SRS 2.2 "Track Parcel Status"). */
+export interface ParcelTrackingDTO {
+  code: string;
+  status: ParcelStatusDTO;
+  company: { name: string; logoUrl: string | null };
+  origin: LocationLite;
+  destination: LocationLite;
+  loggedAt: string;
+  deliveredAt: string | null;
+}
+
+/** The digital receipt behind the shared link (6.2.1 stage 4). */
+export interface ParcelPublicReceiptDTO extends ParcelTrackingDTO {
+  senderName: string;
+  receiverName: string;
+  receiverPhone: string;
+  description: string;
+  feeRwf: number;
+  paymentMethod: "cash" | "momo";
+  /** Shown until the parcel is handed over. */
+  pickupCode: string | null;
 }

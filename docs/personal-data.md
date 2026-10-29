@@ -33,6 +33,11 @@ only the payment method and status.
 | Agent's passengers (`/agent/passengers`) | The agent who registered them | Name, masked number |
 | USSD and SMS telemetry | Master admin | Masked number; SMS texts are never shown |
 | Refunds | Master admin | Full number (to pay back) |
+| Parcel receipt, printed or on the desk's screen right after intake or a reissue (SRS 6.2.1, 6.2.2 A) | The sender, through the desk agent | Sender's and receiver's names and full numbers, the pickup code; the WhatsApp buttons open a chat with those numbers |
+| Parcel lists, search results, dashboards (desk, agency owner, FIKA) | Company staff; FIKA for all | Names, masked numbers |
+| Parcel tracking by ID (`/track`) | Anyone with the parcel ID | Status, route and company only |
+| Digital parcel receipt (`/p/…`) | Whoever has the signed link the desk shared | Names, receiver's masked number, the pickup code until handover |
+| Offline parcel manifest (IndexedDB on the desk) | The destination desk | Receivers' names and full numbers (to check them offline), pickup code hashes only; not used after an hour |
 
 Staff, field agents and drivers are employees: their work phone and email are shown to the admins
 who manage them (operator admin, master admin).
@@ -47,6 +52,7 @@ who manage them (operator admin, master admin).
 | `sms_messages` | Recipient phone, text | Text encrypted with AES-256-GCM (SRS 8.2) |
 | `ussd_sessions` | Caller's phone | Kept with the logs (5 years, SRS 8.2) |
 | `desk_sale_conflicts` | Passenger name and phone | Offline sales that found the bus full |
+| `parcels` | Sender's and receiver's names and phones; pickup code | The code encrypted with AES-256-GCM and as a salted SHA-256 hash, never in clear |
 | `verification_codes` | Phone | Codes stored as hashes |
 | `rate_limits` | Phone or IP in the counter key | Deleted after 10 minutes |
 | `api_request_logs` | IP address, account ID | Route patterns only, never IDs, phones or query strings |

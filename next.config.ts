@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
     return externalApi ? [{ source: "/api/:path*", destination: `${externalApi}/api/:path*` }] : [];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The desk's service worker is checked for a new version on every visit.
+      { source: "/station-sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

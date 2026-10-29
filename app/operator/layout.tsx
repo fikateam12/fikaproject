@@ -6,6 +6,7 @@ import {
   Bus,
   CalendarClock,
   LayoutGrid,
+  Package,
   Route,
   Settings,
   Ticket,
@@ -31,6 +32,7 @@ function OperatorFrame({ children }: { children: ReactNode }) {
     { href: "/operator/fleet", label: t("ops.nav.fleet"), icon: Bus },
     { href: "/operator/staff", label: t("ops.nav.staff"), icon: Users },
     { href: "/operator/cash", label: t("ops.nav.cash"), icon: Banknote },
+    { href: "/operator/parcels", label: t("parcels.nav"), icon: Package },
     { href: "/operator/reports", label: t("ops.nav.reports"), icon: BarChart3 },
   ];
   // Staff of a suspended company can't sign in at all, so only approval is left to show.

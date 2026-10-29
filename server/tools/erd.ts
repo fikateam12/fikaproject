@@ -74,6 +74,11 @@ const AREAS: { name: string; title: string; tables: string[] }[] = [
       "notifications",
     ],
   },
+  {
+    name: "parcels",
+    title: "Parcel logistics (SRS 6)",
+    tables: ["parcels", "parcel_events", "parcel_code_reservations", "parcel_rates", "parcel_sync_batches"],
+  },
   { name: "operations", title: "Station desks, field agents and the clearinghouse", tables: [] },
 ];
 

@@ -1,9 +1,10 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Banknote, CloudOff, RefreshCw, ScanLine, Ticket, TicketCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { Banknote, CloudOff, Package, RefreshCw, ScanLine, Ticket, TicketCheck } from "lucide-react";
+import { type ReactNode, useEffect } from "react";
 import { toast } from "sonner";
+import { ParcelDeskProvider } from "@/components/parcels/desk-sync";
 import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
 import { Alert } from "@/components/ui/feedback";
@@ -12,7 +13,7 @@ import { useDeskQueue } from "@/lib/desk-offline";
 import { useT } from "@/lib/i18n";
 
 // Station Desk Agent portal (SRS 2.1): built for desktops and tablets, keyboard first, and able to
-// keep selling for cash while offline (SRS 3.5).
+// keep selling for cash (SRS 3.5) and handling parcels (SRS 6.2.3 B) while offline.
 
 function QueueBanner() {
   const t = useT();
@@ -48,6 +49,7 @@ function StationFrame({ children }: { children: ReactNode }) {
     { href: "/station", label: t("desk.nav.sell"), icon: Ticket },
     { href: "/station/collect", label: t("desk.nav.collect"), icon: TicketCheck },
     { href: "/station/board", label: t("desk.nav.board"), icon: ScanLine },
+    { href: "/station/parcels", label: t("parcels.nav"), icon: Package },
     { href: "/station/cash", label: t("desk.nav.cash"), icon: Banknote },
   ];
   return (
@@ -59,12 +61,27 @@ function StationFrame({ children }: { children: ReactNode }) {
       orgSubtitle={user?.station?.name ?? undefined}
       banner={<QueueBanner />}
     >
-      {user?.station ? children : <Alert tone="warning" title={t("desk.noStation")} />}
+      {user?.station ? (
+        <ParcelDeskProvider>{children}</ParcelDeskProvider>
+      ) : (
+        <Alert tone="warning" title={t("desk.noStation")} />
+      )}
     </PortalShell>
   );
 }
 
+/** The desk's service worker keeps its pages for offline use (SRS 6.2.3 B); production only. */
+function useDeskServiceWorker() {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/station-sw.js", { scope: "/station" }).catch(() => {
+      // Not available (plain HTTP, private window): the desk still works online and with its queues.
+    });
+  }, []);
+}
+
 export default function StationLayout({ children }: { children: ReactNode }) {
+  useDeskServiceWorker();
   return (
     <RoleGate roles={["station_agent"]}>
       <StationFrame>{children}</StationFrame>

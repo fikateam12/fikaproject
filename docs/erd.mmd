@@ -133,6 +133,7 @@ erDiagram
     char client_hash
     timestamptz recorded_at
     timestamptz created_at
+    uuid parcel_id FK
   }
   companies {
     uuid id PK
@@ -234,6 +235,14 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
+  job_runs {
+    varchar name PK
+    integer every_seconds
+    timestamptz last_started_at
+    timestamptz last_finished_at
+    text last_result
+    text last_error
+  }
   location_fares {
     uuid id PK
     uuid origin_id FK
@@ -263,6 +272,79 @@ erDiagram
     text raw_payload
     varchar status
     timestamptz received_at
+  }
+  parcel_code_reservations {
+    varchar parcel_code PK
+    uuid staff_id FK
+    timestamptz reserved_at
+    timestamptz used_at
+  }
+  parcel_events {
+    uuid id PK
+    uuid parcel_id FK
+    varchar event
+    varchar actor_type
+    uuid actor_id
+    uuid station_id FK
+    timestamptz at
+    boolean offline
+    text details
+    timestamptz created_at
+  }
+  parcel_rates {
+    uuid id PK
+    uuid company_id FK
+    varchar label
+    integer fee_rwf
+    integer position
+    timestamptz created_at
+  }
+  parcel_sync_batches {
+    uuid id PK
+    uuid staff_id
+    uuid company_id
+    uuid station_id
+    integer parcels
+    integer handovers
+    integer conflicts
+    integer rejected
+    timestamptz received_at
+  }
+  parcels {
+    uuid id PK
+    varchar parcel_code UK
+    uuid company_id FK
+    uuid origin_station_id FK
+    uuid destination_station_id FK
+    varchar sender_name
+    varchar sender_phone
+    varchar receiver_name
+    varchar receiver_phone
+    varchar description
+    integer fee_rwf
+    varchar payment_method
+    varchar status
+    text pickup_code_encrypted
+    char pickup_code_salt
+    char pickup_code_hash
+    uuid logged_by FK
+    timestamptz logged_at
+    varchar offline_client_id UK
+    timestamptz dispatched_at
+    uuid dispatched_by FK
+    timestamptz arrived_at
+    uuid arrived_by FK
+    timestamptz delivered_at
+    uuid delivered_by FK
+    timestamptz offline_verified_at
+    timestamptz disputed_at
+    varchar dispute_reason
+    uuid disputed_by FK
+    timestamptz dispute_resolved_at
+    varchar dispute_resolution
+    uuid dispute_resolved_by FK
+    integer reprints
+    timestamptz created_at
   }
   partner_payouts {
     uuid id PK
@@ -395,6 +477,12 @@ erDiagram
     timestamptz created_at
     timestamptz replaced_at
   }
+  stored_files {
+    varchar key PK
+    varchar content_type
+    bytea data
+    timestamptz created_at
+  }
   ticket_scans {
     uuid id PK
     uuid ticket_id FK
@@ -520,6 +608,7 @@ erDiagram
   bookings |o--o{ cash_ledger_entries : "booking_id"
   companies ||--o{ cash_ledger_entries : "company_id"
   desk_sale_conflicts |o--o{ cash_ledger_entries : "conflict_id"
+  parcels |o--o{ cash_ledger_entries : "parcel_id"
   company_staff ||--o{ cash_ledger_entries : "staff_id"
   locations ||--o{ cash_ledger_entries : "station_id"
   locations |o--o{ companies : "headquarters_id"
@@ -545,6 +634,19 @@ erDiagram
   locations |o--o{ location_fares : "via_id"
   districts ||--o{ locations : "district_id"
   payments |o--o{ mobile_money_callbacks : "payment_id"
+  company_staff ||--o{ parcel_code_reservations : "staff_id"
+  parcels ||--o{ parcel_events : "parcel_id"
+  locations |o--o{ parcel_events : "station_id"
+  companies ||--o{ parcel_rates : "company_id"
+  company_staff |o--o{ parcels : "arrived_by"
+  companies ||--o{ parcels : "company_id"
+  company_staff |o--o{ parcels : "delivered_by"
+  locations ||--o{ parcels : "destination_station_id"
+  company_staff |o--o{ parcels : "dispatched_by"
+  company_staff |o--o{ parcels : "dispute_resolved_by"
+  company_staff |o--o{ parcels : "disputed_by"
+  company_staff ||--o{ parcels : "logged_by"
+  locations ||--o{ parcels : "origin_station_id"
   companies ||--o{ partner_payouts : "company_id"
   admins ||--o{ partner_payouts : "created_by"
   bookings |o--o{ payment_discrepancies : "booking_id"

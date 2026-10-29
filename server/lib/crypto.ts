@@ -26,9 +26,9 @@ export function bookingReference(now = new Date()): string {
   return `FK-${now.getUTCFullYear()}-${randomCode(5)}`;
 }
 
-/** Parcel tracking code like FP-7K2M9Q4X. */
+/** Parcel ID as printed on the receipt, like FK-761932 (SRS 6.2.1). */
 export function parcelCode(): string {
-  return `FP-${randomCode(8)}`;
+  return `FK-${randomDigits(6)}`;
 }
 
 export function sha256(value: string): string {
@@ -69,6 +69,22 @@ export function verifyTicket(token: string): string | null {
   if (!/^[\w-]{1,64}$/.test(bookingId)) return null;
   const expected = hmac(config.ticketSecret, `ticket:${bookingId}`);
   return safeEqual(signature, expected) ? bookingId : null;
+}
+
+// ── Parcel receipt links ─────────────────────────────────────────────────────
+// Format: FKP1.<parcelId>.<signature>: the digital receipt (SRS 6.2.1 stage 4) is reachable only
+// through a link FIKA issued, never by guessing a parcel's id.
+
+export function signParcelReceipt(parcelId: string): string {
+  return `FKP1.${parcelId}.${hmac(config.ticketSecret, `parcel:${parcelId}`)}`;
+}
+
+export function verifyParcelReceipt(token: string): string | null {
+  const parts = token.trim().split(".");
+  if (parts.length !== 3 || parts[0] !== "FKP1") return null;
+  const [, parcelId, signature] = parts;
+  if (!/^[0-9a-f-]{36}$/i.test(parcelId)) return null;
+  return safeEqual(signature, hmac(config.ticketSecret, `parcel:${parcelId}`)) ? parcelId : null;
 }
 
 // ── Reversible encryption for short secrets the owner must be able to read back (pickup codes) ──

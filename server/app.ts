@@ -18,6 +18,7 @@ import { financeRouter } from "./routes/finance";
 import { internalRouter } from "./routes/internal";
 import { meRouter } from "./routes/me";
 import { operatorRouter } from "./routes/operator";
+import { parcelRouter } from "./routes/parcels";
 import { publicRouter } from "./routes/public";
 import { telemetryRouter } from "./routes/telemetry";
 import { ussdRouter } from "./routes/ussd";
@@ -47,6 +48,7 @@ export function createApp() {
   app.use("/api/v1", bookingRouter);
   app.use("/api/v1", deskRouter);
   app.use("/api/v1", agentRouter);
+  app.use("/api/v1", parcelRouter);
   app.use("/api/v1", financeRouter);
   app.use("/api/v1", telemetryRouter);
   app.use("/api/v1", ussdRouter);

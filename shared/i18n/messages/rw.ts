@@ -7,6 +7,8 @@ export const rw: Messages = {
   ...en,
   notifications: {
     ...en.notifications,
+    parcelShare:
+      "Ipaki ya FIKA {code} ({company})\n{from} -> {to}\nUyakira: {receiver}\nKode yo kuyifata: {pickupCode}\nErekana iyi kode na nimero yawe ya telefoni ku biro bya {to}.\nInyemezabwishyu: {url}",
     otpSms: "Kode yawe ya FIKA ni {code}. Izarangira mu minota {minutes}. Ntuzayihe undi muntu.",
     ticketSms:
       "[FIKA] Yego! Ticket Yabonetse.\nKompanyi: {operator}\nUrugendo: {from} -> {to}\nItariki: {date} | Isaha: {time}\nIntebe: {seat} | Pulake: {plate}\nIgiciro: {fare}\nNimero y'itike: {ticketCode}\nKode yo kwemeza: {validationCode}",
