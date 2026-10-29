@@ -98,10 +98,10 @@ await check("Background jobs closed to strangers", async () => {
 });
 
 const accounts = [
-  ["Master System Admin", "admin", "admin@fika.test", "/admin/companies"],
-  ["Transport Operator Admin", "staff", "operator@fika.test", "/operator/buses"],
-  ["Station Desk Cashier", "staff", "cashier@fika.test", "/desk/trips"],
-  ["FIKA Field Agent", "agent", "agent@fika.test", "/agent/dashboard"],
+  ["Master System Admin", "team", "admin@fika.test", "/admin/companies"],
+  ["Transport Operator Admin", "team", "operator@fika.test", "/operator/buses"],
+  ["Station Desk Cashier", "team", "cashier@fika.test", "/desk/trips"],
+  ["FIKA Field Agent", "team", "agent@fika.test", "/agent/dashboard"],
   ["Passenger", "user", "passenger@fika.test", "/bookings"],
 ];
 const tokens = {};

@@ -18,7 +18,8 @@ const registerBody = z.object({
   password: passwordSchema,
 });
 const loginBody = z.object({
-  account: z.enum(ACCOUNT_TYPES).default("user"),
+  // "team": staff, field agent or admin, found from the login (the staff sign-in page).
+  account: z.enum([...ACCOUNT_TYPES, "team"]).default("user"),
   login: z.string().trim().min(3).max(150),
   password: z.string().min(1).max(128),
 });

@@ -154,7 +154,8 @@ export async function verifyRegistration(
 // ── Sign-in ──────────────────────────────────────────────────────────────────
 
 export interface Credentials {
-  account: AccountType;
+  /** "team" is the staff sign-in: one form for company staff, field agents and FIKA admins. */
+  account: AccountType | "team";
   /** Phone number, email address or, for field agents, agent code (FA-00042). */
   login: string;
   password: string;
@@ -203,18 +204,31 @@ async function findForLogin(
   }
 }
 
+const TEAM_ACCOUNTS: AccountType[] = ["admin", "staff", "agent"];
+
 export async function login(input: Credentials, meta: RequestMeta): Promise<SignIn> {
   const id = parseLogin(input.login);
-  const found = id ? await findForLogin(input.account, id) : null;
-  // Always hash, so the response time doesn't reveal whether the account exists.
-  const passwordOk = await verifyPassword(input.password, found?.passwordHash ?? null);
-  if (!found || !passwordOk) {
-    if (found && input.account !== "user") {
-      logger.warn("Failed staff sign-in", {
-        type: input.account,
-        account: found.account.dto.id,
-        ip: meta.ip,
-      });
+  const types = input.account === "team" ? TEAM_ACCOUNTS : [input.account];
+  // Every kind is looked up and a password hashed for each, so the response time doesn't reveal
+  // whether, or as what, the account exists.
+  const tried = await Promise.all(
+    types.map(async (type) => {
+      const found = id ? await findForLogin(type, id) : null;
+      return { found, passwordOk: await verifyPassword(input.password, found?.passwordHash ?? null) };
+    }),
+  );
+  const matches = tried.flatMap((t) => (t.found && t.passwordOk ? [t.found] : []));
+  // The same login can belong to more than one kind of account; an active one wins, then the order above.
+  const found = matches.find((m) => m.account.active) ?? matches[0];
+  if (!found) {
+    for (const t of tried) {
+      if (t.found && t.found.account.dto.type !== "user") {
+        logger.warn("Failed staff sign-in", {
+          type: t.found.account.dto.type,
+          account: t.found.account.dto.id,
+          ip: meta.ip,
+        });
+      }
     }
     throw unauthorized("INVALID_CREDENTIALS");
   }

@@ -316,6 +316,25 @@ describe("sign-in", () => {
   it("keeps staff and passenger accounts apart", async () => {
     const res = await login(api.client(), "user", staff.cashierPhone);
     assert.equal(res.status, 401);
+    const { phone } = await signUp(api.client());
+    const passenger = await login(api.client(), "team", phone);
+    assert.equal(passenger.status, 401, "passengers don't sign in on the staff page");
+  });
+
+  it("signs staff in on one form without asking which kind of account they have", async () => {
+    for (const [id, role] of [
+      [staff.operatorEmail, "operator_admin"],
+      [local(staff.cashierPhone), "station_agent"],
+      [staff.agentCode.toLowerCase(), "field_agent"],
+      [staff.adminEmail, "master_admin"],
+    ]) {
+      const res = await login(api.client(), "team", id);
+      assert.equal(res.status, 200, `team sign-in with ${id}`);
+      assert.equal(res.body.account.role, role);
+    }
+    const wrong = await login(api.client(), "team", staff.adminEmail, "wrong password");
+    assert.equal(wrong.status, 401);
+    assert.equal(wrong.body.error.code, "INVALID_CREDENTIALS");
   });
 
   it("refuses staff of a suspended bus company", async () => {

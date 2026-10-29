@@ -722,7 +722,9 @@ paths:
       description: |
         `account` chooses where the account lives: `user` (passengers, by phone or email), `staff`
         (operator admins and station cashiers, by phone or email), `agent` (field agents, by phone,
-        email or agent code such as FA-00042) or `admin` (FIKA admins, by email).
+        email or agent code such as FA-00042) or `admin` (FIKA admins, by email). `team`, used by
+        the staff sign-in page, tries admin, staff and agent accounts and signs in the one whose
+        password matches, so staff don't have to say which kind of account they have.
       requestBody:
         required: true
         content:
@@ -731,7 +733,7 @@ paths:
               type: object
               required: [login, password]
               properties:
-                account: { type: string, enum: [user, staff, agent, admin], default: user }
+                account: { type: string, enum: [user, staff, agent, admin, team], default: user }
                 login: { type: string, minLength: 3, maxLength: 150 }
                 password: { type: string }
             example:

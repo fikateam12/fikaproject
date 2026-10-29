@@ -12,15 +12,15 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 29 October 2026, SRS section 6 (parcel logistics) implemented.
+Last updated: 29 October 2026, staff sign-in without choosing the kind of account.
 
 ## The five roles today
 
 | Role (SRS 2.1) | Sign-in | Web portal | What works | Still to build |
 | --- | --- | --- | --- | --- |
 | Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone; parcel tracking by parcel ID (`/track`) and the digital parcel receipt (`/p/…`) | — |
-| FIKA Field Agent | Done (`/auth/staff`, "FIKA field agent") | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | — (§6 gives field agents no parcel role) |
-| Station Desk Agent (cashier) | Done (`/auth/staff`, "Bus company staff") | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5); parcels: intake with receipt, dispatch, arrival, handover, lost-receipt reprint and resend, disputes, offline intake and handover (§6) | A print test on a real 80 mm printer |
+| FIKA Field Agent | Done (`/auth/staff`) | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | — (§6 gives field agents no parcel role) |
+| Station Desk Agent (cashier) | Done (`/auth/staff`) | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5); parcels: intake with receipt, dispatch, arrival, handover, lost-receipt reprint and resend, disputes, offline intake and handover (§6) | A print test on a real 80 mm printer |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers with trip logs, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier, revenue reports with daily reconciliation, CSV and Excel export | — |
 | Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company, clearinghouse (volume, revenue, Mobile Money reconciliation, refunds, payouts), telemetry (API, USSD, SMS) and the audit log with chain verification | An API that accepts the company API keys |
 
@@ -227,6 +227,7 @@ ledger.
 | The request log is split into one partition per Kigali month, made three months ahead by a daily job; a request of a month without one goes to a default partition and moves when it is made | At the §8.2 five-year retention it is the largest table; queries read only the months they ask about, and a month past retention can be detached and archived whole |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 | The API runs inside the Next.js app (`pages/api/[...path].ts`), so one Vercel project serves everything | Chosen by you, to host on Vercel only. The routes, services and models are unchanged; the background jobs run after answers and from a scheduler, each at most once per interval (`job_runs`); a booking's payment screen settles or releases it on the spot; logos are kept in the database. See `docs/deploy-vercel.md` |
+| The staff sign-in page has no "I am" list: one login and password for company staff, field agents and FIKA admins | Chosen by you. The API (`account: "team"`) checks admin, staff and field agent accounts and signs in the one whose password matches, with the same response time whatever it finds |
 
 ## Handled by the agency
 
