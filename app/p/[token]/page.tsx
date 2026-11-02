@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { CompanyLogo } from "@/components/company-logo";
+import { LanguageBar } from "@/components/language-switcher";
 import { StatusBadge } from "@/components/status";
 import { Card, CardBody } from "@/components/ui/card";
 import { Alert, PageLoader } from "@/components/ui/feedback";
@@ -27,7 +28,8 @@ export default function ParcelReceiptPage() {
   });
   const r = receipt.data;
   return (
-    <main className="mx-auto max-w-lg space-y-6 px-4 py-8">
+    <main className="mx-auto max-w-lg space-y-6 px-4 pb-8">
+      <LanguageBar className="-mx-4" />
       <Logo />
       <h1 className="text-2xl font-bold">{t("parcels.publicReceipt.title")}</h1>
       {receipt.isLoading ? <PageLoader /> : null}

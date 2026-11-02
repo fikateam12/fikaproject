@@ -55,7 +55,6 @@ const TONES: Record<string, Record<string, Tone>> = {
   },
   user: { active: "success", suspended: "error", invited: "warning" },
   route: { active: "success", paused: "neutral" },
-  vehicle: { active: "success", maintenance: "warning", retired: "neutral" },
   cap: { ok: "success", above_cap: "warning", no_cap: "neutral" },
   company: { active: "success", pending: "warning", suspended: "error" },
   account: { active: "success", inactive: "neutral" },
@@ -82,12 +81,7 @@ export function StatusBadge({
   className?: string;
 }) {
   const t = useT();
-  const label =
-    kind === "parcel"
-      ? t(`parcels.status.${status}`)
-      : kind === "vehicle"
-        ? t(`operator.vehicles.status.${status}`)
-        : t(`statuses.${kind}.${status}`);
+  const label = kind === "parcel" ? t(`parcels.status.${status}`) : t(`statuses.${kind}.${status}`);
   return (
     <Badge tone={statusTone(kind, status)} className={className}>
       {label}

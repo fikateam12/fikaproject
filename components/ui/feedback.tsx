@@ -1,5 +1,8 @@
+"use client";
+
 import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export type Tone = "neutral" | "success" | "warning" | "error" | "info" | "dark";
@@ -49,10 +52,15 @@ export function Dot({
 }
 
 export function Spinner({ className, label }: { className?: string; label?: string }) {
+  const t = useT();
   return (
     <output className="inline-flex items-center gap-2 text-muted">
       <Loader2 className={cn("size-5 animate-spin", className)} aria-hidden />
-      {label ? <span className="text-sm">{label}</span> : <span className="sr-only">Loading</span>}
+      {label ? (
+        <span className="text-sm">{label}</span>
+      ) : (
+        <span className="sr-only">{t("common.loading")}</span>
+      )}
     </output>
   );
 }

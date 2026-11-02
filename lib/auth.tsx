@@ -6,7 +6,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import type { Role } from "@/shared/constants";
 import type { AccountDTO, AuthResponse } from "@/shared/types";
 import { apiFetch, refreshSession, setAccessToken } from "./api";
-import { useI18n } from "./i18n";
+import { localeChosenOnDevice, useI18n } from "./i18n";
 
 type Status = "loading" | "authenticated" | "anonymous";
 
@@ -33,8 +33,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (next: AccountDTO | null) => {
       setUserState(next);
       setStatus(next ? "authenticated" : "anonymous");
-      // Passengers keep their language on their account; staff use the one picked in the app.
-      if (next?.language && next.language !== locale) void setLocale(next.language);
+      // Passengers keep their language on their account; staff use the one picked in the app. A
+      // language picked on this device wins, so signing in never undoes a choice just made.
+      if (next?.language && next.language !== locale) {
+        if (localeChosenOnDevice()) {
+          void apiFetch("/me", { method: "PATCH", body: { language: locale } }).catch(() => {});
+        } else {
+          void setLocale(next.language).catch(() => {});
+        }
+      }
     },
     [locale, setLocale],
   );
@@ -76,8 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applyUser, queryClient]);
 
   const value = useMemo(
-    () => ({ user, status, signIn, signOut, setUser: (u: AccountDTO) => applyUser(u), reload }),
-    [user, status, signIn, signOut, applyUser, reload],
+    () => ({ user, status, signIn, signOut, setUser: setUserState, reload }),
+    [user, status, signIn, signOut, reload],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

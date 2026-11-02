@@ -19,7 +19,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch, downloadFile } from "@/lib/api";
 import { errorMessage, toastError } from "@/lib/errors";
-import { formatDateTime } from "@/lib/format";
+import { chartLabel, formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { formatRwf } from "@/shared/money";
 import { addDays, kigaliDate } from "@/shared/time";
@@ -101,7 +101,11 @@ function Overview() {
               <BarChart
                 caption={t("parcels.report.earnings")}
                 format={formatRwf}
-                data={r.series.map((s) => ({ label: s.period, value: s.grossRwf }))}
+                data={r.series.map((s) => ({
+                  label: s.period,
+                  display: chartLabel(s.period, locale),
+                  value: s.grossRwf,
+                }))}
               />
             </CardBody>
           </Card>

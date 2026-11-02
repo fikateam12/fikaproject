@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { requestLocale } from "@/lib/server";
-import { catalogs } from "@/shared/i18n/catalog";
+import { catalogs, getTranslator } from "@/shared/i18n/catalog";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -12,10 +12,16 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { default: "FIKA · Bus tickets & parcels in Rwanda", template: "%s · FIKA" },
-  description:
-    "Book intercity bus tickets, pay with MTN MoMo or Airtel Money, show your QR ticket at the station and send parcels across Rwanda.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = getTranslator(await requestLocale());
+  return {
+    title: { default: t("meta.title"), template: "%s · FIKA" },
+    description: t("meta.description"),
+    ...METADATA,
+  };
+}
+
+const METADATA: Metadata = {
   applicationName: "FIKA",
   appleWebApp: { capable: true, title: "FIKA", statusBarStyle: "default" },
   formatDetection: { telephone: false },

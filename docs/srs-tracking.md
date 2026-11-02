@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 29 October 2026, staff sign-in without choosing the kind of account.
+Last updated: 2 November 2026, the whole platform in Kinyarwanda, English and French, Kinyarwanda first.
 
 ## The five roles today
 
@@ -228,6 +228,9 @@ ledger.
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 | The API runs inside the Next.js app (`pages/api/[...path].ts`), so one Vercel project serves everything | Chosen by you, to host on Vercel only. The routes, services and models are unchanged; the background jobs run after answers and from a scheduler, each at most once per interval (`job_runs`); a booking's payment screen settles or releases it on the spot; logos are kept in the database. See `docs/deploy-vercel.md` |
 | The staff sign-in page has no "I am" list: one login and password for company staff, field agents and FIKA admins | Chosen by you. The API (`account: "team"`) checks admin, staff and field agent accounts and signs in the one whose password matches, with the same response time whatever it finds |
+| Kinyarwanda is what everyone sees first, whatever the browser's language; a choice stays on the device | Chosen by you. It applies to the staff portals too, which share the setting. On a passenger's account a language picked on the device wins over the saved one, so signing in doesn't undo a choice just made |
+| The passenger app and the sign-in pages show all three languages at the top of every page, each with its flag and named in itself | Chosen by you, so that someone who can't read the current language can still change it. The staff portals keep it in a menu, for room. Dates in Kinyarwanda use FIKA's own month and day names, because not all browsers have them |
+| Every text exists in all three languages, with no English fallback on screen | `tests/i18n.test.ts` fails on a missing text, a lost placeholder or one left in English. About 590 texts of an earlier design, used by no page, were removed |
 
 ## Handled by the agency
 
@@ -241,7 +244,7 @@ values and accounts.
 
 ## Waiting on you
 
-- A native speaker's check of the Kinyarwanda and French SMS and USSD texts.
+- A native speaker's check of all the Kinyarwanda and French text: screens, SMS and USSD. They were written without one.
 - What the company API keys are for: SRS 2.1 only says FIKA issues them, so nothing accepts them yet.
 - Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).
 - Before real passengers use the system: `npm run db:unseed:test` removes the test data.

@@ -3,16 +3,46 @@ import type { Translator } from "@/shared/i18n";
 
 // Locale-aware display helpers. Everything is shown in Rwanda time regardless of device settings.
 
-const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "rw-RW" };
+// Browsers don't all carry Kinyarwanda dates, so they take the en-GB layout with these names:
+// short and long, by the first three letters of the English name.
+const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "en-GB" };
+const RW_NAMES: Record<"month" | "weekday", Record<string, [string, string]>> = {
+  month: {
+    Jan: ["Mut", "Mutarama"],
+    Feb: ["Gas", "Gashyantare"],
+    Mar: ["Wer", "Werurwe"],
+    Apr: ["Mat", "Mata"],
+    May: ["Gic", "Gicurasi"],
+    Jun: ["Kam", "Kamena"],
+    Jul: ["Nya", "Nyakanga"],
+    Aug: ["Kan", "Kanama"],
+    Sep: ["Nze", "Nzeri"],
+    Oct: ["Ukw", "Ukwakira"],
+    Nov: ["Ugu", "Ugushyingo"],
+    Dec: ["Uku", "Ukuboza"],
+  },
+  weekday: {
+    Sun: ["Cyu", "Ku cyumweru"],
+    Mon: ["Mbe", "Kuwa mbere"],
+    Tue: ["Kab", "Kuwa kabiri"],
+    Wed: ["Gtu", "Kuwa gatatu"],
+    Thu: ["Kan", "Kuwa kane"],
+    Fri: ["Gnu", "Kuwa gatanu"],
+    Sat: ["Gnd", "Kuwa gatandatu"],
+  },
+};
 
-function intlLocale(locale: Locale): string {
-  try {
-    return Intl.DateTimeFormat.supportedLocalesOf([INTL_LOCALE[locale]]).length
-      ? INTL_LOCALE[locale]
-      : "en-GB";
-  } catch {
-    return "en-GB";
-  }
+function dateText(value: Date, locale: Locale, options: Intl.DateTimeFormatOptions): string {
+  const format = new Intl.DateTimeFormat(INTL_LOCALE[locale], options);
+  if (locale !== "rw") return format.format(value);
+  return format
+    .formatToParts(value)
+    .map((part) => {
+      if (part.type !== "month" && part.type !== "weekday") return part.value;
+      const names = RW_NAMES[part.type][part.value.slice(0, 3)];
+      return names ? names[options[part.type] === "long" ? 1 : 0] : part.value;
+    })
+    .join("");
 }
 
 export function formatDate(
@@ -20,13 +50,13 @@ export function formatDate(
   locale: Locale,
   opts: Intl.DateTimeFormatOptions = {},
 ): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+  return dateText(new Date(value), locale, {
     timeZone: TIME_ZONE,
     day: "numeric",
     month: "short",
     year: "numeric",
     ...opts,
-  }).format(new Date(value));
+  });
 }
 
 export function formatDayLabel(dateStr: string, locale: Locale, t: Translator, today: string): string {
@@ -34,30 +64,28 @@ export function formatDayLabel(dateStr: string, locale: Locale, t: Translator, t
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
   if (dateStr === today) return t("common.today");
   if (dateStr === tomorrow.toISOString().slice(0, 10)) return t("common.tomorrow");
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+  return dateText(new Date(`${dateStr}T12:00:00Z`), locale, {
     timeZone: "UTC",
     weekday: "short",
     day: "numeric",
     month: "short",
-  }).format(new Date(`${dateStr}T12:00:00Z`));
+  });
 }
 
 export function formatDateTime(value: string | Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+  return dateText(new Date(value), locale, {
     timeZone: TIME_ZONE,
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  }).format(new Date(value));
+  });
 }
 
 export function weekdayShort(day: number, locale: Locale): string {
   // 2023-01-01 was a Sunday.
-  return new Intl.DateTimeFormat(intlLocale(locale), { weekday: "short", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2023, 0, 1 + day, 12)),
-  );
+  return dateText(new Date(Date.UTC(2023, 0, 1 + day, 12)), locale, { weekday: "short", timeZone: "UTC" });
 }
 
 export function relativeTime(value: string | Date, t: Translator): string {
@@ -71,16 +99,14 @@ export function relativeTime(value: string | Date, t: Translator): string {
 
 export function chartLabel(label: string, locale: Locale): string {
   if (/^\d{4}-\d{2}$/.test(label)) {
-    return new Intl.DateTimeFormat(intlLocale(locale), { month: "short", timeZone: "UTC" }).format(
-      new Date(`${label}-15T12:00:00Z`),
-    );
+    return dateText(new Date(`${label}-15T12:00:00Z`), locale, { month: "short", timeZone: "UTC" });
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(label)) {
-    return new Intl.DateTimeFormat(intlLocale(locale), {
+    return dateText(new Date(`${label}T12:00:00Z`), locale, {
       day: "numeric",
       month: "short",
       timeZone: "UTC",
-    }).format(new Date(`${label}T12:00:00Z`));
+    });
   }
   return label;
 }

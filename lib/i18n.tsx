@@ -1,12 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { LOCALE_COOKIE, type Locale } from "@/shared/constants";
 import { createTranslator, type Messages, type Translator } from "@/shared/i18n";
 import { setApiLocale } from "./api";
 
-// Client-side i18n. The root layout passes the messages for the visitor's locale (from the cookie or
-// Accept-Language); switching language loads the other catalog lazily and remembers the choice.
+// Client-side i18n. The root layout passes the messages for the visitor's language (the one chosen
+// on this device, else Kinyarwanda); switching language loads the other catalog lazily, remembers the
+// choice and re-renders the server components (the terms page, the page title).
 
 const loaders: Record<Locale, () => Promise<Messages>> = {
   en: () => import("@/shared/i18n/messages/en").then((m) => m.en),
@@ -14,7 +16,10 @@ const loaders: Record<Locale, () => Promise<Messages>> = {
   rw: () => import("@/shared/i18n/messages/rw").then((m) => m.rw),
 };
 
-let englishFallback: Messages | null = null;
+/** Whether someone chose a language on this device, rather than seeing the default. */
+export function localeChosenOnDevice(): boolean {
+  return document.cookie.split("; ").some((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`));
+}
 
 interface I18nContextValue {
   locale: Locale;
@@ -33,32 +38,32 @@ export function I18nProvider({
   initialMessages: Messages;
   children: ReactNode;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const router = useRouter();
+  // Set while rendering: the children's first API calls leave before any effect of this provider.
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    setApiLocale(initialLocale);
+    return initialLocale;
+  });
   const [messages, setMessages] = useState<Messages>(initialMessages);
 
   useEffect(() => {
-    setApiLocale(locale);
     document.documentElement.lang = locale;
-    if (locale !== "en" && !englishFallback) {
-      void loaders.en().then((m) => {
-        englishFallback = m;
-      });
-    }
   }, [locale]);
 
-  const setLocale = useCallback(async (next: Locale) => {
-    const loaded = await loaders[next]();
-    setMessages(loaded);
-    setLocaleState(next);
-    setApiLocale(next);
-    // biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is missing in Firefox and older Safari
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
-  }, []);
-
-  const t = useMemo(
-    () => createTranslator(locale, messages, englishFallback ?? (locale === "en" ? messages : undefined)),
-    [locale, messages],
+  const setLocale = useCallback(
+    async (next: Locale) => {
+      const loaded = await loaders[next]();
+      setMessages(loaded);
+      setLocaleState(next);
+      setApiLocale(next);
+      // biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API is missing in Firefox and older Safari
+      document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+      router.refresh();
+    },
+    [router],
   );
+
+  const t = useMemo(() => createTranslator(locale, messages), [locale, messages]);
 
   const value = useMemo(() => ({ locale, t, setLocale }), [locale, t, setLocale]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

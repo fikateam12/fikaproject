@@ -4,9 +4,10 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "FIKA · Bus tickets & parcels",
+    name: "FIKA · Amatike ya bisi n'amapaki",
     short_name: "FIKA",
-    description: "Book intercity buses, pay with mobile money, track trips and send parcels across Rwanda.",
+    description: "Gura amatike ya bisi, wishyure na Mobile Money, ohereza amapaki mu Rwanda hose.",
+    lang: "rw",
     start_url: "/",
     scope: "/",
     display: "standalone",

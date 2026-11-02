@@ -7,9 +7,10 @@ export const TIME_ZONE = "Africa/Kigali";
 export const TZ_OFFSET_MINUTES = 120;
 
 /** Kinyarwanda, English and French (SRS v1.0 sections 5.2 and 7.2). */
-export const LOCALES = ["en", "rw", "fr"] as const;
+export const LOCALES = ["rw", "en", "fr"] as const;
 export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
+/** What everyone sees until they choose another language. */
+export const DEFAULT_LOCALE: Locale = "rw";
 export const LOCALE_COOKIE = "fika_locale";
 export const LOCALE_LABELS: Record<Locale, { short: string; native: string }> = {
   en: { short: "EN", native: "English" },

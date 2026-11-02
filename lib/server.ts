@@ -1,15 +1,14 @@
-import { cookies, headers } from "next/headers";
-import { DEFAULT_SETTINGS, LOCALE_COOKIE, type Locale } from "@/shared/constants";
-import { isLocale, resolveLocale } from "@/shared/i18n";
+import { cookies } from "next/headers";
+import { DEFAULT_LOCALE, DEFAULT_SETTINGS, LOCALE_COOKIE, type Locale } from "@/shared/constants";
+import { isLocale } from "@/shared/i18n";
 import type { PublicConfigDTO } from "@/shared/types";
 
-// Helpers for server components only (they read request cookies/headers).
+// Helpers for server components only (they read request cookies).
 
-/** The visitor's language: saved choice first, then the browser's Accept-Language. */
+/** The visitor's language: the one chosen on this device, else Kinyarwanda whatever the browser says. */
 export async function requestLocale(): Promise<Locale> {
   const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
-  if (isLocale(stored)) return stored;
-  return resolveLocale((await headers()).get("accept-language"));
+  return isLocale(stored) ? stored : DEFAULT_LOCALE;
 }
 
 /**

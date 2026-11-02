@@ -29,7 +29,7 @@ export function Logo({
   label?: string;
 }) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5", className)} aria-label="FIKA home">
+    <Link href={href} className={cn("inline-flex items-center gap-2.5", className)} aria-label="FIKA">
       <FikaMark />
       <span className="text-xl font-bold tracking-tight">FIKA</span>
       {label ? (

@@ -57,7 +57,7 @@ function SidebarNav({
               : "text-neutral-400 hover:bg-white/5 hover:text-white",
           )}
         >
-          <Icon className="size-5" aria-hidden />
+          <Icon className="size-5 shrink-0" aria-hidden />
           {item.label}
         </Link>
       </li>

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useId } from "react";
 import { Logo } from "@/components/brand";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -36,14 +35,13 @@ export function PassengerShell({ children, hideHeader }: { children: ReactNode; 
       {hideHeader ? null : (
         <header className="flex items-center justify-between px-6 pb-2 pt-5">
           <Logo />
-          <LanguageSwitcher />
         </header>
       )}
       <main id={mainId} className="flex-1 px-6 pb-28">
         {children}
       </main>
       <nav
-        aria-label="Main"
+        aria-label={t("nav.main")}
         className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl border-t border-line bg-paper/95 backdrop-blur safe-bottom"
       >
         <ul className="grid grid-cols-3">
@@ -104,7 +102,7 @@ export function FlowHeader({
       </button>
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-lg font-semibold">{title}</h1>
-        {subtitle ? <p className="truncate text-sm text-muted">{subtitle}</p> : null}
+        {subtitle ? <p className="text-sm text-muted">{subtitle}</p> : null}
       </div>
       {action}
     </header>

@@ -142,14 +142,14 @@ export default function HomePage() {
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <label className="relative flex cursor-pointer items-center gap-4 rounded-2xl bg-canvas px-5 py-4">
+      <div className="mt-3 grid gap-3 min-[380px]:grid-cols-2">
+        <label className="relative flex cursor-pointer items-center gap-3 rounded-2xl bg-canvas px-4 py-4">
           <CalendarDays className="size-6 shrink-0" aria-hidden />
           <span className="min-w-0">
             <span className="block text-xs font-medium uppercase tracking-wide text-faint">
               {t("common.date")}
             </span>
-            <span className="block truncate text-lg">{formatDayLabel(date, locale, t, today)}</span>
+            <span className="block truncate text-base">{formatDayLabel(date, locale, t, today)}</span>
           </span>
           <input
             type="date"
@@ -163,14 +163,14 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() => setTravelersOpen(true)}
-          className="flex items-center gap-4 rounded-2xl bg-canvas px-5 py-4 text-left"
+          className="flex items-center gap-3 rounded-2xl bg-canvas px-4 py-4 text-left"
         >
           <User className="size-6 shrink-0" aria-hidden />
           <span className="min-w-0">
             <span className="block text-xs font-medium uppercase tracking-wide text-faint">
               {t("home.travelers")}
             </span>
-            <span className="block truncate text-lg">{t("home.adults", { count: travelers })}</span>
+            <span className="block truncate text-base">{t("home.adults", { count: travelers })}</span>
           </span>
         </button>
       </div>

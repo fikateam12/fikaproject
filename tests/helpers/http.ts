@@ -63,7 +63,11 @@ export async function startTestServer() {
       cookies: new Map(),
       token: null,
       async request<T>(method: string, path: string, body?: unknown, extraHeaders?: Record<string, string>) {
-        const headers: Record<string, string> = { ...extraHeaders, "x-forwarded-for": self.ip };
+        const headers: Record<string, string> = {
+          "accept-language": "en",
+          ...extraHeaders,
+          "x-forwarded-for": self.ip,
+        };
         if (self.token) headers.authorization = `Bearer ${self.token}`;
         if (self.cookies.size) headers.cookie = [...self.cookies].map(([k, v]) => `${k}=${v}`).join("; ");
         if (body !== undefined) headers["content-type"] = "application/json";

@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_LOCALE } from "@/shared/constants";
 import type { AuthResponse } from "@/shared/types";
 
 // Browser API client. Requests go to same-origin /api/v1 (proxied by Next to the Express API).
@@ -25,7 +26,7 @@ export class ApiError extends Error {
 }
 
 let accessToken: string | null = null;
-let locale = "en";
+let locale: string = DEFAULT_LOCALE;
 const tokenListeners = new Set<(token: string | null) => void>();
 
 export function setAccessToken(token: string | null): void {
