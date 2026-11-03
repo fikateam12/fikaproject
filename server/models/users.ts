@@ -51,13 +51,14 @@ export async function insertUser(
 
 /**
  * The passenger with this number, created when there is none yet: someone booking by USSD (the network
- * proves the number, so the account is verified), at a station desk or through a field agent.
+ * proves the number, so the account is verified), at a station desk, through a field agent, or in
+ * the web app without an account.
  */
 export async function findOrCreatePassenger(
   input: {
     phone: string;
     name: string | null;
-    channel: "ussd" | "desk" | "agent";
+    channel: "ussd" | "desk" | "agent" | "web";
     agentId?: string | null;
   },
   q: Queryable = db(),

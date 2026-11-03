@@ -390,6 +390,70 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /bookings/guest:
+    post:
+      tags: [Ticketing]
+      summary: Checkout without an account
+      description: |
+        The same checkout as POST /bookings, for anyone: the passenger is known by the number that
+        pays (passengerPhone defaults to payerPhone), as on USSD, and gets the tickets by SMS. The
+        answer carries a link token that reads the booking with GET /bookings/guest/{token}. A retry
+        with the same X-Idempotency-Key and the same payerPhone returns the same booking; with another
+        number it is refused with 409 IDEMPOTENCY_KEY_REUSED. Registering later with that number shows
+        these bookings among the account's trips.
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 100, pattern: "^[\\w.:-]+$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tripId, payerPhone]
+              properties:
+                tripId: { type: string, format: uuid }
+                seats: { type: integer, minimum: 1, default: 1 }
+                payerPhone: { type: string, description: The Mobile Money number that pays; the tickets go to it by SMS }
+                passengerName: { type: string, nullable: true }
+            example:
+              tripId: "e9534799-c11d-47e0-9555-2bbe2f16385f"
+              seats: 1
+              payerPhone: "0788600701"
+              passengerName: "Eric Mugisha"
+      responses:
+        "201":
+          description: Seats held, payment requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking: { $ref: "#/components/schemas/Booking" }
+                  token: { type: string, example: "FKB1.479c1438-9dfc-4159-9480-12dcdf39dd6c.k2…" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { description: "TRIP_FULL, TRIP_NOT_BOOKABLE or IDEMPOTENCY_KEY_REUSED" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /bookings/guest/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Ticketing]
+      summary: A booking made without an account, read with its link (poll it while the payment is pending)
+      responses:
+        "200":
+          description: Booking
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /bookings/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:

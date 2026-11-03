@@ -87,6 +87,19 @@ export function verifyParcelReceipt(token: string): string | null {
   return safeEqual(signature, hmac(config.ticketSecret, `parcel:${parcelId}`)) ? parcelId : null;
 }
 
+/** The link a booking made without an account opens with: whoever holds it follows that booking only. */
+export function signGuestBooking(bookingId: string): string {
+  return `FKB1.${bookingId}.${hmac(config.ticketSecret, `booking:${bookingId}`)}`;
+}
+
+export function verifyGuestBooking(token: string): string | null {
+  const parts = token.trim().split(".");
+  if (parts.length !== 3 || parts[0] !== "FKB1") return null;
+  const [, bookingId, signature] = parts;
+  if (!/^[0-9a-f-]{36}$/i.test(bookingId)) return null;
+  return safeEqual(signature, hmac(config.ticketSecret, `booking:${bookingId}`)) ? bookingId : null;
+}
+
 // ── Reversible encryption for short secrets the owner must be able to read back (pickup codes) ──
 
 const encKey = crypto.createHash("sha256").update(`enc:${config.jwtSecret}`).digest();

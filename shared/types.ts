@@ -195,6 +195,12 @@ export type PaymentRecordStatus =
   | "refunded";
 
 /** A booking: seats held for 60 seconds while Mobile Money is paid, then tickets (SRS 4.2, 7.1). */
+/** A booking made without an account, and the link that follows it. */
+export interface GuestBookingDTO {
+  booking: BookingDTO;
+  token: string;
+}
+
 export interface BookingDTO {
   id: string;
   reference: string;

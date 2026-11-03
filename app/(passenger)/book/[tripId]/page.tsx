@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CalendarDays, LogIn } from "lucide-react";
+import { CalendarDays } from "lucide-react";
+import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useState } from "react";
 import { CompanyLogo } from "@/components/company-logo";
@@ -14,17 +15,21 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
+import { rememberGuestBooking } from "@/lib/guest-bookings";
 import { useI18n } from "@/lib/i18n";
 import { randomKey } from "@/lib/utils";
 import { MAX_PLACES_PER_BOOKING } from "@/shared/constants";
 import { formatRwf, networkOf, normalizeRwPhone } from "@/shared/money";
 import { formatClock, formatDuration } from "@/shared/time";
-import type { BookingDTO, TripDTO } from "@/shared/types";
+import type { BookingDTO, GuestBookingDTO, TripDTO } from "@/shared/types";
 
 const inlineInput =
   "mt-0.5 w-full bg-transparent text-[17px] text-ink placeholder:text-faint focus:outline-none aria-[invalid=true]:text-error-ink";
 
-/** Review the trip, then pay with Mobile Money: the lowest free seats are held for 60 seconds (SRS 4.2). */
+/**
+ * Review the trip, then pay with Mobile Money: the lowest free seats are held for 60 seconds (SRS 4.2).
+ * No account is needed: without one, the passenger is known by the number that pays, as on USSD.
+ */
 function ReviewBooking() {
   const { t, locale } = useI18n();
   const router = useRouter();
@@ -49,13 +54,18 @@ function ReviewBooking() {
   }, [user]);
 
   const book = useMutation({
-    mutationFn: () =>
-      apiFetch<BookingDTO>("/bookings", {
-        method: "POST",
+    mutationFn: async () => {
+      const request = {
+        method: "POST" as const,
         headers: { "x-idempotency-key": idempotencyKey },
         body: { tripId, seats, payerPhone: payer, passengerName: name.trim() || null },
-      }),
-    onSuccess: (booking) => router.push(`/tickets/${booking.id}`),
+      };
+      if (status === "authenticated") return (await apiFetch<BookingDTO>("/bookings", request)).id;
+      const guest = await apiFetch<GuestBookingDTO>("/bookings/guest", request);
+      rememberGuestBooking({ id: guest.booking.id, token: guest.token });
+      return guest.booking.id;
+    },
+    onSuccess: (bookingId) => router.push(`/tickets/${bookingId}`),
     // A refused checkout is final; the next attempt is a new payment.
     onError: () => setIdempotencyKey(randomKey()),
   });
@@ -115,84 +125,77 @@ function ReviewBooking() {
           </p>
         </section>
 
-        {status === "anonymous" ? (
-          <section className="rounded-2xl border border-line p-6 text-center">
-            <LogIn className="mx-auto size-8 text-muted" aria-hidden />
-            <p className="mt-3 font-semibold">{t("auth.signInToBook")}</p>
-            <ButtonLink
-              href={`/auth/login?next=${encodeURIComponent(`/book/${tripId}?travelers=${seats}`)}`}
-              className="mt-4"
-              size="lg"
-            >
-              {t("common.signIn")}
-            </ButtonLink>
-          </section>
-        ) : (
-          <>
-            <section>
-              <SectionLabel>{t("booking.places")}</SectionLabel>
-              <div className="flex items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
-                <div>
-                  <p className="text-[17px]">{t("common.places", { count: seats })}</p>
-                  <Dot tone={tr.seatsAvailable <= 5 ? "warning" : "success"}>
-                    {t("booking.available", { count: tr.seatsAvailable })}
-                  </Dot>
-                </div>
-                <Stepper
-                  value={seats}
-                  onChange={setSeats}
-                  max={maxSeats}
-                  decreaseLabel={t("booking.decrease")}
-                  increaseLabel={t("booking.increase")}
-                />
-              </div>
-              <p className="mt-2 text-sm text-muted">{t("booking.seatsAuto")}</p>
-            </section>
+        <section>
+          <SectionLabel>{t("booking.places")}</SectionLabel>
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
+            <div>
+              <p className="text-[17px]">{t("common.places", { count: seats })}</p>
+              <Dot tone={tr.seatsAvailable <= 5 ? "warning" : "success"}>
+                {t("booking.available", { count: tr.seatsAvailable })}
+              </Dot>
+            </div>
+            <Stepper
+              value={seats}
+              onChange={setSeats}
+              max={maxSeats}
+              decreaseLabel={t("booking.decrease")}
+              increaseLabel={t("booking.increase")}
+            />
+          </div>
+          <p className="mt-2 text-sm text-muted">{t("booking.seatsAuto")}</p>
+        </section>
 
-            <section>
-              <SectionLabel>{t("booking.travelerDetails")}</SectionLabel>
-              <div className="divide-y divide-line rounded-2xl bg-canvas">
-                <div className="px-5 py-3.5">
-                  <label htmlFor={nameId} className="block text-sm text-faint">
-                    {t("booking.fullName")}
-                  </label>
-                  <input
-                    id={nameId}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    placeholder={t("auth.namePlaceholder")}
-                    aria-invalid={fieldError === "name"}
-                    className={inlineInput}
-                  />
-                </div>
-                <div className="px-5 py-3.5">
-                  <label htmlFor={payerId} className="block text-sm text-faint">
-                    {t("booking.payer")}
-                  </label>
-                  <input
-                    id={payerId}
-                    value={payer}
-                    onChange={(e) => setPayer(e.target.value)}
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder="078 812 3456"
-                    aria-invalid={fieldError === "payer"}
-                    className={inlineInput}
-                  />
-                  <p
-                    className={
-                      fieldError === "payer" ? "mt-1 text-sm text-error-ink" : "mt-1 text-sm text-muted"
-                    }
-                  >
-                    {fieldError === "payer" ? t("errors.PHONE_NOT_MOBILE_MONEY") : t("booking.payerHint")}
-                  </p>
-                </div>
-              </div>
-            </section>
-          </>
-        )}
+        <section>
+          <SectionLabel>{t("booking.travelerDetails")}</SectionLabel>
+          <div className="divide-y divide-line rounded-2xl bg-canvas">
+            <div className="px-5 py-3.5">
+              <label htmlFor={nameId} className="block text-sm text-faint">
+                {t("booking.fullName")}
+              </label>
+              <input
+                id={nameId}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                placeholder={t("auth.namePlaceholder")}
+                aria-invalid={fieldError === "name"}
+                className={inlineInput}
+              />
+            </div>
+            <div className="px-5 py-3.5">
+              <label htmlFor={payerId} className="block text-sm text-faint">
+                {t("booking.payer")}
+              </label>
+              <input
+                id={payerId}
+                value={payer}
+                onChange={(e) => setPayer(e.target.value)}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="078 812 3456"
+                aria-invalid={fieldError === "payer"}
+                className={inlineInput}
+              />
+              <p
+                className={fieldError === "payer" ? "mt-1 text-sm text-error-ink" : "mt-1 text-sm text-muted"}
+              >
+                {fieldError === "payer" ? t("errors.PHONE_NOT_MOBILE_MONEY") : t("booking.payerHint")}
+              </p>
+            </div>
+          </div>
+          {status === "anonymous" ? (
+            <p className="mt-3 text-sm text-muted">
+              {t("booking.guestNote")}{" "}
+              <Link
+                href={`/auth/login?next=${encodeURIComponent(`/book/${tripId}?travelers=${seats}`)}`}
+                className="font-semibold text-ink underline underline-offset-4"
+              >
+                {t("auth.haveAccount")} {t("common.signIn")}
+              </Link>
+            </p>
+          ) : null}
+        </section>
 
         <section>
           <SectionLabel>{t("booking.price")}</SectionLabel>
@@ -214,19 +217,17 @@ function ReviewBooking() {
         ) : null}
       </main>
 
-      {status !== "anonymous" ? (
-        <StickyAction>
-          <Button
-            size="xl"
-            block
-            onClick={submit}
-            loading={book.isPending}
-            disabled={tr.seatsAvailable === 0}
-          >
-            {t("booking.payNow", { amount: formatRwf(total) })}
-          </Button>
-        </StickyAction>
-      ) : null}
+      <StickyAction>
+        <Button
+          size="xl"
+          block
+          onClick={submit}
+          loading={book.isPending}
+          disabled={tr.seatsAvailable === 0 || status === "loading"}
+        >
+          {t("booking.payNow", { amount: formatRwf(total) })}
+        </Button>
+      </StickyAction>
     </div>
   );
 }

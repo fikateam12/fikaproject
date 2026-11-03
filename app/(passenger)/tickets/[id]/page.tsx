@@ -11,6 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState, PageLoader, Spinner } from "@/components/ui/feedback";
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { bookingPath } from "@/lib/guest-bookings";
 import { useI18n } from "@/lib/i18n";
 import { formatRwf } from "@/shared/money";
 import { formatClock } from "@/shared/time";
@@ -110,7 +111,7 @@ export default function TicketPage() {
   const { id } = useParams<{ id: string }>() ?? { id: "" };
   const { data: booking, isLoading } = useQuery({
     queryKey: ["booking", id],
-    queryFn: () => apiFetch<BookingDTO>(`/bookings/${id}`),
+    queryFn: () => apiFetch<BookingDTO>(bookingPath(id)),
     // Follows the payment until it is settled.
     refetchInterval: (query) => (query.state.data?.status === "pending_payment" ? 2000 : false),
   });

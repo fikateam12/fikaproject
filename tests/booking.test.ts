@@ -11,6 +11,7 @@ import type {
   BookingDTO,
   CompanyRouteDTO,
   CompanyTripDTO,
+  GuestBookingDTO,
   TicketCheckDTO,
   TripDTO,
 } from "../shared/types";
@@ -262,6 +263,86 @@ describe("checkout and payment", () => {
     assert.equal(read.body.passengerPhone, res.body.passengerPhone);
     assert.ok(!JSON.stringify(read.body).includes(phone.slice(4)), "the full number appears nowhere");
     assert.equal(read.headers.get("cache-control"), "no-store");
+  });
+});
+
+describe("booking without an account", () => {
+  type Guest = GuestBookingDTO & ErrorBody;
+  const guestBook = (body: Record<string, unknown>, idempotencyKey = key()) =>
+    api.client().request<Guest>("POST", "/bookings/guest", body, { "x-idempotency-key": idempotencyKey });
+
+  async function followed(token: string): Promise<BookingDTO> {
+    for (let i = 0; i < 100; i++) {
+      const res = await api.client().request<BookingDTO>("GET", `/bookings/guest/${token}`);
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      if (res.body.status !== "pending_payment") return res.body;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error("Booking was not settled");
+  }
+
+  it("books with only a name and the number that pays, and sends the tickets by SMS", async () => {
+    const phone = newPhone();
+    const t = await trip("10:00");
+    const res = await guestBook({ tripId: t.id, seats: 2, payerPhone: phone, passengerName: "Eric Guest" });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.booking.status, "pending_payment");
+    assert.equal(res.body.booking.channel, "web");
+    assert.match(res.body.token, /^FKB1\./);
+
+    const done = await followed(res.body.token);
+    assert.equal(done.status, "confirmed");
+    assert.equal(done.tickets.length, 2);
+    await eventually(() => {
+      const sent = consoleOutbox.filter((m) => m.to === phone && m.message.includes("Ticket ID:"));
+      return sent.length === 2 ? sent : null;
+    });
+
+    const { rows } = await db().query<{ registration_channel: string; is_verified: boolean }>(
+      "select registration_channel, is_verified from users where phone_number = $1",
+      [phone],
+    );
+    assert.deepEqual(rows[0], { registration_channel: "web", is_verified: false });
+  });
+
+  it("opens a guest booking only with its link", async () => {
+    const t = await trip("10:30");
+    const res = await guestBook({ tripId: t.id, payerPhone: newPhone(), passengerName: "Eric Guest" });
+    const id = res.body.booking.id;
+    assert.equal((await api.client().request("GET", `/bookings/${id}`)).status, 401);
+    const forged = `${res.body.token.slice(0, -4)}0000`;
+    assert.equal((await api.client().request("GET", `/bookings/guest/${forged}`)).status, 404);
+    assert.equal((await api.client().request("GET", `/bookings/guest/FKB1.${id}.x`)).status, 404);
+  });
+
+  it("ties a retried checkout to the number that pays", async () => {
+    const t = await trip("11:00");
+    const k = key();
+    const phone = newPhone();
+    const first = await guestBook({ tripId: t.id, payerPhone: phone }, k);
+    const again = await guestBook({ tripId: t.id, payerPhone: phone }, k);
+    assert.equal(again.body.booking.id, first.body.booking.id);
+    const other = await guestBook({ tripId: t.id, payerPhone: newPhone() }, k);
+    assert.equal(other.status, 409);
+    assert.equal(other.body.error.code, "IDEMPOTENCY_KEY_REUSED");
+  });
+
+  it("shows the trips booked as a guest once the passenger registers with that number", async () => {
+    const phone = newPhone();
+    const t = await trip("11:30");
+    const res = await guestBook({ tripId: t.id, payerPhone: phone, passengerName: "Eric Guest" });
+    await followed(res.body.token);
+
+    const client = api.client();
+    await client.request("POST", "/auth/register", { name: "Eric Guest", phone, password: PASSWORD });
+    const verified = await client.request<AuthResponse>("POST", "/auth/verify", {
+      phone,
+      code: lastSmsCode(phone),
+    });
+    assert.equal(verified.status, 200, JSON.stringify(verified.body));
+    client.token = verified.body.accessToken;
+    const mine = await client.request<BookingDTO[]>("GET", "/bookings");
+    assert.ok(mine.body.some((b) => b.id === res.body.booking.id));
   });
 });
 

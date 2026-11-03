@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 2 November 2026, the whole platform in Kinyarwanda, English and French, Kinyarwanda first.
+Last updated: 3 November 2026, booking without an account; the language menu in the navigation.
 
 ## The five roles today
 
@@ -229,7 +229,8 @@ ledger.
 | The API runs inside the Next.js app (`pages/api/[...path].ts`), so one Vercel project serves everything | Chosen by you, to host on Vercel only. The routes, services and models are unchanged; the background jobs run after answers and from a scheduler, each at most once per interval (`job_runs`); a booking's payment screen settles or releases it on the spot; logos are kept in the database. See `docs/deploy-vercel.md` |
 | The staff sign-in page has no "I am" list: one login and password for company staff, field agents and FIKA admins | Chosen by you. The API (`account: "team"`) checks admin, staff and field agent accounts and signs in the one whose password matches, with the same response time whatever it finds |
 | Kinyarwanda is what everyone sees first, whatever the browser's language; a choice stays on the device | Chosen by you. It applies to the staff portals too, which share the setting. On a passenger's account a language picked on the device wins over the saved one, so signing in doesn't undo a choice just made |
-| The passenger app and the sign-in pages show all three languages at the top of every page, each with its flag and named in itself | Chosen by you, so that someone who can't read the current language can still change it. The staff portals keep it in a menu, for room. Dates in Kinyarwanda use FIKA's own month and day names, because not all browsers have them |
+| Language is chosen from a menu in the navigation of every page: the current language's round flag and name, opening on all three, each with its flag and named in itself | Chosen by you, so that someone who can't read the current language can still change it. Sub-pages and the agent app show the flag only, for room. Dates in Kinyarwanda use FIKA's own month and day names, because not all browsers have them |
+| Tickets can be booked in the web app without an account: name and the Mobile Money number that pays | Chosen by you. The passenger is known by that number, as on USSD, and gets the tickets by SMS; the device keeps a signed link to each booking (`POST /bookings/guest`, `GET /bookings/guest/{token}`) and lists them under My trips. Registering later with the same number shows them in the account |
 | Every text exists in all three languages, with no English fallback on screen | `tests/i18n.test.ts` fails on a missing text, a lost placeholder or one left in English. About 590 texts of an earlier design, used by no page, were removed |
 
 ## Handled by the agency

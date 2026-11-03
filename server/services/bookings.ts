@@ -1,10 +1,10 @@
 import { type Locale, SEAT_HOLD_SECONDS } from "../../shared/constants";
 import { isLocale } from "../../shared/i18n";
 import { maskPhone, networkOf } from "../../shared/money";
-import type { BookingDTO } from "../../shared/types";
+import type { BookingDTO, GuestBookingDTO } from "../../shared/types";
 import { transaction } from "../db";
 import { background } from "../lib/background";
-import { randomCode, slugify } from "../lib/crypto";
+import { randomCode, signGuestBooking, slugify, verifyGuestBooking } from "../lib/crypto";
 import { ApiError, badRequest, conflict, forbidden, invalidField, notFound } from "../lib/errors";
 import { companyLogoUrl } from "../lib/logos";
 import {
@@ -95,6 +95,7 @@ async function passengerFor(
   actor: AccessClaims | null,
   input: CheckoutInput,
   locale: Locale,
+  guestChannel: "ussd" | "web" = "ussd",
 ): Promise<{
   userId: string;
   name: string | null;
@@ -119,7 +120,7 @@ async function passengerFor(
   }
   const phone = input.passengerPhone ?? (actor ? null : input.payerPhone);
   if (!phone) throw invalidField("passengerPhone", "Give the passenger's phone number");
-  const channel: BookingChannel = !actor ? "ussd" : actor.typ === "agent" ? "agent" : "desk";
+  const channel: BookingChannel = !actor ? guestChannel : actor.typ === "agent" ? "agent" : "desk";
   const name = input.passengerName?.trim() || null;
   const userId = await findOrCreatePassenger({
     phone,
@@ -153,6 +154,8 @@ export interface CheckoutContext {
   locale: Locale;
   /** Answer before the Mobile Money API does: USSD must reply within 1.5 s (SRS 5.3, 8.1). */
   payInBackground?: boolean;
+  /** Where a booking without an account comes from: USSD, or the web app's guest checkout. */
+  channel?: "ussd" | "web";
 }
 
 export async function checkout(
@@ -179,6 +182,9 @@ export async function placeBooking(
     if (actor) {
       const row = await findBookingById(previous.booking_id);
       if (!row || !mayView(actor, row)) throw conflict("IDEMPOTENCY_KEY_REUSED");
+    } else if (previous.phone_number !== input.payerPhone) {
+      // Without an account, the paying number is what ties a retry to its booking.
+      throw conflict("IDEMPOTENCY_KEY_REUSED");
     }
     return previous.booking_id;
   }
@@ -193,7 +199,7 @@ export async function placeBooking(
   if (!trip) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
   // A station desk sells its own company's trips only.
   if (actor?.typ === "staff" && trip.company_id !== actor.cid) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
-  const passenger = await passengerFor(actor, input, ctx.locale);
+  const passenger = await passengerFor(actor, input, ctx.locale, ctx.channel);
   const reference = `BK-${randomCode(7)}`;
   const total = trip.price_rwf * input.seats;
 
@@ -265,6 +271,24 @@ export async function placeBooking(
     await push;
   }
   return created.bookingId;
+}
+
+/**
+ * Books from the web app without an account: the passenger is known by the number that pays, as on
+ * USSD, and gets the tickets by SMS. The answer carries the link that follows the booking.
+ */
+export async function guestCheckout(input: CheckoutInput, ctx: CheckoutContext): Promise<GuestBookingDTO> {
+  const id = await placeBooking(null, input, { ...ctx, channel: "web" });
+  return { booking: await loadDTO(id), token: signGuestBooking(id) };
+}
+
+/** A booking made without an account, opened with the link its checkout returned. */
+export async function getGuestBooking(token: string): Promise<BookingDTO> {
+  const id = verifyGuestBooking(token);
+  let row = id ? await findBookingById(id) : null;
+  if (!id || !row) throw notFound();
+  if (await refreshPendingBooking(row)) row = (await findBookingById(id)) ?? row;
+  return bookingDTO(row, await findTicketsByBooking(id));
 }
 
 export async function getBooking(actor: AccessClaims, id: string): Promise<BookingDTO> {

@@ -113,7 +113,6 @@ export const fr: Messages = {
     goHome: "Aller à l'accueil",
     switchAccount: "Se connecter avec un autre compte",
     agreement: "En continuant, vous acceptez les conditions d'utilisation de FIKA.",
-    signInToBook: "Connectez-vous pour réserver ce trajet",
   },
   home: {
     whereTo: "Où allez-vous ?",
@@ -173,6 +172,7 @@ export const fr: Messages = {
     decrease: "Retirer une place",
     tripUnavailable: "Ce trajet n'est plus disponible.",
     bookAnother: "Trouver un autre trajet",
+    guestNote: "Aucun compte nécessaire : vos billets arrivent par SMS au numéro qui paie.",
   },
   payment: {
     title: "Paiement",
@@ -210,6 +210,8 @@ export const fr: Messages = {
     empty: "Aucun trajet pour l'instant",
     emptyHint: "Recherchez un itinéraire pour réserver votre premier trajet.",
     bookTrip: "Réserver un trajet",
+    onThisDevice: "Réservés sur ce téléphone",
+    deviceHint: "Créez un compte avec le même numéro pour les retrouver sur n'importe quel téléphone.",
   },
   parcels: {
     title: "Colis",

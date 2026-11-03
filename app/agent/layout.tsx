@@ -33,7 +33,7 @@ function AgentFrame({ children }: { children: ReactNode }) {
           <span className="rounded-tag bg-ink px-2 py-1 font-mono text-xs font-semibold text-white">
             {user?.agentCode}
           </span>
-          <LanguageSwitcher />
+          <LanguageSwitcher compact />
           <button
             type="button"
             onClick={() => void signOut()}

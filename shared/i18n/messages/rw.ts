@@ -112,7 +112,6 @@ export const rw: Messages = {
     goHome: "Jya ahabanza",
     switchAccount: "Injira ukoresheje indi konti",
     agreement: "Ukomeje, uba wemeye amategeko n'amabwiriza ya FIKA.",
-    signInToBook: "Injira kugira ngo ugure itike y'uru rugendo",
   },
   home: {
     whereTo: "Ujya he?",
@@ -171,6 +170,7 @@ export const rw: Messages = {
     decrease: "Kuraho intebe",
     tripUnavailable: "Uru rugendo ntirukiboneka.",
     bookAnother: "Shakisha urundi rugendo",
+    guestNote: "Nta konti ikenewe: amatike yawe aza kuri SMS kuri nimero yishyura.",
   },
   payment: {
     title: "Kwishyura",
@@ -208,6 +208,8 @@ export const rw: Messages = {
     empty: "Nta ngendo zihari",
     emptyHint: "Shakisha urugendo ugure itike yawe ya mbere.",
     bookTrip: "Gura itike",
+    onThisDevice: "Ayaguriwe kuri iyi telefoni",
+    deviceHint: "Fungura konti ukoresheje iyo nimero kugira ngo uyabone kuri telefoni iyo ari yo yose.",
   },
   parcels: {
     title: "Amapaki",

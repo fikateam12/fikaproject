@@ -12,7 +12,7 @@ import {
   requireScope,
   validate,
 } from "../middleware";
-import { checkout, getBooking, listBookings } from "../services/bookings";
+import { checkout, getBooking, getGuestBooking, guestCheckout, listBookings } from "../services/bookings";
 import { handlePaymentCallback } from "../services/payments";
 import { getTripOnSale, popularRoutes, searchTrips } from "../services/search";
 import { recordSmsDelivery } from "../services/sms";
@@ -73,6 +73,27 @@ bookingRouter.post(
     res.status(201).json(booking);
   },
 );
+
+// Booking without an account: the passenger is known by the number that pays, as on USSD.
+bookingRouter.post(
+  "/bookings/guest",
+  rateLimit({ name: "checkout:ip" }),
+  rateLimit({ name: "checkout:phone", key: byBodyField("payerPhone") }),
+  validate({ body: checkoutBody }),
+  async (req, res) => {
+    const result = await guestCheckout(body(req), {
+      idempotencyKey: idempotencyKey(req),
+      locale: req.locale,
+    });
+    res.status(201).json(result);
+  },
+);
+
+const guestLink = z.object({ token: z.string().trim().min(10).max(200) });
+
+bookingRouter.get("/bookings/guest/:token", validate({ params: guestLink }), async (req, res) => {
+  res.json(await getGuestBooking((req.valid.params as z.infer<typeof guestLink>).token));
+});
 
 bookingRouter.get("/bookings", requireAuth, async (req, res) => {
   res.json(await listBookings(claimsOf(req)));

@@ -110,7 +110,6 @@ export const en = {
     goHome: "Go to home",
     switchAccount: "Sign in with another account",
     agreement: "By continuing you agree to the FIKA terms of service.",
-    signInToBook: "Sign in to book this trip",
   },
   home: {
     whereTo: "Where to?",
@@ -169,6 +168,7 @@ export const en = {
     decrease: "Remove a place",
     tripUnavailable: "This trip is no longer available.",
     bookAnother: "Find another trip",
+    guestNote: "No account needed: your tickets come by SMS to the number that pays.",
   },
   payment: {
     title: "Payment",
@@ -205,6 +205,8 @@ export const en = {
     empty: "No trips here yet",
     emptyHint: "Search a route to book your first trip.",
     bookTrip: "Book a trip",
+    onThisDevice: "Booked on this phone",
+    deviceHint: "Create an account with the same number to see them on any phone.",
   },
   parcels: {
     title: "Parcels",
