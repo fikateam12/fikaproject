@@ -12,11 +12,12 @@ import { Flag } from "./flag";
 import { Menu, MenuItem, MenuLabel } from "./ui/menu";
 
 // Language is the one thing that can't be asked in the visitor's language: they may not read the one
-// on screen. So each language shows its flag and is named in itself, and this label is in all three.
-const LANGUAGE_LABEL = "Ururimi · Language · Langue";
+// on screen. So each language shows its flag and is named in itself, and this label is in all four.
+const LANGUAGE_LABEL = "Ururimi · Language · Langue · Lugha";
 
 /**
- * The language menu of the navigation: the current language's flag and name, opening on all three.
+ * The language menu of the navigation: the current language's flag and short name (KINY, EN…),
+ * opening on all of them with their full names.
  * `compact` shows the flag only, for crowded headers.
  */
 export function LanguageSwitcher({
@@ -62,7 +63,7 @@ export function LanguageSwitcher({
           )}
         >
           <Flag locale={locale} size={26} />
-          {compact ? null : <span lang={locale}>{LOCALE_LABELS[locale].native}</span>}
+          {compact ? null : <span className="tracking-wide">{LOCALE_LABELS[locale].short}</span>}
           <ChevronDown className="size-4 opacity-60" aria-hidden />
         </button>
       }

@@ -317,7 +317,7 @@ async function advance(s: Session, input: string, phoneNumber: string, sessionKe
   const invalid: Reply = { end: false, notice: t("ussd.invalid") };
   switch (s.step) {
     case "language": {
-      const lang = ({ "1": "rw", "2": "en", "3": "fr" } as const)[input as "1" | "2" | "3"];
+      const lang = ({ "1": "rw", "2": "en", "3": "fr", "4": "sw" } as const)[input as "1" | "2" | "3" | "4"];
       if (!lang) return invalid;
       s.lang = lang;
       s.step = "menu";

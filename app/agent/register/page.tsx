@@ -10,6 +10,7 @@ import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
+import { LOCALE_LABELS, LOCALES } from "@/shared/constants";
 import type { AgentPassengerDTO } from "@/shared/types";
 
 // Assisted onboarding (SRS 2.1): the agent opens a FIKA account for a walk-up passenger. The
@@ -91,9 +92,11 @@ export default function AgentRegisterPage() {
       <Field label={t("agentPortal.register.language")}>
         {(p) => (
           <Select {...p} value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="rw">Kinyarwanda</option>
-            <option value="en">English</option>
-            <option value="fr">Français</option>
+            {LOCALES.map((l) => (
+              <option key={l} value={l}>
+                {LOCALE_LABELS[l].native}
+              </option>
+            ))}
           </Select>
         )}
       </Field>

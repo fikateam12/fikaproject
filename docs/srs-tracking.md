@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 3 November 2026, booking without an account; the language menu in the navigation.
+Last updated: 3 November 2026, booking without an account; the language menu in the navigation; Swahili.
 
 ## The five roles today
 
@@ -207,7 +207,7 @@ ledger.
 | Web sign-in with phone and password, number confirmed by SMS code | §8.3 needs authenticated, scoped requests |
 | Ticket ID `FK-89A2B`, validation code `89A2B` | The §7.2 template shows both |
 | A route RURA has no cap for can't be priced | §4.3 hard enforcement |
-| Kinyarwanda, English and French only | §5.2, §7.2 |
+| Kinyarwanda, English, French, and Swahili | §5.2 and §7.2 name the first three; Swahili added at your request, on screens, SMS and USSD (`4. Kiswahili`), with Tanzania's flag |
 | Logs and transactions kept 5 years | §8.2 |
 | eKash not built | §7.3 is under review |
 | Collecting a paper ticket redeems it; boarding is a separate one-time check | §4.4 "ALREADY REDEEMED" at the desk, §2.2 boarding verification at the bus |
@@ -245,7 +245,7 @@ values and accounts.
 
 ## Waiting on you
 
-- A native speaker's check of all the Kinyarwanda and French text: screens, SMS and USSD. They were written without one.
+- A native speaker's check of all the Kinyarwanda, French and Swahili text: screens, SMS and USSD. They were written without one.
 - What the company API keys are for: SRS 2.1 only says FIKA issues them, so nothing accepts them yet.
 - Positions of the 17 stops without coordinates (listed under `missing` in `server/seed/data/locations.json`).
 - Before real passengers use the system: `npm run db:unseed:test` removes the test data.

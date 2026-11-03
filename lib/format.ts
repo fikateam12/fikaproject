@@ -3,10 +3,11 @@ import type { Translator } from "@/shared/i18n";
 
 // Locale-aware display helpers. Everything is shown in Rwanda time regardless of device settings.
 
-// Browsers don't all carry Kinyarwanda dates, so they take the en-GB layout with these names:
-// short and long, by the first three letters of the English name.
-const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "en-GB" };
-const RW_NAMES: Record<"month" | "weekday", Record<string, [string, string]>> = {
+// Browsers don't all carry Kinyarwanda and Swahili dates, so those take the en-GB layout with
+// these names: short and long, by the first three letters of the English name.
+const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", fr: "fr-FR", rw: "en-GB", sw: "en-GB" };
+type DateNames = Record<"month" | "weekday", Record<string, [string, string]>>;
+const RW_NAMES: DateNames = {
   month: {
     Jan: ["Mut", "Mutarama"],
     Feb: ["Gas", "Gashyantare"],
@@ -32,14 +33,42 @@ const RW_NAMES: Record<"month" | "weekday", Record<string, [string, string]>> = 
   },
 };
 
+const SW_NAMES: DateNames = {
+  month: {
+    Jan: ["Jan", "Januari"],
+    Feb: ["Feb", "Februari"],
+    Mar: ["Mac", "Machi"],
+    Apr: ["Apr", "Aprili"],
+    May: ["Mei", "Mei"],
+    Jun: ["Jun", "Juni"],
+    Jul: ["Jul", "Julai"],
+    Aug: ["Ago", "Agosti"],
+    Sep: ["Sep", "Septemba"],
+    Oct: ["Okt", "Oktoba"],
+    Nov: ["Nov", "Novemba"],
+    Dec: ["Des", "Desemba"],
+  },
+  weekday: {
+    Sun: ["Jpi", "Jumapili"],
+    Mon: ["Jtt", "Jumatatu"],
+    Tue: ["Jnn", "Jumanne"],
+    Wed: ["Jtn", "Jumatano"],
+    Thu: ["Alh", "Alhamisi"],
+    Fri: ["Iju", "Ijumaa"],
+    Sat: ["Jmo", "Jumamosi"],
+  },
+};
+const NAMES: Partial<Record<Locale, DateNames>> = { rw: RW_NAMES, sw: SW_NAMES };
+
 function dateText(value: Date, locale: Locale, options: Intl.DateTimeFormatOptions): string {
   const format = new Intl.DateTimeFormat(INTL_LOCALE[locale], options);
-  if (locale !== "rw") return format.format(value);
+  const own = NAMES[locale];
+  if (!own) return format.format(value);
   return format
     .formatToParts(value)
     .map((part) => {
       if (part.type !== "month" && part.type !== "weekday") return part.value;
-      const names = RW_NAMES[part.type][part.value.slice(0, 3)];
+      const names = own[part.type][part.value.slice(0, 3)];
       return names ? names[options[part.type] === "long" ? 1 : 0] : part.value;
     })
     .join("");

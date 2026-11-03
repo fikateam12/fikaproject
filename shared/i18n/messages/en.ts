@@ -1121,7 +1121,7 @@ export const en = {
   // USSD *786*X# (SRS 5.2). Screens must fit 182 characters of the GSM alphabet: no curly quotes,
   // arrows or accents outside it. The first screen is bilingual, as the SRS draws it.
   ussd: {
-    welcome: "Welcome to FIKA / Murakaza neza\n1. Kinyarwanda\n2. English\n3. Français",
+    welcome: "Welcome to FIKA / Murakaza neza\n1. Kinyarwanda\n2. English\n3. Français\n4. Kiswahili",
     menu: "FIKA Main Menu\n1. Book Bus Ticket",
     origin: "Select Origin:",
     destination: "Select Destination:",

@@ -30,6 +30,15 @@ const FLAGS: Record<Locale, ReactNode> = {
       <path d="M10 0v20M0 10h20" stroke="#C8102E" strokeWidth="3.4" />
     </>
   ),
+  // Swahili belongs to no single country: Tanzania's flag is the one most used for it.
+  sw: (
+    <>
+      <rect width="20" height="20" fill="#1EB53A" />
+      <path d="M20 0V20H0Z" fill="#00A3DD" />
+      <path d="M0 20L20 0" stroke="#FCD116" strokeWidth="7.4" />
+      <path d="M0 20L20 0" stroke="#000000" strokeWidth="4.8" />
+    </>
+  ),
   fr: (
     <>
       <rect width="20" height="20" fill="#FFFFFF" />

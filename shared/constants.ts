@@ -6,16 +6,17 @@ export const TIME_ZONE = "Africa/Kigali";
 /** Rwanda (CAT) is UTC+2 all year round (no daylight saving). */
 export const TZ_OFFSET_MINUTES = 120;
 
-/** Kinyarwanda, English and French (SRS v1.0 sections 5.2 and 7.2). */
-export const LOCALES = ["rw", "en", "fr"] as const;
+/** Kinyarwanda, English and French (SRS v1.0 sections 5.2 and 7.2), and Swahili. */
+export const LOCALES = ["rw", "en", "fr", "sw"] as const;
 export type Locale = (typeof LOCALES)[number];
 /** What everyone sees until they choose another language. */
 export const DEFAULT_LOCALE: Locale = "rw";
 export const LOCALE_COOKIE = "fika_locale";
 export const LOCALE_LABELS: Record<Locale, { short: string; native: string }> = {
   en: { short: "EN", native: "English" },
-  rw: { short: "RW", native: "Ikinyarwanda" },
+  rw: { short: "KINY", native: "Ikinyarwanda" },
   fr: { short: "FR", native: "Français" },
+  sw: { short: "SW", native: "Kiswahili" },
 };
 
 /** The five roles of SRS v1.0 section 2.1. */

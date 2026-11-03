@@ -6,6 +6,7 @@ import { resolveLocale } from "../shared/i18n";
 import { en } from "../shared/i18n/messages/en";
 import { fr } from "../shared/i18n/messages/fr";
 import { rw } from "../shared/i18n/messages/rw";
+import { sw } from "../shared/i18n/messages/sw";
 
 type Tree = { [key: string]: string | Tree };
 
@@ -66,6 +67,7 @@ const hasWords = (text: string) => /[A-Za-z]{2,}/.test(text.replace(/\{\w+\}/g, 
 for (const [name, catalog] of [
   ["Kinyarwanda", rw],
   ["French", fr],
+  ["Swahili", sw],
 ] as const) {
   describe(`${name} catalog`, () => {
     const translated = leaves(catalog as unknown as Tree);

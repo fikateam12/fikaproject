@@ -1152,7 +1152,7 @@ export const rw: Messages = {
   },
   // USSD *786*X# (SRS 5.2): 182 characters of the GSM alphabet, as in en.ts.
   ussd: {
-    welcome: "Welcome to FIKA / Murakaza neza\n1. Kinyarwanda\n2. English\n3. Français",
+    welcome: "Welcome to FIKA / Murakaza neza\n1. Kinyarwanda\n2. English\n3. Français\n4. Kiswahili",
     menu: "FIKA Ahabanza\n1. Gukata Itike",
     origin: "Aho Uva:",
     destination: "Aho Ujya:",
