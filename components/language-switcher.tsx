@@ -55,22 +55,22 @@ export function LanguageSwitcher({
           type="button"
           aria-label={LANGUAGE_LABEL}
           className={cn(
-            "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border pl-1.5 text-sm font-semibold transition-colors",
-            compact ? "pr-2" : "pr-3",
+            "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border pl-1 text-xs font-semibold transition-colors",
+            compact ? "pr-1.5" : "pr-2",
             variant === "pill"
               ? "border-line bg-paper text-ink hover:bg-subtle"
               : "border-white/15 bg-white/10 text-white hover:bg-white/20",
           )}
         >
-          <Flag locale={locale} size={26} />
+          <Flag locale={locale} size={20} />
           {compact ? null : <span className="tracking-wide">{LOCALE_LABELS[locale].short}</span>}
-          <ChevronDown className="size-4 opacity-60" aria-hidden />
+          <ChevronDown className="size-3.5 opacity-50" aria-hidden />
         </button>
       }
     >
       <MenuLabel>{LANGUAGE_LABEL}</MenuLabel>
       {LOCALES.map((l) => (
-        <MenuItem key={l} onSelect={() => void choose(l)} icon={<Flag locale={l} size={28} />}>
+        <MenuItem key={l} onSelect={() => void choose(l)} icon={<Flag locale={l} size={22} />}>
           <span lang={l} className={cn("flex-1 pr-4", l === locale && "font-semibold")}>
             {LOCALE_LABELS[l].native}
           </span>

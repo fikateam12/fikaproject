@@ -61,12 +61,14 @@ export function Flag({
   return (
     <span
       aria-hidden
-      className={cn("inline-block shrink-0 overflow-hidden rounded-full ring-1 ring-black/10", className)}
+      className={cn("relative inline-block shrink-0 overflow-hidden rounded-full shadow-sm", className)}
       style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 20 20" style={{ width: "100%", height: "100%", display: "block" }}>
         {FLAGS[locale]}
       </svg>
+      {/* A thin edge and a soft light from above, so light flags (France) keep their shape. */}
+      <span className="absolute inset-0 rounded-full bg-linear-to-b from-white/25 to-transparent to-60% ring-1 ring-inset ring-black/15" />
     </span>
   );
 }
