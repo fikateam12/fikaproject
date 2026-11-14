@@ -56,7 +56,7 @@ The test data (`npm run db:seed:test`) contains these accounts, all with the pas
 | --- | --- | --- |
 | Master System Admin | `admin@fika.test` | FIKA admin |
 | Transport Operator Admin | `operator@fika.test` | Bus company staff |
-| Station Desk Cashier (Nyabugogo) | `cashier@fika.test` or `0780000102` | Bus company staff |
+| Station De  sk Cashier (Nyabugogo) | `cashier@fika.test` or `0780000102` | Bus company staff |
 | FIKA Field Agent | `agent@fika.test`, `0780000103` or its agent code | FIKA field agent |
 | Passenger | `passenger@fika.test` or `0780000104`, at `/auth/login` | (passenger sign-in) |
 
