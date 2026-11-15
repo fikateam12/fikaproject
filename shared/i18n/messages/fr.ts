@@ -100,14 +100,17 @@ export const fr: Messages = {
     resetSubtitle: "Saisissez le code envoyé au {destination} et votre nouveau mot de passe.",
     resetPassword: "Enregistrer le mot de passe",
     staffTitle: "Connexion du personnel",
-    staffSubtitle:
-      "Pour le personnel des compagnies de bus, les agents de terrain et les administrateurs FIKA.",
-    staffLink: "Connexion du personnel",
+    staffSubtitle: "Pour le personnel des compagnies de bus et les agents de terrain FIKA.",
     passengerLink: "Connexion passager",
     staffLoginLabel: "Téléphone, e-mail ou code agent",
     staffLoginPlaceholder: "078 812 3456 ou vous@compagnie.rw",
     staffHint:
       "Les comptes du personnel sont créés par votre compagnie ou par FIKA. Contactez-les en cas d'oubli du mot de passe.",
+    adminTitle: "Administration FIKA",
+    adminSubtitle: "Réservé aux administrateurs FIKA.",
+    adminLoginLabel: "E-mail ou numéro de téléphone",
+    adminHint:
+      "Les comptes administrateur sont créés par FIKA. Demandez à un autre administrateur si vous avez oublié votre mot de passe.",
     noAccessTitle: "Accès refusé",
     noAccessBody: "Votre compte n'a pas accès à cette zone.",
     goHome: "Aller à l'accueil",
@@ -424,7 +427,6 @@ export const fr: Messages = {
     name: "Nom complet",
     phone: "Numéro de téléphone",
     email: "Adresse e-mail",
-    language: "Langue",
     signOut: "Se déconnecter",
     openPortal: "Ouvrir {portal}",
     portals: {

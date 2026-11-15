@@ -124,11 +124,6 @@ function Login() {
       </p>
 
       <p className="mt-8 text-sm text-muted">
-        <Link href={withNext("/auth/staff", next)} className="underline underline-offset-4">
-          {t("auth.staffLink")}
-        </Link>
-      </p>
-      <p className="mt-3 text-sm text-muted">
         <Link href="/terms" className="underline underline-offset-4">
           {t("auth.agreement")}
         </Link>

@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 3 November 2026, booking without an account; the language menu in the navigation; Swahili.
+Last updated: 15 November 2026, secret sign-in addresses for staff and for FIKA admins; one language menu per page.
 
 ## The five roles today
 
@@ -227,7 +227,8 @@ ledger.
 | The request log is split into one partition per Kigali month, made three months ahead by a daily job; a request of a month without one goes to a default partition and moves when it is made | At the §8.2 five-year retention it is the largest table; queries read only the months they ask about, and a month past retention can be detached and archived whole |
 | USSD expects Africa's Talking's cumulative Text | The §5.1 field names are theirs; another aggregator may need an adapter |
 | The API runs inside the Next.js app (`pages/api/[...path].ts`), so one Vercel project serves everything | Chosen by you, to host on Vercel only. The routes, services and models are unchanged; the background jobs run after answers and from a scheduler, each at most once per interval (`job_runs`); a booking's payment screen settles or releases it on the spot; logos are kept in the database. See `docs/deploy-vercel.md` |
-| The staff sign-in page has no "I am" list: one login and password for company staff, field agents and FIKA admins | Chosen by you. The API (`account: "team"`) checks admin, staff and field agent accounts and signs in the one whose password matches, with the same response time whatever it finds |
+| The staff sign-in page has no "I am" list: one login and password for company staff and field agents | Chosen by you. The API (`account: "team"`) checks staff and field agent accounts and signs in the one whose password matches, with the same response time whatever it finds |
+| The staff and the FIKA admin sign-in pages have secret addresses, and no link on the site leads to them | Chosen by you. Each kind of account signs in only at its own address (admins as `account: "admin"`); `/auth/staff` and `/auth/admin` answer "page not found". The addresses are in `server/lib/signin-paths.ts` and can be replaced with `STAFF_SIGNIN_PATH` and `ADMIN_SIGNIN_PATH`. A device that signed in at one goes back there when its session ends; any other device goes to the home page. The password is still what protects the accounts: the hidden address only keeps the pages out of sight |
 | Kinyarwanda is what everyone sees first, whatever the browser's language; a choice stays on the device | Chosen by you. It applies to the staff portals too, which share the setting. On a passenger's account a language picked on the device wins over the saved one, so signing in doesn't undo a choice just made |
 | Language is chosen from a menu in the navigation of every page: the current language's round flag and name, opening on all three, each with its flag and named in itself | Chosen by you, so that someone who can't read the current language can still change it. Sub-pages and the agent app show the flag only, for room. Dates in Kinyarwanda use FIKA's own month and day names, because not all browsers have them |
 | Tickets can be booked in the web app without an account: name and the Mobile Money number that pays | Chosen by you. The passenger is known by that number, as on USSD, and gets the tickets by SMS; the device keeps a signed link to each booking (`POST /bookings/guest`, `GET /bookings/guest/{token}`) and lists them under My trips. Registering later with the same number shows them in the account |

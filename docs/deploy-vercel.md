@@ -36,6 +36,7 @@ npm run db:migrate
 | `TRUST_PROXY` | `1` |
 | `WEB_URL` | `https://fikaproject.vercel.app` (links in SMS) |
 | `CORS_ORIGINS` | `https://fikaproject.vercel.app` |
+| `STAFF_SIGNIN_PATH`, `ADMIN_SIGNIN_PATH` | Optional: new secret addresses for the staff and admin sign-in pages, such as `/team-k3x9…` (one segment, 8+ letters, digits or dashes). Without them, the ones in `server/lib/signin-paths.ts` apply |
 | `USSD_WEBHOOK_SECRET`, `PAYMENT_WEBHOOK_SECRET` | When the agency connects USSD and Mobile Money |
 
 A random string: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { GuestPrompt } from "@/components/passenger/guest";
 import { PassengerShell, SectionLabel } from "@/components/passenger/shell";
 import { Avatar } from "@/components/ui/avatar";
@@ -186,10 +185,6 @@ export default function ProfilePage() {
             </span>
             {isPassenger ? <ChevronRight className="size-5 text-faint" aria-hidden /> : null}
           </button>
-          <div className="flex items-center justify-between gap-4 px-5 py-3">
-            <span className="text-[17px]">{t("profile.language")}</span>
-            <LanguageSwitcher />
-          </div>
         </div>
       </section>
 

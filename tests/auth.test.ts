@@ -326,15 +326,25 @@ describe("sign-in", () => {
       [staff.operatorEmail, "operator_admin"],
       [local(staff.cashierPhone), "station_agent"],
       [staff.agentCode.toLowerCase(), "field_agent"],
-      [staff.adminEmail, "master_admin"],
     ]) {
       const res = await login(api.client(), "team", id);
       assert.equal(res.status, 200, `team sign-in with ${id}`);
       assert.equal(res.body.account.role, role);
     }
-    const wrong = await login(api.client(), "team", staff.adminEmail, "wrong password");
+    const wrong = await login(api.client(), "team", staff.operatorEmail, "wrong password");
     assert.equal(wrong.status, 401);
     assert.equal(wrong.body.error.code, "INVALID_CREDENTIALS");
+  });
+
+  it("signs FIKA admins in on their own page only", async () => {
+    const onStaffPage = await login(api.client(), "team", staff.adminEmail);
+    assert.equal(onStaffPage.status, 401, "the staff page doesn't take admin accounts");
+    assert.equal(onStaffPage.body.error.code, "INVALID_CREDENTIALS");
+    const onAdminPage = await login(api.client(), "admin", staff.adminEmail);
+    assert.equal(onAdminPage.status, 200);
+    assert.equal(onAdminPage.body.account.role, "master_admin");
+    const staffOnAdminPage = await login(api.client(), "admin", staff.operatorEmail);
+    assert.equal(staffOnAdminPage.status, 401, "the admin page doesn't take staff accounts");
   });
 
   it("refuses staff of a suspended bus company", async () => {

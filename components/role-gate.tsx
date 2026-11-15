@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuth, useRequireAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
+import { signinPathOnDevice } from "@/lib/signin-path";
 import { homeForRole } from "@/lib/utils";
 import type { Role } from "@/shared/constants";
 import { Button, ButtonLink } from "./ui/button";
@@ -14,7 +15,8 @@ export function RoleGate({ roles, children }: { roles?: Role[]; children: ReactN
   const t = useT();
   const { signOut } = useAuth();
   const staffOnly = !!roles && !roles.includes("passenger");
-  const { ready, allowed, user } = useRequireAuth(roles, staffOnly ? "/auth/staff" : "/auth/login");
+  // Staff sign-in pages have secret addresses: back to the one this device used, if any.
+  const { ready, allowed, user } = useRequireAuth(roles, staffOnly ? signinPathOnDevice : "/auth/login");
   if (!ready) return <PageLoader label={t("portal.loadingPortal")} />;
   if (!allowed) {
     return (

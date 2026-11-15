@@ -13,6 +13,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Menu, MenuItem, MenuLabel } from "@/components/ui/menu";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
+import { signinPathOnDevice } from "@/lib/signin-path";
 import { cn } from "@/lib/utils";
 
 export interface NavItem {
@@ -185,7 +186,7 @@ export function PortalShell({
                 icon={<LogOut aria-hidden />}
                 onSelect={async () => {
                   await signOut();
-                  router.push("/auth/staff");
+                  router.push(signinPathOnDevice());
                 }}
               >
                 {t("common.signOut")}

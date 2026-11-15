@@ -103,15 +103,17 @@ export function useAuth(): AuthContextValue {
  */
 export function useRequireAuth(
   roles?: Role[],
-  signInPath = "/auth/login",
+  signInPath: string | (() => string) = "/auth/login",
 ): { ready: boolean; allowed: boolean; user: AccountDTO | null } {
   const { user, status } = useAuth();
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   useEffect(() => {
     if (status === "anonymous") {
+      const target = typeof signInPath === "function" ? signInPath() : signInPath;
+      if (target === "/") return router.replace("/");
       const next = typeof window !== "undefined" ? `${pathname}${window.location.search}` : pathname;
-      router.replace(`${signInPath}?next=${encodeURIComponent(next)}`);
+      router.replace(`${target}?next=${encodeURIComponent(next)}`);
     }
   }, [status, router, pathname, signInPath]);
   const allowed = !!user && (!roles || roles.includes(user.role));

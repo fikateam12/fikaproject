@@ -154,7 +154,8 @@ export async function verifyRegistration(
 // ── Sign-in ──────────────────────────────────────────────────────────────────
 
 export interface Credentials {
-  /** "team" is the staff sign-in: one form for company staff, field agents and FIKA admins. */
+  /** "team" is the staff sign-in: one form for company staff and field agents. FIKA admins sign in
+   * as "admin" on their own page. */
   account: AccountType | "team";
   /** Phone number, email address or, for field agents, agent code (FA-00042). */
   login: string;
@@ -204,7 +205,7 @@ async function findForLogin(
   }
 }
 
-const TEAM_ACCOUNTS: AccountType[] = ["admin", "staff", "agent"];
+const TEAM_ACCOUNTS: AccountType[] = ["staff", "agent"];
 
 export async function login(input: Credentials, meta: RequestMeta): Promise<SignIn> {
   const id = parseLogin(input.login);
