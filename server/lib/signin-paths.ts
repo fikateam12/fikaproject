@@ -4,8 +4,8 @@
 // without a code change (one path segment, letters, digits and dashes).
 
 const DEFAULT_PATHS = {
-  staff: "/abakozi-gh75b9bdbm",
-  admin: "/ubuyobozi-h826t943bbcetg",
+  staff: "/staff-signin-5rfrb7cbc4",
+  admin: "/admin-signin-7634btze6a2bb9",
 } as const;
 
 /** The routes the secret addresses show. */
