@@ -192,6 +192,7 @@ function RouteDialog({
         <Field label={t("ops.routes.fare")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.amountRwf")}
               {...p}
               inputMode="numeric"
               value={form.fare}
@@ -202,6 +203,7 @@ function RouteDialog({
         <Field label={t("ops.routes.duration")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.durationMin")}
               {...p}
               inputMode="numeric"
               value={form.duration}
@@ -212,6 +214,7 @@ function RouteDialog({
         <Field label={t("ops.routes.distance")} optional={t("common.optional")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.distanceKm")}
               {...p}
               inputMode="decimal"
               value={form.distance}

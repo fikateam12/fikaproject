@@ -63,6 +63,7 @@ function ResolveDialog({ flag, onClose }: { flag: DiscrepancyDTO | null; onClose
         <Field label={t("backoffice.finance.reconciliation.note")}>
           {(p) => (
             <Textarea
+              placeholder={t("placeholders.note")}
               {...p}
               rows={3}
               maxLength={500}
@@ -114,7 +115,14 @@ function RefundDialog({ refund, onClose }: { refund: RefundDTO | null; onClose: 
       <div className="space-y-4">
         {complete.error ? <Alert tone="error" title={errorMessage(complete.error, t)} /> : null}
         <Field label={t("backoffice.finance.reconciliation.reference")}>
-          {(p) => <Input {...p} value={reference} onChange={(e) => setReference(e.target.value)} />}
+          {(p) => (
+            <Input
+              placeholder={t("placeholders.reference")}
+              {...p}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          )}
         </Field>
       </div>
     </Dialog>

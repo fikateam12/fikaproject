@@ -318,6 +318,7 @@ export async function findCompanyLedger(
   from: string,
   to: string,
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<LedgerExportRow[]> {
   const { rows } = await q.query<LedgerExportRow>(
     `select e.business_date::text as business_date, l.name as station_name, s.full_name as staff_name, e.entry_type,
@@ -328,8 +329,9 @@ export async function findCompanyLedger(
      left join bookings b on b.id = e.booking_id
      left join parcels p on p.id = e.parcel_id
      where e.company_id = $1 and e.business_date between $2::date and $3::date
+       and ($4::uuid is null or e.station_id = $4)
      order by e.business_date, l.name, s.full_name, e.recorded_at`,
-    [companyId, from, to],
+    [companyId, from, to, stationId],
   );
   return rows;
 }

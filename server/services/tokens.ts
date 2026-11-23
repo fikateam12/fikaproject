@@ -3,6 +3,7 @@ import { ACCOUNT_TYPES, type AccountType, ROLES, type Role } from "../../shared/
 import { isScope, type Scope } from "../../shared/permissions";
 import { config } from "../config";
 import { randomToken, sha256 } from "../lib/crypto";
+import { forbidden } from "../lib/errors";
 
 // Access tokens: short-lived HS256 JWTs carrying the account, its role and its permission scopes
 // (SRS 8.3). The API checks them without a database lookup, so it stays stateless (SRS 3.1).
@@ -20,8 +21,16 @@ export interface AccessClaims {
   scp: Scope[];
   /** Company of a staff member. */
   cid?: string;
-  /** Bus park of a station desk agent. */
+  /** Bus park of a station desk agent, or the branch a branch manager runs. */
   sid?: string;
+}
+
+/** The bus park a branch manager's lists, reports and changes are limited to; null for anyone else. */
+export function branchOf(actor: AccessClaims): string | null {
+  if (actor.role !== "branch_manager") return null;
+  // Never the whole company by mistake.
+  if (!actor.sid) throw forbidden();
+  return actor.sid;
 }
 
 export async function signAccessToken(claims: AccessClaims): Promise<string> {

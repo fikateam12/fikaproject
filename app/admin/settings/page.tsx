@@ -80,6 +80,7 @@ export default function AdminSettingsPage() {
             >
               {(p) => (
                 <Input
+                  placeholder={"0"}
                   {...p}
                   inputMode="decimal"
                   value={value}

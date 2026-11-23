@@ -32,6 +32,7 @@ export function companyDTO(row: CompanyRow): CompanyDTO {
     name: row.name,
     logoUrl: companyLogoUrl(row.id, row.logo_url),
     registrationNumber: row.registration_number,
+    tin: row.tin,
     contactPhone: row.contact_phone,
     contactEmail: row.contact_email,
     headquarters:

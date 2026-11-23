@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/form";
 import { Segmented } from "@/components/ui/segmented";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch, downloadFile } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { errorMessage, toastError } from "@/lib/errors";
 import { chartLabel, formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -195,6 +196,9 @@ function Overview() {
 
 export default function OperatorParcelsPage() {
   const { t } = useI18n();
+  const { user } = useAuth();
+  const branch = user?.role === "branch_manager" ? (user.station?.id ?? null) : null;
+  const editsRates = !!user?.scopes.includes("timetables.manage");
   const [tab, setTab] = useState<Tab>("overview");
   const [job, setJob] = useState<PrintJob | null>(null);
   const [logged, setLogged] = useState<LoggedParcel | null>(null);
@@ -211,10 +215,12 @@ export default function OperatorParcelsPage() {
         label={t("parcels.report.title")}
         value={tab}
         onChange={setTab}
-        options={(["overview", "log", "pickup", "search", "rates"] as const).map((v) => ({
-          value: v,
-          label: t(`parcels.report.tabs.${v}`),
-        }))}
+        options={(["overview", "log", "pickup", "search", "rates"] as const)
+          .filter((v) => v !== "rates" || editsRates)
+          .map((v) => ({
+            value: v,
+            label: t(`parcels.report.tabs.${v}`),
+          }))}
       />
       {tab === "overview" ? <Overview /> : null}
       {tab === "log" ? (
@@ -227,7 +233,7 @@ export default function OperatorParcelsPage() {
           />
         ) : (
           <ParcelForm
-            stationId={null}
+            stationId={branch}
             rates={rates.data ?? []}
             onLogged={(result) => {
               setLogged(result);
@@ -238,7 +244,7 @@ export default function OperatorParcelsPage() {
       ) : null}
       {tab === "pickup" ? <HandoverPanel offlineCapable={false} /> : null}
       {tab === "search" ? <ParcelLookup mode="owner" onPrint={print} /> : null}
-      {tab === "rates" ? <RatesEditor path="/operator/parcels/rates" /> : null}
+      {tab === "rates" && editsRates ? <RatesEditor path="/operator/parcels/rates" /> : null}
       <PrintArea job={job} />
     </div>
   );

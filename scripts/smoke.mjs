@@ -101,6 +101,7 @@ const accounts = [
   ["Master System Admin", "admin", "admin@fika.test", "/admin/companies"],
   ["Transport Operator Admin", "team", "operator@fika.test", "/operator/buses"],
   ["Station Desk Cashier", "team", "cashier@fika.test", "/desk/trips"],
+  ["Branch Manager", "team", "branch@fika.test", "/operator/trips"],
   ["FIKA Field Agent", "team", "agent@fika.test", "/agent/dashboard"],
   ["Passenger", "user", "passenger@fika.test", "/bookings"],
 ];

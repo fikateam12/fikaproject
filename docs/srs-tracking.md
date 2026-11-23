@@ -12,15 +12,16 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 15 November 2026, secret sign-in addresses for staff and for FIKA admins; one language menu per page.
+Last updated: 23 November 2026, the 18 November meeting: Branch Manager, agency TIN, a name per traveller, travel dates in the search, meeting role names, lowercase logo, field placeholders.
 
-## The five roles today
+## The roles today
 
 | Role (SRS 2.1) | Sign-in | Web portal | What works | Still to build |
 | --- | --- | --- | --- | --- |
 | Passenger | Done (`/auth/login`, register with SMS code) | Done | Search, booking with Mobile Money (simulated), tickets, SMS receipts, travel history; booking by USSD `*786*X#` from any phone; parcel tracking by parcel ID (`/track`) and the digital parcel receipt (`/p/…`) | — |
 | FIKA Field Agent | Done (`/auth/staff`) | Done (`/agent`, made for phones) | Assisted registration with a welcome SMS, assisted booking (Mobile Money simulated), own dashboard: daily bookings, conversion of the passengers they registered, active hours, incentives earned | — (§6 gives field agents no parcel role) |
 | Station Desk Agent (cashier) | Done (`/auth/staff`) | Done (`/station`) | Keyboard-first cash sales with printed tickets, Mobile Money sales, collecting a ticket by its validation code (ALREADY REDEEMED), boarding check, append-only cash ledger, end-of-day count, offline sales queue (§3.5); parcels: intake with receipt, dispatch, arrival, handover, lost-receipt reprint and resend, disputes, offline intake and handover (§6) | A print test on a real 80 mm printer |
+| Branch Manager (meeting of 18 November 2026) | Done (staff address) | Done (`/operator`, their pages only) | Runs one branch (bus park) of an agency: its desk operators, trips leaving it (express trips at the route's fare, cancellations), parcels logged there, its desks' cash, revenue and parcel reports narrowed to it. No fleet, routes, fares, timetables, parcel prices or company settings | — |
 | Transport Operator Admin | Done | Done (`/operator`) | Fleet, drivers with trip logs, routes and fares within the RURA cap, timetables, trips with seat occupancy, station cashiers, desk cash per cashier, revenue reports with daily reconciliation, CSV and Excel export | — |
 | Master System Admin | Done | Done (`/admin`) | Bus companies, their accounts, field agents with leaderboard, acquisition per bus park and incentive tiers, RURA caps, commission, API keys, desk cash per company, clearinghouse (volume, revenue, Mobile Money reconciliation, refunds, payouts), telemetry (API, USSD, SMS) and the audit log with chain verification | An API that accepts the company API keys |
 
@@ -232,6 +233,12 @@ ledger.
 | Kinyarwanda is what everyone sees first, whatever the browser's language; a choice stays on the device | Chosen by you. It applies to the staff portals too, which share the setting. On a passenger's account a language picked on the device wins over the saved one, so signing in doesn't undo a choice just made |
 | Language is chosen from a menu in the navigation of every page: the current language's round flag and name, opening on all three, each with its flag and named in itself | Chosen by you, so that someone who can't read the current language can still change it. Sub-pages and the agent app show the flag only, for room. Dates in Kinyarwanda use FIKA's own month and day names, because not all browsers have them |
 | Tickets can be booked in the web app without an account: name and the Mobile Money number that pays | Chosen by you. The passenger is known by that number, as on USSD, and gets the tickets by SMS; the device keeps a signed link to each booking (`POST /bookings/guest`, `GET /bookings/guest/{token}`) and lists them under My trips. Registering later with the same number shows them in the account |
+| Role names on screen follow the meeting of 18 November 2026: Client, Fika Agent, Desk Operator, Branch Manager, Agency Super Admin, System Admin | The roles in the code keep their SRS names (`passenger`, `field_agent`, `station_agent`, `operator_admin`, `master_admin`), so no data or permission changed |
+| A Branch Manager has the agency owner's rights over one branch | Chosen by you on 23 November 2026. A new staff role (`branch_manager`, migration 017) tied to a bus park, with a new right `trips.manage` (trips without routes or fares; the agency owner has it too). Every list, report and export it reaches is narrowed to its branch on the server; the agency owner (or FIKA) creates branch managers, who create desk operators at their branch only |
+| New agencies give their TIN (9 digits, unique) | Chosen by you on 23 November 2026, the only new registration field. Agencies registered before have none until it is filled in from their page |
+| Several travellers on one booking can each have their name on their own ticket | Chosen by you on 23 November 2026. Optional: a traveller left without one carries the booker's name, as before (`passengerNames`, one per seat, lowest seat first) |
+| The search's date strip shows the travel dates with trips on sale, from the earliest to the latest (`GET /trips/dates`); today stays the default date | Meeting of 18 November 2026. A link with a past date or a traveller count outside 1–6 is brought back within range |
+| Ticket scanning has no time window | Confirmed by you on 23 November 2026 after the meeting: a paid, unused ticket of the company scans at any time; unpaid, already used and other companies' tickets are refused, and every scan is recorded |
 | Every text exists in all three languages, with no English fallback on screen | `tests/i18n.test.ts` fails on a missing text, a lost placeholder or one left in English. About 590 texts of an earlier design, used by no page, were removed |
 
 ## Handled by the agency

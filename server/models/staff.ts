@@ -1,6 +1,6 @@
 import { db, type Queryable } from "../db";
 
-export type StaffRole = "operator_admin" | "station_agent";
+export type StaffRole = "operator_admin" | "branch_manager" | "station_agent";
 
 /** A bus company account (Transport Operator Admin or Station Desk Agent) with its company and station. */
 export interface StaffRow {
@@ -42,15 +42,17 @@ export async function findStaffByLogin(login: { phone?: string; email?: string }
 }
 
 /** The staff of a company, managers first. */
+/** The company's staff, optionally only some roles and only one bus park. */
 export async function findStaffByCompany(
   companyId: string,
-  role: StaffRole | null = null,
+  filter: { roles?: StaffRole[]; stationId?: string | null } = {},
   q: Queryable = db(),
 ): Promise<StaffRow[]> {
   const { rows } = await q.query<StaffRow>(
-    `${SELECT_STAFF} where s.company_id = $1 and ($2::text is null or s.role = $2)
+    `${SELECT_STAFF} where s.company_id = $1 and ($2::text[] is null or s.role = any($2))
+       and ($3::uuid is null or s.station_id = $3)
      order by s.role, s.full_name`,
-    [companyId, role],
+    [companyId, filter.roles ?? null, filter.stationId ?? null],
   );
   return rows;
 }
@@ -76,7 +78,7 @@ export async function insertStaff(input: StaffInput, q: Queryable = db()): Promi
       input.phone,
       input.email,
       input.passwordHash,
-      input.role === "station_agent" ? input.stationId : null,
+      input.role === "operator_admin" ? null : input.stationId,
     ],
   );
   return rows[0].id;
@@ -99,7 +101,7 @@ export async function updateStaff(
        full_name = coalesce($2, full_name),
        phone_number = case when $3 then $4 else phone_number end,
        email = case when $5 then $6 else email end,
-       station_id = case when role = 'station_agent' then coalesce($7::uuid, station_id) else station_id end,
+       station_id = case when role <> 'operator_admin' then coalesce($7::uuid, station_id) else station_id end,
        is_active = coalesce($8, is_active),
        updated_at = now()
      where id = $1`,

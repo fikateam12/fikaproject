@@ -55,6 +55,8 @@ const SAME_TEXT = new Set([
   "Distance (km)",
   "Active",
   "Admin",
+  "TIN",
+  "Client",
   "Places",
   "{count} place",
   "{count} places",

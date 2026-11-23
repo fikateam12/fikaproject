@@ -5,6 +5,8 @@ export interface CompanyRow {
   id: string;
   name: string;
   registration_number: string;
+  /** Tax number; agencies registered before the TIN was asked have none. */
+  tin: string | null;
   contact_phone: string;
   contact_email: string | null;
   headquarters_id: string | null;
@@ -21,7 +23,7 @@ export interface CompanyRow {
   route_count: number;
 }
 
-const SELECT_COMPANY = `select c.id, c.name, c.registration_number, c.contact_phone, c.contact_email,
+const SELECT_COMPANY = `select c.id, c.name, c.registration_number, c.tin, c.contact_phone, c.contact_email,
   c.headquarters_id, l.name as headquarters_name, c.is_approved, c.is_suspended, c.suspension_reason,
   c.approved_at, c.created_at, c.logo_url,
   (select count(*)::int from company_staff s where s.company_id = c.id) as staff_count,
@@ -43,7 +45,7 @@ export async function findCompanies(
   q: Queryable = db(),
 ): Promise<{ rows: CompanyRow[]; total: number }> {
   const where = `${FILTERS[options.filter]} and ($1::text is null or c.name ilike '%' || $1 || '%'
-    or c.registration_number ilike '%' || $1 || '%')`;
+    or c.registration_number ilike '%' || $1 || '%' or c.tin = $1)`;
   const search = options.search?.trim() || null;
   const { rows } = await q.query<CompanyRow>(
     `${SELECT_COMPANY} where ${where} order by c.name limit $2 offset $3`,
@@ -62,6 +64,7 @@ export async function findCompanyById(id: string, q: Queryable = db()): Promise<
 export interface CompanyInput {
   name: string;
   registrationNumber: string;
+  tin: string;
   contactPhone: string;
   contactEmail: string | null;
   headquartersId: string | null;
@@ -70,9 +73,16 @@ export interface CompanyInput {
 /** Companies onboarded by FIKA start approved (SRS 2.1). */
 export async function insertCompany(input: CompanyInput, q: Queryable = db()): Promise<string> {
   const { rows } = await q.query<{ id: string }>(
-    `insert into companies (name, registration_number, contact_phone, contact_email, headquarters_id, is_approved, approved_at)
-     values ($1, $2, $3, $4, $5, true, now()) returning id`,
-    [input.name, input.registrationNumber, input.contactPhone, input.contactEmail, input.headquartersId],
+    `insert into companies (name, registration_number, tin, contact_phone, contact_email, headquarters_id, is_approved, approved_at)
+     values ($1, $2, $3, $4, $5, $6, true, now()) returning id`,
+    [
+      input.name,
+      input.registrationNumber,
+      input.tin,
+      input.contactPhone,
+      input.contactEmail,
+      input.headquartersId,
+    ],
   );
   return rows[0].id;
 }
@@ -90,6 +100,7 @@ export async function updateCompany(
        contact_phone = coalesce($4, contact_phone),
        contact_email = case when $5 then $6 else contact_email end,
        headquarters_id = case when $7 then $8::uuid else headquarters_id end,
+       tin = coalesce($9, tin),
        updated_at = now()
      where id = $1`,
     [
@@ -101,6 +112,7 @@ export async function updateCompany(
       input.contactEmail ?? null,
       input.headquartersId !== undefined,
       input.headquartersId ?? null,
+      input.tin ?? null,
     ],
   );
 }

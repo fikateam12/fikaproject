@@ -29,14 +29,15 @@ const GROUPS: Record<RevenueGrouping, { key: string; label: string; order: strin
 
 /**
  * A company's paid bookings between two instants, grouped (SRS 2.1 "ticket revenue breakdowns"), or
- * every company's with companyId null. Revenue counts when the booking is paid; FIKA's commission is
- * charged on cash tickets too.
+ * every company's with companyId null; with stationId, only trips leaving that bus park. Revenue
+ * counts when the booking is paid; FIKA's commission is charged on cash tickets too.
  */
 export async function findRevenue(
   companyId: string | null,
   range: { from: Date; to: Date },
   by: RevenueGrouping,
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<RevenueGroupRow[]> {
   const group = GROUPS[by];
   const { rows } = await q.query<RevenueGroupRow>(
@@ -55,10 +56,10 @@ export async function findRevenue(
      left join payments p on p.booking_id = b.id
      left join platform_fees f on f.payment_id = p.id
      where ($1::uuid is null or r.company_id = $1) and b.status = 'confirmed'
-       and b.confirmed_at >= $2 and b.confirmed_at < $3
+       and b.confirmed_at >= $2 and b.confirmed_at < $3 and ($4::uuid is null or r.origin_id = $4)
      group by 1
      order by ${group.order}`,
-    [companyId, range.from, range.to],
+    [companyId, range.from, range.to, stationId],
   );
   return rows;
 }
@@ -72,23 +73,26 @@ export interface DeskDayRow {
   difference_rwf: number;
 }
 
-/** The company's desk cash per Kigali day: net cash taken and the end-of-day counts. */
+/** The company's (or one bus park's) desk cash per Kigali day: net cash taken and the end-of-day counts. */
 export async function findDeskDays(
   companyId: string,
   range: { first: string; last: string },
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<DeskDayRow[]> {
   const { rows } = await q.query<DeskDayRow>(
     `with cash as (
        select business_date, sum(amount_rwf)::int as cash_rwf, count(distinct staff_id)::int as desks
        from cash_ledger_entries
        where company_id = $1 and business_date between $2::date and $3::date
+         and ($4::uuid is null or station_id = $4)
        group by business_date
      ), counts as (
        select business_date, count(*)::int as desks_closed, sum(counted_rwf)::int as counted_rwf,
          sum(difference_rwf)::int as difference_rwf
        from desk_reconciliations
        where company_id = $1 and business_date between $2::date and $3::date
+         and ($4::uuid is null or station_id = $4)
        group by business_date
      )
      select to_char(coalesce(cash.business_date, counts.business_date), 'YYYY-MM-DD') as day,
@@ -97,7 +101,7 @@ export async function findDeskDays(
        coalesce(counts.difference_rwf, 0) as difference_rwf
      from cash full join counts using (business_date)
      order by 1`,
-    [companyId, range.first, range.last],
+    [companyId, range.first, range.last, stationId],
   );
   return rows;
 }
@@ -122,6 +126,7 @@ export async function findRevenueBookings(
   companyId: string,
   range: { from: Date; to: Date },
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<RevenueBookingRow[]> {
   const { rows } = await q.query<RevenueBookingRow>(
     `select b.booking_reference, b.booked_at, b.confirmed_at, t.departure_time, o.name as origin_name,
@@ -136,8 +141,9 @@ export async function findRevenueBookings(
      left join payments p on p.booking_id = b.id
      left join platform_fees f on f.payment_id = p.id
      where r.company_id = $1 and b.status = 'confirmed' and b.confirmed_at >= $2 and b.confirmed_at < $3
+       and ($4::uuid is null or r.origin_id = $4)
      order by b.confirmed_at`,
-    [companyId, range.from, range.to],
+    [companyId, range.from, range.to, stationId],
   );
   return rows;
 }

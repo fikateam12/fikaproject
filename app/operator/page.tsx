@@ -7,11 +7,15 @@ import { ButtonLink } from "@/components/ui/button";
 import { PageHeader, StatCard } from "@/components/ui/card";
 import { EmptyState, PageLoader } from "@/components/ui/feedback";
 import { TableCard } from "@/components/ui/table";
+import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { useBuses, useCompanyTrips, useDrivers } from "@/lib/operator";
 
 export default function OperatorOverviewPage() {
   const t = useT();
+  const { user } = useAuth();
+  const fleet = !!user?.scopes.includes("fleet.manage");
+  const timetables = !!user?.scopes.includes("timetables.manage");
   const trips = useCompanyTrips({ days: 1 });
   const buses = useBuses();
   const drivers = useDrivers();
@@ -34,14 +38,14 @@ export default function OperatorOverviewPage() {
           value={trips.data ? `${booked}/${seats}` : "—"}
           icon={<Armchair className="size-5" />}
         />
-        <Link href="/operator/fleet" className="block">
+        <Link href={fleet ? "/operator/fleet" : "/operator"} className="block">
           <StatCard
             label={t("ops.overview.buses")}
             value={buses.data?.filter((b) => b.status === "active").length ?? "—"}
             icon={<Bus className="size-5" />}
           />
         </Link>
-        <Link href="/operator/fleet" className="block">
+        <Link href={fleet ? "/operator/fleet" : "/operator"} className="block">
           <StatCard
             label={t("ops.overview.drivers")}
             value={drivers.data?.filter((d) => d.status === "available").length ?? "—"}
@@ -58,9 +62,11 @@ export default function OperatorOverviewPage() {
             title={t("ops.overview.noTrips")}
             body={t("ops.overview.gettingStarted")}
             action={
-              <ButtonLink href="/operator/timetables" variant="outline">
-                {t("ops.nav.timetables")}
-              </ButtonLink>
+              timetables ? (
+                <ButtonLink href="/operator/timetables" variant="outline">
+                  {t("ops.nav.timetables")}
+                </ButtonLink>
+              ) : undefined
             }
           />
         ) : (

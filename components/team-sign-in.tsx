@@ -62,7 +62,7 @@ function TeamSignInForm({ account }: { account: "team" | "admin" }) {
               {...p}
               value={login}
               onChange={(e) => setLogin(e.target.value)}
-              placeholder={admin ? undefined : t("auth.staffLoginPlaceholder")}
+              placeholder={admin ? t("auth.emailPlaceholder") : t("auth.staffLoginPlaceholder")}
               autoComplete="username"
               autoFocus
             />
@@ -77,6 +77,7 @@ function TeamSignInForm({ account }: { account: "team" | "admin" }) {
               {...p}
               type="password"
               autoComplete="current-password"
+              placeholder={t("placeholders.password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

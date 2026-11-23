@@ -15,10 +15,11 @@ import {
   setStaffPassword,
   updateStaff,
 } from "../models/staff";
-import type { AccessClaims } from "./tokens";
+import { type AccessClaims, branchOf } from "./tokens";
 
 // Accounts of bus company staff (SRS 2.1). The Master System Admin manages every company's accounts;
-// a Transport Operator Admin manages the station cashiers (Station Desk Agents) of their own company.
+// a Transport Operator Admin manages the branch managers and station cashiers (Station Desk Agents)
+// of their own company; a branch manager manages the cashiers of their own branch.
 
 export function staffDTO(row: StaffRow): StaffMemberDTO {
   return {
@@ -38,14 +39,33 @@ export function staffDTO(row: StaffRow): StaffMemberDTO {
   };
 }
 
-function assertMayManage(actor: AccessClaims, companyId: string, role: StaffRole): void {
+/** Whether the actor may create or change an account of this role, at this bus park, in this company. */
+function assertMayManage(
+  actor: AccessClaims,
+  companyId: string,
+  role: StaffRole,
+  stationId: string | null,
+): void {
   if (actor.scp.includes("companies.onboard")) return;
-  const ownCashiers =
-    actor.scp.includes("staff.manage") && actor.cid === companyId && role === "station_agent";
-  if (!ownCashiers) throw forbidden();
+  if (!actor.scp.includes("staff.manage") || actor.cid !== companyId) throw forbidden();
+  const branch = branchOf(actor);
+  const allowed = branch
+    ? role === "station_agent" && stationId === branch
+    : role === "station_agent" || role === "branch_manager";
+  if (!allowed) throw forbidden();
 }
 
-/** Station cashiers work at one bus park (SRS 2.1). */
+/** Who the actor's staff list shows: FIKA everyone, an operator admin their branch managers and
+ * cashiers, a branch manager the cashiers of their branch. */
+function visibleStaff(actor: AccessClaims): { roles?: StaffRole[]; stationId?: string | null } {
+  if (actor.scp.includes("companies.onboard")) return {};
+  const branch = branchOf(actor);
+  return branch
+    ? { roles: ["station_agent"], stationId: branch }
+    : { roles: ["branch_manager", "station_agent"] };
+}
+
+/** Station cashiers and branch managers work at one bus park (SRS 2.1). */
 async function assertBusPark(stationId: string | null | undefined, q: Queryable): Promise<void> {
   if (stationId === undefined) return;
   const station = stationId ? await findLocationById(stationId, q) : null;
@@ -69,10 +89,10 @@ export async function createStaff(
   ip: string | null,
   q?: Queryable,
 ): Promise<StaffMemberDTO> {
-  assertMayManage(actor, companyId, input.role);
+  assertMayManage(actor, companyId, input.role, input.stationId);
   if (!input.phone && !input.email) throw invalidField("phone", "Give a phone number or an email address");
   const run = async (client: Queryable) => {
-    if (input.role === "station_agent") await assertBusPark(input.stationId, client);
+    if (input.role !== "operator_admin") await assertBusPark(input.stationId, client);
     const id = await insertStaff(
       { ...input, companyId, passwordHash: await hashPassword(input.password) },
       client,
@@ -97,9 +117,7 @@ export async function createStaff(
 
 export async function listCompanyStaff(actor: AccessClaims, companyId: string): Promise<StaffMemberDTO[]> {
   if (!actor.scp.includes("companies.onboard") && actor.cid !== companyId) throw forbidden();
-  // Operator admins see their station cashiers; FIKA sees everyone.
-  const role = actor.scp.includes("companies.onboard") ? null : "station_agent";
-  return (await findStaffByCompany(companyId, role, db())).map(staffDTO);
+  return (await findStaffByCompany(companyId, visibleStaff(actor), db())).map(staffDTO);
 }
 
 export async function changeStaff(
@@ -117,9 +135,11 @@ export async function changeStaff(
   return transaction(async (client) => {
     const before = await findStaffById(staffId, client);
     if (!before) throw notFound();
-    assertMayManage(actor, before.company_id, before.role);
+    assertMayManage(actor, before.company_id, before.role, before.station_id);
     if (actor.typ === "staff" && actor.sub === staffId && input.active === false) throw forbidden();
-    if (input.stationId !== undefined && before.role === "station_agent") {
+    if (input.stationId !== undefined && before.role !== "operator_admin") {
+      // A branch manager can't move a cashier to another branch.
+      assertMayManage(actor, before.company_id, before.role, input.stationId);
       await assertBusPark(input.stationId, client);
     }
     const phone = input.phone === undefined ? before.phone_number : input.phone;
@@ -157,7 +177,7 @@ export async function resetStaffPassword(
   await transaction(async (client) => {
     const staff = await findStaffById(staffId, client);
     if (!staff) throw notFound();
-    assertMayManage(actor, staff.company_id, staff.role);
+    assertMayManage(actor, staff.company_id, staff.role, staff.station_id);
     await setStaffPassword(staffId, passwordHash, client);
     await revokeAccountSessions("staff", staffId, client);
     await insertAuditLog(

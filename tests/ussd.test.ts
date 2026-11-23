@@ -129,6 +129,7 @@ before(async () => {
   await admin.request("POST", "/admin/companies", {
     name: "Horizon Express",
     registrationNumber: "RDB-USSD-1",
+    tin: String(100_000_000 + Math.floor(Math.random() * 900_000_000)),
     contactPhone: "0788000400",
     admin: { name: "Ops", email: "ops@ussd.test", password: PASSWORD },
   });

@@ -47,7 +47,9 @@ export default function HomePage() {
   // Default departure: Kigali (Nyabugogo), the busiest bus park.
   useEffect(() => {
     if (!from && locations?.length) {
-      const kigali = locations.find((l) => l.slug === "kigali") ?? locations.find((l) => l.isStation);
+      const kigali =
+        locations.find((l) => l.slug === "kigali" || l.slug.startsWith("kigali-")) ??
+        locations.find((l) => l.isStation);
       if (kigali) setFrom({ id: kigali.id, slug: kigali.slug, name: kigali.name });
     }
   }, [locations, from]);
@@ -56,6 +58,14 @@ export default function HomePage() {
     queryKey: ["popular"],
     queryFn: () => apiFetch<PopularRouteDTO[]>("/routes/popular"),
   });
+  // The last travel date with trips on the chosen route bounds the date picker.
+  const tripDates = useQuery({
+    queryKey: ["trip-dates", from?.id, to?.id],
+    queryFn: () => apiFetch<string[]>("/trips/dates", { query: { from: from?.id, to: to?.id } }),
+    enabled: !!from && !!to && from.id !== to.id,
+    staleTime: 60_000,
+  });
+  const lastDate = tripDates.data?.at(-1);
   const bookings = useQuery({
     queryKey: ["bookings"],
     queryFn: () => apiFetch<BookingDTO[]>("/bookings"),
@@ -155,6 +165,7 @@ export default function HomePage() {
             type="date"
             value={date}
             min={today}
+            max={lastDate && lastDate >= today ? lastDate : undefined}
             onChange={(e) => e.target.value && setDate(e.target.value)}
             aria-label={t("home.pickDate")}
             className="absolute inset-0 cursor-pointer opacity-0"

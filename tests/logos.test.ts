@@ -52,6 +52,7 @@ before(async () => {
     await admin.request<{ id: string }>("POST", "/admin/companies", {
       name: "Stella Express",
       registrationNumber: "RDB-LOGO-1",
+      tin: String(100_000_000 + Math.floor(Math.random() * 900_000_000)),
       contactPhone: "0788000900",
       admin: { name: "Ops", email: "ops@stella.test", password: PASSWORD },
     })

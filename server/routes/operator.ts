@@ -23,6 +23,7 @@ import {
   listTimetables,
   listTrips,
 } from "../services/timetables";
+import { branchOf } from "../services/tokens";
 import { blankToUndefined, emailSchema, passwordSchema, phoneSchema } from "./schemas";
 
 // Transport Operator Admin portal (SRS 2.1): the company's fleet and drivers, station cashiers,
@@ -58,17 +59,17 @@ operatorRouter.post(
       name,
       phone: z.preprocess(blankToUndefined, phoneSchema.nullable().optional()).transform((v) => v ?? null),
       email: z.preprocess(blankToUndefined, emailSchema.nullable().optional()).transform((v) => v ?? null),
-      stationId: z.uuid(),
+      // A branch manager's cashiers work at their branch, so they may leave it out.
+      stationId: z.uuid().optional(),
       password: passwordSchema,
+      role: z.enum(["station_agent", "branch_manager"]).default("station_agent"),
     }),
   }),
   async (req, res) => {
     const actor = claimsOf(req);
-    const input = {
-      ...body<Omit<Parameters<typeof createStaff>[2], "role">>(req),
-      role: "station_agent" as const,
-    };
-    res.status(201).json(await createStaff(actor, companyOf(actor), input, ip(req)));
+    const input = body<Omit<Parameters<typeof createStaff>[2], "stationId"> & { stationId?: string }>(req);
+    const stationId = input.stationId ?? branchOf(actor);
+    res.status(201).json(await createStaff(actor, companyOf(actor), { ...input, stationId }, ip(req)));
   },
 );
 
@@ -110,7 +111,7 @@ operatorRouter.post(
 const busStatus = z.enum(["active", "maintenance", "retired"]);
 const seats = z.coerce.number().int().min(1).max(99);
 
-operatorRouter.get("/operator/buses", requireScope("fleet.manage"), async (req, res) => {
+operatorRouter.get("/operator/buses", requireScope("fleet.manage", "trips.manage"), async (req, res) => {
   res.json(await listBuses(claimsOf(req)));
 });
 
@@ -148,7 +149,7 @@ operatorRouter.patch(
   },
 );
 
-operatorRouter.get("/operator/drivers", requireScope("fleet.manage"), async (req, res) => {
+operatorRouter.get("/operator/drivers", requireScope("fleet.manage", "trips.manage"), async (req, res) => {
   res.json(await listDrivers(claimsOf(req)));
 });
 
@@ -204,9 +205,13 @@ const stops = z
 const minutes = z.coerce.number().int().min(10).max(2000);
 const distance = z.coerce.number().positive().max(2000).nullable();
 
-operatorRouter.get("/operator/routes", requireScope("timetables.manage"), async (req, res) => {
-  res.json(await listRoutes(claimsOf(req)));
-});
+operatorRouter.get(
+  "/operator/routes",
+  requireScope("timetables.manage", "trips.manage"),
+  async (req, res) => {
+    res.json(await listRoutes(claimsOf(req)));
+  },
+);
 
 operatorRouter.post(
   "/operator/routes",
@@ -295,7 +300,7 @@ const tripList = z.object({
 
 operatorRouter.get(
   "/operator/trips",
-  requireScope("timetables.manage"),
+  requireScope("trips.manage"),
   validate({ query: tripList }),
   async (req, res) => {
     res.json(await listTrips(claimsOf(req), query<z.infer<typeof tripList>>(req)));
@@ -304,7 +309,7 @@ operatorRouter.get(
 
 operatorRouter.post(
   "/operator/trips",
-  requireScope("timetables.manage"),
+  requireScope("trips.manage"),
   validate({
     body: z.object({
       routeId: z.uuid(),
@@ -321,7 +326,7 @@ operatorRouter.post(
 
 operatorRouter.post(
   "/operator/trips/:id/cancel",
-  requireScope("timetables.manage"),
+  requireScope("trips.manage"),
   validate({ params: id, body: z.object({ reason: z.string().trim().min(3).max(500) }) }),
   async (req, res) => {
     res.json(

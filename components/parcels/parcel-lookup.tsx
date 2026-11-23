@@ -209,6 +209,7 @@ export function ParcelLookup({
                 >
                   {(p) => (
                     <Textarea
+                      placeholder={t("placeholders.note")}
                       {...p}
                       rows={2}
                       value={note}

@@ -109,6 +109,7 @@ before(async () => {
   await admin.request("POST", "/admin/companies", {
     name: "Horizon Express",
     registrationNumber: "RDB-BOOK-1",
+    tin: String(100_000_000 + Math.floor(Math.random() * 900_000_000)),
     contactPhone: "0788000300",
     admin: { name: "Ops", email: "ops@horizon.test", password: PASSWORD },
   });
@@ -144,6 +145,79 @@ describe("search", () => {
       .client()
       .request<TripDTO[]>("GET", `/trips/search?from=${places.musanze}&to=${places.kigali}`);
     assert.deepEqual(reverse.body, []);
+  });
+
+  it("lists the travel dates with trips, earliest to latest, for the date filter", async () => {
+    await trip("05:00");
+    const dates = await api
+      .client()
+      .request<string[]>("GET", `/trips/dates?from=${places.kigali}&to=${places.musanze}`);
+    assert.equal(dates.status, 200);
+    assert.ok(dates.body.includes(tomorrow));
+    assert.deepEqual(dates.body, [...dates.body].sort(), "earliest first");
+    assert.equal(new Set(dates.body).size, dates.body.length, "each date once");
+    const none = await api
+      .client()
+      .request<string[]>("GET", `/trips/dates?from=${places.musanze}&to=${places.kigali}`);
+    assert.deepEqual(none.body, []);
+    assert.equal((await api.client().request("GET", "/trips/dates?from=nope&to=nope")).status, 400);
+  });
+});
+
+describe("several travellers", () => {
+  it("puts each traveller's name on their own ticket", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("08:30");
+    const res = await book(client, {
+      tripId: t.id,
+      seats: 3,
+      payerPhone: phone,
+      passengerName: "Aline Uwase",
+      passengerNames: ["Aline Uwase", "Eric Mugabo", ""],
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const done = await settled(client, res.body.id);
+    assert.equal(done.status, "confirmed");
+    assert.deepEqual(
+      [...done.tickets]
+        .sort((a, b) => a.seatNumber.localeCompare(b.seatNumber))
+        .map((x) => [x.seatNumber, x.passengerName]),
+      [
+        ["01", "Aline Uwase"],
+        ["02", "Eric Mugabo"],
+        ["03", "Aline Uwase"],
+      ],
+      "a traveller without a name carries the booker's",
+    );
+    // Another booking keeps its own travellers.
+    const other = await book(client, {
+      tripId: t.id,
+      seats: 1,
+      payerPhone: phone,
+      passengerNames: ["Jean Habimana"],
+    });
+    const otherDone = await settled(client, other.body.id);
+    assert.deepEqual(
+      otherDone.tickets.map((x) => x.passengerName),
+      ["Jean Habimana"],
+    );
+    assert.deepEqual(
+      (await settled(client, res.body.id)).tickets.map((x) => x.passengerName).sort(),
+      ["Aline Uwase", "Aline Uwase", "Eric Mugabo"],
+      "the first booking is unchanged",
+    );
+  });
+
+  it("refuses more names than seats", async () => {
+    const { client, phone } = await passenger();
+    const t = await trip("08:45");
+    const res = await book(client, {
+      tripId: t.id,
+      seats: 1,
+      payerPhone: phone,
+      passengerNames: ["Aline Uwase", "Eric Mugabo"],
+    });
+    assert.equal(res.status, 400);
   });
 });
 

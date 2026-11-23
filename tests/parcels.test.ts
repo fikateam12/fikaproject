@@ -86,6 +86,7 @@ before(async () => {
     const res = await admin.request("POST", "/admin/companies", {
       name,
       registrationNumber: reg,
+      tin: String(100_000_000 + Math.floor(Math.random() * 900_000_000)),
       contactPhone: phone(),
       admin: { name: "Owner", email, password: PASSWORD },
     });

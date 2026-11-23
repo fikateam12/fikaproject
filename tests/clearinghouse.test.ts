@@ -58,6 +58,7 @@ before(async () => {
   const company = await admin.request<{ id: string }>("POST", "/admin/companies", {
     name: "Kigali Coach",
     registrationNumber: "RDB-FIN-1",
+    tin: String(100_000_000 + Math.floor(Math.random() * 900_000_000)),
     contactPhone: "0788000700",
     admin: { name: "Ops", email: "ops@kcoach.test", password: PASSWORD },
   });

@@ -94,6 +94,23 @@ export async function findTripsOnSale(
   return rows;
 }
 
+/** The Kigali days, earliest first, on which trips between two stops are on sale. */
+export async function findTripDatesOnSale(
+  options: { originId: string; destinationId: string },
+  q: Queryable = db(),
+): Promise<string[]> {
+  const { rows } = await q.query<{ day: string }>(
+    `select distinct to_char(x.departure_time at time zone 'Africa/Kigali', 'YYYY-MM-DD') as day
+     from (${SELECT_TRIP}) x
+     join routes r on r.id = x.route_id
+     join companies c on c.id = x.company_id
+     where x.origin_id = $1 and x.dest_id = $2 and ${ON_SALE}
+     order by 1 limit 92`,
+    [options.originId, options.destinationId],
+  );
+  return rows.map((r) => r.day);
+}
+
 export async function findTripOnSale(id: string, q: Queryable = db()): Promise<PublicTripRow | null> {
   const { rows } = await q.query<PublicTripRow>(`${SELECT_PUBLIC_TRIP} where x.id = $1 and ${ON_SALE}`, [id]);
   return rows[0] ?? null;

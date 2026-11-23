@@ -132,6 +132,7 @@ export function PhoneInput({ className, ...props }: ComponentProps<"input">) {
         inputMode="tel"
         autoComplete="tel-national"
         className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] tabular placeholder:text-faint focus:outline-none"
+        placeholder="788 123 456"
         {...props}
       />
     </div>

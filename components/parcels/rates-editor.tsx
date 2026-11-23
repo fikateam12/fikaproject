@@ -61,6 +61,7 @@ export function RatesEditor({ path }: { path: string }) {
               onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))}
             />
             <Input
+              placeholder={t("placeholders.amountRwf")}
               aria-label={t("parcels.form.fee")}
               inputMode="numeric"
               className="w-36 tabular"

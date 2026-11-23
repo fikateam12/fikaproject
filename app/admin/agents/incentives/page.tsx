@@ -90,6 +90,7 @@ export default function AgentIncentivesPage() {
                   {FIELDS.map((field) => (
                     <Td key={field}>
                       <Input
+                        placeholder={"0"}
                         inputMode="numeric"
                         aria-label={t(
                           field === "minBookings"

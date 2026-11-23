@@ -12,6 +12,7 @@ import { Alert, EmptyState, PageLoader } from "@/components/ui/feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { TableCard } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { errorMessage, toastError } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
 import { OPS, useBuses, useCompanyRoutes, useCompanyTrips, useDrivers } from "@/lib/operator";
@@ -24,6 +25,8 @@ const DAYS_SHOWN = 7;
 function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useT();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const branch = user?.role === "branch_manager" ? (user.station?.id ?? null) : null;
   const routes = useCompanyRoutes();
   const buses = useBuses();
   const drivers = useDrivers();
@@ -83,7 +86,7 @@ function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange
             >
               <option value="">{t("common.selectPlaceholder")}</option>
               {(routes.data ?? [])
-                .filter((r) => r.active)
+                .filter((r) => r.active && (!branch || r.origin.id === branch))
                 .map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.origin.name} → {r.destination.name} · {formatRwf(r.priceRwf)}
@@ -145,21 +148,24 @@ function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange
             </Select>
           )}
         </Field>
-        <Field
-          label={t("ops.trips.fare")}
-          optional={t("common.optional")}
-          hint={t("ops.trips.fareHint")}
-          className="sm:col-span-2"
-        >
-          {(p) => (
-            <Input
-              {...p}
-              inputMode="numeric"
-              value={form.fare}
-              onChange={(e) => setForm({ ...form, fare: e.target.value.replace(/\D/g, "") })}
-            />
-          )}
-        </Field>
+        {branch ? null : (
+          <Field
+            label={t("ops.trips.fare")}
+            optional={t("common.optional")}
+            hint={t("ops.trips.fareHint")}
+            className="sm:col-span-2"
+          >
+            {(p) => (
+              <Input
+                placeholder={t("placeholders.amountRwf")}
+                {...p}
+                inputMode="numeric"
+                value={form.fare}
+                onChange={(e) => setForm({ ...form, fare: e.target.value.replace(/\D/g, "") })}
+              />
+            )}
+          </Field>
+        )}
       </div>
     </Dialog>
   );
@@ -246,7 +252,15 @@ export default function OperatorTripsPage() {
         onConfirm={() => cancelling && reason.trim().length >= 3 && cancel.mutate(cancelling)}
       >
         <Field label={t("ops.trips.reason")}>
-          {(p) => <Textarea {...p} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />}
+          {(p) => (
+            <Textarea
+              placeholder={t("placeholders.reason")}
+              {...p}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              autoFocus
+            />
+          )}
         </Field>
       </ConfirmDialog>
     </div>

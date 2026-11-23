@@ -887,6 +887,8 @@ export interface CompanyDTO {
   name: string;
   logoUrl: string | null;
   registrationNumber: string;
+  /** Rwanda Revenue Authority tax number; null for agencies registered before it was asked. */
+  tin: string | null;
   contactPhone: string;
   contactEmail: string | null;
   headquarters: LocationLite | null;
@@ -901,7 +903,7 @@ export interface CompanyDTO {
 export interface StaffMemberDTO {
   id: string;
   companyId: string;
-  role: "operator_admin" | "station_agent";
+  role: "operator_admin" | "branch_manager" | "station_agent";
   name: string;
   phone: string | null;
   email: string | null;

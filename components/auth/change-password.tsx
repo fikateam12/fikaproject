@@ -64,6 +64,7 @@ export function ChangePasswordDialog({
         <Field label={t("portal.currentPassword")} error={currentError}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.currentPassword")}
               {...p}
               type="password"
               autoComplete="current-password"
@@ -76,6 +77,7 @@ export function ChangePasswordDialog({
         <Field label={t("portal.newPassword")} hint={t("auth.passwordHint")} error={newError}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.newPassword")}
               {...p}
               type="password"
               autoComplete="new-password"

@@ -14,7 +14,7 @@ import {
 } from "../middleware";
 import { checkout, getBooking, getGuestBooking, guestCheckout, listBookings } from "../services/bookings";
 import { handlePaymentCallback } from "../services/payments";
-import { getTripOnSale, popularRoutes, searchTrips } from "../services/search";
+import { getTripOnSale, popularRoutes, searchTrips, tripDates } from "../services/search";
 import { recordSmsDelivery } from "../services/sms";
 import { checkTicket } from "../services/tickets";
 import { assertWebhookSecret, idempotencyKey, phoneSchema } from "./schemas";
@@ -40,6 +40,14 @@ bookingRouter.get("/trips/search", validate({ query: searchQuery }), async (req,
   res.json(await searchTrips({ originId: q.from, destinationId: q.to, date: q.date }));
 });
 
+// The dates the search can offer for a route: every day with a trip on sale, earliest first.
+const datesQuery = z.object({ from: z.uuid(), to: z.uuid() });
+
+bookingRouter.get("/trips/dates", validate({ query: datesQuery }), async (req, res) => {
+  const q = query<z.infer<typeof datesQuery>>(req);
+  res.json(await tripDates({ originId: q.from, destinationId: q.to }));
+});
+
 bookingRouter.get("/routes/popular", async (_req, res) => {
   res.json(await popularRoutes());
 });
@@ -56,6 +64,16 @@ const checkoutBody = z.object({
   payerPhone: phoneSchema,
   method: z.enum(["mtn", "airtel"]).optional(),
   passengerName: z.string().trim().min(2).max(120).nullable().optional(),
+  // One per seat, in seat order; a blank one means the booker's name.
+  passengerNames: z
+    .array(
+      z.preprocess(
+        (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+        z.string().trim().min(2).max(120).nullable(),
+      ),
+    )
+    .max(20)
+    .optional(),
   passengerPhone: phoneSchema.nullable().optional(),
 });
 

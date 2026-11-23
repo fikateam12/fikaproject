@@ -95,6 +95,7 @@ function AgentDialog({
         <Field label={t("common.name")} className="sm:col-span-2">
           {(p) => (
             <Input
+              placeholder={t("auth.namePlaceholder")}
               {...p}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -114,6 +115,7 @@ function AgentDialog({
         <Field label={t("common.email")} optional={t("common.optional")}>
           {(p) => (
             <Input
+              placeholder={t("auth.emailPlaceholder")}
               {...p}
               type="email"
               value={form.email}
@@ -139,6 +141,7 @@ function AgentDialog({
           >
             {(p) => (
               <Input
+                placeholder={t("placeholders.newPassword")}
                 {...p}
                 autoComplete="off"
                 value={form.password}

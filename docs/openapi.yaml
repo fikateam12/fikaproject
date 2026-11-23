@@ -184,6 +184,23 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /trips/dates:
+    get:
+      tags: [Ticketing]
+      summary: The travel dates with trips on sale between two stops, earliest to latest (the search's date filter)
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: to, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Kigali dates, each once, earliest first
+          content:
+            application/json:
+              schema: { type: array, items: { type: string, format: date } }
+              example: ["2026-11-24", "2026-11-25", "2026-11-27"]
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
   /trips/{id}:
     parameters: [{ $ref: "#/components/parameters/Id" }]
     get:
@@ -269,6 +286,13 @@ paths:
                 payerPhone: { type: string, description: The Mobile Money number that pays }
                 method: { type: string, enum: [mtn, airtel], description: Defaults to the payer number's network }
                 passengerName: { type: string, nullable: true }
+                passengerNames:
+                  type: array
+                  maxItems: 20
+                  items: { type: string, nullable: true }
+                  description: >-
+                    One name per seat, in seat order (lowest seat first), printed on that seat's ticket. A
+                    blank or missing one carries passengerName, or the booker's name. No more than seats.
                 passengerPhone: { type: string, nullable: true, description: For assisted bookings }
             example:
               tripId: "e9534799-c11d-47e0-9555-2bbe2f16385f"
@@ -1207,6 +1231,7 @@ paths:
             example:
               name: "Horizon Express"
               registrationNumber: "RDB-USSD-1"
+              tin: "102938475"
               contactPhone: "0788000400"
               admin:
                 name: "Ops"
@@ -1610,8 +1635,12 @@ paths:
                 - type: object
                   required: [role]
                   properties:
-                    role: { type: string, enum: [operator_admin, station_agent] }
-                    stationId: { type: string, format: uuid, nullable: true, description: Required for station_agent }
+                    role: { type: string, enum: [operator_admin, branch_manager, station_agent] }
+                    stationId:
+                      type: string
+                      format: uuid
+                      nullable: true
+                      description: Required for station_agent and branch_manager
             example:
               role: "station_agent"
               name: "Grace Cashier"
@@ -2978,7 +3007,9 @@ paths:
   /operator/staff:
     get:
       tags: [Operator]
-      summary: The company's station cashiers (scope staff.manage)
+      summary: >-
+        The company's branch managers and station cashiers (scope staff.manage); for a branch manager,
+        the cashiers of their branch
       security: [{ bearerAuth: [] }]
       responses:
         "200":
@@ -3004,7 +3035,9 @@ paths:
         "500": { $ref: "#/components/responses/ServerError" }
     post:
       tags: [Operator]
-      summary: Add a station cashier at a bus park
+      summary: >-
+        Add a station cashier (or, for the operator admin, a branch manager) at a bus park; a branch
+        manager adds cashiers at their own branch only
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -3014,8 +3047,12 @@ paths:
               allOf:
                 - $ref: "#/components/schemas/NewAccount"
                 - type: object
-                  required: [stationId]
-                  properties: { stationId: { type: string, format: uuid } }
+                  properties:
+                    stationId:
+                      type: string
+                      format: uuid
+                      description: Required, except for a branch manager's cashiers (their branch)
+                    role: { type: string, enum: [station_agent, branch_manager], default: station_agent }
             example:
               name: "Grace Cashier"
               phone: "0788900100"
@@ -3100,7 +3137,7 @@ paths:
   /operator/buses:
     get:
       tags: [Operator]
-      summary: The company's buses (scope fleet.manage)
+      summary: The company's buses (scope fleet.manage, or trips.manage to read)
       security: [{ bearerAuth: [] }]
       responses:
         "200":
@@ -3189,7 +3226,7 @@ paths:
   /operator/drivers:
     get:
       tags: [Operator]
-      summary: The company's drivers (scope fleet.manage)
+      summary: The company's drivers (scope fleet.manage, or trips.manage to read)
       security: [{ bearerAuth: [] }]
       responses:
         "200":
@@ -3282,7 +3319,7 @@ paths:
   /operator/routes:
     get:
       tags: [Operator]
-      summary: The company's routes with the RURA cap that applies (scope timetables.manage)
+      summary: The company's routes with the RURA cap that applies (scope timetables.manage, or trips.manage to read)
       security: [{ bearerAuth: [] }]
       responses:
         "200":
@@ -3799,7 +3836,7 @@ paths:
   /operator/trips:
     get:
       tags: [Operator]
-      summary: Trips with live seat occupancy (scope timetables.manage)
+      summary: Trips with live seat occupancy (scope trips.manage; a branch manager sees trips leaving their branch)
       security: [{ bearerAuth: [] }]
       parameters:
         - { name: date, in: query, schema: { type: string, format: date }, description: First Kigali day (today by default) }
@@ -6301,6 +6338,11 @@ components:
       properties:
         name: { type: string }
         registrationNumber: { type: string }
+        tin:
+          type: string
+          pattern: "^\\d{9}$"
+          description: Rwanda Revenue Authority tax number, 9 digits; required when onboarding, unique
+          example: "102938475"
         contactPhone: { type: string }
         contactEmail: { type: string, nullable: true }
         headquartersId: { type: string, format: uuid, nullable: true }
@@ -6312,6 +6354,7 @@ components:
         name: { type: string }
         logoUrl: { type: string, nullable: true, example: "/api/v1/companies/5b0e…/logo?v=3f9a1c22de" }
         registrationNumber: { type: string }
+        tin: { type: string, nullable: true, description: Null for agencies registered before the TIN was asked }
         contactPhone: { type: string }
         contactEmail: { type: string, nullable: true }
         headquarters: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
@@ -6357,7 +6400,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         companyId: { type: string, format: uuid }
-        role: { type: string, enum: [operator_admin, station_agent] }
+        role: { type: string, enum: [operator_admin, branch_manager, station_agent] }
         name: { type: string }
         phone: { type: string, nullable: true }
         email: { type: string, nullable: true }

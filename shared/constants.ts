@@ -19,12 +19,20 @@ export const LOCALE_LABELS: Record<Locale, { short: string; native: string }> = 
   sw: { short: "SW", native: "Kiswahili" },
 };
 
-/** The five roles of SRS v1.0 section 2.1. */
-export const ROLES = ["passenger", "field_agent", "station_agent", "operator_admin", "master_admin"] as const;
+/** The five roles of SRS v1.0 section 2.1, and the Branch Manager (meeting of 18 November 2026). */
+export const ROLES = [
+  "passenger",
+  "field_agent",
+  "station_agent",
+  "branch_manager",
+  "operator_admin",
+  "master_admin",
+] as const;
 export type Role = (typeof ROLES)[number];
 export const STAFF_ROLES: readonly Role[] = [
   "field_agent",
   "station_agent",
+  "branch_manager",
   "operator_admin",
   "master_admin",
 ];

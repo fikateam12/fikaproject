@@ -135,6 +135,7 @@ function CapDialog({
         <Field label={t("backoffice.fareCaps.cap")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.amountRwf")}
               {...p}
               inputMode="numeric"
               value={form.amount}
@@ -147,6 +148,7 @@ function CapDialog({
           <Field label={t("backoffice.fareCaps.distance")} optional={t("common.optional")}>
             {(p) => (
               <Input
+                placeholder={t("placeholders.distanceKm")}
                 {...p}
                 inputMode="decimal"
                 value={form.distance}

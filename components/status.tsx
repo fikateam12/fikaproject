@@ -50,6 +50,7 @@ const TONES: Record<string, Record<string, Tone>> = {
     passenger: "neutral",
     field_agent: "info",
     station_agent: "info",
+    branch_manager: "info",
     operator_admin: "info",
     master_admin: "dark",
   },

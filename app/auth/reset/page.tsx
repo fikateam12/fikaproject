@@ -84,6 +84,7 @@ export default function ResetPasswordPage() {
         <Field label={t("auth.newPasswordLabel")} hint={t("auth.passwordHint")} error={passwordError}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.newPassword")}
               {...p}
               type="password"
               autoComplete="new-password"

@@ -11,8 +11,9 @@ import { generateUpcomingTrips } from "../services/timetables";
 
 // SRS 9.1 test data, in the real database by the user's choice, to be removed before real
 // passengers use the system:
-//   - accounts: a Master System Admin, a test bus company with its Transport Operator Admin and a
-//     Station Desk Cashier at Nyabugogo, and a FIKA Field Agent, sharing SEED_TEST_PASSWORD
+//   - accounts: a Master System Admin, a test bus company with its Transport Operator Admin, a
+//     Station Desk Cashier and a Branch Manager at Nyabugogo, and a FIKA Field Agent, sharing
+//     SEED_TEST_PASSWORD
 //   - the company's fleet (29- and 54-seat buses), drivers, routes from Kigali to Musanze, Rubavu
 //     and Huye within the RURA caps, and daily timetables with their trips
 //   npm run db:seed:test     adds what is missing and resets the accounts' password
@@ -27,6 +28,7 @@ const TEST_ACCOUNTS = {
   masterAdmin: { name: "Test Master Admin", email: "admin@fika.test" },
   operatorAdmin: { name: "Test Operator Admin", email: "operator@fika.test" },
   stationCashier: { name: "Test Station Cashier", email: "cashier@fika.test", phone: "+250780000102" },
+  branchManager: { name: "Test Branch Manager", email: "branch@fika.test", phone: "+250780000105" },
   fieldAgent: { name: "Test Field Agent", email: "agent@fika.test", phone: "+250780000103" },
   passenger: { name: "Test Passenger", email: "passenger@fika.test", phone: "+250780000104" },
 };
@@ -109,6 +111,12 @@ async function addAccounts(client: PoolClient, password: string, busParkId: stri
       busParkId,
     ],
   );
+  const manager = await client.query(
+    `insert into company_staff (company_id, role, full_name, email, phone_number, password_hash, station_id)
+     values ($1, 'branch_manager', $2, $3, $4, $5, $6)
+     on conflict (email) do update set password_hash = excluded.password_hash, updated_at = now()`,
+    [companyId, a.branchManager.name, a.branchManager.email, a.branchManager.phone, passwordHash, busParkId],
+  );
   const agents = await client.query(
     `insert into field_agents (full_name, email, phone_number, password_hash, home_station_id)
      values ($1, $2, $3, $4, $5)
@@ -126,7 +134,7 @@ async function addAccounts(client: PoolClient, password: string, busParkId: stri
     companyId,
     counts: {
       admins: count(admins),
-      staff: count(operatorAdmin) + count(cashier),
+      staff: count(operatorAdmin) + count(cashier) + count(manager),
       agents: count(agents),
       passengers: count(passengers),
     },

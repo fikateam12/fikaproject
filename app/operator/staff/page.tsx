@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, EmptyState, PageLoader } from "@/components/ui/feedback";
-import { Field, Input, PhoneInput } from "@/components/ui/form";
+import { Field, Input, PhoneInput, Select } from "@/components/ui/form";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { errorMessage, toastError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useI18n, useT } from "@/lib/i18n";
@@ -34,7 +35,18 @@ function CashierDialog({
 }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ name: "", phone: "", email: "", station: "", password: "" });
+  const { user } = useAuth();
+  // A branch manager's desk operators work at their branch; only the agency admin picks a bus park
+  // and can add branch managers.
+  const branch = user?.role === "branch_manager";
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    station: "",
+    password: "",
+    role: "station_agent",
+  });
   useEffect(() => {
     if (!open) return;
     setForm({
@@ -43,16 +55,22 @@ function CashierDialog({
       email: cashier?.email ?? "",
       station: cashier?.station?.id ?? "",
       password: "",
+      role: cashier?.role ?? "station_agent",
     });
   }, [open, cashier]);
   const save = useMutation({
     mutationFn: () => {
-      const fields = { name: form.name, phone: form.phone, email: form.email, stationId: form.station };
+      const fields = {
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        stationId: branch ? undefined : form.station,
+      };
       return cashier
         ? apiFetch<StaffMemberDTO>(`/operator/staff/${cashier.id}`, { method: "PATCH", body: fields })
         : apiFetch<StaffMemberDTO>("/operator/staff", {
             method: "POST",
-            body: { ...fields, password: form.password },
+            body: { ...fields, password: form.password, role: branch ? "station_agent" : form.role },
           });
     },
     onSuccess: () => {
@@ -63,7 +81,10 @@ function CashierDialog({
   });
   const contact = form.phone.replace(/\D/g, "").length >= 9 || form.email.includes("@");
   const valid =
-    form.name.trim().length >= 2 && contact && !!form.station && (!!cashier || form.password.length >= 8);
+    form.name.trim().length >= 2 &&
+    contact &&
+    (branch || !!form.station) &&
+    (!!cashier || form.password.length >= 8);
   return (
     <Dialog
       open={open}
@@ -79,9 +100,20 @@ function CashierDialog({
         {save.error ? (
           <Alert tone="error" className="sm:col-span-2" title={errorMessage(save.error, t)} />
         ) : null}
+        {branch || cashier ? null : (
+          <Field label={t("ops.staff.role")} className="sm:col-span-2">
+            {(p) => (
+              <Select {...p} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                <option value="station_agent">{t("statuses.role.station_agent")}</option>
+                <option value="branch_manager">{t("statuses.role.branch_manager")}</option>
+              </Select>
+            )}
+          </Field>
+        )}
         <Field label={t("common.name")} className="sm:col-span-2">
           {(p) => (
             <Input
+              placeholder={t("auth.namePlaceholder")}
               {...p}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -101,6 +133,7 @@ function CashierDialog({
         <Field label={t("common.email")} optional={t("common.optional")}>
           {(p) => (
             <Input
+              placeholder={t("auth.emailPlaceholder")}
               {...p}
               type="email"
               value={form.email}
@@ -109,16 +142,18 @@ function CashierDialog({
           )}
         </Field>
         <p className="-mt-2 text-sm text-muted sm:col-span-2">{t("ops.staff.needContact")}</p>
-        <Field label={t("ops.staff.station")} className="sm:col-span-2">
-          {(p) => (
-            <LocationSelect
-              {...p}
-              stationsOnly
-              value={form.station}
-              onChange={(station) => setForm({ ...form, station })}
-            />
-          )}
-        </Field>
+        {branch ? null : (
+          <Field label={t("ops.staff.station")} className="sm:col-span-2">
+            {(p) => (
+              <LocationSelect
+                {...p}
+                stationsOnly
+                value={form.station}
+                onChange={(station) => setForm({ ...form, station })}
+              />
+            )}
+          </Field>
+        )}
         {cashier ? null : (
           <Field
             label={t("backoffice.firstPassword")}
@@ -127,6 +162,7 @@ function CashierDialog({
           >
             {(p) => (
               <Input
+                placeholder={t("placeholders.newPassword")}
                 {...p}
                 autoComplete="off"
                 value={form.password}
@@ -181,6 +217,7 @@ export default function OperatorStaffPage() {
             <thead>
               <tr>
                 <Th>{t("ops.staff.columns.name")}</Th>
+                <Th>{t("ops.staff.columns.role")}</Th>
                 <Th>{t("ops.staff.columns.contact")}</Th>
                 <Th>{t("ops.staff.columns.station")}</Th>
                 <Th>{t("ops.staff.columns.lastLogin")}</Th>
@@ -194,6 +231,9 @@ export default function OperatorStaffPage() {
               {data.map((m) => (
                 <Tr key={m.id}>
                   <Td className="font-medium">{m.name}</Td>
+                  <Td>
+                    <StatusBadge kind="role" status={m.role} />
+                  </Td>
                   <Td className="text-sm">{[formatPhone(m.phone), m.email].filter(Boolean).join(" · ")}</Td>
                   <Td className="text-sm">{m.station?.name ?? "—"}</Td>
                   <Td className="whitespace-nowrap text-sm text-muted">

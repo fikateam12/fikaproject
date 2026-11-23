@@ -51,6 +51,7 @@ export function SetPasswordDialog({
       <Field label={t("portal.newPassword")} hint={t("backoffice.firstPasswordHint")}>
         {(p) => (
           <Input
+            placeholder={t("placeholders.newPassword")}
             {...p}
             autoComplete="off"
             value={password}

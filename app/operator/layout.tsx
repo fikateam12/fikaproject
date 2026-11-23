@@ -17,24 +17,42 @@ import { PortalShell } from "@/components/portal/shell";
 import { RoleGate } from "@/components/role-gate";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
+import type { Scope } from "@/shared/permissions";
 
-// Transport Operator Admin portal (SRS 2.1).
+// Transport Operator Admin portal (SRS 2.1), shared by Branch Managers, who see the pages of their
+// rights only: their branch's trips, staff, cash, parcels and reports.
 
 function OperatorFrame({ children }: { children: ReactNode }) {
   const t = useT();
   const { user } = useAuth();
   const company = user?.company;
-  const items = [
-    { href: "/operator", label: t("ops.nav.overview"), icon: LayoutGrid },
-    { href: "/operator/trips", label: t("ops.nav.trips"), icon: Ticket },
-    { href: "/operator/timetables", label: t("ops.nav.timetables"), icon: CalendarClock },
-    { href: "/operator/routes", label: t("ops.nav.routes"), icon: Route },
-    { href: "/operator/fleet", label: t("ops.nav.fleet"), icon: Bus },
-    { href: "/operator/staff", label: t("ops.nav.staff"), icon: Users },
-    { href: "/operator/cash", label: t("ops.nav.cash"), icon: Banknote },
-    { href: "/operator/parcels", label: t("parcels.nav"), icon: Package },
-    { href: "/operator/reports", label: t("ops.nav.reports"), icon: BarChart3 },
-  ];
+  const may = (scope: Scope | null) => !scope || !!user?.scopes.includes(scope);
+  const items = (
+    [
+      { href: "/operator", label: t("ops.nav.overview"), icon: LayoutGrid, scope: null },
+      { href: "/operator/trips", label: t("ops.nav.trips"), icon: Ticket, scope: "trips.manage" },
+      {
+        href: "/operator/timetables",
+        label: t("ops.nav.timetables"),
+        icon: CalendarClock,
+        scope: "timetables.manage",
+      },
+      { href: "/operator/routes", label: t("ops.nav.routes"), icon: Route, scope: "timetables.manage" },
+      { href: "/operator/fleet", label: t("ops.nav.fleet"), icon: Bus, scope: "fleet.manage" },
+      { href: "/operator/staff", label: t("ops.nav.staff"), icon: Users, scope: "staff.manage" },
+      { href: "/operator/cash", label: t("ops.nav.cash"), icon: Banknote, scope: "reconciliation.company" },
+      { href: "/operator/parcels", label: t("parcels.nav"), icon: Package, scope: "parcels.register" },
+      {
+        href: "/operator/reports",
+        label: t("ops.nav.reports"),
+        icon: BarChart3,
+        scope: "reconciliation.company",
+      },
+    ] as const
+  )
+    .filter((item) => may(item.scope))
+    .map(({ scope: _, ...item }) => item);
+  const branch = user?.role === "branch_manager";
   // Staff of a suspended company can't sign in at all, so only approval is left to show.
   const banner =
     company && !company.approved ? (
@@ -48,8 +66,13 @@ function OperatorFrame({ children }: { children: ReactNode }) {
       brandLabel={t("portal.operatorName")}
       root="/operator"
       items={items}
-      settings={{ href: "/operator/settings", label: t("ops.nav.settings"), icon: Settings }}
-      orgName={company?.name ?? "—"}
+      // Company settings are the agency owner's.
+      settings={
+        branch ? undefined : { href: "/operator/settings", label: t("ops.nav.settings"), icon: Settings }
+      }
+      orgName={
+        branch && user?.station ? `${company?.name ?? "—"} · ${user.station.name}` : (company?.name ?? "—")
+      }
       orgSubtitle={user?.name ?? undefined}
       banner={banner}
     >
@@ -60,7 +83,7 @@ function OperatorFrame({ children }: { children: ReactNode }) {
 
 export default function OperatorLayout({ children }: { children: ReactNode }) {
   return (
-    <RoleGate roles={["operator_admin"]}>
+    <RoleGate roles={["operator_admin", "branch_manager"]}>
       <OperatorFrame>{children}</OperatorFrame>
     </RoleGate>
   );

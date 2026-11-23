@@ -439,33 +439,39 @@ const MONEY = `count(*)::int as parcels, coalesce(sum(p.fee_rwf), 0)::int as gro
   coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'cash'), 0)::int as cash_rwf,
   coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'momo'), 0)::int as momo_rwf`;
 
-/** Parcels logged between two instants, by Kigali day, week or month. */
+/** Parcels logged between two instants (at one branch, with stationId), by Kigali day, week or month. */
 export async function findSeries(
   companyId: string | null,
   range: { start: Date; end: Date },
   period: "day" | "week" | "month",
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<(MoneyRow & { period: string })[]> {
   const { rows } = await q.query<MoneyRow & { period: string }>(
     `select to_char(date_trunc($4, p.logged_at at time zone 'Africa/Kigali'), 'YYYY-MM-DD') as period, ${MONEY}
      from parcels p where ($1::uuid is null or p.company_id = $1) and p.logged_at >= $2 and p.logged_at < $3
+       and ($5::uuid is null or p.origin_station_id = $5)
      group by 1 order by 1`,
-    [companyId, range.start, range.end, period],
+    [companyId, range.start, range.end, period, stationId],
   );
   return rows;
 }
 
+/** Parcels logged (at one branch, with stationId) and delivered there, between two instants. */
 export async function findTotals(
   companyId: string | null,
   range: { start: Date; end: Date },
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<MoneyRow & { delivered: number }> {
   const { rows } = await q.query<MoneyRow & { delivered: number }>(
     `select ${MONEY},
        (select count(*)::int from parcels x where ($1::uuid is null or x.company_id = $1)
-          and x.delivered_at >= $2 and x.delivered_at < $3) as delivered
-     from parcels p where ($1::uuid is null or p.company_id = $1) and p.logged_at >= $2 and p.logged_at < $3`,
-    [companyId, range.start, range.end],
+          and x.delivered_at >= $2 and x.delivered_at < $3
+          and ($4::uuid is null or x.destination_station_id = $4)) as delivered
+     from parcels p where ($1::uuid is null or p.company_id = $1) and p.logged_at >= $2 and p.logged_at < $3
+       and ($4::uuid is null or p.origin_station_id = $4)`,
+    [companyId, range.start, range.end, stationId],
   );
   return rows[0];
 }
@@ -511,6 +517,7 @@ export async function findAgents(
   companyId: string,
   range: { start: Date; end: Date },
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<AgentRow[]> {
   const { rows } = await q.query<AgentRow>(
     `with agents as (
@@ -534,8 +541,9 @@ export async function findAgents(
        (select count(*)::int from parcel_events e where e.actor_id = a.id and e.event in ('reprinted', 'resent')
           and e.at >= $2 and e.at < $3) as reprints
      from agents a join company_staff s on s.id = a.id
+     where ($4::uuid is null or s.station_id = $4)
      order by gross_rwf desc, s.full_name`,
-    [companyId, range.start, range.end],
+    [companyId, range.start, range.end, stationId],
   );
   return rows;
 }
@@ -553,6 +561,7 @@ export async function findReissues(
   companyId: string,
   range: { start: Date; end: Date },
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<ReissueRow[]> {
   const { rows } = await q.query<ReissueRow>(
     `select e.at, p.parcel_code, coalesce(s.full_name, a.full_name) as actor_name, e.event, l.name as station_name
@@ -561,8 +570,9 @@ export async function findReissues(
      left join admins a on e.actor_type = 'admin' and a.id = e.actor_id
      left join locations l on l.id = e.station_id
      where p.company_id = $1 and e.event in ('reprinted', 'resent') and e.at >= $2 and e.at < $3
+       and ($4::uuid is null or e.station_id = $4)
      order by e.at desc limit 200`,
-    [companyId, range.start, range.end],
+    [companyId, range.start, range.end, stationId],
   );
   return rows;
 }
@@ -602,16 +612,18 @@ export async function findAgencies(
   return rows;
 }
 
-/** Parcels logged between two instants, for the CSV exports. */
+/** Parcels logged between two instants (sent from or to one branch, with stationId), for the CSV exports. */
 export async function findParcelsLogged(
   companyId: string | null,
   range: { start: Date; end: Date },
   q: Queryable = db(),
+  stationId: string | null = null,
 ): Promise<ParcelRow[]> {
   const { rows } = await q.query<ParcelRow>(
     `${SELECT} where ($1::uuid is null or p.company_id = $1) and p.logged_at >= $2 and p.logged_at < $3
+       and ($4::uuid is null or p.origin_station_id = $4 or p.destination_station_id = $4)
      order by p.logged_at`,
-    [companyId, range.start, range.end],
+    [companyId, range.start, range.end, stationId],
   );
   return rows;
 }

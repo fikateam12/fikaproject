@@ -30,6 +30,7 @@ const PAGE_SIZE = 25;
 const EMPTY = {
   name: "",
   registrationNumber: "",
+  tin: "",
   contactPhone: "",
   contactEmail: "",
   headquartersId: "",
@@ -53,6 +54,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
         body: {
           name: form.name,
           registrationNumber: form.registrationNumber,
+          tin: form.tin,
           contactPhone: form.contactPhone,
           contactEmail: form.contactEmail,
           headquartersId: form.headquartersId || null,
@@ -85,6 +87,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   const valid =
     form.name.trim().length >= 2 &&
     form.registrationNumber.trim().length >= 2 &&
+    /^\d{9}$/.test(form.tin) &&
     form.contactPhone.replace(/\D/g, "").length >= 9 &&
     form.adminName.trim().length >= 2 &&
     (form.adminPhone.replace(/\D/g, "").length >= 9 || form.adminEmail.includes("@")) &&
@@ -108,7 +111,13 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <h3 className="font-semibold sm:col-span-2">{t("backoffice.companies.companySection")}</h3>
           <Field label={t("backoffice.companies.name")} className="sm:col-span-2">
             {(p) => (
-              <Input {...p} value={form.name} onChange={(e) => set("name")(e.target.value)} autoFocus />
+              <Input
+                placeholder={t("placeholders.companyName")}
+                {...p}
+                value={form.name}
+                onChange={(e) => set("name")(e.target.value)}
+                autoFocus
+              />
             )}
           </Field>
           <Field
@@ -117,9 +126,26 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           >
             {(p) => (
               <Input
+                placeholder={t("placeholders.registrationNumber")}
                 {...p}
                 value={form.registrationNumber}
                 onChange={(e) => set("registrationNumber")(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            label={t("backoffice.companies.tin")}
+            hint={t("backoffice.companies.tinHint")}
+            error={duplicate === "tin" ? t("errors.DUPLICATE") : undefined}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                inputMode="numeric"
+                maxLength={9}
+                value={form.tin}
+                onChange={(e) => set("tin")(e.target.value.replace(/\D/g, ""))}
+                placeholder="100234567"
               />
             )}
           </Field>
@@ -148,6 +174,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Field label={t("backoffice.companies.contactEmail")} optional={t("common.optional")}>
             {(p) => (
               <Input
+                placeholder={t("placeholders.companyEmail")}
                 {...p}
                 type="email"
                 value={form.contactEmail}
@@ -164,7 +191,12 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </div>
           <Field label={t("common.name")} className="sm:col-span-2">
             {(p) => (
-              <Input {...p} value={form.adminName} onChange={(e) => set("adminName")(e.target.value)} />
+              <Input
+                placeholder={t("auth.namePlaceholder")}
+                {...p}
+                value={form.adminName}
+                onChange={(e) => set("adminName")(e.target.value)}
+              />
             )}
           </Field>
           <Field
@@ -197,6 +229,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           >
             {(p) => (
               <Input
+                placeholder={t("auth.emailPlaceholder")}
                 {...p}
                 type="email"
                 value={form.adminEmail}
@@ -211,6 +244,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           >
             {(p) => (
               <Input
+                placeholder={t("placeholders.newPassword")}
                 {...p}
                 type="text"
                 autoComplete="off"

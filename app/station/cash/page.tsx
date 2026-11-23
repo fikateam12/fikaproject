@@ -92,6 +92,7 @@ function CloseDay({ ledger }: { ledger: DeskLedgerDTO }) {
         <Field label={t("desk.cash.counted")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.cashCounted")}
               {...p}
               inputMode="numeric"
               value={counted}
@@ -103,6 +104,7 @@ function CloseDay({ ledger }: { ledger: DeskLedgerDTO }) {
         <Field label={t("desk.cash.note")} optional={t("common.optional")}>
           {(p) => (
             <Textarea
+              placeholder={t("placeholders.note")}
               {...p}
               rows={2}
               maxLength={500}

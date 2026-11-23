@@ -13,7 +13,7 @@ import {
   type RevenueGroupRow,
 } from "../models/reports";
 import { advanceTripStatuses } from "../models/trips";
-import type { AccessClaims } from "./tokens";
+import { type AccessClaims, branchOf } from "./tokens";
 
 // Operator reports (SRS 2.1 "Financial Audits & Reporting", "track driver trip logs"): ticket
 // revenue by day, route, channel and payment method with the daily desk reconciliation, its
@@ -57,13 +57,14 @@ export async function revenueReport(
   last: string,
 ): Promise<RevenueReportDTO> {
   const companyId = companyOf(actor);
+  const branch = branchOf(actor);
   const range = dayRange(first, last);
   const [days, routes, channels, methods, desks] = await Promise.all([
-    findRevenue(companyId, range, "day"),
-    findRevenue(companyId, range, "route"),
-    findRevenue(companyId, range, "channel"),
-    findRevenue(companyId, range, "method"),
-    findDeskDays(companyId, { first, last }),
+    findRevenue(companyId, range, "day", undefined, branch),
+    findRevenue(companyId, range, "route", undefined, branch),
+    findRevenue(companyId, range, "channel", undefined, branch),
+    findRevenue(companyId, range, "method", undefined, branch),
+    findDeskDays(companyId, { first, last }, undefined, branch),
   ]);
   const byDay = new Map(days.map((d) => [d.key, d]));
   const deskByDay = new Map(desks.map((d) => [d.day, d]));
@@ -121,7 +122,12 @@ export async function exportRevenue(
   format: "csv" | "xlsx",
 ): Promise<{ filename: string; contentType: string; body: string | Buffer }> {
   const report = await revenueReport(actor, first, last);
-  const bookings = await findRevenueBookings(companyOf(actor), dayRange(first, last));
+  const bookings = await findRevenueBookings(
+    companyOf(actor),
+    dayRange(first, last),
+    undefined,
+    branchOf(actor),
+  );
   const bookingRows = [
     [
       "Reference",

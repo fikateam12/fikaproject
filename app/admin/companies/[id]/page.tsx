@@ -40,6 +40,7 @@ function EditCompanyDialog({
   const [form, setForm] = useState({
     name: "",
     registrationNumber: "",
+    tin: "",
     contactPhone: "",
     contactEmail: "",
     hq: "",
@@ -49,6 +50,7 @@ function EditCompanyDialog({
     setForm({
       name: company.name,
       registrationNumber: company.registrationNumber,
+      tin: company.tin ?? "",
       contactPhone: company.contactPhone.replace("+250", ""),
       contactEmail: company.contactEmail ?? "",
       hq: company.headquarters?.id ?? "",
@@ -61,6 +63,8 @@ function EditCompanyDialog({
         body: {
           name: form.name,
           registrationNumber: form.registrationNumber,
+          // Agencies registered before the TIN was asked may still have none.
+          tin: form.tin || undefined,
           contactPhone: form.contactPhone,
           contactEmail: form.contactEmail,
           headquartersId: form.hq || null,
@@ -90,15 +94,33 @@ function EditCompanyDialog({
         ) : null}
         <Field label={t("backoffice.companies.name")} className="sm:col-span-2">
           {(p) => (
-            <Input {...p} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input
+              placeholder={t("placeholders.companyName")}
+              {...p}
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
           )}
         </Field>
         <Field label={t("backoffice.companies.registrationNumber")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.registrationNumber")}
               {...p}
               value={form.registrationNumber}
               onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })}
+            />
+          )}
+        </Field>
+        <Field label={t("backoffice.companies.tin")} hint={t("backoffice.companies.tinHint")}>
+          {(p) => (
+            <Input
+              {...p}
+              inputMode="numeric"
+              maxLength={9}
+              value={form.tin}
+              onChange={(e) => setForm({ ...form, tin: e.target.value.replace(/\D/g, "") })}
+              placeholder="100234567"
             />
           )}
         </Field>
@@ -119,6 +141,7 @@ function EditCompanyDialog({
         <Field label={t("backoffice.companies.contactEmail")} optional={t("common.optional")}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.companyEmail")}
               {...p}
               type="email"
               value={form.contactEmail}
@@ -226,7 +249,15 @@ function SuspendDialog({
       onConfirm={() => reason.trim().length >= 3 && suspend.mutate()}
     >
       <Field label={t("backoffice.company.reason")}>
-        {(p) => <Textarea {...p} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus />}
+        {(p) => (
+          <Textarea
+            placeholder={t("placeholders.reason")}
+            {...p}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            autoFocus
+          />
+        )}
       </Field>
     </ConfirmDialog>
   );
@@ -251,7 +282,7 @@ function AccountDialog({
     mutationFn: () =>
       apiFetch<StaffMemberDTO>(`/admin/companies/${companyId}/staff`, {
         method: "POST",
-        body: { ...form, stationId: form.role === "station_agent" ? form.stationId : null },
+        body: { ...form, stationId: form.role === "operator_admin" ? null : form.stationId },
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "company", companyId] });
@@ -263,7 +294,7 @@ function AccountDialog({
     form.name.trim().length >= 2 &&
     (form.phone.replace(/\D/g, "").length >= 9 || form.email.includes("@")) &&
     form.password.length >= 8 &&
-    (form.role !== "station_agent" || !!form.stationId);
+    (form.role === "operator_admin" || !!form.stationId);
   return (
     <Dialog
       open={open}
@@ -283,11 +314,12 @@ function AccountDialog({
           {(p) => (
             <Select {...p} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
               <option value="operator_admin">{t("statuses.role.operator_admin")}</option>
+              <option value="branch_manager">{t("statuses.role.branch_manager")}</option>
               <option value="station_agent">{t("statuses.role.station_agent")}</option>
             </Select>
           )}
         </Field>
-        {form.role === "station_agent" ? (
+        {form.role !== "operator_admin" ? (
           <Field label={t("backoffice.company.station")}>
             {(p) => (
               <LocationSelect
@@ -303,7 +335,12 @@ function AccountDialog({
         )}
         <Field label={t("common.name")} className="sm:col-span-2">
           {(p) => (
-            <Input {...p} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input
+              placeholder={t("auth.namePlaceholder")}
+              {...p}
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
           )}
         </Field>
         <Field label={t("common.phone")}>
@@ -318,6 +355,7 @@ function AccountDialog({
         <Field label={t("common.email")}>
           {(p) => (
             <Input
+              placeholder={t("auth.emailPlaceholder")}
               {...p}
               type="email"
               value={form.email}
@@ -332,6 +370,7 @@ function AccountDialog({
         >
           {(p) => (
             <Input
+              placeholder={t("placeholders.newPassword")}
               {...p}
               autoComplete="off"
               value={form.password}
@@ -579,7 +618,11 @@ export default function AdminCompanyPage() {
       </Link>
       <PageHeader
         title={company.name}
-        subtitle={company.registrationNumber}
+        subtitle={
+          company.tin
+            ? `${company.registrationNumber} · ${t("backoffice.companies.tin")} ${company.tin}`
+            : company.registrationNumber
+        }
         actions={
           <>
             <StatusBadge kind="company" status={company.status} />

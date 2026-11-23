@@ -38,6 +38,11 @@ const params = (req: Request) => req.valid.params as { id: string };
 const companyFields = {
   name: z.string().trim().min(2).max(150),
   registrationNumber: z.string().trim().min(2).max(50),
+  // Rwanda Revenue Authority TIN: 9 digits.
+  tin: z
+    .string()
+    .trim()
+    .regex(/^\d{9}$/, "A TIN has 9 digits"),
   contactPhone: phoneSchema,
   contactEmail: optionalEmail.transform((v) => v ?? null),
   headquartersId: z.uuid().nullable().default(null),
@@ -151,7 +156,7 @@ adminRouter.post(
   validate({
     params: id,
     body: staffAccount.extend({
-      role: z.enum(["operator_admin", "station_agent"]),
+      role: z.enum(["operator_admin", "branch_manager", "station_agent"]),
       stationId: z.uuid().nullable().default(null),
     }),
   }),

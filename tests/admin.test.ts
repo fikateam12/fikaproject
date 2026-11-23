@@ -42,6 +42,7 @@ async function onboard(operatorEmail: string) {
   const res = await admin.request<CompanyDetailDTO>("POST", "/admin/companies", {
     name: `Volcano Express ${companies}`,
     registrationNumber: `RDB-${companies}`,
+    tin: String(100_000_000 + Math.floor(Math.random() * 900_000_000)),
     contactPhone: "0788 000 100",
     headquartersId: places.kigali,
     admin: { name: "Jean Manager", email: operatorEmail, password: PASSWORD },
@@ -78,11 +79,49 @@ describe("bus companies", () => {
     const res = await admin.request<ErrorBody>("POST", "/admin/companies", {
       name: "Copycat",
       registrationNumber: first.registrationNumber,
+      tin: "111222333",
       contactPhone: "0788000101",
       admin: { name: "Someone", email: "copycat@volcano.test", password: PASSWORD },
     });
     assert.equal(res.status, 409);
     assert.deepEqual(res.body.error.details, { field: "registration_number" });
+  });
+
+  it("asks for the agency's TIN, keeps it, and refuses one already used", async () => {
+    const agency = {
+      name: "Tax Express",
+      registrationNumber: "RDB-TIN-1",
+      contactPhone: "0788000102",
+      admin: { name: "Tax Owner", email: "owner@tax.test", password: PASSWORD },
+    };
+    const missing = await admin.request<ErrorBody>("POST", "/admin/companies", agency);
+    assert.equal(missing.status, 400, "the TIN is required");
+    const short = await admin.request<ErrorBody>("POST", "/admin/companies", { ...agency, tin: "12345" });
+    assert.equal(short.status, 400, "a TIN has 9 digits");
+
+    const created = await admin.request<CompanyDetailDTO>("POST", "/admin/companies", {
+      ...agency,
+      tin: "102938475",
+    });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    assert.equal(created.body.tin, "102938475");
+    const read = await admin.request<CompanyDetailDTO>("GET", `/admin/companies/${created.body.id}`);
+    assert.equal(read.body.tin, "102938475");
+
+    const again = await admin.request<ErrorBody>("POST", "/admin/companies", {
+      ...agency,
+      registrationNumber: "RDB-TIN-2",
+      tin: "102938475",
+      admin: { ...agency.admin, email: "other@tax.test" },
+    });
+    assert.equal(again.status, 409);
+    assert.deepEqual(again.body.error.details, { field: "tin" });
+
+    const changed = await admin.request<CompanyDetailDTO>("PATCH", `/admin/companies/${created.body.id}`, {
+      tin: "564738291",
+    });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.equal(changed.body.tin, "564738291");
   });
 
   it("is only open to FIKA admins", async () => {

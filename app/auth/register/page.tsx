@@ -115,6 +115,7 @@ function Register() {
         <Field label={t("auth.passwordLabel")} hint={t("auth.passwordHint")} error={fieldErrors.password}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.newPassword")}
               {...p}
               type="password"
               autoComplete="new-password"

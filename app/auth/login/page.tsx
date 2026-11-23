@@ -88,6 +88,7 @@ function Login() {
         <Field label={t("auth.passwordLabel")} error={error}>
           {(p) => (
             <Input
+              placeholder={t("placeholders.password")}
               {...p}
               type="password"
               autoComplete="current-password"

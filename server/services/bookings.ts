@@ -86,6 +86,8 @@ export interface CheckoutInput {
   payerPhone: string;
   method?: "mtn" | "airtel";
   passengerName?: string | null;
+  /** Each traveller's name, one per seat; a seat without one carries passengerName (or the booker's). */
+  passengerNames?: (string | null)[];
   /** The traveller's number, for agent, desk and USSD bookings (passengers booking for themselves use theirs). */
   passengerPhone?: string | null;
 }
@@ -195,6 +197,8 @@ export async function placeBooking(
   const { maxBookingSeats } = await getSettings();
   if (input.seats > maxBookingSeats)
     throw invalidField("seats", `At most ${maxBookingSeats} seats per booking`);
+  if ((input.passengerNames?.length ?? 0) > input.seats)
+    throw invalidField("passengerNames", "At most one name per seat");
 
   if (!trip) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
   // A station desk sells its own company's trips only.
@@ -230,10 +234,11 @@ export async function placeBooking(
         throw new ApiError(409, "TRIP_FULL", {
           seatsAvailable: trip.seats_total - trip.seats_booked - trip.seats_held,
         });
+      // Seats come lowest number first: the first traveller gets the first seat.
       await insertBookingSeats(
         bookingId,
         seats.map((s) => s.bus_seat_id),
-        passenger.name,
+        seats.map((_, i) => input.passengerNames?.[i]?.trim() || passenger.name),
         client,
       );
       const paymentId = await insertPayment(

@@ -4,7 +4,7 @@ import { slugify } from "../lib/crypto";
 import { notFound } from "../lib/errors";
 import { companyLogoUrl } from "../lib/logos";
 import { findPopularRoutes } from "../models/routes";
-import { findTripOnSale, findTripsOnSale, type PublicTripRow } from "../models/trips";
+import { findTripDatesOnSale, findTripOnSale, findTripsOnSale, type PublicTripRow } from "../models/trips";
 
 // Live search (SRS 4.1): trips between two stops on a Kigali day, with the seats free right now,
 // the bus plate, the bus company, departure times and prices. Open to everyone, signed in or not.
@@ -46,6 +46,11 @@ export async function searchTrips(input: {
     to: end,
   });
   return rows.map(publicTripDTO);
+}
+
+/** The travel dates with trips on sale between two stops, earliest to latest, for the date filter. */
+export async function tripDates(input: { originId: string; destinationId: string }): Promise<string[]> {
+  return findTripDatesOnSale(input);
 }
 
 /** Routes to suggest on the home page. */

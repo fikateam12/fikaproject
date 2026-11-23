@@ -181,16 +181,17 @@ export async function holdLowestSeats(
   return rows;
 }
 
+/** The booking's seats, each with its traveller's name (passengerNames[i] for busSeatIds[i]). */
 export async function insertBookingSeats(
   bookingId: string,
   busSeatIds: string[],
-  passengerName: string | null,
+  passengerNames: (string | null)[],
   q: Queryable,
 ): Promise<void> {
   await q.query(
     `insert into booking_seats (booking_id, bus_seat_id, passenger_name)
-     select $1, unnest($2::uuid[]), $3`,
-    [bookingId, busSeatIds, passengerName],
+     select $1, seat, name from unnest($2::uuid[], $3::text[]) as s(seat, name)`,
+    [bookingId, busSeatIds, busSeatIds.map((_, i) => passengerNames[i] ?? null)],
   );
 }
 

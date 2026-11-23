@@ -16,6 +16,7 @@ export const SCOPES = [
   "fleet.manage", // Fleet assets & driver rosters
   "staff.manage", // Station cashier accounts and permissions
   "timetables.manage", // Timetables & route tariffs
+  "trips.manage", // Trips of the company, or of one branch: express trips and cancellations
   "rura.view", // View RURA price caps
   "rura.manage", // Override and verify RURA price caps
   "reconciliation.desk", // Own desk's cash reconciliation
@@ -58,7 +59,20 @@ export const ROLE_SCOPES = {
     "fleet.manage",
     "staff.manage",
     "timetables.manage",
+    "trips.manage",
     "rura.view",
+    "reconciliation.company",
+  ],
+  // Runs one branch (bus park) of an agency: the agency owner's rights there, without the fleet,
+  // routes, fares or company settings. Every list and report is narrowed to the branch.
+  branch_manager: [
+    "trips.search",
+    "boarding.verify",
+    "parcels.register",
+    "parcels.track",
+    "parcels.custody",
+    "staff.manage",
+    "trips.manage",
     "reconciliation.company",
   ],
 } as const satisfies Record<string, readonly Scope[]>;

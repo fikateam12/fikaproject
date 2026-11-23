@@ -2,7 +2,7 @@ import { addDays, kigaliDate, kigaliDateTime, kigaliDayRange, kigaliWeekday } fr
 import type { CompanyTripDTO, TimetableDTO } from "../../shared/types";
 import { db, type Queryable, transaction } from "../db";
 import { slugify } from "../lib/crypto";
-import { ApiError, badRequest, notFound } from "../lib/errors";
+import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
 import { errorFields, logger } from "../lib/logger";
 import { insertAuditLog } from "../models/audit";
 import { findRouteById, type RouteRow } from "../models/routes";
@@ -26,7 +26,7 @@ import {
 } from "../models/trips";
 import { companyOf, ownBus, ownDriver } from "./fleet";
 import { assertWithinCap, ownRoute } from "./routes";
-import type { AccessClaims } from "./tokens";
+import { type AccessClaims, branchOf } from "./tokens";
 
 // Timetables and trips (SRS 4.1). A timetable is a recurring departure (time, weekdays, bus,
 // driver); trips are generated from it for the next two weeks, each with its own seat inventory.
@@ -340,7 +340,8 @@ export async function runTripGeneration(): Promise<number> {
 
 // ── Trips ────────────────────────────────────────────────────────────────────
 
-/** Trips of the company over some Kigali days (today and the next 6 by default), with occupancy. */
+/** Trips of the company (of a branch manager: leaving their branch) over some Kigali days (today and
+ * the next 6 by default), with occupancy. */
 export async function listTrips(
   actor: AccessClaims,
   options: { date?: string; days: number; routeId?: string },
@@ -351,6 +352,7 @@ export async function listTrips(
     from: kigaliDayRange(first).start,
     to: kigaliDayRange(addDays(first, options.days - 1)).end,
     routeId: options.routeId,
+    originId: branchOf(actor) ?? undefined,
   });
   return rows.map(tripDTO);
 }
@@ -358,6 +360,8 @@ export async function listTrips(
 async function ownTrip(actor: AccessClaims, id: string, q?: Queryable): Promise<TripRow> {
   const trip = await findTripById(id, q);
   if (!trip || trip.company_id !== companyOf(actor)) throw notFound();
+  const branch = branchOf(actor);
+  if (branch && trip.origin_id !== branch) throw notFound();
   return trip;
 }
 
@@ -368,8 +372,12 @@ export async function createExpressTrip(
   ip: string | null,
 ): Promise<CompanyTripDTO> {
   if (input.departureAt.getTime() <= Date.now()) throw badRequest("DEPARTURE_IN_PAST");
+  const branch = branchOf(actor);
+  // Fares are the agency owner's: a branch manager's trips keep the route's.
+  if (branch && input.priceRwf !== null) throw forbidden();
   return transaction(async (client) => {
     const route = await runnable(actor, input, client);
+    if (branch && route.origin_id !== branch) throw forbidden();
     const price = input.priceRwf ?? route.price_rwf;
     await assertWithinCap(
       { originId: route.origin_id, destinationId: route.dest_id, stopIds: stopIdsOf(route) },

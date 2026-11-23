@@ -14,7 +14,7 @@ import { apiFetch } from "@/lib/api";
 import { formatDayLabel } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { TimeOfDay } from "@/shared/constants";
+import { MAX_PLACES_PER_BOOKING, type TimeOfDay } from "@/shared/constants";
 import { addDays, kigaliDate, timeOfDay } from "@/shared/time";
 import type { TripDTO } from "@/shared/types";
 
@@ -27,8 +27,13 @@ function SearchResults() {
   const today = kigaliDate();
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
-  const date = params.get("date") ?? today;
-  const travelers = Math.max(1, Number(params.get("travelers")) || 1);
+  // A link may carry anything: a past or malformed date means today, travellers stay within 1..max.
+  const asked = params.get("date") ?? "";
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : today;
+  const travelers = Math.min(
+    MAX_PLACES_PER_BOOKING,
+    Math.max(1, Math.trunc(Number(params.get("travelers"))) || 1),
+  );
   const [filter, setFilter] = useState<Filter>("all");
   const { data: locations } = useLocations();
 
@@ -50,9 +55,21 @@ function SearchResults() {
     [trips.data, filter],
   );
 
+  // Every travel date with a trip on sale, from the earliest to the latest (and the one asked for).
+  const tripDates = useQuery({
+    queryKey: ["trip-dates", fromId, toId],
+    queryFn: () => apiFetch<string[]>("/trips/dates", { query: { from: fromId, to: toId } }),
+    enabled: !!fromId && !!toId,
+    staleTime: 60_000,
+  });
+  const available = (tripDates.data ?? []).filter((d) => d >= today);
+  const days = available.length
+    ? [...new Set([...available, date])].sort()
+    : Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const nextAvailable = available.find((d) => d > date);
+
   const setDate = (next: string) =>
     router.replace(`/search?from=${from}&to=${to}&date=${next}&travelers=${travelers}`);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
 
   return (
     <div className="min-h-dvh pb-16">
@@ -112,9 +129,15 @@ function SearchResults() {
             title={t("search.noTrips")}
             body={t("search.noTripsHint")}
             action={
-              <Button variant="outline" onClick={() => setDate(addDays(date, 1))}>
-                {t("search.tryNextDay")}
-              </Button>
+              nextAvailable ? (
+                <Button variant="outline" onClick={() => setDate(nextAvailable)}>
+                  {t("search.nextAvailable", { date: formatDayLabel(nextAvailable, locale, t, today) })}
+                </Button>
+              ) : (
+                <Button variant="outline" onClick={() => setDate(addDays(date, 1))}>
+                  {t("search.tryNextDay")}
+                </Button>
+              )
             }
           />
         ) : (

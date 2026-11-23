@@ -84,6 +84,7 @@ export function HandoverPanel({ offlineCapable }: { offlineCapable: boolean }) {
             <Field label={t("parcels.pickup.code")}>
               {(p) => (
                 <Input
+                  placeholder={t("placeholders.pickupCode")}
                   {...p}
                   inputMode="numeric"
                   autoComplete="off"

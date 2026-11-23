@@ -71,11 +71,19 @@ function PayoutDialog({ balance, onClose }: { balance: PartnerBalanceDTO | null;
       <div className="space-y-4">
         {record.error ? <Alert tone="error" title={errorMessage(record.error, t)} /> : null}
         <Field label={t("backoffice.finance.payouts.reference")}>
-          {(p) => <Input {...p} value={reference} onChange={(e) => setReference(e.target.value)} />}
+          {(p) => (
+            <Input
+              placeholder={t("placeholders.reference")}
+              {...p}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          )}
         </Field>
         <Field label={t("backoffice.finance.payouts.note")} optional={t("common.optional")}>
           {(p) => (
             <Textarea
+              placeholder={t("placeholders.note")}
               {...p}
               rows={2}
               maxLength={500}

@@ -47,7 +47,7 @@ import { confirmPaidBooking } from "./payments";
 import { getSettings } from "./settings";
 import { sendTicketReceipts } from "./tickets";
 import { tripDTO } from "./timetables";
-import type { AccessClaims } from "./tokens";
+import { type AccessClaims, branchOf } from "./tokens";
 
 // The station desk (SRS 2.1): a bus company cashier sells its trips leaving from their bus park for
 // cash, hands paper tickets over, and closes the day by counting the cash against the ledger. Every
@@ -262,7 +262,7 @@ async function bookCashSale(
     await insertBookingSeats(
       id,
       seats.map((s) => s.bus_seat_id),
-      input.passengerName,
+      seats.map(() => input.passengerName),
       client,
     );
     const paymentId = await insertPayment(
@@ -490,7 +490,9 @@ export async function closeDesk(
 export async function companyCash(actor: AccessClaims, date?: string): Promise<CompanyCashDTO> {
   if (!actor.cid) throw forbidden();
   const day = date ?? kigaliDate();
-  const rows = await findCompanyDeskCash(actor.cid, day);
+  // A branch manager sees the desks of their branch only.
+  const branch = branchOf(actor);
+  const rows = (await findCompanyDeskCash(actor.cid, day)).filter((r) => !branch || r.station_id === branch);
   const desks = rows.map((r) => ({
     station: place(r.station_id, r.station_name),
     cashier: { id: r.staff_id, name: r.staff_name },
@@ -529,7 +531,7 @@ export async function companyCash(actor: AccessClaims, date?: string): Promise<C
 export async function companyCashCsv(actor: AccessClaims, from: string, to: string): Promise<string> {
   if (!actor.cid) throw forbidden();
   if (to < from || addDays(from, 92) < to) throw badRequest();
-  const rows = await findCompanyLedger(actor.cid, from, to);
+  const rows = await findCompanyLedger(actor.cid, from, to, undefined, branchOf(actor));
   return toCsv([
     ["date", "bus_park", "cashier", "type", "amount_rwf", "booking", "parcel", "sold_offline", "recorded_at"],
     ...rows.map((r) => [

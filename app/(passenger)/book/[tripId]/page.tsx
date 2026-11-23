@@ -40,12 +40,22 @@ function ReviewBooking() {
   const payerId = useId();
 
   const trip = useQuery({ queryKey: ["trip", tripId], queryFn: () => apiFetch<TripDTO>(`/trips/${tripId}`) });
-  const [seats, setSeats] = useState(Math.max(1, Number(params.get("travelers")) || 1));
+  const [seats, setSeats] = useState(
+    Math.min(MAX_PLACES_PER_BOOKING, Math.max(1, Math.trunc(Number(params.get("travelers"))) || 1)),
+  );
   const [name, setName] = useState("");
+  // The other travellers' names, for their own tickets (travellers 2, 3…); optional.
+  const [others, setOthers] = useState<string[]>([]);
   const [payer, setPayer] = useState("");
-  const [fieldError, setFieldError] = useState<"name" | "payer" | null>(null);
+  const [fieldError, setFieldError] = useState<"name" | "payer" | `other-${number}` | null>(null);
   // One key per attempt: if the request is retried after a network error, it can't charge twice (SRS 3.3).
   const [idempotencyKey, setIdempotencyKey] = useState(randomKey);
+
+  // Never more places than the bus has free.
+  const free = trip.data?.seatsAvailable;
+  useEffect(() => {
+    if (free !== undefined) setSeats((s) => Math.max(1, Math.min(s, free, MAX_PLACES_PER_BOOKING)));
+  }, [free]);
 
   useEffect(() => {
     if (!user) return;
@@ -58,7 +68,17 @@ function ReviewBooking() {
       const request = {
         method: "POST" as const,
         headers: { "x-idempotency-key": idempotencyKey },
-        body: { tripId, seats, payerPhone: payer, passengerName: name.trim() || null },
+        body: {
+          tripId,
+          seats,
+          payerPhone: payer,
+          passengerName: name.trim() || null,
+          // One name per seat, in seat order: the booker first, then each other traveller.
+          passengerNames:
+            seats > 1
+              ? [name.trim(), ...Array.from({ length: seats - 1 }, (_, i) => others[i]?.trim() || null)]
+              : undefined,
+        },
       };
       if (status === "authenticated") return (await apiFetch<BookingDTO>("/bookings", request)).id;
       const guest = await apiFetch<GuestBookingDTO>("/bookings/guest", request);
@@ -89,6 +109,10 @@ function ReviewBooking() {
   const submit = () => {
     setFieldError(null);
     if (name.trim().length < 2) return setFieldError("name");
+    for (let i = 0; i < seats - 1; i++) {
+      const other = others[i]?.trim() ?? "";
+      if (other.length === 1) return setFieldError(`other-${i}`);
+    }
     const phone = normalizeRwPhone(payer);
     if (!phone || !networkOf(phone)) return setFieldError("payer");
     book.mutate();
@@ -162,6 +186,28 @@ function ReviewBooking() {
                 className={inlineInput}
               />
             </div>
+            {Array.from({ length: seats - 1 }, (_, i) => (
+              <div key={`traveler-${i + 2}`} className="px-5 py-3.5">
+                <label htmlFor={`${nameId}-${i}`} className="block text-sm text-faint">
+                  {t("booking.otherTraveler", { n: i + 2 })}
+                </label>
+                <input
+                  id={`${nameId}-${i}`}
+                  value={others[i] ?? ""}
+                  onChange={(e) =>
+                    setOthers((list) => {
+                      const next = [...list];
+                      next[i] = e.target.value;
+                      return next;
+                    })
+                  }
+                  autoComplete="off"
+                  placeholder={t("booking.otherTravelerPlaceholder")}
+                  aria-invalid={fieldError === `other-${i}`}
+                  className={inlineInput}
+                />
+              </div>
+            ))}
             <div className="px-5 py-3.5">
               <label htmlFor={payerId} className="block text-sm text-faint">
                 {t("booking.payer")}

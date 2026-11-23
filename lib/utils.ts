@@ -23,6 +23,7 @@ export function homeForRole(role: Role | undefined): string {
     case "master_admin":
       return "/admin";
     case "operator_admin":
+    case "branch_manager":
       return "/operator";
     case "station_agent":
       return "/station";

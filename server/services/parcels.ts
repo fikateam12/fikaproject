@@ -74,7 +74,7 @@ import {
 } from "../models/parcels";
 import { consumeRateLimit } from "./rate-limits";
 import { getSettings } from "./settings";
-import type { AccessClaims } from "./tokens";
+import { type AccessClaims, branchOf } from "./tokens";
 
 // Parcel logistics (SRS section 6). A station agent logs a parcel at the origin desk with the fee
 // agreed with the sender (FIKA computes no price), records how it was paid, and hands over a printed
@@ -837,15 +837,18 @@ export async function companyReport(
   q: { from: string; to: string; period: "day" | "week" | "month" },
 ): Promise<ParcelReportDTO> {
   const staff = staffOf(actor);
+  // A branch manager's report covers their branch only.
+  const branch = branchOf(actor);
   const range = rangeOf(q.from, q.to);
-  const [totals, series, branches, agents, reissues, exceptions] = await Promise.all([
-    findTotals(staff.companyId, range),
-    findSeries(staff.companyId, range, q.period),
+  const [totals, series, allBranches, agents, reissues, exceptions] = await Promise.all([
+    findTotals(staff.companyId, range, undefined, branch),
+    findSeries(staff.companyId, range, q.period, undefined, branch),
     findBranches(staff.companyId, range),
-    findAgents(staff.companyId, range),
-    findReissues(staff.companyId, range),
-    findExceptions({ companyId: staff.companyId }),
+    findAgents(staff.companyId, range, undefined, branch),
+    findReissues(staff.companyId, range, undefined, branch),
+    findExceptions({ companyId: staff.companyId, stationId: branch }),
   ]);
+  const branches = allBranches.filter((b) => !branch || b.station_id === branch);
   return {
     from: q.from,
     to: q.to,
@@ -934,7 +937,7 @@ export async function platformOverview(q: { from: string; to: string }): Promise
 /** Parcels logged between two days as CSV, for one company or (FIKA) all (6.3.2 exports). */
 export async function parcelsCsv(actor: AccessClaims, from: string, to: string): Promise<string> {
   const companyId = actor.typ === "admin" ? null : staffOf(actor).companyId;
-  const rows = await findParcelsLogged(companyId, rangeOf(from, to));
+  const rows = await findParcelsLogged(companyId, rangeOf(from, to), undefined, branchOf(actor));
   return toCsv([
     [
       "parcel_id",
