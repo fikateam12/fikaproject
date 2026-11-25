@@ -31,7 +31,7 @@ export function Logo({
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2.5", className)} aria-label="FIKA">
       <FikaMark />
-      <span className="text-xl font-bold tracking-tight">fika</span>
+      <span className="text-xl font-bold tracking-tight">Fika</span>
       {label ? (
         <span className="text-xs font-medium uppercase tracking-[0.18em] text-muted">{label}</span>
       ) : null}

@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 23 November 2026, the 18 November meeting: Branch Manager, agency TIN, a name per traveller, travel dates in the search, meeting role names, lowercase logo, field placeholders.
+Last updated: 23 November 2026, the 18 November meeting: Branch Manager, agency TIN, a name per traveller, travel dates in the search, meeting role names, the "Fika" wordmark beside the logo, field placeholders.
 
 ## The roles today
 

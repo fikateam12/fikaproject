@@ -70,7 +70,7 @@ function SidebarNav({
         <Link href={root} onClick={onNavigate} className="flex items-center gap-3">
           <FikaMark inverse className="h-7" />
           <span>
-            <span className="block text-2xl font-bold leading-tight tracking-tight">fika</span>
+            <span className="block text-2xl font-bold leading-tight tracking-tight">Fika</span>
             <span className="block text-xs font-medium uppercase tracking-[0.2em] text-neutral-400">
               {brandLabel}
             </span>
@@ -163,7 +163,7 @@ export function PortalShell({
             >
               <MenuIcon className="size-5" aria-hidden />
             </button>
-            <span className="font-semibold lg:hidden">fika</span>
+            <span className="font-semibold lg:hidden">Fika</span>
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
