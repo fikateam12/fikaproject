@@ -6,6 +6,8 @@ import {
   ArrowUpDown,
   CalendarDays,
   ChevronRight,
+  Flag,
+  MapPin,
   Package,
   Search,
   Ticket,
@@ -108,33 +110,44 @@ export default function HomePage() {
       ) : null}
 
       <div className="relative rounded-2xl bg-canvas">
+        {/* The trip from one place to the other, joining the two icons. */}
+        <span
+          className="absolute left-[39px] top-[58px] bottom-[58px] border-l-2 border-dotted border-faint"
+          aria-hidden
+        />
         <button
           type="button"
           onClick={() => setPicker("from")}
-          className="flex w-full items-center gap-5 px-5 pb-4 pt-5 text-left"
+          className="relative flex w-full items-center gap-4 py-4 pl-5 pr-20 text-left"
         >
-          <span className="size-3.5 shrink-0 rounded-full border-[2.5px] border-ink" aria-hidden />
+          {/* Where the client starts from. */}
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line bg-paper shadow-sm">
+            <MapPin className="size-5" strokeWidth={2.2} aria-hidden />
+          </span>
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
               {t("common.from")}
             </span>
-            <span className={cn("block truncate text-lg", !from && "text-faint")}>
+            <span className={cn("block truncate text-lg font-medium", !from && "font-normal text-muted")}>
               {from?.name ?? t("home.selectOrigin")}
             </span>
           </span>
         </button>
-        <div className="mx-5 h-px bg-line" />
+        <div className="ml-[76px] mr-20 h-px bg-line" />
         <button
           type="button"
           onClick={() => setPicker("to")}
-          className="flex w-full items-center gap-5 px-5 pb-5 pt-4 text-left"
+          className="relative flex w-full items-center gap-4 py-4 pl-5 pr-20 text-left"
         >
-          <span className="size-3.5 shrink-0 rounded-full bg-ink" aria-hidden />
+          {/* Where the client is going. */}
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-sm">
+            <Flag className="size-5" strokeWidth={2.2} aria-hidden />
+          </span>
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
               {t("common.to")}
             </span>
-            <span className={cn("block truncate text-lg", !to && "text-faint")}>
+            <span className={cn("block truncate text-lg font-medium", !to && "font-normal text-muted")}>
               {to?.name ?? t("home.selectDestination")}
             </span>
           </span>
@@ -156,7 +169,7 @@ export default function HomePage() {
         <label className="relative flex cursor-pointer items-center gap-3 rounded-2xl bg-canvas px-4 py-4">
           <CalendarDays className="size-6 shrink-0" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
               {t("common.date")}
             </span>
             <span className="block truncate text-base">{formatDayLabel(date, locale, t, today)}</span>
@@ -178,7 +191,7 @@ export default function HomePage() {
         >
           <User className="size-6 shrink-0" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-xs font-medium uppercase tracking-wide text-faint">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
               {t("home.travelers")}
             </span>
             <span className="block truncate text-base">{t("home.adults", { count: travelers })}</span>
