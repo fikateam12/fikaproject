@@ -220,7 +220,6 @@ export default function OperatorTimetablesPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("ops.timetables.title")}
-        subtitle={t("ops.timetables.subtitle")}
         actions={
           <Button disabled={!ready} onClick={() => setEditing("new")}>
             <Plus aria-hidden />

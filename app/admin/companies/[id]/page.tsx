@@ -94,12 +94,7 @@ function EditCompanyDialog({
         ) : null}
         <Field label={t("backoffice.companies.name")} className="sm:col-span-2">
           {(p) => (
-            <Input
-              placeholder={t("placeholders.companyName")}
-              {...p}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
+            <Input {...p} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           )}
         </Field>
         <Field label={t("backoffice.companies.registrationNumber")}>
@@ -335,12 +330,7 @@ function AccountDialog({
         )}
         <Field label={t("common.name")} className="sm:col-span-2">
           {(p) => (
-            <Input
-              placeholder={t("auth.namePlaceholder")}
-              {...p}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
+            <Input {...p} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           )}
         </Field>
         <Field label={t("common.phone")}>

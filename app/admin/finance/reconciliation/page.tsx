@@ -175,7 +175,6 @@ export default function ReconciliationPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.finance.reconciliation.title")}
-        subtitle={t("backoffice.finance.reconciliation.subtitle")}
         actions={
           <Button variant="outline" loading={run.isPending} onClick={() => run.mutate()}>
             <RefreshCw aria-hidden />

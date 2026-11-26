@@ -25,7 +25,7 @@ export default function OperatorOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("ops.overview.title")} subtitle={t("ops.overview.subtitle")} />
+      <PageHeader title={t("ops.overview.title")} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           highlight

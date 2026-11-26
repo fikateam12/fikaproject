@@ -67,7 +67,6 @@ export const rw: Messages = {
   },
   auth: {
     loginTitle: "Injira muri FIKA",
-    loginSubtitle: "Gura amatike kandi uyabike hamwe.",
     loginLabel: "Nimero ya telefoni cyangwa imeri",
     loginPlaceholder: "078 812 3456",
     passwordLabel: "Ijambo ry'ibanga",
@@ -79,7 +78,6 @@ export const rw: Messages = {
     createAccount: "Fungura konti",
     haveAccount: "Usanzwe ufite konti?",
     registerTitle: "Fungura konti yawe ya FIKA",
-    registerSubtitle: "Turakoherereza kode kuri SMS kugira ngo twemeze nimero yawe.",
     register: "Fungura konti",
     phoneLabel: "Nimero ya telefoni",
     phonePlaceholder: "788 123 456",
@@ -87,7 +85,6 @@ export const rw: Messages = {
     emailPlaceholder: "wowe@urugero.rw",
     optional: "si ngombwa",
     nameLabel: "Amazina yombi",
-    namePlaceholder: "urugero: Jean Baptiste",
     verifyTitle: "Andika kode",
     verifySubtitle: "Twohereje kode y'imibare 6 kuri {destination}.",
     codeLabel: "Kode yo kwemeza",
@@ -96,26 +93,18 @@ export const rw: Messages = {
     resendIn: "Ongera wohereze mu masegonda {seconds}",
     changeDestination: "Hindura",
     forgotTitle: "Hindura ijambo ry'ibanga",
-    forgotSubtitle: "Andika nimero ya telefoni yawe, turakoherereza kode kuri SMS.",
     sendCode: "Ohereza kode",
     resetTitle: "Hitamo ijambo ry'ibanga rishya",
     resetSubtitle: "Andika kode twohereje kuri {destination} n'ijambo ry'ibanga rishya.",
     resetPassword: "Bika ijambo ry'ibanga rishya",
     staffTitle: "Kwinjira kw'abakozi",
-    staffSubtitle: "Ku bakozi ba kompanyi za bisi n'abakozi ba FIKA bo ku kibuga.",
     passengerLink: "Kwinjira kw'abagenzi",
     signedInAs: "Winjiye nka {name}.",
     continue: "Komeza",
-    orAnotherAccount:
-      "Cyangwa winjire na konti yindi hepfo: iki gikoresho kizahita gisohoka muri konti yo hejuru.",
     staffLoginLabel: "Nimero ya telefoni, imeri cyangwa kode y'umukozi",
     staffLoginPlaceholder: "078 812 3456 cyangwa wowe@kompanyi.rw",
-    staffHint:
-      "Konti z'abakozi zifungurwa na kompanyi yawe cyangwa FIKA. Ubabaze niba wibagiwe ijambo ry'ibanga.",
     adminTitle: "Ubuyobozi bwa FIKA",
-    adminSubtitle: "Ku bayobozi ba FIKA gusa.",
     adminLoginLabel: "Imeri cyangwa nimero ya telefoni",
-    adminHint: "Konti z'abayobozi zifungurwa na FIKA. Baza undi muyobozi niba wibagiwe ijambo ry'ibanga.",
     noAccessTitle: "Nta burenganzira",
     noAccessBody: "Konti yawe ntifite uburenganzira bwo kugera hano.",
     goHome: "Jya ahabanza",
@@ -154,7 +143,6 @@ export const rw: Messages = {
     tripsFound_one: "Habonetse bisi {count} · Ibiciro mu RWF",
     tripsFound_other: "Habonetse bisi {count} · Ibiciro mu RWF",
     noTrips: "Nta bisi kuri uyu munsi",
-    noTripsHint: "Gerageza indi tariki cyangwa indi gare iri hafi.",
     tryNextDay: "Shakisha ku munsi ukurikira",
     nextAvailable: "Umunsi ukurikira ufite ingendo: {date}",
     notEnoughPlaces: "Nta ntebe {count} zihari",
@@ -171,18 +159,14 @@ export const rw: Messages = {
     ticketLine: "{count} × Itike",
     total: "Yose hamwe",
     holdNotice: "Intebe zawe zibikwa amasegonda 60 mu gihe wemeza kwishyura kuri telefoni yawe.",
-    seatsAuto: "Intebe zitangwa bihita: nimero nto zikiri ubusa muri bisi.",
     payer: "Nimero ya Mobile Money",
-    payerHint: "MTN (078, 079) cyangwa Airtel (072, 073). Wemeza kwishyura ukoresheje PIN yawe.",
     payNow: "Ishyura {amount} na Mobile Money",
     maxPlaces: "Ntarengwa ni intebe {max} kuri buri tike",
     otherTraveler: "Umugenzi wa {n} · amazina yombi",
-    otherTravelerPlaceholder: "Amazina ye, ajya ku itike ye (si ngombwa)",
     increase: "Ongeraho intebe",
     decrease: "Kuraho intebe",
     tripUnavailable: "Uru rugendo ntirukiboneka.",
     bookAnother: "Shakisha urundi rugendo",
-    guestNote: "Nta konti ikenewe: amatike yawe aza kuri SMS kuri nimero yishyura.",
   },
   payment: {
     title: "Kwishyura",
@@ -221,7 +205,6 @@ export const rw: Messages = {
     emptyHint: "Shakisha urugendo ugure itike yawe ya mbere.",
     bookTrip: "Gura itike",
     onThisDevice: "Ayaguriwe kuri iyi telefoni",
-    deviceHint: "Fungura konti ukoresheje iyo nimero kugira ngo uyabone kuri telefoni iyo ari yo yose.",
   },
   parcels: {
     title: "Amapaki",
@@ -265,8 +248,6 @@ export const rw: Messages = {
     unclaimedBody: "Hamagara uwakira, cyangwa wandike ikibazo niba hari ikitagenze neza.",
     form: {
       title: "Andika ipaki",
-      subtitle:
-        "Icyiciro cya 1: mwumvikane igiciro n'uwohereza. Icyiciro cya 2: uzuza amakuru. Icyiciro cya 3: akira ubwishyu.",
       sender: "Uwohereza",
       receiver: "Uwakira",
       name: "Amazina yombi",
@@ -319,7 +300,6 @@ export const rw: Messages = {
     },
     pickup: {
       title: "Tanga ipaki",
-      subtitle: "Uwakira yerekana nimero ya telefoni ye na kode y'imibare 6 yo gufata.",
       phone: "Nimero ya telefoni y'uwakira",
       code: "Kode yo gufata",
       verify: "Genzura kandi utange",
@@ -334,8 +314,6 @@ export const rw: Messages = {
     },
     search: {
       title: "Inyemezabwishyu yatakaye",
-      subtitle:
-        "Shakisha ipaki ukoresheje telefoni y'uwohereza, iy'uwakira cyangwa nimero y'ipaki, hanyuma wongere utange inyemezabwishyu. Buri gihe byandikwa.",
       placeholder: "07… cyangwa FK-123456",
       empty: "Nta paki yabonetse.",
       resend: "Ongera wohereze inyemezabwishyu",
@@ -360,7 +338,6 @@ export const rw: Messages = {
     },
     report: {
       title: "Amapaki",
-      subtitle: "Amafaranga y'amapaki, amashami, abakozi n'ibibazo muri gare zanyu",
       period: { day: "Ku munsi", week: "Ku cyumweru", month: "Ku kwezi" },
       gross: "Amafaranga y'amapaki",
       cash: "Amafaranga mu ntoki",
@@ -395,7 +372,6 @@ export const rw: Messages = {
     },
     admin: {
       title: "Amapaki",
-      subtitle: "Umubare w'amapaki, agaciro kayo n'ikomisiyo ya FIKA muri kompanyi zose",
       throughput: "Amapaki",
       gmv: "Agaciro kose",
       commission: "Ikomisiyo ya FIKA",
@@ -413,7 +389,6 @@ export const rw: Messages = {
     },
     track: {
       title: "Kurikirana ipaki",
-      subtitle: "Andika nimero y'ipaki iri ku nyemezabwishyu yawe.",
       placeholder: "Nimero y'ipaki, urugero FK-761932",
       button: "Kurikirana",
       notFound: "Nta paki ifite iyi nimero yabonetse.",
@@ -487,7 +462,6 @@ export const rw: Messages = {
     },
     overview: {
       title: "Ubuyobozi bwa FIKA",
-      subtitle: "Kompanyi za bisi, abakozi bo ku kibuga n'ibiciro ntarengwa bya RURA.",
       activeCompanies: "Kompanyi zikora",
       suspendedCompanies_one: "{count} yahagaritswe",
       suspendedCompanies_other: "{count} zahagaritswe",
@@ -499,7 +473,6 @@ export const rw: Messages = {
     },
     companies: {
       title: "Kompanyi za bisi",
-      subtitle: "Andika, tunganya kandi uhagarike kompanyi za bisi zikorana na FIKA.",
       onboard: "Andika kompanyi",
       searchPlaceholder: "Shakisha ukoresheje izina cyangwa nimero yo kwiyandikisha",
       filters: { all: "Zose", active: "Zikora", pending: "Zitegereje", suspended: "Zahagaritswe" },
@@ -576,7 +549,6 @@ export const rw: Messages = {
       live: "Bivugururwa buri masegonda 15",
       api: {
         title: "Igenzura rya API",
-        subtitle: "Ubusabe bwa API ya FIKA kuri buri nzira, n'amakosa n'igihe cyo gusubiza.",
         requests: "Ubusabe",
         serverErrors: "Amakosa ya seriveri (5xx)",
         clientErrors: "Byanzwe (4xx)",
@@ -592,8 +564,6 @@ export const rw: Messages = {
       },
       ussd: {
         title: "Igenzura rya USSD",
-        subtitle:
-          "Ibiganiro bya *786*X#, uko byarangiye n'igihe buri gisubizo cyatwaye (SRS yemera amasegonda 1.5).",
         sessions: "Ibiganiro",
         booked: "Hasabwe kwishyura",
         completion: "Byarangiye",
@@ -620,8 +590,6 @@ export const rw: Messages = {
       },
       sms: {
         title: "Igitabo cya SMS",
-        subtitle:
-          "SMS zose FIKA yohereje n'ibyo umutanga-serivisi yatangaje. Ubutumwa buguma bufunze, ntibugaragazwa.",
         deliveryRate: "Zagezeyo",
         purpose: "Ubutumwa",
         messages: "Ubutumwa",
@@ -643,8 +611,6 @@ export const rw: Messages = {
     },
     audit: {
       title: "Igitabo cy'ibikorwa",
-      subtitle:
-        "Ibikorwa byose byanditswe, nta na kimwe gihindurwa. Buri nyandiko ifite SHA-256 yayo n'iy'ibanziriza, bityo impinduka yose imenyekana.",
       verify: "Genzura urunigi",
       verified_one: "Urunigi ni ruzima: inyandiko {count} yagenzuwe.",
       verified_other: "Urunigi ni ruzima: inyandiko {count} zagenzuwe.",
@@ -685,7 +651,6 @@ export const rw: Messages = {
       simulated: "Mobile Money ni iy'igerageza: nta konti nyayo ya MTN cyangwa Airtel irahuzwa.",
       overview: {
         title: "Imari",
-        subtitle: "Ingano y'ubucuruzi, amafaranga ya FIKA n'ibigomba kwishyurwa muri kompanyi zose.",
         gross: "Agaciro k'amatike",
         momo: "Mobile Money yakiriwe",
         cash: "Amafaranga mu biro",
@@ -703,8 +668,6 @@ export const rw: Messages = {
       },
       reconciliation: {
         title: "Guhuza konti za Mobile Money",
-        subtitle:
-          "Ubwishyu, ibisubizo by'abatanga serivisi n'amatike bigereranywa buri minota 10; ibidahuye byose biguma hano kugeza bikemutse.",
         run: "Genzura nonaha",
         ran_one: "Habonetse {count} kidahuye gishya",
         ran_other: "Habonetse {count} bidahuye bishya",
@@ -741,8 +704,6 @@ export const rw: Messages = {
       },
       payouts: {
         title: "Kwishyura kompanyi za bisi",
-        subtitle:
-          "FIKA yakira Mobile Money ya kompanyi ikagumana ikomisiyo; kompanyi zigumana amafaranga yo mu biro zikishyura ikomisiyo yayo.",
         balances: "Bitarishyurwa",
         none: "Amatike yose yishyuwe yararangiye.",
         payments: "Amatike",
@@ -769,7 +730,6 @@ export const rw: Messages = {
     },
     agents: {
       title: "Abakozi bo ku kibuga",
-      subtitle: "Abahagarariye FIKA bafasha abagenzi muri gare.",
       add: "Ongeraho umukozi",
       edit: "Hindura umukozi",
       searchPlaceholder: "Shakisha ukoresheje izina, kode cyangwa telefoni",
@@ -787,8 +747,6 @@ export const rw: Messages = {
       tabs: { accounts: "Konti", performance: "Urutonde", incentives: "Ibihembo" },
       performance: {
         title: "Urutonde rw'abakozi bo ku kibuga",
-        subtitle:
-          "Amatike bafashije kugura, abagenzi banditse n'abaguze itike muri bo, kuri buri mukozi na buri gare.",
         month: "Ukwezi",
         rank: "#",
         bookings: "Amatike",
@@ -806,8 +764,6 @@ export const rw: Messages = {
       },
       incentives: {
         title: "Ibihembo",
-        subtitle:
-          "Ibyo abakozi binjiza mu kwezi. Icyiciro cyo hejuru umukozi agezeho gikora ku matike ye yose yemejwe muri uko kwezi, hiyongereyeho igihembo kuri buri mugenzi yanditse muri uko kwezi waguze itike.",
         minBookings: "Guhera ku matike mu kwezi",
         perBooking: "Kuri buri tike (RWF)",
         perConversion: "Kuri buri mugenzi mushya uguze (RWF)",
@@ -819,7 +775,6 @@ export const rw: Messages = {
     },
     fareCaps: {
       title: "Ibiciro ntarengwa bya RURA",
-      subtitle: "Ibiciro bihanitse byemewe hagati y'aho bihagarara. Kompanyi ntizishobora kubirenza.",
       setCap: "Shyiraho igiciro ntarengwa",
       editCap: "Hindura igiciro ntarengwa",
       searchPlaceholder: "Shakisha aho bihagarara",
@@ -873,7 +828,6 @@ export const rw: Messages = {
     },
     overview: {
       title: "Uyu munsi",
-      subtitle: "Bisi zigenda n'intebe zafashwe.",
       tripsToday: "Ingendo z'uyu munsi",
       seatsBooked: "Intebe zafashwe",
       buses: "Bisi zikora",
@@ -884,7 +838,6 @@ export const rw: Messages = {
     },
     routes: {
       title: "Inzira n'ibiciro",
-      subtitle: "Ibiciro bigereranywa n'igiciro ntarengwa cya RURA kuri buri nzira.",
       add: "Ongeraho inzira",
       edit: "Hindura inzira",
       columns: {
@@ -936,7 +889,6 @@ export const rw: Messages = {
     },
     timetables: {
       title: "Ingengabihe",
-      subtitle: "Ingendo zisubiramo. Zijya ku isoko ibyumweru bibiri mbere.",
       add: "Ongeraho ingengabihe",
       edit: "Hindura ingengabihe",
       columns: {
@@ -961,7 +913,6 @@ export const rw: Messages = {
     },
     trips: {
       title: "Ingendo",
-      subtitle: "Bisi zizagenda n'intebe zafashwe.",
       addExpress: "Ongeraho urugendo rwihariye",
       columns: {
         departure: "Igihe cyo kugenda",
@@ -988,7 +939,6 @@ export const rw: Messages = {
     },
     staff: {
       title: "Abakozi",
-      subtitle: "Abagurisha amatike n'abayobozi b'amashami muri gare zanyu.",
       add: "Ongeraho umukozi",
       edit: "Hindura umukozi",
       columns: {
@@ -1016,8 +966,6 @@ export const rw: Messages = {
     },
     reports: {
       title: "Raporo y'amafaranga",
-      subtitle:
-        "Amatike yishyuwe ku munsi, inzira, uburyo bwo kugura n'ubwo kwishyura, n'ibarura ry'amafaranga yo mu biro.",
       from: "Kuva",
       to: "Kugeza",
       excel: "Excel",
@@ -1107,7 +1055,6 @@ export const rw: Messages = {
     },
     collect: {
       title: "Tanga itike",
-      subtitle: "Andika kode yo kwemeza iri muri SMS y'umugenzi, hanyuma usohore itike yo ku rupapuro.",
       code: "Kode yo kwemeza cyangwa nimero y'itike",
       find: "Shakisha",
       print: "Sohora itike yo ku rupapuro",
@@ -1116,7 +1063,6 @@ export const rw: Messages = {
     },
     board: {
       title: "Kwinjira muri bisi",
-      subtitle: "Sikana kode ya QR y'itike cyangwa wandike kode yayo.",
       code: "Kode y'itike",
       check: "Genzura",
       boarded: "Yinjiye",
@@ -1252,8 +1198,6 @@ export const rw: Messages = {
   },
   cashViews: {
     title: "Amafaranga yo mu biro",
-    operatorSubtitle: "Amafaranga yakiriwe mu biro bya gare n'ibarura ryo gusoza umunsi.",
-    adminSubtitle: "Amafaranga yo mu biro bya kompanyi zose.",
     date: "Umunsi",
     export: "Kuramo CSV",
     from: "Kuva",
@@ -1414,7 +1358,6 @@ export const rw: Messages = {
     password: "Ijambo ry'ibanga ryawe",
     currentPassword: "Ijambo ry'ibanga usanganywe",
     newPassword: "Nibura inyuguti 8",
-    companyName: "urugero: Volcano Express",
     registrationNumber: "Kode ya kompanyi muri RDB",
     companyEmail: "info@kompanyi.rw",
     reason: "Sobanura muri make impamvu",
@@ -1424,7 +1367,6 @@ export const rw: Messages = {
     distanceKm: "urugero: 154",
     durationMin: "urugero: 210",
     seats: "urugero: 60",
-    busModel: "urugero: Yutong ZK6122",
     license: "Nimero y'uruhushya rwo gutwara",
     cashCounted: "Amafaranga ari mu isanduku, mu RWF",
     pickupCode: "Kode y'imibare 6",

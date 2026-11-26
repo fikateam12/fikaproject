@@ -67,7 +67,6 @@ export const fr: Messages = {
   },
   auth: {
     loginTitle: "Connexion à FIKA",
-    loginSubtitle: "Réservez vos trajets et gardez vos billets au même endroit.",
     loginLabel: "Numéro de téléphone ou e-mail",
     loginPlaceholder: "078 812 3456",
     passwordLabel: "Mot de passe",
@@ -79,7 +78,6 @@ export const fr: Messages = {
     createAccount: "Créer un compte",
     haveAccount: "Vous avez déjà un compte ?",
     registerTitle: "Créez votre compte FIKA",
-    registerSubtitle: "Nous enverrons un code par SMS pour confirmer votre numéro.",
     register: "Créer le compte",
     phoneLabel: "Numéro de téléphone",
     phonePlaceholder: "788 123 456",
@@ -87,7 +85,6 @@ export const fr: Messages = {
     emailPlaceholder: "vous@exemple.com",
     optional: "facultatif",
     nameLabel: "Nom complet",
-    namePlaceholder: "ex. Jean Baptiste",
     verifyTitle: "Saisissez le code",
     verifySubtitle: "Nous avons envoyé un code à 6 chiffres au {destination}.",
     codeLabel: "Code de vérification",
@@ -96,27 +93,18 @@ export const fr: Messages = {
     resendIn: "Renvoyer dans {seconds} s",
     changeDestination: "Modifier",
     forgotTitle: "Réinitialiser le mot de passe",
-    forgotSubtitle: "Saisissez votre numéro de téléphone, nous vous enverrons un code par SMS.",
     sendCode: "Envoyer le code",
     resetTitle: "Choisissez un nouveau mot de passe",
     resetSubtitle: "Saisissez le code envoyé au {destination} et votre nouveau mot de passe.",
     resetPassword: "Enregistrer le mot de passe",
     staffTitle: "Connexion du personnel",
-    staffSubtitle: "Pour le personnel des compagnies de bus et les agents de terrain FIKA.",
     passengerLink: "Connexion passager",
     signedInAs: "Vous êtes connecté en tant que {name}.",
     continue: "Continuer",
-    orAnotherAccount:
-      "Ou connectez-vous avec un autre compte ci-dessous : cet appareil quitte alors le compte ci-dessus.",
     staffLoginLabel: "Téléphone, e-mail ou code agent",
     staffLoginPlaceholder: "078 812 3456 ou vous@compagnie.rw",
-    staffHint:
-      "Les comptes du personnel sont créés par votre compagnie ou par FIKA. Contactez-les en cas d'oubli du mot de passe.",
     adminTitle: "Administration FIKA",
-    adminSubtitle: "Réservé aux administrateurs FIKA.",
     adminLoginLabel: "E-mail ou numéro de téléphone",
-    adminHint:
-      "Les comptes administrateur sont créés par FIKA. Demandez à un autre administrateur si vous avez oublié votre mot de passe.",
     noAccessTitle: "Accès refusé",
     noAccessBody: "Votre compte n'a pas accès à cette zone.",
     goHome: "Aller à l'accueil",
@@ -155,7 +143,6 @@ export const fr: Messages = {
     tripsFound_one: "{count} trajet trouvé · Prix en RWF",
     tripsFound_other: "{count} trajets trouvés · Prix en RWF",
     noTrips: "Aucun trajet ce jour-là",
-    noTripsHint: "Essayez une autre date ou une gare proche.",
     tryNextDay: "Rechercher le lendemain",
     nextAvailable: "Prochaine date avec des trajets : {date}",
     notEnoughPlaces: "Pas assez de places pour {count}",
@@ -173,18 +160,14 @@ export const fr: Messages = {
     total: "Total",
     holdNotice:
       "Vos places sont réservées 60 secondes, le temps d'approuver le paiement sur votre téléphone.",
-    seatsAuto: "Les sièges sont attribués automatiquement : les plus petits numéros libres du bus.",
     payer: "Numéro Mobile Money",
-    payerHint: "MTN (078, 079) ou Airtel (072, 073). Vous approuvez le paiement avec votre code PIN.",
     payNow: "Payer {amount} par Mobile Money",
     maxPlaces: "Jusqu'à {max} places par réservation",
     otherTraveler: "Voyageur {n} · nom complet",
-    otherTravelerPlaceholder: "Son nom, pour son propre billet (facultatif)",
     increase: "Ajouter une place",
     decrease: "Retirer une place",
     tripUnavailable: "Ce trajet n'est plus disponible.",
     bookAnother: "Trouver un autre trajet",
-    guestNote: "Aucun compte nécessaire : vos billets arrivent par SMS au numéro qui paie.",
   },
   payment: {
     title: "Paiement",
@@ -223,7 +206,6 @@ export const fr: Messages = {
     emptyHint: "Recherchez un itinéraire pour réserver votre premier trajet.",
     bookTrip: "Réserver un trajet",
     onThisDevice: "Réservés sur ce téléphone",
-    deviceHint: "Créez un compte avec le même numéro pour les retrouver sur n'importe quel téléphone.",
   },
   parcels: {
     title: "Colis",
@@ -267,8 +249,6 @@ export const fr: Messages = {
     unclaimedBody: "Appelez le destinataire ou signalez un litige en cas de problème.",
     form: {
       title: "Enregistrer un colis",
-      subtitle:
-        "Étape 1 : convenez du prix avec l'expéditeur. Étape 2 : remplissez les informations. Étape 3 : encaissez le paiement.",
       sender: "Expéditeur",
       receiver: "Destinataire",
       name: "Nom complet",
@@ -321,7 +301,6 @@ export const fr: Messages = {
     },
     pickup: {
       title: "Remettre un colis",
-      subtitle: "Le destinataire présente son numéro de téléphone et le code de retrait à 6 chiffres.",
       phone: "Téléphone du destinataire",
       code: "Code de retrait",
       verify: "Vérifier et remettre",
@@ -336,8 +315,6 @@ export const fr: Messages = {
     },
     search: {
       title: "Reçu perdu",
-      subtitle:
-        "Trouvez un colis par téléphone de l'expéditeur, du destinataire ou par n° de colis, puis rééditez son reçu. Chaque réédition est enregistrée.",
       placeholder: "07… ou FK-123456",
       empty: "Aucun colis trouvé.",
       resend: "Renvoyer le reçu numérique",
@@ -362,7 +339,6 @@ export const fr: Messages = {
     },
     report: {
       title: "Colis",
-      subtitle: "Recettes de fret, agences, agents et exceptions dans vos gares",
       period: { day: "Par jour", week: "Par semaine", month: "Par mois" },
       gross: "Recettes de fret",
       cash: "Espèces",
@@ -397,7 +373,6 @@ export const fr: Messages = {
     },
     admin: {
       title: "Colis",
-      subtitle: "Volume de colis, valeur et commission de FIKA par compagnie",
       throughput: "Colis",
       gmv: "Valeur traitée",
       commission: "Commission FIKA",
@@ -415,7 +390,6 @@ export const fr: Messages = {
     },
     track: {
       title: "Suivre un colis",
-      subtitle: "Saisissez le n° de colis figurant sur votre reçu.",
       placeholder: "N° de colis, ex. FK-761932",
       button: "Suivre",
       notFound: "Aucun colis trouvé avec ce numéro.",
@@ -489,7 +463,6 @@ export const fr: Messages = {
     },
     overview: {
       title: "Administration FIKA",
-      subtitle: "Compagnies de bus, agents de terrain et plafonds tarifaires RURA.",
       activeCompanies: "Compagnies actives",
       suspendedCompanies_one: "{count} suspendue",
       suspendedCompanies_other: "{count} suspendues",
@@ -501,7 +474,6 @@ export const fr: Messages = {
     },
     companies: {
       title: "Compagnies de bus",
-      subtitle: "Intégrez, configurez et suspendez les compagnies de bus partenaires.",
       onboard: "Intégrer une compagnie",
       searchPlaceholder: "Rechercher par nom ou numéro d'enregistrement",
       filters: { all: "Toutes", active: "Actives", pending: "En attente", suspended: "Suspendues" },
@@ -578,7 +550,6 @@ export const fr: Messages = {
       live: "Actualisé toutes les 15 secondes",
       api: {
         title: "Supervision de l'API",
-        subtitle: "Requêtes vers l'API FIKA par point d'accès, avec erreurs et temps de réponse.",
         requests: "Requêtes",
         serverErrors: "Erreurs serveur (5xx)",
         clientErrors: "Refusées (4xx)",
@@ -594,7 +565,6 @@ export const fr: Messages = {
       },
       ussd: {
         title: "Télémétrie des sessions USSD",
-        subtitle: "Sessions *786*X#, leur issue et la rapidité de chaque réponse (le SRS autorise 1,5 s).",
         sessions: "Sessions",
         booked: "Paiement demandé",
         completion: "Achèvement",
@@ -621,8 +591,6 @@ export const fr: Messages = {
       },
       sms: {
         title: "Journal d'envoi des SMS",
-        subtitle:
-          "Chaque SMS envoyé par FIKA et le retour de la passerelle. Les textes restent chiffrés et ne sont jamais affichés.",
         deliveryRate: "Remis",
         purpose: "Message",
         messages: "Messages",
@@ -644,8 +612,6 @@ export const fr: Messages = {
     },
     audit: {
       title: "Journal d'audit",
-      subtitle:
-        "Chaque action enregistrée, en ajout seul. Chaque entrée porte une empreinte SHA-256 d'elle-même et de la précédente : toute modification rompt la chaîne.",
       verify: "Vérifier la chaîne",
       verified_one: "Chaîne intacte : {count} entrée vérifiée.",
       verified_other: "Chaîne intacte : {count} entrées vérifiées.",
@@ -682,7 +648,6 @@ export const fr: Messages = {
       simulated: "Mobile Money est simulé : aucun compte MTN ou Airtel réel n'est encore connecté.",
       overview: {
         title: "Chambre de compensation",
-        subtitle: "Volume des transactions, revenus de FIKA et sommes dues, pour toutes les compagnies.",
         gross: "Volume des billets",
         momo: "Mobile Money encaissé",
         cash: "Espèces aux guichets",
@@ -700,8 +665,6 @@ export const fr: Messages = {
       },
       reconciliation: {
         title: "Rapprochement Mobile Money",
-        subtitle:
-          "Les paiements, retours des opérateurs et réservations sont comparés toutes les 10 minutes ; chaque écart reste ici jusqu'à sa résolution.",
         run: "Vérifier maintenant",
         ran_one: "{count} nouvel écart trouvé",
         ran_other: "{count} nouveaux écarts trouvés",
@@ -738,8 +701,6 @@ export const fr: Messages = {
       },
       payouts: {
         title: "Versements aux compagnies",
-        subtitle:
-          "FIKA encaisse le Mobile Money pour les compagnies et garde sa commission ; les compagnies gardent les espèces et doivent la commission dessus.",
         balances: "Pas encore réglé",
         none: "Tous les billets payés sont réglés.",
         payments: "Billets",
@@ -766,7 +727,6 @@ export const fr: Messages = {
     },
     agents: {
       title: "Agents de terrain",
-      subtitle: "Les ambassadeurs de FIKA qui aident les passagers dans les gares.",
       add: "Ajouter un agent",
       edit: "Modifier l'agent",
       searchPlaceholder: "Rechercher par nom, code ou téléphone",
@@ -784,8 +744,6 @@ export const fr: Messages = {
       tabs: { accounts: "Comptes", performance: "Classement", incentives: "Paliers de prime" },
       performance: {
         title: "Classement des agents de terrain",
-        subtitle:
-          "Réservations assistées, passagers inscrits et ceux qui ont réservé, par agent et par gare.",
         month: "Mois",
         rank: "#",
         bookings: "Réservations",
@@ -803,8 +761,6 @@ export const fr: Messages = {
       },
       incentives: {
         title: "Paliers de prime",
-        subtitle:
-          "Ce que les agents gagnent en un mois. Le plus haut palier atteint s'applique à toutes leurs réservations confirmées du mois, plus une prime pour chaque passager inscrit ce mois-là qui a réservé.",
         minBookings: "À partir de réservations dans le mois",
         perBooking: "Par réservation (RWF)",
         perConversion: "Par nouveau passager qui réserve (RWF)",
@@ -816,8 +772,6 @@ export const fr: Messages = {
     },
     fareCaps: {
       title: "Plafonds tarifaires RURA",
-      subtitle:
-        "Tarifs maximaux autorisés entre arrêts. Une compagnie ne peut pas dépasser le plafond d'une ligne.",
       setCap: "Définir un plafond",
       editCap: "Modifier le plafond",
       searchPlaceholder: "Rechercher un arrêt",
@@ -865,7 +819,6 @@ export const fr: Messages = {
     },
     overview: {
       title: "Aujourd'hui",
-      subtitle: "Départs et occupation des sièges.",
       tripsToday: "Trajets du jour",
       seatsBooked: "Sièges réservés",
       buses: "Bus en service",
@@ -876,7 +829,6 @@ export const fr: Messages = {
     },
     routes: {
       title: "Lignes et tarifs",
-      subtitle: "Les tarifs sont comparés au plafond RURA de chaque ligne.",
       add: "Ajouter une ligne",
       edit: "Modifier la ligne",
       columns: {
@@ -929,7 +881,6 @@ export const fr: Messages = {
     },
     timetables: {
       title: "Horaires",
-      subtitle: "Départs récurrents. Les trajets sont mis en vente deux semaines à l'avance.",
       add: "Ajouter un horaire",
       edit: "Modifier l'horaire",
       columns: {
@@ -954,7 +905,6 @@ export const fr: Messages = {
     },
     trips: {
       title: "Trajets",
-      subtitle: "Prochains départs et occupation des sièges.",
       addExpress: "Ajouter un trajet express",
       columns: {
         departure: "Départ",
@@ -982,7 +932,6 @@ export const fr: Messages = {
     },
     staff: {
       title: "Personnel",
-      subtitle: "Opérateurs de guichet et chefs d'agence de vos gares.",
       add: "Ajouter un membre du personnel",
       edit: "Modifier le membre du personnel",
       columns: {
@@ -1011,8 +960,6 @@ export const fr: Messages = {
     },
     reports: {
       title: "Rapports de revenus",
-      subtitle:
-        "Billets payés par jour, ligne, canal et paiement, avec le comptage de caisse de chaque jour.",
       from: "Du",
       to: "Au",
       excel: "Excel",
@@ -1101,7 +1048,6 @@ export const fr: Messages = {
     },
     collect: {
       title: "Retrait de billet",
-      subtitle: "Saisissez le code de validation du SMS du passager, puis imprimez le billet papier.",
       code: "Code de validation ou n° de billet",
       find: "Trouver",
       print: "Imprimer le billet papier",
@@ -1110,7 +1056,6 @@ export const fr: Messages = {
     },
     board: {
       title: "Embarquement",
-      subtitle: "Scannez le code QR du billet ou saisissez son code.",
       code: "Code du billet",
       check: "Vérifier",
       boarded: "Embarqué",
@@ -1245,8 +1190,6 @@ export const fr: Messages = {
   },
   cashViews: {
     title: "Caisse des guichets",
-    operatorSubtitle: "Espèces encaissées à vos guichets et leurs comptages de fin de journée.",
-    adminSubtitle: "Caisse des guichets de toutes les compagnies.",
     date: "Jour",
     export: "Exporter en CSV",
     from: "Du",
@@ -1409,7 +1352,6 @@ export const fr: Messages = {
     password: "Votre mot de passe",
     currentPassword: "Votre mot de passe actuel",
     newPassword: "Au moins 8 caractères",
-    companyName: "ex. Volcano Express",
     registrationNumber: "Code de l'entreprise au RDB",
     companyEmail: "contact@agence.rw",
     reason: "Indiquez brièvement pourquoi",
@@ -1419,7 +1361,6 @@ export const fr: Messages = {
     distanceKm: "ex. 154",
     durationMin: "ex. 210",
     seats: "ex. 60",
-    busModel: "ex. Yutong ZK6122",
     license: "Numéro du permis de conduire",
     cashCounted: "Espèces dans la caisse, en RWF",
     pickupCode: "Code à 6 chiffres",

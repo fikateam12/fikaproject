@@ -55,7 +55,6 @@ function Register() {
   return (
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.registerTitle")}</h1>
-      <p className="mt-2 text-[15px] text-muted">{t("auth.registerSubtitle")}</p>
 
       {registered ? (
         <Alert tone="info" className="mt-6" title={t("errors.PHONE_REGISTERED")}>
@@ -84,7 +83,6 @@ function Register() {
               {...p}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={t("auth.namePlaceholder")}
               autoComplete="name"
               autoFocus
             />
@@ -112,7 +110,7 @@ function Register() {
             />
           )}
         </Field>
-        <Field label={t("auth.passwordLabel")} hint={t("auth.passwordHint")} error={fieldErrors.password}>
+        <Field label={t("auth.passwordLabel")} error={fieldErrors.password}>
           {(p) => (
             <PasswordInput
               placeholder={t("placeholders.newPassword")}

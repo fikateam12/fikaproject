@@ -167,7 +167,6 @@ export function ParcelForm({
             <Field label={t("parcels.form.name")}>
               {(p) => (
                 <Input
-                  placeholder={t("auth.namePlaceholder")}
                   {...p}
                   value={form.senderName}
                   onChange={(e) => set({ senderName: e.target.value })}
@@ -192,7 +191,6 @@ export function ParcelForm({
             <Field label={t("parcels.form.name")}>
               {(p) => (
                 <Input
-                  placeholder={t("auth.namePlaceholder")}
                   {...p}
                   value={form.receiverName}
                   onChange={(e) => set({ receiverName: e.target.value })}

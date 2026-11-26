@@ -194,7 +194,6 @@ export default function OperatorTripsPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("ops.trips.title")}
-        subtitle={t("ops.trips.subtitle")}
         actions={
           <Button onClick={() => setAdding(true)}>
             <Plus aria-hidden />

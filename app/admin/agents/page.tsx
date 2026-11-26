@@ -95,7 +95,6 @@ function AgentDialog({
         <Field label={t("common.name")} className="sm:col-span-2">
           {(p) => (
             <Input
-              placeholder={t("auth.namePlaceholder")}
               {...p}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -187,7 +186,6 @@ export default function AdminAgentsPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.agents.title")}
-        subtitle={t("backoffice.agents.subtitle")}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus aria-hidden />

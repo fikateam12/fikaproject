@@ -90,12 +90,7 @@ function BusDialog({
         </Field>
         <Field label={t("ops.fleet.model")} optional={t("common.optional")}>
           {(p) => (
-            <Input
-              placeholder={t("placeholders.busModel")}
-              {...p}
-              value={form.model}
-              onChange={(e) => setForm({ ...form, model: e.target.value })}
-            />
+            <Input {...p} value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
           )}
         </Field>
         <Field
@@ -199,7 +194,6 @@ function DriverDialog({
         <Field label={t("ops.fleet.driverName")} className="sm:col-span-2">
           {(p) => (
             <Input
-              placeholder={t("auth.namePlaceholder")}
               {...p}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}

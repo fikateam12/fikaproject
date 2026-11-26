@@ -107,10 +107,7 @@ export default function PayoutsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("backoffice.finance.payouts.title")}
-        subtitle={t("backoffice.finance.payouts.subtitle")}
-      />
+      <PageHeader title={t("backoffice.finance.payouts.title")} />
       <FinanceTabs />
       {data.isLoading ? (
         <PageLoader />

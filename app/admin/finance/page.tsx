@@ -76,7 +76,6 @@ export default function FinanceOverviewPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.finance.overview.title")}
-        subtitle={t("backoffice.finance.overview.subtitle")}
         actions={
           <>
             <Field label={t("ops.reports.from")}>

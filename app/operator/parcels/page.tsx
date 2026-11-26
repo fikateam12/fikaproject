@@ -210,7 +210,7 @@ export default function OperatorParcelsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("parcels.report.title")} subtitle={t("parcels.report.subtitle")} />
+      <PageHeader title={t("parcels.report.title")} />
       <Segmented
         label={t("parcels.report.title")}
         value={tab}

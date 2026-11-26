@@ -32,7 +32,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("backoffice.overview.title")} subtitle={t("backoffice.overview.subtitle")} />
+      <PageHeader title={t("backoffice.overview.title")} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link href="/admin/companies" className="block">
           <StatCard

@@ -41,7 +41,6 @@ export default function ForgotPasswordPage() {
   return (
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.forgotTitle")}</h1>
-      <p className="mt-2 text-[15px] text-muted">{t("auth.forgotSubtitle")}</p>
 
       <form
         className="mt-8 space-y-5"

@@ -11,11 +11,7 @@ export default function ParcelPickupPage() {
   const t = useT();
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("parcels.pickup.title")}
-        subtitle={t("parcels.pickup.subtitle")}
-        actions={<ParcelSyncBadge />}
-      />
+      <PageHeader title={t("parcels.pickup.title")} actions={<ParcelSyncBadge />} />
       <HandoverPanel offlineCapable />
     </div>
   );

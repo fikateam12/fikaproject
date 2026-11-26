@@ -33,11 +33,7 @@ export default function UssdTelemetryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("backoffice.telemetry.ussd.title")}
-        subtitle={t("backoffice.telemetry.ussd.subtitle")}
-        actions={picker}
-      />
+      <PageHeader title={t("backoffice.telemetry.ussd.title")} actions={picker} />
       <TelemetryTabs />
       {data.isLoading ? (
         <PageLoader />

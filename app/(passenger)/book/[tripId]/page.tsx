@@ -166,7 +166,6 @@ function ReviewBooking() {
               increaseLabel={t("booking.increase")}
             />
           </div>
-          <p className="mt-2 text-sm text-muted">{t("booking.seatsAuto")}</p>
         </section>
 
         <section>
@@ -181,7 +180,6 @@ function ReviewBooking() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
-                placeholder={t("auth.namePlaceholder")}
                 aria-invalid={fieldError === "name"}
                 className={inlineInput}
               />
@@ -202,7 +200,7 @@ function ReviewBooking() {
                     })
                   }
                   autoComplete="off"
-                  placeholder={t("booking.otherTravelerPlaceholder")}
+                  placeholder={t("common.optional")}
                   aria-invalid={fieldError === `other-${i}`}
                   className={inlineInput}
                 />
@@ -223,16 +221,13 @@ function ReviewBooking() {
                 aria-invalid={fieldError === "payer"}
                 className={inlineInput}
               />
-              <p
-                className={fieldError === "payer" ? "mt-1 text-sm text-error-ink" : "mt-1 text-sm text-muted"}
-              >
-                {fieldError === "payer" ? t("errors.PHONE_NOT_MOBILE_MONEY") : t("booking.payerHint")}
-              </p>
+              {fieldError === "payer" ? (
+                <p className="mt-1 text-sm text-error-ink">{t("errors.PHONE_NOT_MOBILE_MONEY")}</p>
+              ) : null}
             </div>
           </div>
           {status === "anonymous" ? (
             <p className="mt-3 text-sm text-muted">
-              {t("booking.guestNote")}{" "}
               <Link
                 href={`/auth/login?next=${encodeURIComponent(`/book/${tripId}?travelers=${seats}`)}`}
                 className="font-semibold text-ink underline underline-offset-4"

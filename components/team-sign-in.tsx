@@ -44,7 +44,6 @@ function TeamSignInForm({ account }: { account: "team" | "admin" }) {
       <h1 className="text-3xl font-bold tracking-tight">
         {t(admin ? "auth.adminTitle" : "auth.staffTitle")}
       </h1>
-      <p className="mt-2 text-[15px] text-muted">{t(admin ? "auth.adminSubtitle" : "auth.staffSubtitle")}</p>
       <SignedInNotice next={next} />
 
       <form
@@ -91,7 +90,6 @@ function TeamSignInForm({ account }: { account: "team" | "admin" }) {
         </Button>
       </form>
 
-      <p className="mt-6 text-sm text-muted">{t(admin ? "auth.adminHint" : "auth.staffHint")}</p>
       {admin ? null : (
         <p className="mt-6 text-sm text-muted">
           <Link href="/auth/login" className="underline underline-offset-4">

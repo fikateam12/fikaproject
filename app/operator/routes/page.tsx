@@ -243,7 +243,6 @@ export default function OperatorRoutesPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("ops.routes.title")}
-        subtitle={t("ops.routes.subtitle")}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus aria-hidden />

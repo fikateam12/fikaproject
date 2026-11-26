@@ -89,7 +89,6 @@ export default function OperatorReportsPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("ops.reports.title")}
-        subtitle={t("ops.reports.subtitle")}
         actions={
           <>
             <Field label={t("ops.reports.from")}>

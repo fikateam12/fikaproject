@@ -85,7 +85,6 @@ function DeviceBookings() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-muted">{t("bookings.deviceHint")}</p>
     </section>
   );
 }

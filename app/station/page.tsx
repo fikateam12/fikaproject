@@ -308,13 +308,7 @@ export default function SellPage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor={nameId}>{t("desk.sell.passengerName")}</Label>
-            <Input
-              placeholder={t("auth.namePlaceholder")}
-              id={nameId}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="off"
-            />
+            <Input id={nameId} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
           </div>
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">{t("desk.sell.seats")}</span>

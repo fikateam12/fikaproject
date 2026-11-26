@@ -40,7 +40,6 @@ export default function OperatorCashPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("cashViews.title")}
-        subtitle={t("cashViews.operatorSubtitle")}
         actions={
           <Field label={t("cashViews.date")}>
             {(p) => (

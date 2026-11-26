@@ -81,7 +81,7 @@ export default function ResetPasswordPage() {
             </p>
           ) : null}
         </div>
-        <Field label={t("auth.newPasswordLabel")} hint={t("auth.passwordHint")} error={passwordError}>
+        <Field label={t("auth.newPasswordLabel")} error={passwordError}>
           {(p) => (
             <PasswordInput
               placeholder={t("placeholders.newPassword")}

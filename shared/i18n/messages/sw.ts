@@ -67,7 +67,6 @@ export const sw: Messages = {
   },
   auth: {
     loginTitle: "Ingia FIKA",
-    loginSubtitle: "Kata tiketi na uzihifadhi mahali pamoja.",
     loginLabel: "Namba ya simu au barua pepe",
     loginPlaceholder: "078 812 3456",
     passwordLabel: "Nenosiri",
@@ -79,7 +78,6 @@ export const sw: Messages = {
     createAccount: "Fungua akaunti",
     haveAccount: "Tayari una akaunti?",
     registerTitle: "Fungua akaunti yako ya FIKA",
-    registerSubtitle: "Tutakutumia namba ya siri kwa SMS kuthibitisha namba yako.",
     register: "Fungua akaunti",
     phoneLabel: "Namba ya simu",
     phonePlaceholder: "788 123 456",
@@ -87,7 +85,6 @@ export const sw: Messages = {
     emailPlaceholder: "wewe@mfano.com",
     optional: "si lazima",
     nameLabel: "Jina kamili",
-    namePlaceholder: "mfano: Jean Baptiste",
     verifyTitle: "Weka namba ya siri",
     verifySubtitle: "Tumetuma namba ya siri yenye tarakimu 6 kwa {destination}.",
     codeLabel: "Namba ya uthibitisho",
@@ -96,26 +93,18 @@ export const sw: Messages = {
     resendIn: "Tuma tena baada ya sekunde {seconds}",
     changeDestination: "Badilisha",
     forgotTitle: "Weka upya nenosiri",
-    forgotSubtitle: "Weka namba yako ya simu, tutakutumia namba ya siri kwa SMS.",
     sendCode: "Tuma namba ya siri",
     resetTitle: "Chagua nenosiri jipya",
     resetSubtitle: "Weka namba ya siri tuliyotuma kwa {destination} na nenosiri lako jipya.",
     resetPassword: "Hifadhi nenosiri jipya",
     staffTitle: "Kuingia kwa wafanyakazi",
-    staffSubtitle: "Kwa wafanyakazi wa kampuni za mabasi na mawakala wa FIKA.",
     passengerLink: "Kuingia kwa abiria",
     signedInAs: "Umeingia kama {name}.",
     continue: "Endelea",
-    orAnotherAccount:
-      "Au ingia kwa akaunti nyingine hapa chini: kifaa hiki kitatoka kwenye akaunti iliyo juu.",
     staffLoginLabel: "Namba ya simu, barua pepe au namba ya wakala",
     staffLoginPlaceholder: "078 812 3456 au wewe@kampuni.rw",
-    staffHint: "Akaunti za wafanyakazi hufunguliwa na kampuni yako au FIKA. Waulize ukisahau nenosiri lako.",
     adminTitle: "Usimamizi wa FIKA",
-    adminSubtitle: "Kwa wasimamizi wa FIKA pekee.",
     adminLoginLabel: "Barua pepe au namba ya simu",
-    adminHint:
-      "Akaunti za wasimamizi hufunguliwa na FIKA. Muulize msimamizi mwingine ukisahau nenosiri lako.",
     noAccessTitle: "Hakuna ruhusa",
     noAccessBody: "Akaunti yako haina ruhusa ya kufika hapa.",
     goHome: "Nenda mwanzo",
@@ -154,7 +143,6 @@ export const sw: Messages = {
     tripsFound_one: "Basi {count} limepatikana · Bei kwa RWF",
     tripsFound_other: "Mabasi {count} yamepatikana · Bei kwa RWF",
     noTrips: "Hakuna mabasi siku hii",
-    noTripsHint: "Jaribu tarehe nyingine au stendi iliyo karibu.",
     tryNextDay: "Tafuta siku inayofuata",
     nextAvailable: "Tarehe ijayo yenye safari: {date}",
     notEnoughPlaces: "Hakuna viti {count} vya kutosha",
@@ -171,18 +159,14 @@ export const sw: Messages = {
     ticketLine: "{count} × Tiketi",
     total: "Jumla",
     holdNotice: "Viti vyako vinashikiliwa kwa sekunde 60 unapothibitisha malipo kwenye simu yako.",
-    seatsAuto: "Viti hupangwa vyenyewe: namba ndogo zilizo wazi kwenye basi.",
     payer: "Namba ya Mobile Money",
-    payerHint: "MTN (078, 079) au Airtel (072, 073). Unathibitisha malipo kwa PIN yako.",
     payNow: "Lipa {amount} kwa Mobile Money",
     maxPlaces: "Hadi viti {max} kwa tiketi moja",
     otherTraveler: "Msafiri wa {n} · jina kamili",
-    otherTravelerPlaceholder: "Jina lake, kwa tiketi yake (si lazima)",
     increase: "Ongeza kiti",
     decrease: "Punguza kiti",
     tripUnavailable: "Safari hii haipatikani tena.",
     bookAnother: "Tafuta safari nyingine",
-    guestNote: "Hakuna akaunti inayohitajika: tiketi zako zinakuja kwa SMS kwenye namba inayolipa.",
   },
   payment: {
     title: "Malipo",
@@ -220,7 +204,6 @@ export const sw: Messages = {
     emptyHint: "Tafuta njia ukate tiketi yako ya kwanza.",
     bookTrip: "Kata tiketi",
     onThisDevice: "Zilizokatwa kwenye simu hii",
-    deviceHint: "Fungua akaunti kwa namba hiyo hiyo kuziona kwenye simu yoyote.",
   },
   parcels: {
     title: "Vifurushi",
@@ -259,7 +242,6 @@ export const sw: Messages = {
     unclaimedBody: "Mpigie mpokeaji, au andika mgogoro kama kuna tatizo.",
     form: {
       title: "Sajili kifurushi",
-      subtitle: "Hatua ya 1: kubaliana bei na mtumaji. Hatua ya 2: jaza taarifa. Hatua ya 3: pokea malipo.",
       sender: "Mtumaji",
       receiver: "Mpokeaji",
       name: "Jina kamili",
@@ -312,7 +294,6 @@ export const sw: Messages = {
     },
     pickup: {
       title: "Kabidhi kifurushi",
-      subtitle: "Mpokeaji anaonyesha namba yake ya simu na namba ya kuchukua yenye tarakimu 6.",
       phone: "Namba ya simu ya mpokeaji",
       code: "Namba ya kuchukua",
       verify: "Thibitisha na ukabidhi",
@@ -327,8 +308,6 @@ export const sw: Messages = {
     },
     search: {
       title: "Risiti iliyopotea",
-      subtitle:
-        "Tafuta kifurushi kwa simu ya mtumaji, ya mpokeaji au namba ya kifurushi, kisha toa risiti tena. Kila utoaji unarekodiwa.",
       placeholder: "07… au FK-123456",
       empty: "Hakuna kifurushi kilichopatikana.",
       resend: "Tuma tena risiti ya kidijitali",
@@ -353,7 +332,6 @@ export const sw: Messages = {
     },
     report: {
       title: "Vifurushi",
-      subtitle: "Mapato ya mizigo, matawi, mawakala na matatizo katika stendi zenu",
       period: { day: "Kila siku", week: "Kila wiki", month: "Kila mwezi" },
       gross: "Mapato ya mizigo",
       cash: "Pesa taslimu",
@@ -388,7 +366,6 @@ export const sw: Messages = {
     },
     admin: {
       title: "Vifurushi",
-      subtitle: "Idadi ya vifurushi, thamani na kamisheni ya FIKA kwa kila kampuni",
       throughput: "Vifurushi",
       gmv: "Thamani iliyoshughulikiwa",
       commission: "Kamisheni ya FIKA",
@@ -406,7 +383,6 @@ export const sw: Messages = {
     },
     track: {
       title: "Fuatilia kifurushi",
-      subtitle: "Weka namba ya kifurushi iliyo kwenye risiti yako.",
       placeholder: "Namba ya kifurushi, mfano FK-761932",
       button: "Fuatilia",
       notFound: "Hakuna kifurushi chenye namba hii.",
@@ -480,7 +456,6 @@ export const sw: Messages = {
     },
     overview: {
       title: "Usimamizi wa FIKA",
-      subtitle: "Kampuni za mabasi, mawakala na viwango vya juu vya nauli vya RURA.",
       activeCompanies: "Kampuni zinazofanya kazi",
       suspendedCompanies_one: "{count} imesimamishwa",
       suspendedCompanies_other: "{count} zimesimamishwa",
@@ -492,7 +467,6 @@ export const sw: Messages = {
     },
     companies: {
       title: "Kampuni za mabasi",
-      subtitle: "Sajili, panga na simamisha kampuni za mabasi zinazoshirikiana na FIKA.",
       onboard: "Sajili kampuni",
       searchPlaceholder: "Tafuta kwa jina au namba ya usajili",
       filters: {
@@ -573,7 +547,6 @@ export const sw: Messages = {
       live: "Husasishwa kila sekunde 15",
       api: {
         title: "Ufuatiliaji wa API",
-        subtitle: "Maombi kwa API ya FIKA kwa kila njia, pamoja na makosa na muda wa kujibu.",
         requests: "Maombi",
         serverErrors: "Makosa ya seva (5xx)",
         clientErrors: "Yaliyokataliwa (4xx)",
@@ -589,7 +562,6 @@ export const sw: Messages = {
       },
       ussd: {
         title: "Ufuatiliaji wa USSD",
-        subtitle: "Vikao vya *786*X#, jinsi vilivyoisha na kasi ya kila jibu (SRS inaruhusu sekunde 1.5).",
         sessions: "Vikao",
         booked: "Malipo yameombwa",
         completion: "Vilivyokamilika",
@@ -616,7 +588,6 @@ export const sw: Messages = {
       },
       sms: {
         title: "Kumbukumbu za SMS",
-        subtitle: "Kila SMS ambayo FIKA ilituma na ripoti ya lango. Ujumbe hubaki umesimbwa na hauonyeshwi.",
         deliveryRate: "Zimefika",
         purpose: "Ujumbe",
         messages: "Jumbe",
@@ -638,8 +609,6 @@ export const sw: Messages = {
     },
     audit: {
       title: "Kumbukumbu za ukaguzi",
-      subtitle:
-        "Kila kitendo kilichorekodiwa, bila kubadilishwa. Kila kumbukumbu ina SHA-256 yake na ya iliyotangulia, hivyo mabadiliko yoyote huvunja mnyororo.",
       verify: "Hakiki mnyororo",
       verified_one: "Mnyororo uko salama: kumbukumbu {count} imehakikiwa.",
       verified_other: "Mnyororo uko salama: kumbukumbu {count} zimehakikiwa.",
@@ -676,7 +645,6 @@ export const sw: Messages = {
       simulated: "Mobile Money ni ya majaribio: bado hakuna akaunti halisi ya MTN au Airtel iliyounganishwa.",
       overview: {
         title: "Fedha",
-        subtitle: "Kiasi cha miamala, mapato ya FIKA na madeni, kwa kampuni zote za mabasi.",
         gross: "Thamani ya tiketi",
         momo: "Mobile Money iliyokusanywa",
         cash: "Pesa taslimu madirishani",
@@ -694,8 +662,6 @@ export const sw: Messages = {
       },
       reconciliation: {
         title: "Ulinganishaji wa Mobile Money",
-        subtitle:
-          "Malipo, majibu ya watoa huduma na tiketi hulinganishwa kila dakika 10; kila tofauti hubaki hapa hadi itatuliwe.",
         run: "Kagua sasa",
         ran_one: "Tofauti {count} mpya imepatikana",
         ran_other: "Tofauti {count} mpya zimepatikana",
@@ -732,8 +698,6 @@ export const sw: Messages = {
       },
       payouts: {
         title: "Malipo kwa kampuni za mabasi",
-        subtitle:
-          "FIKA hukusanya Mobile Money kwa niaba ya kampuni na kubaki na kamisheni yake; kampuni hubaki na pesa za madirisha na kudaiwa kamisheni yake.",
         balances: "Bado hayajalipwa",
         none: "Tiketi zote zilizolipwa zimemalizwa.",
         payments: "Tiketi",
@@ -759,7 +723,6 @@ export const sw: Messages = {
     },
     agents: {
       title: "Mawakala",
-      subtitle: "Mabalozi wa FIKA wanaosaidia abiria kwenye stendi.",
       add: "Ongeza wakala",
       edit: "Hariri wakala",
       searchPlaceholder: "Tafuta kwa jina, namba au simu",
@@ -777,8 +740,6 @@ export const sw: Messages = {
       tabs: { accounts: "Akaunti", performance: "Msimamo", incentives: "Viwango vya motisha" },
       performance: {
         title: "Msimamo wa mawakala",
-        subtitle:
-          "Tiketi walizosaidia, abiria waliowasajili na waliokata tiketi kati yao, kwa kila wakala na kila stendi.",
         month: "Mwezi",
         rank: "#",
         bookings: "Tiketi",
@@ -796,8 +757,6 @@ export const sw: Messages = {
       },
       incentives: {
         title: "Viwango vya motisha",
-        subtitle:
-          "Mawakala wanachopata kwa mwezi. Kiwango cha juu anachofikia wakala kinatumika kwa tiketi zake zote zilizothibitishwa mwezi huo, pamoja na bonasi kwa kila abiria aliyemsajili mwezi huo aliyekata tiketi.",
         minBookings: "Kuanzia tiketi kwa mwezi",
         perBooking: "Kwa kila tiketi (RWF)",
         perConversion: "Kwa kila abiria mpya anayekata (RWF)",
@@ -809,7 +768,6 @@ export const sw: Messages = {
     },
     fareCaps: {
       title: "Viwango vya juu vya nauli RURA",
-      subtitle: "Nauli za juu zinazoruhusiwa kati ya vituo. Kampuni haziwezi kuzizidi.",
       setCap: "Weka kiwango",
       editCap: "Badilisha kiwango",
       searchPlaceholder: "Tafuta kituo",
@@ -857,7 +815,6 @@ export const sw: Messages = {
     },
     overview: {
       title: "Leo",
-      subtitle: "Safari zinazoondoka na viti vilivyokatiwa.",
       tripsToday: "Safari za leo",
       seatsBooked: "Viti vilivyokatiwa",
       buses: "Mabasi kazini",
@@ -867,7 +824,6 @@ export const sw: Messages = {
     },
     routes: {
       title: "Njia na nauli",
-      subtitle: "Nauli hulinganishwa na kiwango cha juu cha RURA kwa kila njia.",
       add: "Ongeza njia",
       edit: "Hariri njia",
       columns: {
@@ -919,7 +875,6 @@ export const sw: Messages = {
     },
     timetables: {
       title: "Ratiba",
-      subtitle: "Safari zinazojirudia. Huuzwa wiki mbili kabla.",
       add: "Ongeza ratiba",
       edit: "Hariri ratiba",
       columns: {
@@ -944,7 +899,6 @@ export const sw: Messages = {
     },
     trips: {
       title: "Safari",
-      subtitle: "Safari zijazo na viti vilivyokatiwa.",
       addExpress: "Ongeza safari maalum",
       columns: {
         departure: "Kuondoka",
@@ -971,7 +925,6 @@ export const sw: Messages = {
     },
     staff: {
       title: "Wafanyakazi",
-      subtitle: "Wahudumu wa dirisha na mameneja wa matawi kwenye stendi zenu.",
       add: "Ongeza mfanyakazi",
       edit: "Hariri mfanyakazi",
       columns: {
@@ -999,8 +952,6 @@ export const sw: Messages = {
     },
     reports: {
       title: "Ripoti za mapato",
-      subtitle:
-        "Tiketi zilizolipwa kwa siku, njia, njia ya kukata na ya malipo, pamoja na hesabu ya pesa za kila siku.",
       from: "Kuanzia",
       to: "Hadi",
       excel: "Excel",
@@ -1084,7 +1035,6 @@ export const sw: Messages = {
     },
     collect: {
       title: "Toa tiketi",
-      subtitle: "Andika namba ya uthibitisho kutoka SMS ya abiria, kisha chapisha tiketi ya karatasi.",
       code: "Namba ya uthibitisho au namba ya tiketi",
       find: "Tafuta",
       print: "Chapisha tiketi ya karatasi",
@@ -1093,7 +1043,6 @@ export const sw: Messages = {
     },
     board: {
       title: "Kupanda basi",
-      subtitle: "Skani msimbo wa QR wa tiketi au andika namba yake.",
       code: "Namba ya tiketi",
       check: "Kagua",
       boarded: "Amepanda",
@@ -1227,8 +1176,6 @@ export const sw: Messages = {
   },
   cashViews: {
     title: "Pesa za madirisha",
-    operatorSubtitle: "Pesa zilizopokelewa kwenye madirisha yenu na hesabu za mwisho wa siku.",
-    adminSubtitle: "Pesa za madirisha za kampuni zote.",
     date: "Siku",
     export: "Pakua CSV",
     from: "Kuanzia",
@@ -1400,7 +1347,6 @@ export const sw: Messages = {
     password: "Nenosiri lako",
     currentPassword: "Nenosiri lako la sasa",
     newPassword: "Angalau herufi 8",
-    companyName: "mf. Volcano Express",
     registrationNumber: "Namba ya kampuni katika RDB",
     companyEmail: "info@kampuni.rw",
     reason: "Eleza kwa ufupi sababu",
@@ -1410,7 +1356,6 @@ export const sw: Messages = {
     distanceKm: "mf. 154",
     durationMin: "mf. 210",
     seats: "mf. 60",
-    busModel: "mf. Yutong ZK6122",
     license: "Namba ya leseni ya udereva",
     cashCounted: "Pesa taslimu kwenye droo, kwa RWF",
     pickupCode: "Namba ya tarakimu 6",

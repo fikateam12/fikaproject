@@ -30,7 +30,6 @@ export function SignedInNotice({ next }: { next?: string | null }) {
           {t("common.signOut")}
         </Button>
       </div>
-      <p className="mt-3 text-sm text-muted">{t("auth.orAnotherAccount")}</p>
     </div>
   );
 }

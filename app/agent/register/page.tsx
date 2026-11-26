@@ -69,7 +69,6 @@ export default function AgentRegisterPage() {
       <Field label={t("agentPortal.register.name")}>
         {(p) => (
           <Input
-            placeholder={t("auth.namePlaceholder")}
             {...p}
             value={name}
             onChange={(e) => setName(e.target.value)}

@@ -180,7 +180,6 @@ export default function AdminFareCapsPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.fareCaps.title")}
-        subtitle={t("backoffice.fareCaps.subtitle")}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus aria-hidden />

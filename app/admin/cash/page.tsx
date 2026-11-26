@@ -31,7 +31,6 @@ export default function AdminCashPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("cashViews.title")}
-        subtitle={t("cashViews.adminSubtitle")}
         actions={
           <Field label={t("cashViews.date")}>
             {(p) => (

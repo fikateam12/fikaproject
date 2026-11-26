@@ -111,13 +111,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <h3 className="font-semibold sm:col-span-2">{t("backoffice.companies.companySection")}</h3>
           <Field label={t("backoffice.companies.name")} className="sm:col-span-2">
             {(p) => (
-              <Input
-                placeholder={t("placeholders.companyName")}
-                {...p}
-                value={form.name}
-                onChange={(e) => set("name")(e.target.value)}
-                autoFocus
-              />
+              <Input {...p} value={form.name} onChange={(e) => set("name")(e.target.value)} autoFocus />
             )}
           </Field>
           <Field
@@ -191,12 +185,7 @@ function OnboardDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </div>
           <Field label={t("common.name")} className="sm:col-span-2">
             {(p) => (
-              <Input
-                placeholder={t("auth.namePlaceholder")}
-                {...p}
-                value={form.adminName}
-                onChange={(e) => set("adminName")(e.target.value)}
-              />
+              <Input {...p} value={form.adminName} onChange={(e) => set("adminName")(e.target.value)} />
             )}
           </Field>
           <Field
@@ -278,7 +267,6 @@ export default function AdminCompaniesPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.companies.title")}
-        subtitle={t("backoffice.companies.subtitle")}
         actions={
           <Button onClick={() => setOnboarding(true)}>
             <Plus aria-hidden />

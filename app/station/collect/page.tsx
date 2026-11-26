@@ -50,7 +50,7 @@ export default function CollectPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title={t("desk.collect.title")} subtitle={t("desk.collect.subtitle")} />
+      <PageHeader title={t("desk.collect.title")} />
       <form
         className="flex flex-col gap-3 sm:flex-row sm:items-end"
         onSubmit={(e) => {

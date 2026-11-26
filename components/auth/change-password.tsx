@@ -73,7 +73,7 @@ export function ChangePasswordDialog({
             />
           )}
         </Field>
-        <Field label={t("portal.newPassword")} hint={t("auth.passwordHint")} error={newError}>
+        <Field label={t("portal.newPassword")} error={newError}>
           {(p) => (
             <PasswordInput
               placeholder={t("placeholders.newPassword")}

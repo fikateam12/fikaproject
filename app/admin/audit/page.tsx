@@ -68,7 +68,6 @@ export default function AuditLogPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.audit.title")}
-        subtitle={t("backoffice.audit.subtitle")}
         actions={
           <Button variant="outline" loading={verify.isPending} onClick={() => verify.mutate()}>
             <ShieldCheck aria-hidden />

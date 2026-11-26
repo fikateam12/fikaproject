@@ -41,7 +41,7 @@ export default function BoardPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title={t("desk.board.title")} subtitle={t("desk.board.subtitle")} />
+      <PageHeader title={t("desk.board.title")} />
       <div className="grid gap-6 md:grid-cols-2">
         <QrScanner paused={board.isPending} onDetect={run} />
         <form

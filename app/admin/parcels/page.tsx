@@ -45,7 +45,6 @@ export default function AdminParcelsPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("parcels.admin.title")}
-        subtitle={t("parcels.admin.subtitle")}
         actions={
           <>
             <Input

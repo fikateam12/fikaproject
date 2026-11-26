@@ -30,7 +30,7 @@ export default function TrackParcelPage() {
   const reached = parcel ? PARCEL_STATUSES.indexOf(parcel.status) : -1;
   return (
     <div className="min-h-dvh pb-12">
-      <FlowHeader title={t("parcels.track.title")} subtitle={t("parcels.track.subtitle")} backHref="/" />
+      <FlowHeader title={t("parcels.track.title")} backHref="/" />
       <main className="space-y-6 px-6 py-6">
         <form
           className="flex gap-2"

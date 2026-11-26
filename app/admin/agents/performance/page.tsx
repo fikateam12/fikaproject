@@ -32,7 +32,6 @@ export default function AgentPerformancePage() {
     <div className="space-y-6">
       <PageHeader
         title={t("backoffice.agents.performance.title")}
-        subtitle={t("backoffice.agents.performance.subtitle")}
         actions={
           <Field label={t("backoffice.agents.performance.month")}>
             {(p) => (

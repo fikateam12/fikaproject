@@ -113,7 +113,6 @@ function CashierDialog({
         <Field label={t("common.name")} className="sm:col-span-2">
           {(p) => (
             <Input
-              placeholder={t("auth.namePlaceholder")}
               {...p}
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -199,7 +198,6 @@ export default function OperatorStaffPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("ops.staff.title")}
-        subtitle={t("ops.staff.subtitle")}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus aria-hidden />

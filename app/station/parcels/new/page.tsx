@@ -41,11 +41,7 @@ export default function LogParcelPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("parcels.form.title")}
-        subtitle={t("parcels.form.subtitle")}
-        actions={<ParcelSyncBadge />}
-      />
+      <PageHeader title={t("parcels.form.title")} actions={<ParcelSyncBadge />} />
       {logged ? (
         <ReceiptPanel
           printable={logged.printable}

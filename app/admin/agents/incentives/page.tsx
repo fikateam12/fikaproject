@@ -66,10 +66,7 @@ export default function AgentIncentivesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("backoffice.agents.incentives.title")}
-        subtitle={t("backoffice.agents.incentives.subtitle")}
-      />
+      <PageHeader title={t("backoffice.agents.incentives.title")} />
       <AgentTabs />
       {draft.length ? (
         <TableCard>

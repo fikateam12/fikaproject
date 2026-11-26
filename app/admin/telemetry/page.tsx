@@ -34,11 +34,7 @@ export default function ApiTelemetryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("backoffice.telemetry.api.title")}
-        subtitle={t("backoffice.telemetry.api.subtitle")}
-        actions={picker}
-      />
+      <PageHeader title={t("backoffice.telemetry.api.title")} actions={picker} />
       <TelemetryTabs />
       {data.isLoading ? (
         <PageLoader />

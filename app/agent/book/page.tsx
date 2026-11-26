@@ -188,13 +188,7 @@ export default function AgentBookPage() {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={nameId}>{t("agentPortal.book.passengerName")}</Label>
-          <Input
-            placeholder={t("auth.namePlaceholder")}
-            id={nameId}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="off"
-          />
+          <Input id={nameId} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor={payerId}>{t("agentPortal.book.payer")}</Label>

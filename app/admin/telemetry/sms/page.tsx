@@ -50,11 +50,7 @@ export default function SmsTelemetryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("backoffice.telemetry.sms.title")}
-        subtitle={t("backoffice.telemetry.sms.subtitle")}
-        actions={picker}
-      />
+      <PageHeader title={t("backoffice.telemetry.sms.title")} actions={picker} />
       <TelemetryTabs />
       {stats.isLoading ? (
         <PageLoader />

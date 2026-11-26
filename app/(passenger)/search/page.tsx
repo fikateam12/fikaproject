@@ -127,7 +127,6 @@ function SearchResults() {
           <EmptyState
             icon={<BusFront className="size-5" />}
             title={t("search.noTrips")}
-            body={t("search.noTripsHint")}
             action={
               nextAvailable ? (
                 <Button variant="outline" onClick={() => setDate(nextAvailable)}>

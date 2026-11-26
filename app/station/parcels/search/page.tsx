@@ -16,11 +16,7 @@ export default function ParcelSearchPage() {
   const [job, setJob] = useState<PrintJob | null>(null);
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("parcels.search.title")}
-        subtitle={t("parcels.search.subtitle")}
-        actions={<ParcelSyncBadge />}
-      />
+      <PageHeader title={t("parcels.search.title")} actions={<ParcelSyncBadge />} />
       <ParcelLookup
         mode="desk"
         stationId={user?.station?.id ?? null}

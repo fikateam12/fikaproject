@@ -66,7 +66,6 @@ export const en = {
   },
   auth: {
     loginTitle: "Sign in to FIKA",
-    loginSubtitle: "Book trips and keep your tickets in one place.",
     loginLabel: "Phone number or email",
     loginPlaceholder: "078 812 3456",
     passwordLabel: "Password",
@@ -78,7 +77,6 @@ export const en = {
     createAccount: "Create an account",
     haveAccount: "Already have an account?",
     registerTitle: "Create your FIKA account",
-    registerSubtitle: "We'll text a code to confirm your phone number.",
     register: "Create account",
     phoneLabel: "Phone number",
     phonePlaceholder: "788 123 456",
@@ -86,7 +84,6 @@ export const en = {
     emailPlaceholder: "you@example.com",
     optional: "optional",
     nameLabel: "Full name",
-    namePlaceholder: "e.g. Jean Baptiste",
     verifyTitle: "Enter the code",
     verifySubtitle: "We sent a 6-digit code to {destination}.",
     codeLabel: "Verification code",
@@ -95,24 +92,18 @@ export const en = {
     resendIn: "Resend in {seconds}s",
     changeDestination: "Change",
     forgotTitle: "Reset your password",
-    forgotSubtitle: "Enter your phone number and we'll text you a code.",
     sendCode: "Send code",
     resetTitle: "Choose a new password",
     resetSubtitle: "Enter the code we sent to {destination} and your new password.",
     resetPassword: "Save new password",
     staffTitle: "Staff sign-in",
-    staffSubtitle: "For bus company staff and FIKA field agents.",
     passengerLink: "Passenger sign-in",
     signedInAs: "You are signed in as {name}.",
     continue: "Continue",
-    orAnotherAccount: "Or sign in with another account below: this device then leaves the account above.",
     staffLoginLabel: "Phone number, email or agent code",
     staffLoginPlaceholder: "078 812 3456 or you@company.rw",
-    staffHint: "Staff accounts are created by your company or by FIKA. Ask them if you forgot your password.",
     adminTitle: "FIKA administration",
-    adminSubtitle: "For FIKA administrators only.",
     adminLoginLabel: "Email or phone number",
-    adminHint: "Admin accounts are created by FIKA. Ask another administrator if you forgot your password.",
     noAccessTitle: "No access",
     noAccessBody: "Your account doesn't have access to this area.",
     goHome: "Go to home",
@@ -151,7 +142,6 @@ export const en = {
     tripsFound_one: "{count} trip found · Prices in RWF",
     tripsFound_other: "{count} trips found · Prices in RWF",
     noTrips: "No trips on this day",
-    noTripsHint: "Try another date or a nearby bus park.",
     tryNextDay: "Search the next day",
     nextAvailable: "Next date with trips: {date}",
     notEnoughPlaces: "Not enough places for {count}",
@@ -168,18 +158,14 @@ export const en = {
     ticketLine: "{count} × Ticket",
     total: "Total",
     holdNotice: "Your seats are held for 60 seconds while you approve the payment on your phone.",
-    seatsAuto: "Seats are given automatically: the lowest free numbers on the bus.",
     payer: "Mobile Money number",
-    payerHint: "MTN (078, 079) or Airtel (072, 073). You approve the payment with your PIN.",
     payNow: "Pay {amount} with Mobile Money",
     maxPlaces: "Up to {max} places per booking",
     otherTraveler: "Traveler {n} · full name",
-    otherTravelerPlaceholder: "Their name, for their own ticket (optional)",
     increase: "Add a place",
     decrease: "Remove a place",
     tripUnavailable: "This trip is no longer available.",
     bookAnother: "Find another trip",
-    guestNote: "No account needed: your tickets come by SMS to the number that pays.",
   },
   payment: {
     title: "Payment",
@@ -217,7 +203,6 @@ export const en = {
     emptyHint: "Search a route to book your first trip.",
     bookTrip: "Book a trip",
     onThisDevice: "Booked on this phone",
-    deviceHint: "Create an account with the same number to see them on any phone.",
   },
   parcels: {
     title: "Parcels",
@@ -256,8 +241,6 @@ export const en = {
     unclaimedBody: "Call the receiver, or flag a dispute if something is wrong.",
     form: {
       title: "Log a parcel",
-      subtitle:
-        "Stage 1: agree the fee with the sender. Stage 2: fill in the details. Stage 3: take the payment.",
       sender: "Sender",
       receiver: "Receiver",
       name: "Full name",
@@ -309,7 +292,6 @@ export const en = {
     },
     pickup: {
       title: "Hand over a parcel",
-      subtitle: "The receiver shows their phone number and the 6-digit pickup code.",
       phone: "Receiver's phone number",
       code: "Pickup code",
       verify: "Verify and hand over",
@@ -324,8 +306,6 @@ export const en = {
     },
     search: {
       title: "Lost receipt",
-      subtitle:
-        "Find a parcel by sender phone, receiver phone or parcel ID, then reissue its receipt. Every reissue is recorded.",
       placeholder: "07… or FK-123456",
       empty: "No parcel found.",
       resend: "Resend digital receipt",
@@ -350,7 +330,6 @@ export const en = {
     },
     report: {
       title: "Parcels",
-      subtitle: "Freight earnings, branches, agents and exceptions across your bus parks",
       period: { day: "Daily", week: "Weekly", month: "Monthly" },
       gross: "Freight earnings",
       cash: "Cash",
@@ -385,7 +364,6 @@ export const en = {
     },
     admin: {
       title: "Parcels",
-      subtitle: "Parcel throughput, value and FIKA's commission across agencies",
       throughput: "Parcels",
       gmv: "Value processed",
       commission: "FIKA commission",
@@ -403,7 +381,6 @@ export const en = {
     },
     track: {
       title: "Track a parcel",
-      subtitle: "Enter the parcel ID from your receipt.",
       placeholder: "Parcel ID, e.g. FK-761932",
       button: "Track",
       notFound: "No parcel found with this ID.",
@@ -477,7 +454,6 @@ export const en = {
     },
     overview: {
       title: "FIKA administration",
-      subtitle: "Bus companies, field agents and the RURA fare caps.",
       activeCompanies: "Active companies",
       suspendedCompanies_one: "{count} suspended",
       suspendedCompanies_other: "{count} suspended",
@@ -489,7 +465,6 @@ export const en = {
     },
     companies: {
       title: "Bus companies",
-      subtitle: "Onboard, configure and suspend partner bus companies.",
       onboard: "Onboard company",
       searchPlaceholder: "Search by name or registration number",
       filters: { all: "All", active: "Active", pending: "Pending", suspended: "Suspended" },
@@ -565,7 +540,6 @@ export const en = {
       live: "Refreshes every 15 seconds",
       api: {
         title: "API monitoring",
-        subtitle: "Requests to the FIKA API by endpoint, with errors and response times.",
         requests: "Requests",
         serverErrors: "Server errors (5xx)",
         clientErrors: "Refused (4xx)",
@@ -581,8 +555,6 @@ export const en = {
       },
       ussd: {
         title: "USSD session telemetry",
-        subtitle:
-          "*786*X# sessions, how they ended, and how fast each answer went back (the SRS allows 1.5 s).",
         sessions: "Sessions",
         booked: "Payment requested",
         completion: "Completion",
@@ -609,8 +581,6 @@ export const en = {
       },
       sms: {
         title: "SMS delivery log",
-        subtitle:
-          "Every SMS FIKA sent and what the gateway reported. Texts stay encrypted and are never shown.",
         deliveryRate: "Delivered",
         purpose: "Message",
         messages: "Messages",
@@ -632,8 +602,6 @@ export const en = {
     },
     audit: {
       title: "Audit log",
-      subtitle:
-        "Every recorded action, append-only. Each entry carries a SHA-256 hash of itself and of the entry before it, so any change breaks the chain.",
       verify: "Verify the chain",
       verified_one: "Chain intact: {count} entry checked.",
       verified_other: "Chain intact: {count} entries checked.",
@@ -667,7 +635,6 @@ export const en = {
       simulated: "Mobile Money is simulated: no real MTN or Airtel account is connected yet.",
       overview: {
         title: "Clearinghouse",
-        subtitle: "Transaction volume, FIKA's revenue and what is owed, across every bus company.",
         gross: "Ticket volume",
         momo: "Mobile Money collected",
         cash: "Cash at desks",
@@ -685,8 +652,6 @@ export const en = {
       },
       reconciliation: {
         title: "Mobile Money reconciliation",
-        subtitle:
-          "Payments, provider callbacks and bookings are compared every 10 minutes; every mismatch is listed here until someone resolves it.",
         run: "Check now",
         ran_one: "{count} new mismatch found",
         ran_other: "{count} new mismatches found",
@@ -723,8 +688,6 @@ export const en = {
       },
       payouts: {
         title: "Payouts to bus companies",
-        subtitle:
-          "FIKA collects Mobile Money for the companies and keeps its commission; companies keep their desk cash and owe the commission on it.",
         balances: "Not settled yet",
         none: "Every paid ticket is settled.",
         payments: "Tickets",
@@ -751,7 +714,6 @@ export const en = {
     },
     agents: {
       title: "Field agents",
-      subtitle: "FIKA brand ambassadors who help passengers in the bus parks.",
       add: "Add field agent",
       edit: "Edit field agent",
       searchPlaceholder: "Search by name, code or phone",
@@ -769,8 +731,6 @@ export const en = {
       tabs: { accounts: "Accounts", performance: "Leaderboard", incentives: "Incentive tiers" },
       performance: {
         title: "Field agent leaderboard",
-        subtitle:
-          "Assisted bookings, passengers registered and who of them booked, per agent and per bus park.",
         month: "Month",
         rank: "#",
         bookings: "Bookings",
@@ -788,8 +748,6 @@ export const en = {
       },
       incentives: {
         title: "Incentive tiers",
-        subtitle:
-          "What agents earn in a month. The highest tier an agent reaches applies to all their confirmed bookings that month, plus a bonus for each passenger they registered that month who has booked.",
         minBookings: "From bookings in the month",
         perBooking: "Per booking (RWF)",
         perConversion: "Per new passenger who books (RWF)",
@@ -801,7 +759,6 @@ export const en = {
     },
     fareCaps: {
       title: "RURA fare caps",
-      subtitle: "Highest fares allowed between stops. Operators can't price a route above its cap.",
       setCap: "Set a cap",
       editCap: "Change cap",
       searchPlaceholder: "Search a stop",
@@ -849,7 +806,6 @@ export const en = {
     },
     overview: {
       title: "Today",
-      subtitle: "Departures and seat occupancy.",
       tripsToday: "Trips today",
       seatsBooked: "Seats booked",
       buses: "Buses in service",
@@ -859,7 +815,6 @@ export const en = {
     },
     routes: {
       title: "Routes & fares",
-      subtitle: "Fares are checked against the RURA cap of each route.",
       add: "Add route",
       edit: "Edit route",
       columns: {
@@ -911,7 +866,6 @@ export const en = {
     },
     timetables: {
       title: "Timetables",
-      subtitle: "Recurring departures. Trips go on sale two weeks ahead.",
       add: "Add timetable",
       edit: "Edit timetable",
       columns: {
@@ -936,7 +890,6 @@ export const en = {
     },
     trips: {
       title: "Trips",
-      subtitle: "Upcoming departures with their seat occupancy.",
       addExpress: "Add express trip",
       columns: {
         departure: "Departure",
@@ -963,7 +916,6 @@ export const en = {
     },
     staff: {
       title: "Staff",
-      subtitle: "Desk operators and branch managers at your bus parks.",
       add: "Add staff member",
       edit: "Edit staff member",
       columns: {
@@ -991,7 +943,6 @@ export const en = {
     },
     reports: {
       title: "Revenue reports",
-      subtitle: "Paid tickets by day, route, channel and payment, with each day's desk cash count.",
       from: "From",
       to: "To",
       excel: "Excel",
@@ -1075,7 +1026,6 @@ export const en = {
     },
     collect: {
       title: "Collect a ticket",
-      subtitle: "Type the validation code from the passenger's SMS, then print the paper ticket.",
       code: "Validation code or ticket ID",
       find: "Find",
       print: "Print paper ticket",
@@ -1084,7 +1034,6 @@ export const en = {
     },
     board: {
       title: "Boarding",
-      subtitle: "Scan the ticket's QR code or type its code.",
       code: "Ticket code",
       check: "Check",
       boarded: "Boarded",
@@ -1218,8 +1167,6 @@ export const en = {
   },
   cashViews: {
     title: "Desk cash",
-    operatorSubtitle: "Cash taken at your station desks and their end-of-day counts.",
-    adminSubtitle: "Desk cash of every bus company.",
     date: "Day",
     export: "Export CSV",
     from: "From",
@@ -1379,7 +1326,6 @@ export const en = {
     password: "Your password",
     currentPassword: "Your current password",
     newPassword: "At least 8 characters",
-    companyName: "e.g. Volcano Express",
     registrationNumber: "Company code at RDB",
     companyEmail: "info@agency.rw",
     reason: "Say briefly why",
@@ -1389,7 +1335,6 @@ export const en = {
     distanceKm: "e.g. 154",
     durationMin: "e.g. 210",
     seats: "e.g. 60",
-    busModel: "e.g. Yutong ZK6122",
     license: "Driving licence number",
     cashCounted: "Cash in the drawer, in RWF",
     pickupCode: "6-digit code",
