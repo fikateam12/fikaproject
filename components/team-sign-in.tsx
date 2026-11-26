@@ -3,7 +3,8 @@
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
+import { SignedInNotice } from "@/components/auth/signed-in-notice";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/feedback";
 import { Field, Input, PasswordInput } from "@/components/ui/form";
@@ -22,15 +23,11 @@ import type { AuthResponse } from "@/shared/types";
 function TeamSignInForm({ account }: { account: "team" | "admin" }) {
   const t = useT();
   const router = useRouter();
-  const { user, status, signIn } = useAuth();
+  const { signIn } = useAuth();
   const next = safeNextPath(useSearchParams()?.get("next") ?? null);
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const admin = account === "admin";
-
-  useEffect(() => {
-    if (status === "authenticated" && user) router.replace(next ?? homeForRole(user.role));
-  }, [status, user, next, router]);
 
   const submit = useMutation({
     mutationFn: () =>
@@ -48,6 +45,7 @@ function TeamSignInForm({ account }: { account: "team" | "admin" }) {
         {t(admin ? "auth.adminTitle" : "auth.staffTitle")}
       </h1>
       <p className="mt-2 text-[15px] text-muted">{t(admin ? "auth.adminSubtitle" : "auth.staffSubtitle")}</p>
+      <SignedInNotice next={next} />
 
       <form
         className="mt-8 space-y-5"

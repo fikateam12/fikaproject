@@ -3,7 +3,8 @@
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
+import { SignedInNotice } from "@/components/auth/signed-in-notice";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/feedback";
 import { Field, Input, PasswordInput } from "@/components/ui/form";
@@ -23,15 +24,10 @@ function Login() {
   const t = useT();
   const router = useRouter();
   const params = useSearchParams() ?? new URLSearchParams();
-  const { user, status, signIn } = useAuth();
+  const { signIn } = useAuth();
   const next = safeNextPath(params.get("next"));
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
-
-  // Already signed in: go where the person was heading.
-  useEffect(() => {
-    if (status === "authenticated" && user) router.replace(next ?? homeForRole(user.role));
-  }, [status, user, next, router]);
 
   const submit = useMutation({
     mutationFn: () =>
@@ -64,6 +60,7 @@ function Login() {
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.loginTitle")}</h1>
       <p className="mt-2 text-[15px] text-muted">{t("auth.loginSubtitle")}</p>
+      <SignedInNotice next={next} />
 
       <form
         className="mt-8 space-y-5"

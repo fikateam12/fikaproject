@@ -357,8 +357,8 @@ async function main() {
   if (command !== "add" && command !== "remove")
     throw new Error("Usage: test-data.ts add|remove [--dry-run]");
   const password = process.env.SEED_TEST_PASSWORD ?? "";
-  if (command === "add" && password.length < 12) {
-    throw new Error("Set SEED_TEST_PASSWORD in .env (at least 12 characters) for the test accounts");
+  if (command === "add" && password.length < 10) {
+    throw new Error("Set SEED_TEST_PASSWORD in .env (at least 10 characters) for the test accounts");
   }
   if (!(await connectDatabase())) throw new Error("Set DATABASE_URL in .env first");
   try {

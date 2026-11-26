@@ -80,8 +80,17 @@ authRouter.post(
   },
 );
 
+/**
+ * A new sign-in on a device ends the session the device had before, whoever it belonged to, so two
+ * accounts never share one browser. Only after the new credentials were accepted.
+ */
+async function replaceSession(req: Request, res: Response, signIn: auth.SignIn): Promise<void> {
+  await auth.logout(refreshCookie(req)).catch(() => {});
+  sendSignIn(res, signIn);
+}
+
 authRouter.post("/auth/verify", ...limits("verify"), validate({ body: verifyBody }), async (req, res) => {
-  sendSignIn(res, await auth.verifyRegistration(body(req), meta(req)));
+  await replaceSession(req, res, await auth.verifyRegistration(body(req), meta(req)));
 });
 
 // ── Sign-in, sessions ────────────────────────────────────────────────────────
@@ -91,7 +100,7 @@ authRouter.post(
   ...limits("login", "login"),
   validate({ body: loginBody }),
   async (req, res) => {
-    sendSignIn(res, await auth.login(body(req), meta(req)));
+    await replaceSession(req, res, await auth.login(body(req), meta(req)));
   },
 );
 
@@ -122,7 +131,7 @@ authRouter.post(
   ...limits("reset"),
   validate({ body: resetBody }),
   async (req, res) => {
-    sendSignIn(res, await auth.resetPassword(body(req), meta(req)));
+    await replaceSession(req, res, await auth.resetPassword(body(req), meta(req)));
   },
 );
 

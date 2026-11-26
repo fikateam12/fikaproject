@@ -22,6 +22,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const REFRESH_EVERY_MS = 12 * 60_000;
+const SESSION_KEY = "fika_session_changed";
+
+/** Tells the other open tabs of this browser that the account changed. */
+function announceSessionChange(): void {
+  try {
+    localStorage.setItem(SESSION_KEY, String(Date.now()));
+  } catch {
+    // Storage blocked: other tabs catch up on their next refresh.
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<AccountDTO | null>(null);
@@ -64,12 +74,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [status]);
 
+  // Another tab signed in or out: this one follows, so two accounts never show side by side.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== SESSION_KEY) return;
+      queryClient.clear();
+      void reload();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [queryClient, reload]);
+
   const signIn = useCallback(
     (response: AuthResponse) => {
       setAccessToken(response.accessToken);
+      // Nothing of the account signed in before stays on screen.
+      queryClient.clear();
       applyUser(response.account);
+      announceSessionChange();
     },
-    [applyUser],
+    [applyUser, queryClient],
   );
 
   const signOut = useCallback(async () => {
@@ -79,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(null);
       queryClient.clear();
       applyUser(null);
+      announceSessionChange();
     }
   }, [applyUser, queryClient]);
 

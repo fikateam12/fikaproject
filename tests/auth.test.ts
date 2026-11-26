@@ -360,6 +360,45 @@ describe("sign-in", () => {
 });
 
 describe("sessions", () => {
+  it("switches one device from account to account without mixing them", async () => {
+    // One browser: a passenger, then the operator admin, the cashier, the field agent, the admin.
+    const device = api.client();
+    await signUp(device);
+    const accounts: [string, string, string][] = [
+      ["team", staff.operatorEmail, "operator_admin"],
+      ["team", local(staff.cashierPhone), "station_agent"],
+      ["team", staff.agentCode, "field_agent"],
+      ["admin", staff.adminEmail, "master_admin"],
+    ];
+    for (const [account, id, role] of accounts) {
+      const before = device.cookies.get("fika_rt") as string;
+      const res = await login(device, account, id);
+      assert.equal(res.status, 200, `${id}: ${JSON.stringify(res.body)}`);
+      assert.equal(res.body.account.role, role);
+      // The device's session is now this account's, and the one before it is closed.
+      const me = await device.request<AuthResponse>("POST", "/auth/refresh");
+      assert.equal(me.status, 200);
+      assert.equal(me.body.account.role, role, `after signing in as ${id}, the device is ${role}`);
+      const old = api.client();
+      old.cookies.set("fika_rt", before);
+      assert.equal(
+        (await old.request("POST", "/auth/refresh")).status,
+        401,
+        "the previous session is closed",
+      );
+    }
+  });
+
+  it("keeps the previous session when the new credentials are wrong", async () => {
+    const device = api.client();
+    await signUp(device);
+    const wrong = await login(device, "team", staff.operatorEmail, "not the password");
+    assert.equal(wrong.status, 401);
+    const me = await device.request<AuthResponse>("POST", "/auth/refresh");
+    assert.equal(me.status, 200);
+    assert.equal(me.body.account.role, "passenger");
+  });
+
   it("replaces the refresh token on every use", async () => {
     const client = api.client();
     await signUp(client);

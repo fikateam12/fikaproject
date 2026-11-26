@@ -104,6 +104,10 @@ export const rw: Messages = {
     staffTitle: "Kwinjira kw'abakozi",
     staffSubtitle: "Ku bakozi ba kompanyi za bisi n'abakozi ba FIKA bo ku kibuga.",
     passengerLink: "Kwinjira kw'abagenzi",
+    signedInAs: "Winjiye nka {name}.",
+    continue: "Komeza",
+    orAnotherAccount:
+      "Cyangwa winjire na konti yindi hepfo: iki gikoresho kizahita gisohoka muri konti yo hejuru.",
     staffLoginLabel: "Nimero ya telefoni, imeri cyangwa kode y'umukozi",
     staffLoginPlaceholder: "078 812 3456 cyangwa wowe@kompanyi.rw",
     staffHint:

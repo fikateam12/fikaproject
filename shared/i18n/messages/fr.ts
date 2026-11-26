@@ -104,6 +104,10 @@ export const fr: Messages = {
     staffTitle: "Connexion du personnel",
     staffSubtitle: "Pour le personnel des compagnies de bus et les agents de terrain FIKA.",
     passengerLink: "Connexion passager",
+    signedInAs: "Vous êtes connecté en tant que {name}.",
+    continue: "Continuer",
+    orAnotherAccount:
+      "Ou connectez-vous avec un autre compte ci-dessous : cet appareil quitte alors le compte ci-dessus.",
     staffLoginLabel: "Téléphone, e-mail ou code agent",
     staffLoginPlaceholder: "078 812 3456 ou vous@compagnie.rw",
     staffHint:

@@ -104,6 +104,10 @@ export const sw: Messages = {
     staffTitle: "Kuingia kwa wafanyakazi",
     staffSubtitle: "Kwa wafanyakazi wa kampuni za mabasi na mawakala wa FIKA.",
     passengerLink: "Kuingia kwa abiria",
+    signedInAs: "Umeingia kama {name}.",
+    continue: "Endelea",
+    orAnotherAccount:
+      "Au ingia kwa akaunti nyingine hapa chini: kifaa hiki kitatoka kwenye akaunti iliyo juu.",
     staffLoginLabel: "Namba ya simu, barua pepe au namba ya wakala",
     staffLoginPlaceholder: "078 812 3456 au wewe@kampuni.rw",
     staffHint: "Akaunti za wafanyakazi hufunguliwa na kampuni yako au FIKA. Waulize ukisahau nenosiri lako.",
