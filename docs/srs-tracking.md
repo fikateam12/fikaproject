@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 23 November 2026, the 18 November meeting: Branch Manager, agency TIN, a name per traveller, travel dates in the search, meeting role names, the "Fika" wordmark beside the logo, field placeholders.
+Last updated: 27 November 2026, booking in three screens (travellers and names, e-ticket summary, Mobile Money), a home page with From and To only, sorted results with seats left; less text across the screens.
 
 ## The roles today
 
@@ -239,6 +239,7 @@ ledger.
 | Several travellers on one booking can each have their name on their own ticket | Chosen by you on 23 November 2026. Optional: a traveller left without one carries the booker's name, as before (`passengerNames`, one per seat, lowest seat first) |
 | The search's date strip shows the travel dates with trips on sale, from the earliest to the latest (`GET /trips/dates`); today stays the default date | Meeting of 18 November 2026. A link with a past date or a traveller count outside 1–6 is brought back within range |
 | Ticket scanning has no time window | Confirmed by you on 23 November 2026 after the meeting: a paid, unused ticket of the company scans at any time; unpaid, already used and other companies' tickets are refused, and every scan is recorded |
+| Booking takes three screens: the travellers (a counter with one name field per traveller), an e-ticket summary to confirm, then Mobile Money | Chosen by you on 27 November 2026, after the tega-one journey. The home page asks only From and To; the date is chosen on the results, which open on the first date with trips and sort by earliest or latest departure. Every traveller is named, and each ticket carries its own name. The 60-second seat hold starts only when the passenger pays |
 | Every text exists in all three languages, with no English fallback on screen | `tests/i18n.test.ts` fails on a missing text, a lost placeholder or one left in English. About 590 texts of an earlier design, used by no page, were removed |
 
 ## Handled by the agency

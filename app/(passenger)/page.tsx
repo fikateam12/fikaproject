@@ -1,33 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  ArrowUpDown,
-  CalendarDays,
-  ChevronRight,
-  Flag,
-  MapPin,
-  Package,
-  Search,
-  Ticket,
-  User,
-} from "lucide-react";
+import { ArrowRight, ArrowUpDown, ChevronRight, Flag, MapPin, Package, Search, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LocationPicker, useLocations } from "@/components/location-picker";
 import { PassengerShell, SectionLabel } from "@/components/passenger/shell";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/feedback";
-import { Stepper } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDayLabel } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { MAX_PLACES_PER_BOOKING } from "@/shared/constants";
 import { formatClock, formatDuration, kigaliDate } from "@/shared/time";
 import type { BookingDTO, LocationLite, PopularRouteDTO } from "@/shared/types";
 
@@ -40,10 +26,7 @@ export default function HomePage() {
 
   const [from, setFrom] = useState<LocationLite | null>(null);
   const [to, setTo] = useState<LocationLite | null>(null);
-  const [date, setDate] = useState(today);
-  const [travelers, setTravelers] = useState(1);
   const [picker, setPicker] = useState<"from" | "to" | null>(null);
-  const [travelersOpen, setTravelersOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Default departure: Kigali (Nyabugogo), the busiest bus park.
@@ -60,14 +43,6 @@ export default function HomePage() {
     queryKey: ["popular"],
     queryFn: () => apiFetch<PopularRouteDTO[]>("/routes/popular"),
   });
-  // The last travel date with trips on the chosen route bounds the date picker.
-  const tripDates = useQuery({
-    queryKey: ["trip-dates", from?.id, to?.id],
-    queryFn: () => apiFetch<string[]>("/trips/dates", { query: { from: from?.id, to: to?.id } }),
-    enabled: !!from && !!to && from.id !== to.id,
-    staleTime: 60_000,
-  });
-  const lastDate = tripDates.data?.at(-1);
   const bookings = useQuery({
     queryKey: ["bookings"],
     queryFn: () => apiFetch<BookingDTO[]>("/bookings"),
@@ -80,7 +55,7 @@ export default function HomePage() {
   const search = () => {
     if (!from || !to) return setError(t("home.chooseDestination"));
     if (from.id === to.id) return setError(t("home.sameLocation"));
-    router.push(`/search?from=${from.slug}&to=${to.slug}&date=${date}&travelers=${travelers}`);
+    router.push(`/search?from=${from.slug}&to=${to.slug}`);
   };
 
   return (
@@ -165,40 +140,6 @@ export default function HomePage() {
         </button>
       </div>
 
-      <div className="mt-3 grid gap-3 min-[380px]:grid-cols-2">
-        <label className="relative flex cursor-pointer items-center gap-3 rounded-2xl bg-canvas px-4 py-4">
-          <CalendarDays className="size-6 shrink-0" aria-hidden />
-          <span className="min-w-0">
-            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
-              {t("common.date")}
-            </span>
-            <span className="block truncate text-base">{formatDayLabel(date, locale, t, today)}</span>
-          </span>
-          <input
-            type="date"
-            value={date}
-            min={today}
-            max={lastDate && lastDate >= today ? lastDate : undefined}
-            onChange={(e) => e.target.value && setDate(e.target.value)}
-            aria-label={t("home.pickDate")}
-            className="absolute inset-0 cursor-pointer opacity-0"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => setTravelersOpen(true)}
-          className="flex items-center gap-3 rounded-2xl bg-canvas px-4 py-4 text-left"
-        >
-          <User className="size-6 shrink-0" aria-hidden />
-          <span className="min-w-0">
-            <span className="block text-xs font-semibold uppercase tracking-wide text-muted">
-              {t("home.travelers")}
-            </span>
-            <span className="block truncate text-base">{t("home.adults", { count: travelers })}</span>
-          </span>
-        </button>
-      </div>
-
       {error ? (
         <p className="mt-3 text-sm text-error-ink" role="alert">
           {error}
@@ -233,7 +174,7 @@ export default function HomePage() {
             {(popular.data ?? []).map((r) => (
               <li key={`${r.origin.id}-${r.destination.id}`} className="border-b border-line last:border-b-0">
                 <Link
-                  href={`/search?from=${r.origin.slug}&to=${r.destination.slug}&date=${today}&travelers=1`}
+                  href={`/search?from=${r.origin.slug}&to=${r.destination.slug}`}
                   className="flex items-center gap-4 py-4"
                 >
                   <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-canvas">
@@ -275,30 +216,6 @@ export default function HomePage() {
           setError(null);
         }}
       />
-      <Dialog
-        open={travelersOpen}
-        onOpenChange={setTravelersOpen}
-        title={t("home.travelers")}
-        side="sheet"
-        size="sm"
-        footer={
-          <Button block onClick={() => setTravelersOpen(false)}>
-            {t("common.confirm")}
-          </Button>
-        }
-      >
-        <div className="flex items-center justify-between py-2">
-          <span className="text-lg">{t("home.adults", { count: travelers })}</span>
-          <Stepper
-            value={travelers}
-            onChange={setTravelers}
-            max={MAX_PLACES_PER_BOOKING}
-            decreaseLabel={t("booking.decrease")}
-            increaseLabel={t("booking.increase")}
-          />
-        </div>
-        <p className="text-sm text-muted">{t("booking.maxPlaces", { max: MAX_PLACES_PER_BOOKING })}</p>
-      </Dialog>
     </PassengerShell>
   );
 }

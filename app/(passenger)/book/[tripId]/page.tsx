@@ -1,15 +1,14 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CalendarDays } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useState } from "react";
 import { CompanyLogo } from "@/components/company-logo";
 import { FlowHeader, SectionLabel, StickyAction } from "@/components/passenger/shell";
-import { viaLabel } from "@/components/passenger/trip";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Dot, EmptyState, PageLoader } from "@/components/ui/feedback";
+import { EmptyState, PageLoader } from "@/components/ui/feedback";
 import { Stepper } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -26,42 +25,81 @@ import type { BookingDTO, GuestBookingDTO, TripDTO } from "@/shared/types";
 const inlineInput =
   "mt-0.5 w-full bg-transparent text-[17px] text-ink placeholder:text-faint focus:outline-none aria-[invalid=true]:text-error-ink";
 
+const STEPS = ["passengers", "summary", "pay"] as const;
+type Step = (typeof STEPS)[number];
+
+interface Draft {
+  seats: number;
+  names: string[];
+  payer: string;
+}
+
+/** The booking being filled in, kept on this device so steps, back and reload keep it. */
+function useDraft(tripId: string): [Draft, (change: Partial<Draft>) => void] {
+  const key = `fika_book_${tripId}`;
+  const [draft, setDraft] = useState<Draft>({ seats: 1, names: [""], payer: "" });
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? "null") as Draft | null;
+      if (saved && Array.isArray(saved.names)) setDraft(saved);
+    } catch {
+      // Nothing saved.
+    }
+  }, [key]);
+  const update = (change: Partial<Draft>) =>
+    setDraft((d) => {
+      const next = { ...d, ...change };
+      try {
+        sessionStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        // Storage blocked: the draft lives as long as the page.
+      }
+      return next;
+    });
+  return [draft, update];
+}
+
 /**
- * Review the trip, then pay with Mobile Money: the lowest free seats are held for 60 seconds (SRS 4.2).
+ * Booking in three screens: the travellers and their names, an e-ticket summary to confirm, then
+ * Mobile Money. The lowest free seats are held for 60 seconds only once the passenger pays (SRS 4.2).
  * No account is needed: without one, the passenger is known by the number that pays, as on USSD.
  */
-function ReviewBooking() {
+function Booking() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const { tripId } = useParams<{ tripId: string }>() ?? { tripId: "" };
   const params = useSearchParams() ?? new URLSearchParams();
+  const asked = params.get("step");
+  const step: Step = STEPS.includes(asked as Step) ? (asked as Step) : "passengers";
   const { user, status } = useAuth();
-  const nameId = useId();
   const payerId = useId();
+  const nameId = useId();
 
   const trip = useQuery({ queryKey: ["trip", tripId], queryFn: () => apiFetch<TripDTO>(`/trips/${tripId}`) });
-  const [seats, setSeats] = useState(
-    Math.min(MAX_PLACES_PER_BOOKING, Math.max(1, Math.trunc(Number(params.get("travelers"))) || 1)),
-  );
-  const [name, setName] = useState("");
-  // The other travellers' names, for their own tickets (travellers 2, 3…); optional.
-  const [others, setOthers] = useState<string[]>([]);
-  const [payer, setPayer] = useState("");
-  const [fieldError, setFieldError] = useState<"name" | "payer" | `other-${number}` | null>(null);
+  const [draft, update] = useDraft(tripId);
+  const [fieldError, setFieldError] = useState<`name-${number}` | "payer" | null>(null);
   // One key per attempt: if the request is retried after a network error, it can't charge twice (SRS 3.3).
   const [idempotencyKey, setIdempotencyKey] = useState(randomKey);
 
-  // Never more places than the bus has free.
+  // Never more travellers than the bus has free seats.
   const free = trip.data?.seatsAvailable;
-  useEffect(() => {
-    if (free !== undefined) setSeats((s) => Math.max(1, Math.min(s, free, MAX_PLACES_PER_BOOKING)));
-  }, [free]);
+  const maxSeats = Math.max(1, Math.min(MAX_PLACES_PER_BOOKING, free ?? MAX_PLACES_PER_BOOKING));
+  const seats = Math.min(draft.seats, maxSeats);
+  const names = Array.from({ length: seats }, (_, i) => draft.names[i] ?? "");
 
+  // A signed-in passenger is the first traveller and pays with their number, unless they change it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fill once the account is known
   useEffect(() => {
     if (!user) return;
-    setName((v) => v || user.name || "");
-    setPayer((v) => v || (user.phone ? user.phone.replace("+250", "0") : ""));
+    if (!draft.names[0]) update({ names: [user.name ?? "", ...draft.names.slice(1)] });
+    if (!draft.payer && user.phone) update({ payer: user.phone.replace("+250", "0") });
   }, [user]);
+
+  const namesValid = names.every((n) => n.trim().length >= 2);
+  // The summary and payment need the travellers' names: a deep link without them starts over.
+  useEffect(() => {
+    if (step !== "passengers" && trip.data && !namesValid) router.replace(`/book/${tripId}`);
+  }, [step, trip.data, namesValid, router, tripId]);
 
   const book = useMutation({
     mutationFn: async () => {
@@ -71,13 +109,10 @@ function ReviewBooking() {
         body: {
           tripId,
           seats,
-          payerPhone: payer,
-          passengerName: name.trim() || null,
-          // One name per seat, in seat order: the booker first, then each other traveller.
-          passengerNames:
-            seats > 1
-              ? [name.trim(), ...Array.from({ length: seats - 1 }, (_, i) => others[i]?.trim() || null)]
-              : undefined,
+          payerPhone: draft.payer,
+          passengerName: names[0].trim(),
+          // One name per seat, in seat order.
+          passengerNames: names.map((n) => n.trim()),
         },
       };
       if (status === "authenticated") return (await apiFetch<BookingDTO>("/bookings", request)).id;
@@ -85,7 +120,14 @@ function ReviewBooking() {
       rememberGuestBooking({ id: guest.booking.id, token: guest.token });
       return guest.booking.id;
     },
-    onSuccess: (bookingId) => router.push(`/tickets/${bookingId}`),
+    onSuccess: (bookingId) => {
+      try {
+        sessionStorage.removeItem(`fika_book_${tripId}`);
+      } catch {
+        // Nothing to clear.
+      }
+      router.push(`/tickets/${bookingId}`);
+    },
     // A refused checkout is final; the next attempt is a new payment.
     onError: () => setIdempotencyKey(randomKey()),
   });
@@ -103,171 +145,208 @@ function ReviewBooking() {
     );
   }
   const tr = trip.data;
-  const maxSeats = Math.max(1, Math.min(MAX_PLACES_PER_BOOKING, tr.seatsAvailable));
   const total = tr.priceRwf * seats;
+  const go = (next: Step) => router.push(`/book/${tripId}?step=${next}`);
+  const titles: Record<Step, string> = {
+    passengers: t("booking.stepPassengers"),
+    summary: t("booking.stepSummary"),
+    pay: t("booking.stepPayment"),
+  };
 
-  const submit = () => {
+  const setSeats = (n: number) => {
+    const next = [...draft.names];
+    while (next.length < n) next.push("");
+    update({ seats: n, names: next });
+  };
+  const setName = (i: number, value: string) => {
+    const next = [...names];
+    next[i] = value;
+    update({ names: next });
+    if (fieldError === `name-${i}`) setFieldError(null);
+  };
+
+  const toSummary = () => {
     setFieldError(null);
-    if (name.trim().length < 2) return setFieldError("name");
-    for (let i = 0; i < seats - 1; i++) {
-      const other = others[i]?.trim() ?? "";
-      if (other.length === 1) return setFieldError(`other-${i}`);
-    }
-    const phone = normalizeRwPhone(payer);
+    const missing = names.findIndex((n) => n.trim().length < 2);
+    if (missing >= 0) return setFieldError(`name-${missing}`);
+    go("summary");
+  };
+  const pay = () => {
+    setFieldError(null);
+    const phone = normalizeRwPhone(draft.payer);
     if (!phone || !networkOf(phone)) return setFieldError("payer");
     book.mutate();
   };
 
   return (
     <div className="min-h-dvh pb-32">
-      <FlowHeader title={t("booking.title")} />
+      <FlowHeader
+        title={titles[step]}
+        subtitle={t("booking.stepOf", { n: STEPS.indexOf(step) + 1, total: STEPS.length })}
+      />
       <main className="space-y-8 px-6 py-6">
-        <section className="rounded-2xl bg-canvas p-6">
-          <p className="flex items-center gap-2 font-semibold">
-            <CompanyLogo name={tr.company.name} url={tr.company.logoUrl} size={28} />
-            {tr.company.name}
-            <span className="ml-2 font-mono text-sm font-normal text-muted">{tr.plateNumber}</span>
-          </p>
-          <div className="mt-4 flex items-start justify-between gap-3">
-            <div>
-              <p className="text-3xl font-bold tabular">{formatClock(tr.departureAt)}</p>
-              <p className="text-[15px] text-muted">{tr.origin.name}</p>
-            </div>
-            <div className="flex flex-1 flex-col items-center pt-2 text-sm text-faint">
-              <span>{tr.durationMinutes ? formatDuration(tr.durationMinutes) : ""}</span>
-              <span className="my-1 h-px w-full bg-faint" aria-hidden />
-              <span>{viaLabel(tr, t)}</span>
-            </div>
-            <div className="text-right">
-              <p className="text-3xl font-bold tabular">{tr.arrivalAt ? formatClock(tr.arrivalAt) : "—"}</p>
-              <p className="text-[15px] text-muted">{tr.destination.name}</p>
-            </div>
-          </div>
-          <p className="mt-5 flex items-center gap-2 text-[15px] text-muted">
-            <CalendarDays className="size-5" aria-hidden />
-            {formatDate(tr.departureAt, locale, { weekday: "short" })}
-          </p>
-        </section>
-
-        <section>
-          <SectionLabel>{t("booking.places")}</SectionLabel>
-          <div className="flex items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
-            <div>
-              <p className="text-[17px]">{t("common.places", { count: seats })}</p>
-              <Dot tone={tr.seatsAvailable <= 5 ? "warning" : "success"}>
-                {t("booking.available", { count: tr.seatsAvailable })}
-              </Dot>
-            </div>
-            <Stepper
-              value={seats}
-              onChange={setSeats}
-              max={maxSeats}
-              decreaseLabel={t("booking.decrease")}
-              increaseLabel={t("booking.increase")}
-            />
-          </div>
-        </section>
-
-        <section>
-          <SectionLabel>{t("booking.travelerDetails")}</SectionLabel>
-          <div className="divide-y divide-line rounded-2xl bg-canvas">
-            <div className="px-5 py-3.5">
-              <label htmlFor={nameId} className="block text-sm text-faint">
-                {t("booking.fullName")}
-              </label>
-              <input
-                id={nameId}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                aria-invalid={fieldError === "name"}
-                className={inlineInput}
+        {step === "passengers" ? (
+          <>
+            <section className="flex items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
+              <div>
+                <p className="text-[17px] font-semibold">{t("common.places", { count: seats })}</p>
+                <p className="text-sm text-muted">{t("booking.available", { count: tr.seatsAvailable })}</p>
+              </div>
+              <Stepper
+                value={seats}
+                onChange={setSeats}
+                max={maxSeats}
+                decreaseLabel={t("booking.decrease")}
+                increaseLabel={t("booking.increase")}
               />
+            </section>
+
+            <section>
+              <SectionLabel>{t("booking.travelerDetails")}</SectionLabel>
+              <div className="divide-y divide-line rounded-2xl bg-canvas">
+                {names.map((value, i) => (
+                  // One field per traveller: they come and go with the number above.
+                  <div key={`traveler-${i + 1}`} className="px-5 py-3.5">
+                    <label htmlFor={`${nameId}-${i}`} className="block text-sm text-faint">
+                      {t("booking.otherTraveler", { n: i + 1 })}
+                    </label>
+                    <input
+                      id={`${nameId}-${i}`}
+                      value={value}
+                      onChange={(e) => setName(i, e.target.value)}
+                      autoComplete={i === 0 ? "name" : "off"}
+                      aria-invalid={fieldError === `name-${i}`}
+                      className={inlineInput}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        ) : null}
+
+        {step === "summary" ? (
+          <section className="overflow-hidden rounded-2xl border border-line shadow-sm">
+            {/* The e-ticket to be, as it will be issued. */}
+            <div className="bg-ink px-5 py-5 text-white">
+              <div className="flex items-center justify-between gap-3">
+                <p className="min-w-0 truncate text-lg font-semibold">{tr.origin.name}</p>
+                <ArrowRight className="size-5 shrink-0 text-neutral-400" aria-hidden />
+                <p className="min-w-0 truncate text-right text-lg font-semibold">{tr.destination.name}</p>
+              </div>
+              <p className="mt-2 text-center text-sm text-neutral-300">
+                {formatDate(tr.departureAt, locale, { weekday: "short" })}
+              </p>
             </div>
-            {Array.from({ length: seats - 1 }, (_, i) => (
-              <div key={`traveler-${i + 2}`} className="px-5 py-3.5">
-                <label htmlFor={`${nameId}-${i}`} className="block text-sm text-faint">
-                  {t("booking.otherTraveler", { n: i + 2 })}
+            <div className="space-y-5 bg-paper px-5 py-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex min-w-0 items-center gap-2 font-semibold">
+                  <CompanyLogo name={tr.company.name} url={tr.company.logoUrl} size={24} />
+                  <span className="truncate">{tr.company.name}</span>
+                </p>
+                <span className="shrink-0 rounded-full border border-line px-3 py-1 font-mono text-sm">
+                  {tr.plateNumber}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <p className="text-2xl font-bold tabular">{formatClock(tr.departureAt)}</p>
+                <span className="flex flex-1 items-center" aria-hidden>
+                  <span className="h-px flex-1 border-t-2 border-dashed border-line" />
+                  {tr.durationMinutes ? (
+                    <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold">
+                      {formatDuration(tr.durationMinutes)}
+                    </span>
+                  ) : null}
+                  <span className="h-px flex-1 border-t-2 border-dashed border-line" />
+                </span>
+                <p className="text-2xl font-bold tabular">{tr.arrivalAt ? formatClock(tr.arrivalAt) : "—"}</p>
+              </div>
+              <ul className="space-y-1.5 border-t border-dashed border-line pt-4">
+                {names.map((n, i) => (
+                  <li key={`summary-${i + 1}`} className="flex justify-between gap-3 text-[15px]">
+                    <span className="truncate font-medium">{n.trim()}</span>
+                    <span className="shrink-0 tabular text-muted">{formatRwf(tr.priceRwf)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center justify-between border-t border-dashed border-line pt-4">
+                <span className="text-lg font-bold">{t("booking.total")}</span>
+                <span className="text-2xl font-bold tabular">{formatRwf(total)}</span>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {step === "pay" ? (
+          <>
+            <section className="flex items-center justify-between rounded-2xl bg-canvas px-5 py-4">
+              <span className="text-[15px] text-muted">{t("booking.ticketLine", { count: seats })}</span>
+              <span className="text-2xl font-bold tabular">{formatRwf(total)}</span>
+            </section>
+            <section>
+              <div className="rounded-2xl bg-canvas px-5 py-3.5">
+                <label htmlFor={payerId} className="block text-sm text-faint">
+                  {t("booking.payer")}
                 </label>
                 <input
-                  id={`${nameId}-${i}`}
-                  value={others[i] ?? ""}
-                  onChange={(e) =>
-                    setOthers((list) => {
-                      const next = [...list];
-                      next[i] = e.target.value;
-                      return next;
-                    })
-                  }
-                  autoComplete="off"
-                  placeholder={t("common.optional")}
-                  aria-invalid={fieldError === `other-${i}`}
+                  id={payerId}
+                  value={draft.payer}
+                  onChange={(e) => {
+                    update({ payer: e.target.value });
+                    if (fieldError === "payer") setFieldError(null);
+                  }}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="078 812 3456"
+                  aria-invalid={fieldError === "payer"}
                   className={inlineInput}
                 />
+                {fieldError === "payer" ? (
+                  <p className="mt-1 text-sm text-error-ink">{t("errors.PHONE_NOT_MOBILE_MONEY")}</p>
+                ) : null}
               </div>
-            ))}
-            <div className="px-5 py-3.5">
-              <label htmlFor={payerId} className="block text-sm text-faint">
-                {t("booking.payer")}
-              </label>
-              <input
-                id={payerId}
-                value={payer}
-                onChange={(e) => setPayer(e.target.value)}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="078 812 3456"
-                aria-invalid={fieldError === "payer"}
-                className={inlineInput}
-              />
-              {fieldError === "payer" ? (
-                <p className="mt-1 text-sm text-error-ink">{t("errors.PHONE_NOT_MOBILE_MONEY")}</p>
+              {status === "anonymous" ? (
+                <p className="mt-3 text-sm text-muted">
+                  <Link
+                    href={`/auth/login?next=${encodeURIComponent(`/book/${tripId}?step=pay`)}`}
+                    className="font-semibold text-ink underline underline-offset-4"
+                  >
+                    {t("auth.haveAccount")} {t("common.signIn")}
+                  </Link>
+                </p>
               ) : null}
-            </div>
-          </div>
-          {status === "anonymous" ? (
-            <p className="mt-3 text-sm text-muted">
-              <Link
-                href={`/auth/login?next=${encodeURIComponent(`/book/${tripId}?travelers=${seats}`)}`}
-                className="font-semibold text-ink underline underline-offset-4"
-              >
-                {t("auth.haveAccount")} {t("common.signIn")}
-              </Link>
-            </p>
-          ) : null}
-        </section>
-
-        <section>
-          <SectionLabel>{t("booking.price")}</SectionLabel>
-          <div className="flex items-center justify-between border-b border-line pb-3 text-[17px] text-muted">
-            <span>{t("booking.ticketLine", { count: seats })}</span>
-            <span className="tabular text-ink">{formatRwf(tr.priceRwf * seats)}</span>
-          </div>
-          <div className="flex items-center justify-between pt-3">
-            <span className="text-xl font-bold">{t("booking.total")}</span>
-            <span className="text-2xl font-bold tabular">{formatRwf(total)}</span>
-          </div>
-          <p className="mt-3 text-sm text-muted">{t("booking.holdNotice")}</p>
-        </section>
-
-        {book.error ? (
-          <p className="text-sm text-error-ink" role="alert">
-            {errorMessage(book.error, t)}
-          </p>
+              <p className="mt-4 text-sm text-muted">{t("booking.holdNotice")}</p>
+            </section>
+            {book.error ? (
+              <p className="text-sm text-error-ink" role="alert">
+                {errorMessage(book.error, t)}
+              </p>
+            ) : null}
+          </>
         ) : null}
       </main>
 
       <StickyAction>
-        <Button
-          size="xl"
-          block
-          onClick={submit}
-          loading={book.isPending}
-          disabled={tr.seatsAvailable === 0 || status === "loading"}
-        >
-          {t("booking.payNow", { amount: formatRwf(total) })}
-        </Button>
+        {step === "passengers" ? (
+          <Button size="xl" block onClick={toSummary} disabled={tr.seatsAvailable === 0}>
+            {t("booking.continue")}
+          </Button>
+        ) : step === "summary" ? (
+          <Button size="xl" block onClick={() => go("pay")}>
+            {t("booking.toPayment")}
+          </Button>
+        ) : (
+          <Button
+            size="xl"
+            block
+            onClick={pay}
+            loading={book.isPending}
+            disabled={tr.seatsAvailable === 0 || status === "loading"}
+          >
+            {t("booking.payNow", { amount: formatRwf(total) })}
+          </Button>
+        )}
       </StickyAction>
     </div>
   );
@@ -276,7 +355,7 @@ function ReviewBooking() {
 export default function BookPage() {
   return (
     <Suspense fallback={<PageLoader />}>
-      <ReviewBooking />
+      <Booking />
     </Suspense>
   );
 }

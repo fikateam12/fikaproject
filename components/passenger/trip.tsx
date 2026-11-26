@@ -1,7 +1,6 @@
 "use client";
 
 import { CompanyLogo } from "@/components/company-logo";
-import { Dot } from "@/components/ui/feedback";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { formatAmount } from "@/shared/money";
@@ -43,61 +42,93 @@ export function viaLabel(trip: TripDTO, t: ReturnType<typeof useT>): string {
     : t("common.direct");
 }
 
-function seatsTone(left: number): "success" | "warning" | "error" {
-  if (left === 0) return "error";
-  return left <= 5 ? "warning" : "success";
+/** Bar colour by how full the bus is: green, amber below 6 free, red when full. */
+function seatsColour(left: number): string {
+  if (left === 0) return "bg-error-ink";
+  return left <= 5 ? "bg-amber-500" : "bg-emerald-600";
 }
 
+/**
+ * A bus on sale: company and plate, price, departure → arrival with the trip's duration, and how
+ * many seats are left. A bus without enough free seats for the travellers can't be chosen.
+ */
 export function TripCard({
   trip,
-  travelers,
+  travelers = 1,
   onSelect,
 }: {
   trip: TripDTO;
-  travelers: number;
+  travelers?: number;
   onSelect: (trip: TripDTO) => void;
 }) {
   const t = useT();
   const full = trip.seatsAvailable === 0;
   const notEnough = !full && trip.seatsAvailable < travelers;
   const disabled = full || notEnough;
+  const booked = Math.max(0, trip.seatsTotal - trip.seatsAvailable);
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={() => onSelect(trip)}
-      className="w-full border-b border-line py-6 text-left transition-colors last:border-b-0 enabled:hover:bg-canvas/60 disabled:cursor-not-allowed"
+      className="mb-4 w-full rounded-2xl border border-line bg-paper text-left shadow-sm transition-colors enabled:hover:border-ink disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 space-y-2">
-          <p className={cn("flex items-center gap-2 text-[15px] font-semibold", disabled && "text-faint")}>
+      <div className="flex items-start justify-between gap-4 px-5 pt-5">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-[15px] font-semibold">
             <CompanyLogo name={trip.company.name} url={trip.company.logoUrl} size={24} />
-            {trip.company.name}
-            <span className="ml-2 font-mono text-sm font-normal text-muted">{trip.plateNumber}</span>
+            <span className="truncate">{trip.company.name}</span>
           </p>
-          <TimeRow departureAt={trip.departureAt} arrivalAt={trip.arrivalAt} muted={disabled} />
-          <p className={cn("text-[15px]", disabled ? "text-faint" : "text-muted")}>
-            {trip.durationMinutes ? `${formatDuration(trip.durationMinutes)} · ` : ""}
-            {viaLabel(trip, t)}
-          </p>
-          <div className="pt-1">
-            {full ? (
-              <Dot tone="error">{t("search.full")}</Dot>
-            ) : notEnough ? (
-              <Dot tone="warning">{t("search.notEnoughPlaces", { count: travelers })}</Dot>
-            ) : (
-              <Dot tone={seatsTone(trip.seatsAvailable)}>
-                {t("search.placesLeft", { count: trip.seatsAvailable })}
-              </Dot>
-            )}
-          </div>
+          <p className="mt-1 font-mono text-sm text-muted">{trip.plateNumber}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className={cn("text-3xl font-bold tabular tracking-tight", disabled && "text-faint")}>
-            {formatAmount(trip.priceRwf)}
-          </p>
-          <p className="text-[15px] text-faint">RWF</p>
+        <p className="shrink-0 text-right text-2xl font-bold tabular tracking-tight">
+          {formatAmount(trip.priceRwf)} <span className="text-sm font-semibold text-muted">RWF</span>
+        </p>
+      </div>
+
+      <div className="flex items-center gap-3 px-5 pt-5">
+        <div className="min-w-0">
+          <p className="text-2xl font-bold tabular tracking-tight">{formatClock(trip.departureAt)}</p>
+          <p className="truncate text-sm text-muted">{trip.origin.name}</p>
         </div>
+        <div className="flex min-w-0 flex-1 items-center" aria-hidden>
+          <span className="size-2 shrink-0 rounded-full bg-ink" />
+          <span className="h-px flex-1 border-t-2 border-dashed border-line" />
+          {trip.durationMinutes ? (
+            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs font-semibold tabular">
+              {formatDuration(trip.durationMinutes)}
+            </span>
+          ) : null}
+          <span className="h-px flex-1 border-t-2 border-dashed border-line" />
+          <span className="size-2 shrink-0 rounded-full bg-ink" />
+        </div>
+        <div className="min-w-0 text-right">
+          <p className="text-2xl font-bold tabular tracking-tight">
+            {trip.arrivalAt ? formatClock(trip.arrivalAt) : "—"}
+          </p>
+          <p className="truncate text-sm text-muted">{trip.destination.name}</p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center gap-3 border-t border-line px-5 py-3.5 text-sm">
+        <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-subtle" aria-hidden>
+          <span
+            className={cn("block h-full rounded-full", seatsColour(trip.seatsAvailable))}
+            style={{
+              width: `${trip.seatsTotal ? Math.max(6, (trip.seatsAvailable / trip.seatsTotal) * 100) : 0}%`,
+            }}
+          />
+        </span>
+        <span className="font-semibold tabular">
+          {full
+            ? t("search.full")
+            : notEnough
+              ? t("search.notEnoughPlaces", { count: travelers })
+              : t("search.placesLeft", { count: trip.seatsAvailable })}
+        </span>
+        <span className="ml-auto truncate text-muted" title={`${booked}/${trip.seatsTotal}`}>
+          {viaLabel(trip, t)}
+        </span>
       </div>
     </button>
   );

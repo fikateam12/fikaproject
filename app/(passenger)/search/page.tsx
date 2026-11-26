@@ -14,11 +14,10 @@ import { apiFetch } from "@/lib/api";
 import { formatDayLabel } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { MAX_PLACES_PER_BOOKING, type TimeOfDay } from "@/shared/constants";
-import { addDays, kigaliDate, timeOfDay } from "@/shared/time";
+import { addDays, kigaliDate } from "@/shared/time";
 import type { TripDTO } from "@/shared/types";
 
-type Filter = "all" | TimeOfDay;
+type Sort = "earliest" | "latest";
 
 function SearchResults() {
   const { t, locale } = useI18n();
@@ -27,20 +26,25 @@ function SearchResults() {
   const today = kigaliDate();
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
-  // A link may carry anything: a past or malformed date means today, travellers stay within 1..max.
-  const asked = params.get("date") ?? "";
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : today;
-  const travelers = Math.min(
-    MAX_PLACES_PER_BOOKING,
-    Math.max(1, Math.trunc(Number(params.get("travelers"))) || 1),
-  );
-  const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<Sort>("earliest");
   const { data: locations } = useLocations();
 
   const place = (slug: string) => locations?.find((l) => l.slug === slug);
   const name = (slug: string) => place(slug)?.name ?? slug;
   const fromId = place(from)?.id;
   const toId = place(to)?.id;
+
+  // Every travel date with a trip on sale, from the earliest to the latest.
+  const tripDates = useQuery({
+    queryKey: ["trip-dates", fromId, toId],
+    queryFn: () => apiFetch<string[]>("/trips/dates", { query: { from: fromId, to: toId } }),
+    enabled: !!fromId && !!toId,
+    staleTime: 60_000,
+  });
+  const available = (tripDates.data ?? []).filter((d) => d >= today);
+  // The date is chosen here: the one in the link if valid, else the first date with trips.
+  const asked = params.get("date") ?? "";
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= today ? asked : (available[0] ?? today);
   // Seat counts change as people book, so the list refreshes while the passenger chooses.
   const trips = useQuery({
     queryKey: ["trips", fromId, toId, date],
@@ -49,37 +53,24 @@ function SearchResults() {
     refetchInterval: 30_000,
   });
 
-  const visible = useMemo(
-    () =>
-      (trips.data ?? []).filter((tr) => filter === "all" || timeOfDay(new Date(tr.departureAt)) === filter),
-    [trips.data, filter],
-  );
+  const visible = useMemo(() => {
+    const list = [...(trips.data ?? [])].sort((a, b) => a.departureAt.localeCompare(b.departureAt));
+    return sort === "latest" ? list.reverse() : list;
+  }, [trips.data, sort]);
 
-  // Every travel date with a trip on sale, from the earliest to the latest (and the one asked for).
-  const tripDates = useQuery({
-    queryKey: ["trip-dates", fromId, toId],
-    queryFn: () => apiFetch<string[]>("/trips/dates", { query: { from: fromId, to: toId } }),
-    enabled: !!fromId && !!toId,
-    staleTime: 60_000,
-  });
-  const available = (tripDates.data ?? []).filter((d) => d >= today);
   const days = available.length
     ? [...new Set([...available, date])].sort()
     : Array.from({ length: 7 }, (_, i) => addDays(today, i));
   const nextAvailable = available.find((d) => d > date);
 
-  const setDate = (next: string) =>
-    router.replace(`/search?from=${from}&to=${to}&date=${next}&travelers=${travelers}`);
+  const setDate = (next: string) => router.replace(`/search?from=${from}&to=${to}&date=${next}`);
 
   return (
     <div className="min-h-dvh pb-16">
       <FlowHeader
         backHref="/"
         title={`${name(from)} → ${name(to)}`}
-        subtitle={t("search.subtitle", {
-          date: formatDayLabel(date, locale, t, today),
-          travelers: t("home.adults", { count: travelers }),
-        })}
+        subtitle={formatDayLabel(date, locale, t, today)}
       />
       <div className="space-y-3 border-b border-line px-6 py-4">
         <div
@@ -103,20 +94,18 @@ function SearchResults() {
             </button>
           ))}
         </div>
-        <Chips<Filter>
-          label={t("common.filter")}
-          value={filter}
-          onChange={setFilter}
+        <Chips<Sort>
+          label={t("search.sortBy")}
+          value={sort}
+          onChange={setSort}
           options={[
-            { value: "all", label: t("search.all") },
-            { value: "morning", label: t("search.morning") },
-            { value: "afternoon", label: t("search.afternoon") },
-            { value: "evening", label: t("search.evening") },
+            { value: "earliest", label: t("search.earliest") },
+            { value: "latest", label: t("search.latest") },
           ]}
         />
       </div>
 
-      <main className="px-6">
+      <main className="px-6 pt-4">
         {!locations || trips.isLoading ? (
           <div className="space-y-4 py-6">
             <Skeleton className="h-32" />
@@ -142,22 +131,11 @@ function SearchResults() {
         ) : (
           <div>
             {visible.map((trip) => (
-              <TripCard
-                key={trip.id}
-                trip={trip}
-                travelers={travelers}
-                onSelect={(tr) => router.push(`/book/${tr.id}?travelers=${travelers}`)}
-              />
+              <TripCard key={trip.id} trip={trip} onSelect={(tr) => router.push(`/book/${tr.id}`)} />
             ))}
           </div>
         )}
       </main>
-
-      {visible.length > 0 ? (
-        <footer className="fixed inset-x-0 bottom-0 mx-auto max-w-xl border-t border-line bg-paper py-4 text-center text-[15px] text-faint safe-bottom">
-          {t("search.tripsFound", { count: visible.length })}
-        </footer>
-      ) : null}
     </div>
   );
 }
