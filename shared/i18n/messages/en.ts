@@ -8,6 +8,8 @@ export const en = {
       "Book intercity bus tickets, pay with MTN MoMo or Airtel Money, show your QR ticket at the station and send parcels across Rwanda.",
   },
   common: {
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     loading: "Loading…",
     save: "Save",
     cancel: "Cancel",

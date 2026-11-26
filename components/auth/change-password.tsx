@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Field, Input } from "@/components/ui/form";
+import { Field, PasswordInput } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { errorMessage, hasFieldError } from "@/lib/errors";
@@ -63,10 +63,9 @@ export function ChangePasswordDialog({
       <div className="space-y-4">
         <Field label={t("portal.currentPassword")} error={currentError}>
           {(p) => (
-            <Input
+            <PasswordInput
               placeholder={t("placeholders.currentPassword")}
               {...p}
-              type="password"
               autoComplete="current-password"
               value={current}
               onChange={(e) => setCurrent(e.target.value)}
@@ -76,10 +75,9 @@ export function ChangePasswordDialog({
         </Field>
         <Field label={t("portal.newPassword")} hint={t("auth.passwordHint")} error={newError}>
           {(p) => (
-            <Input
+            <PasswordInput
               placeholder={t("placeholders.newPassword")}
               {...p}
-              type="password"
               autoComplete="new-password"
               value={next}
               onChange={(e) => setNext(e.target.value)}

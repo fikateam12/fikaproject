@@ -9,6 +9,8 @@ export const sw: Messages = {
       "Kata tiketi za mabasi ya mikoani, lipa kwa MTN MoMo au Airtel Money, onyesha tiketi yako ya QR stendi na tuma vifurushi kote Rwanda.",
   },
   common: {
+    showPassword: "Onyesha nenosiri",
+    hidePassword: "Ficha nenosiri",
     loading: "Inapakia…",
     save: "Hifadhi",
     cancel: "Ghairi",

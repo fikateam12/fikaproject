@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ResendCode } from "@/components/auth/resend-code";
 import { Button } from "@/components/ui/button";
-import { Field, Input, OtpInput } from "@/components/ui/form";
+import { Field, OtpInput, PasswordInput } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { type CodeFlow, clearCodeFlow, readCodeFlow, saveCodeFlow } from "@/lib/code-flow";
@@ -83,10 +83,9 @@ export default function ResetPasswordPage() {
         </div>
         <Field label={t("auth.newPasswordLabel")} hint={t("auth.passwordHint")} error={passwordError}>
           {(p) => (
-            <Input
+            <PasswordInput
               placeholder={t("placeholders.newPassword")}
               {...p}
-              type="password"
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

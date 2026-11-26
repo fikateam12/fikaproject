@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert, PageLoader } from "@/components/ui/feedback";
-import { Field, Input, PhoneInput } from "@/components/ui/form";
+import { Field, Input, PasswordInput, PhoneInput } from "@/components/ui/form";
 import { ApiError, apiFetch } from "@/lib/api";
 import { saveCodeFlow } from "@/lib/code-flow";
 import { errorMessage, hasFieldError } from "@/lib/errors";
@@ -114,10 +114,9 @@ function Register() {
         </Field>
         <Field label={t("auth.passwordLabel")} hint={t("auth.passwordHint")} error={fieldErrors.password}>
           {(p) => (
-            <Input
+            <PasswordInput
               placeholder={t("placeholders.newPassword")}
               {...p}
-              type="password"
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

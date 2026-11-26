@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, Minus, Plus } from "lucide-react";
-import { type ComponentProps, type ReactNode, useId, useRef } from "react";
+import { ChevronDown, Eye, EyeOff, Minus, Plus } from "lucide-react";
+import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const control =
@@ -9,6 +10,26 @@ const control =
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(control, "h-11", className)} {...props} />;
+}
+
+/** A password field with an eye button that shows or hides what was typed. */
+export function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
+  const t = useT();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative">
+      <input type={shown ? "text" : "password"} className={cn(control, "h-11 pr-12", className)} {...props} />
+      <button
+        type="button"
+        onClick={() => setShown((s) => !s)}
+        aria-label={t(shown ? "common.hidePassword" : "common.showPassword")}
+        aria-pressed={shown}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-input text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
+      >
+        {shown ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+      </button>
+    </div>
+  );
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {

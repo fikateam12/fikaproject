@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/feedback";
-import { Field, Input } from "@/components/ui/form";
+import { Field, Input, PasswordInput } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/errors";
@@ -73,9 +73,8 @@ function TeamSignInForm({ account }: { account: "team" | "admin" }) {
           error={submit.error ? errorMessage(submit.error, t) : undefined}
         >
           {(p) => (
-            <Input
+            <PasswordInput
               {...p}
-              type="password"
               autoComplete="current-password"
               placeholder={t("placeholders.password")}
               value={password}

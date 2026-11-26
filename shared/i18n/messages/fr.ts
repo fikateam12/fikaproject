@@ -9,6 +9,8 @@ export const fr: Messages = {
       "Réservez vos billets de bus interurbains, payez avec MTN MoMo ou Airtel Money, présentez votre billet QR à la gare et envoyez des colis dans tout le Rwanda.",
   },
   common: {
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
     loading: "Chargement…",
     save: "Enregistrer",
     cancel: "Annuler",

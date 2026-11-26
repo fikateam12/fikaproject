@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PageLoader } from "@/components/ui/feedback";
-import { Field, Input } from "@/components/ui/form";
+import { Field, Input, PasswordInput } from "@/components/ui/form";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { saveCodeFlow } from "@/lib/code-flow";
@@ -87,10 +87,9 @@ function Login() {
         </Field>
         <Field label={t("auth.passwordLabel")} error={error}>
           {(p) => (
-            <Input
+            <PasswordInput
               placeholder={t("placeholders.password")}
               {...p}
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

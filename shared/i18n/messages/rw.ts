@@ -9,6 +9,8 @@ export const rw: Messages = {
       "Gura amatike ya bisi ziva mu ntara zijya mu zindi, wishyure na MTN MoMo cyangwa Airtel Money, werekane itike yawe ya QR muri gare kandi wohereze amapaki mu Rwanda hose.",
   },
   common: {
+    showPassword: "Erekana ijambo ry'ibanga",
+    hidePassword: "Hisha ijambo ry'ibanga",
     loading: "Tegereza…",
     save: "Bika",
     cancel: "Reka",
