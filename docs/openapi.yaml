@@ -82,6 +82,7 @@ paths:
                 supportEmail: support@fika.rw
                 maxPlacesPerBooking: 6
                 fareCapEnforcement: block
+                googleSignIn: true
         "500": { $ref: "#/components/responses/ServerError" }
 
   /locations:
@@ -941,6 +942,97 @@ paths:
       responses:
         "204": { description: Signed out }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /auth/google:
+    get:
+      tags: [Auth]
+      summary: Continue with Google (passengers only); opened by the browser, not called by script
+      description: >
+        Sends the browser to Google's account chooser (OpenID Connect, authorization code with PKCE).
+        A signed cookie (`fika_google`, path /api/v1/auth/google, 10 minutes) keeps the state, nonce
+        and verifier. Staff, field agents and FIKA admins never sign in with Google.
+      parameters:
+        - { name: next, in: query, required: false, schema: { type: string }, description: "Path on this site to return to, e.g. /bookings" }
+      responses:
+        "303": { description: "To Google; or to /auth/login?error=GOOGLE_NOT_CONFIGURED without GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET" }
+
+  /auth/google/callback:
+    get:
+      tags: [Auth]
+      summary: Google sends the person back here (the authorized redirect URI)
+      description: >
+        A Google account linked before signs in at once: the refresh cookie is set and the browser
+        goes to `next` (or /). The first time, a signed cookie (`fika_google_pending`, 30 minutes) holds
+        the Google identity and the browser goes to /auth/google, where the person confirms a phone
+        number by SMS code. On failure the browser goes to /auth/login?error=GOOGLE_SIGN_IN_FAILED
+        (or ACCOUNT_SUSPENDED); a cancel on Google's screen goes back to /auth/login.
+      parameters:
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        "303": { description: To the next page, the phone step, or the sign-in page }
+
+  /auth/google/pending:
+    get:
+      tags: [Auth]
+      summary: The Google account waiting for its phone number
+      responses:
+        "200":
+          description: Name and verified email from Google
+          content:
+            application/json:
+              example: { name: "Grace Ineza", email: "grace.ineza@gmail.com" }
+        "400": { description: "GOOGLE_SESSION_EXPIRED: no pending Google sign-in on this browser" }
+
+  /auth/google/phone:
+    post:
+      tags: [Auth]
+      summary: Text a code to the number the Google account will join (its account, or a new one)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PhoneBody" }
+            example: { phone: "0788123456" }
+      responses:
+        "200":
+          description: Code sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeSent" }
+        "400": { description: "VALIDATION_ERROR, or GOOGLE_SESSION_EXPIRED" }
+        "403": { description: ACCOUNT_SUSPENDED }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /auth/google/verify:
+    post:
+      tags: [Auth]
+      summary: Confirm the number with the code; links the Google account to it and signs in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone: { type: string }
+                code: { type: string, pattern: "^\\d{6}$" }
+            example: { phone: "+250788123456", code: "960522" }
+      responses:
+        "200":
+          description: Signed in; sets the refresh cookie
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/RefreshCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthResponse" }
+        "400": { description: "OTP_INVALID, OTP_EXPIRED, OTP_TOO_MANY_ATTEMPTS or GOOGLE_SESSION_EXPIRED" }
+        "403": { description: ACCOUNT_SUSPENDED }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
         "500": { $ref: "#/components/responses/ServerError" }
 
   /auth/password/forgot:

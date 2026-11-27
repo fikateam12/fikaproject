@@ -1,6 +1,6 @@
 import { db, type Queryable } from "../db";
 
-export type CodeType = "registration" | "password_reset" | "phone_change";
+export type CodeType = "registration" | "password_reset" | "phone_change" | "google_link";
 
 export interface CodeRow {
   id: string;

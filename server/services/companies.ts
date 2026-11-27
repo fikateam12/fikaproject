@@ -1,3 +1,4 @@
+import type { Locale } from "../../shared/constants";
 import type { CompanyDetailDTO, CompanyDTO, Paginated } from "../../shared/types";
 import { db, transaction } from "../db";
 import { objectKey, putObject } from "../integrations/storage";
@@ -20,7 +21,7 @@ import {
 } from "../models/companies";
 import { revokeCompanySessions } from "../models/sessions";
 import { findStaffByCompany } from "../models/staff";
-import { createStaff, type NewStaff, staffDTO } from "./staff";
+import { createStaff, emailNewStaff, type NewStaff, staffDTO } from "./staff";
 import type { AccessClaims } from "./tokens";
 
 // Bus companies (multi-tenant administration, SRS 2.1): the Master System Admin onboards them with
@@ -74,8 +75,9 @@ export async function onboardCompany(
   actor: AccessClaims,
   input: { company: CompanyInput; admin: Omit<NewStaff, "role" | "stationId"> },
   ip: string | null,
+  locale?: Locale,
 ): Promise<CompanyDetailDTO> {
-  const id = await transaction(async (client) => {
+  const { companyId, admin } = await transaction(async (client) => {
     const companyId = await insertCompany(input.company, client);
     await insertAuditLog(
       {
@@ -89,16 +91,23 @@ export async function onboardCompany(
       },
       client,
     );
-    await createStaff(
+    const admin = await createStaff(
       actor,
       companyId,
       { ...input.admin, role: "operator_admin", stationId: null },
       ip,
-      client,
+      { q: client },
     );
-    return companyId;
+    return { companyId, admin };
   });
-  return getCompany(id);
+  // The agency's first admin gets their sign-in details once the agency is saved.
+  emailNewStaff(
+    actor,
+    { email: admin.email, full_name: admin.name, role: admin.role, company_name: input.company.name },
+    input.admin.password,
+    locale,
+  );
+  return getCompany(companyId);
 }
 
 export async function changeCompany(

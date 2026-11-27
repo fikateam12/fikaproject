@@ -92,6 +92,11 @@ const schema = z.object({
   PAYMENT_WEBHOOK_SECRET: optionalString,
   MOCK_PAYMENT_DELAY_MS: z.coerce.number().int().nonnegative().default(4000),
   USSD_WEBHOOK_SECRET: optionalString,
+  /** "Continue with Google" (OAuth client of type "Web application" in Google Cloud). */
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
+  /** Optional: the callback URL registered at Google. Defaults to <this site>/api/v1/auth/google/callback. */
+  GOOGLE_REDIRECT_URI: optionalString,
   STORAGE_DRIVER: z.enum(["database", "local", "s3"]).default("database"),
   STORAGE_LOCAL_DIR: z.string().default("uploads"),
   S3_ENDPOINT: optionalString,
@@ -190,6 +195,12 @@ function buildConfig(env: NodeJS.ProcessEnv) {
     },
     ussd: {
       webhookSecret: e.USSD_WEBHOOK_SECRET,
+    },
+    google: {
+      enabled: !!(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET),
+      clientId: e.GOOGLE_CLIENT_ID,
+      clientSecret: e.GOOGLE_CLIENT_SECRET,
+      redirectUri: e.GOOGLE_REDIRECT_URI,
     },
     storage: {
       driver: e.STORAGE_DRIVER,

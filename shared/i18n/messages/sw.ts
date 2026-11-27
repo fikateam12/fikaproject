@@ -110,6 +110,10 @@ export const sw: Messages = {
     goHome: "Nenda mwanzo",
     switchAccount: "Ingia kwa akaunti nyingine",
     agreement: "Ukiendelea, unakubali masharti ya huduma ya FIKA.",
+    continueWithGoogle: "Endelea na Google",
+    or: "au",
+    googleTitle: "Hatua ya mwisho",
+    googleSubtitle: "Thibitisha namba yako ya simu. Tiketi na SMS zitatumwa kwake.",
   },
   home: {
     whereTo: "Unaenda wapi?",
@@ -1271,6 +1275,9 @@ export const sw: Messages = {
     RATE_LIMITED: "Majaribio mengi mno. Subiri kidogo kisha ujaribu tena.",
     OTP_INVALID: "Namba hiyo si sahihi.",
     OTP_EXPIRED: "Namba hiyo imeisha muda. Omba mpya.",
+    GOOGLE_SIGN_IN_FAILED: "Kuingia kwa Google hakukufaulu. Tafadhali jaribu tena.",
+    GOOGLE_SESSION_EXPIRED: "Kuingia huku kwa Google kumeisha muda. Anza upya.",
+    GOOGLE_NOT_CONFIGURED: "Kuingia kwa Google bado hakupatikani.",
     OTP_TOO_MANY_ATTEMPTS: "Majaribio mengi yasiyo sahihi. Omba namba mpya.",
     PHONE_INVALID: "Weka namba sahihi ya simu ya Rwanda.",
     EMAIL_INVALID: "Weka anwani sahihi ya barua pepe.",
@@ -1331,6 +1338,12 @@ export const sw: Messages = {
   },
   notifications: {
     otpSms: "Namba yako ya siri ya FIKA ni {code}. Itaisha baada ya dakika {minutes}. Usimpe mtu yeyote.",
+    accountEmailSubject: "Akaunti yako ya FIKA",
+    accountEmailBody:
+      "Habari {name},\n\nTimu ya FIKA imekufungulia akaunti: {role}.\n\nIngia hapa: {url}\nJina la kuingia: {login}\nNenosiri: {password}\n\nBadilisha nenosiri hili ukishaingia, na usimpe mtu mwingine anwani hii wala nenosiri lako.\n\nFIKA",
+    passwordEmailSubject: "Nenosiri lako jipya la FIKA",
+    passwordEmailBody:
+      "Habari {name},\n\nTimu ya FIKA imeweka nenosiri jipya kwa akaunti yako ({role}). Umetolewa kwenye kila kifaa.\n\nIngia hapa: {url}\nJina la kuingia: {login}\nNenosiri jipya: {password}\n\nBadilisha nenosiri hili ukishaingia.\n\nFIKA",
     ticketSms:
       "[FIKA] Tiketi yako imethibitishwa.\nKampuni: {operator}\nNjia: {from} -> {to}\nTarehe: {date} | Saa: {time}\nKiti: {seat} | Namba ya gari: {plate}\nNauli: {fare}\nNamba ya tiketi: {ticketCode}\nNamba ya uthibitisho: {validationCode}",
     agentWelcomeSms:

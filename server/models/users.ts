@@ -10,12 +10,13 @@ export interface UserRow {
   is_verified: boolean;
   is_active: boolean;
   registration_channel: string;
+  google_sub: string | null;
   language: string | null;
   created_at: Date;
 }
 
 const SELECT_USER = `select u.id, u.full_name, u.phone_number, u.email, u.password_hash, u.is_verified, u.is_active,
-  u.registration_channel, p.language, u.created_at
+  u.registration_channel, u.google_sub, p.language, u.created_at
   from users u left join user_preferences p on p.user_id = u.id`;
 
 export async function findUserById(id: string, q: Queryable = db()): Promise<UserRow | null> {
@@ -28,6 +29,39 @@ export async function findUserByPhone(phone: string, q: Queryable = db()): Promi
 
 export async function findUserByEmail(email: string, q: Queryable = db()): Promise<UserRow | null> {
   return (await q.query<UserRow>(`${SELECT_USER} where lower(u.email) = lower($1)`, [email])).rows[0] ?? null;
+}
+
+export async function findUserByGoogleSub(sub: string, q: Queryable = db()): Promise<UserRow | null> {
+  return (await q.query<UserRow>(`${SELECT_USER} where u.google_sub = $1`, [sub])).rows[0] ?? null;
+}
+
+/**
+ * Links a Google account to a passenger whose phone number was just confirmed: the number is now
+ * proven, and a missing name or email is taken from Google (the email only when no one else has it).
+ */
+export async function linkGoogleAccount(
+  id: string,
+  google: { sub: string; name: string | null; email: string | null },
+  q: Queryable = db(),
+): Promise<void> {
+  // Another passenger linked this Google account before: it moves to the number just confirmed.
+  await q.query("update users set google_sub = null, updated_at = now() where google_sub = $1 and id <> $2", [
+    google.sub,
+    id,
+  ]);
+  await q.query(
+    `update users set
+       google_sub = $2,
+       is_verified = true,
+       full_name = coalesce(full_name, $3),
+       email = case
+         when email is null and $4::text is not null
+           and not exists (select 1 from users o where lower(o.email) = lower($4) and o.id <> $1)
+         then $4 else email end,
+       updated_at = now()
+     where id = $1`,
+    [id, google.sub, google.name, google.email],
+  );
 }
 
 export async function insertUser(

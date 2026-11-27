@@ -75,6 +75,8 @@ export async function startTestServer() {
           method,
           headers,
           body: body === undefined ? undefined : JSON.stringify(body),
+          // Redirects (Continue with Google) are checked, not followed.
+          redirect: "manual",
         });
         for (const cookie of res.headers.getSetCookie()) {
           const [pair, ...attributes] = cookie.split(";");

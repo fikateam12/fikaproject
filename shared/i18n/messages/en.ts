@@ -109,6 +109,10 @@ export const en = {
     goHome: "Go to home",
     switchAccount: "Sign in with another account",
     agreement: "By continuing you agree to the FIKA terms of service.",
+    continueWithGoogle: "Continue with Google",
+    or: "or",
+    googleTitle: "One last step",
+    googleSubtitle: "Confirm your phone number. Tickets and SMS go to it.",
   },
   home: {
     whereTo: "Where to?",
@@ -1252,6 +1256,9 @@ export const en = {
     RATE_LIMITED: "Too many attempts. Please wait a moment and try again.",
     OTP_INVALID: "That code is incorrect.",
     OTP_EXPIRED: "That code has expired. Request a new one.",
+    GOOGLE_SIGN_IN_FAILED: "Google sign-in didn't work. Please try again.",
+    GOOGLE_SESSION_EXPIRED: "This Google sign-in has expired. Please start again.",
+    GOOGLE_NOT_CONFIGURED: "Google sign-in isn't available yet.",
     OTP_TOO_MANY_ATTEMPTS: "Too many incorrect attempts. Request a new code.",
     PHONE_INVALID: "Enter a valid Rwandan mobile number.",
     EMAIL_INVALID: "Enter a valid email address.",
@@ -1310,6 +1317,12 @@ export const en = {
   },
   notifications: {
     otpSms: "Your FIKA code is {code}. It expires in {minutes} minutes. Never share it.",
+    accountEmailSubject: "Your FIKA account",
+    accountEmailBody:
+      "Hello {name},\n\nThe FIKA team opened an account for you: {role}.\n\nSign in at: {url}\nLogin: {login}\nPassword: {password}\n\nChange this password once you are signed in, and keep this address and your password to yourself.\n\nFIKA",
+    passwordEmailSubject: "Your new FIKA password",
+    passwordEmailBody:
+      "Hello {name},\n\nThe FIKA team set a new password for your account ({role}). You were signed out on every device.\n\nSign in at: {url}\nLogin: {login}\nNew password: {password}\n\nChange this password once you are signed in.\n\nFIKA",
     ticketSms:
       "[FIKA] Your ticket is confirmed.\nOperator: {operator}\nRoute: {from} -> {to}\nDate: {date} | Time: {time}\nSeat: {seat} | Plate: {plate}\nFare: {fare}\nTicket ID: {ticketCode}\nValidation Code: {validationCode}",
     agentWelcomeSms:

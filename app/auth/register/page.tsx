@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { GoogleSignIn } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Alert, PageLoader } from "@/components/ui/feedback";
 import { Field, Input, PasswordInput, PhoneInput } from "@/components/ui/form";
@@ -70,8 +71,9 @@ function Register() {
       ) : null}
       {otherError ? <Alert tone="error" className="mt-6" title={otherError} /> : null}
 
+      <GoogleSignIn next={next} />
       <form
-        className="mt-8 space-y-5"
+        className="mt-6 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
           submit.mutate();

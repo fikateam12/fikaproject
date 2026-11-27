@@ -110,6 +110,10 @@ export const fr: Messages = {
     goHome: "Aller à l'accueil",
     switchAccount: "Se connecter avec un autre compte",
     agreement: "En continuant, vous acceptez les conditions d'utilisation de FIKA.",
+    continueWithGoogle: "Continuer avec Google",
+    or: "ou",
+    googleTitle: "Dernière étape",
+    googleSubtitle: "Confirmez votre numéro de téléphone. Vos billets et SMS y sont envoyés.",
   },
   home: {
     whereTo: "Où allez-vous ?",
@@ -1275,6 +1279,9 @@ export const fr: Messages = {
     RATE_LIMITED: "Trop de tentatives. Patientez un instant et réessayez.",
     OTP_INVALID: "Ce code est incorrect.",
     OTP_EXPIRED: "Ce code a expiré. Demandez-en un nouveau.",
+    GOOGLE_SIGN_IN_FAILED: "La connexion avec Google a échoué. Veuillez réessayer.",
+    GOOGLE_SESSION_EXPIRED: "Cette connexion Google a expiré. Recommencez.",
+    GOOGLE_NOT_CONFIGURED: "La connexion avec Google n'est pas encore disponible.",
     OTP_TOO_MANY_ATTEMPTS: "Trop de tentatives incorrectes. Demandez un nouveau code.",
     PHONE_INVALID: "Saisissez un numéro de mobile rwandais valide.",
     EMAIL_INVALID: "Saisissez une adresse e-mail valide.",
@@ -1336,6 +1343,12 @@ export const fr: Messages = {
   },
   notifications: {
     otpSms: "Votre code FIKA est {code}. Il expire dans {minutes} minutes. Ne le partagez jamais.",
+    accountEmailSubject: "Votre compte FIKA",
+    accountEmailBody:
+      "Bonjour {name},\n\nL'équipe FIKA vous a ouvert un compte : {role}.\n\nConnectez-vous sur : {url}\nIdentifiant : {login}\nMot de passe : {password}\n\nChangez ce mot de passe une fois connecté, et gardez cette adresse et votre mot de passe pour vous.\n\nFIKA",
+    passwordEmailSubject: "Votre nouveau mot de passe FIKA",
+    passwordEmailBody:
+      "Bonjour {name},\n\nL'équipe FIKA a défini un nouveau mot de passe pour votre compte ({role}). Vous avez été déconnecté de tous vos appareils.\n\nConnectez-vous sur : {url}\nIdentifiant : {login}\nNouveau mot de passe : {password}\n\nChangez ce mot de passe une fois connecté.\n\nFIKA",
     ticketSms:
       "[FIKA] Votre billet est confirmé.\nCompagnie : {operator}\nTrajet : {from} -> {to}\nDate : {date} | Heure : {time}\nSiège : {seat} | Plaque : {plate}\nTarif : {fare}\nN° de billet : {ticketCode}\nCode de validation : {validationCode}",
     agentWelcomeSms:

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "../../shared/constants";
 import type { FieldAgentDTO, Paginated } from "../../shared/types";
 import { type Queryable, transaction } from "../db";
 import { slugify } from "../lib/crypto";
@@ -15,6 +16,7 @@ import {
 import { insertAuditLog } from "../models/audit";
 import { findLocationById } from "../models/locations";
 import { revokeAccountSessions } from "../models/sessions";
+import { emailAccountDetails } from "./account-emails";
 import type { AccessClaims } from "./tokens";
 
 // FIKA Field Agents (SRS 2.1): the Master System Admin creates their accounts, assigns their bus
@@ -69,9 +71,10 @@ export async function createAgent(
     password: string;
   },
   ip: string | null,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<FieldAgentDTO> {
   const passwordHash = await hashPassword(input.password);
-  return transaction(async (client) => {
+  const created = await transaction(async (client) => {
     await assertBusPark(input.homeStationId, client);
     const id = await insertAgent({ ...input, passwordHash, createdBy: actor.sub }, client);
     const row = (await findAgentById(id, client)) as AgentRow;
@@ -87,8 +90,25 @@ export async function createAgent(
       },
       client,
     );
-    return agentDTO(row);
+    return row;
   });
+  emailAgent(actor, created, input.password, "created", locale);
+  return agentDTO(created);
+}
+
+/** The FIKA team opens every field agent account: the agent gets the details by email. */
+function emailAgent(
+  actor: AccessClaims,
+  row: AgentRow,
+  password: string,
+  reason: "created" | "password_reset",
+  locale: Locale,
+): void {
+  emailAccountDetails(
+    actor,
+    { to: row.email, name: row.full_name, role: "field_agent", detail: row.agent_code, password, reason },
+    locale,
+  );
 }
 
 export async function changeAgent(
@@ -131,10 +151,12 @@ export async function resetAgentPassword(
   id: string,
   password: string,
   ip: string | null,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<void> {
   const passwordHash = await hashPassword(password);
-  await transaction(async (client) => {
-    if (!(await findAgentById(id, client))) throw notFound();
+  const agent = await transaction(async (client) => {
+    const row = await findAgentById(id, client);
+    if (!row) throw notFound();
     await setAgentPassword(id, passwordHash, client);
     await revokeAccountSessions("agent", id, client);
     await insertAuditLog(
@@ -148,5 +170,7 @@ export async function resetAgentPassword(
       },
       client,
     );
+    return row;
   });
+  emailAgent(actor, agent, password, "password_reset", locale);
 }

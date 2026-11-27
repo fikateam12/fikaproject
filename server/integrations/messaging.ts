@@ -62,12 +62,18 @@ const africasTalking: SmsProvider = {
   },
 };
 
+/** The last emails the console provider "sent", newest last (tests read them here). */
+export const consoleEmailOutbox: { to: string; subject: string; text: string; at: Date }[] = [];
+
 const consoleEmail: EmailProvider = {
   name: "console",
   async send(to, subject, text) {
+    // Account emails hold passwords: printed for development only, like SMS codes.
     if (config.isProd)
       logger.warn(`[EMAIL → ${maskEmail(to)}] not sent: no SMTP server set (EMAIL_PROVIDER)`);
     else logger.info(`[EMAIL → ${to}] ${subject}\n${text}`);
+    consoleEmailOutbox.push({ to, subject, text, at: new Date() });
+    if (consoleEmailOutbox.length > 100) consoleEmailOutbox.shift();
     return {};
   },
 };

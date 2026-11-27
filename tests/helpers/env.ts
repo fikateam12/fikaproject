@@ -18,3 +18,6 @@ process.env.STORAGE_LOCAL_DIR = path.join(os.tmpdir(), `fika-test-uploads-${proc
 process.env.CRON_SECRET = "cron-test-secret";
 // Sign-in tokens outlive a slow test file (the API default is 15 minutes).
 process.env.ACCESS_TOKEN_TTL = "7200";
+// "Continue with Google" is set up; tests answer for Google themselves (tests/google-auth.test.ts).
+process.env.GOOGLE_CLIENT_ID = "fika-test.apps.googleusercontent.com";
+process.env.GOOGLE_CLIENT_SECRET = "google-test-secret";

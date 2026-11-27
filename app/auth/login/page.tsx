@@ -4,9 +4,10 @@ import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { GoogleSignIn } from "@/components/auth/google-button";
 import { SignedInNotice } from "@/components/auth/signed-in-notice";
 import { Button } from "@/components/ui/button";
-import { PageLoader } from "@/components/ui/feedback";
+import { Alert, PageLoader } from "@/components/ui/feedback";
 import { Field, Input, PasswordInput } from "@/components/ui/form";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -15,6 +16,14 @@ import { errorMessage } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
 import { homeForRole, safeNextPath } from "@/lib/utils";
 import type { AuthResponse, CodeSentResponse } from "@/shared/types";
+
+/** Errors the Google sign-in can come back with (?error=…). */
+const GOOGLE_ERRORS = [
+  "GOOGLE_SIGN_IN_FAILED",
+  "GOOGLE_SESSION_EXPIRED",
+  "GOOGLE_NOT_CONFIGURED",
+  "ACCOUNT_SUSPENDED",
+] as const;
 
 function withNext(path: string, next: string | null): string {
   return next ? `${path}?next=${encodeURIComponent(next)}` : path;
@@ -26,6 +35,7 @@ function Login() {
   const params = useSearchParams() ?? new URLSearchParams();
   const { signIn } = useAuth();
   const next = safeNextPath(params.get("next"));
+  const googleError = GOOGLE_ERRORS.find((code) => code === params.get("error"));
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
 
@@ -60,9 +70,11 @@ function Login() {
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{t("auth.loginTitle")}</h1>
       <SignedInNotice next={next} />
+      {googleError ? <Alert tone="error" className="mt-6" title={t(`errors.${googleError}`)} /> : null}
 
+      <GoogleSignIn next={next} />
       <form
-        className="mt-8 space-y-5"
+        className="mt-6 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
           submit.mutate();

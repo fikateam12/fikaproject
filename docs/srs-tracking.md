@@ -12,7 +12,7 @@ decision or on a section the SRS has not written yet).
 > "Done" on a payment row below means the FIKA side works against that simulation; the real
 > connection is its own task (§7.1 "Live MTN and Airtel").
 
-Last updated: 27 November 2026, booking in three screens (travellers and names, e-ticket summary, Mobile Money), a home page with From and To only, sorted results with seats left; less text across the screens.
+Last updated: 27 November 2026, "Continue with Google" for passengers (migration 018), and sign-in details emailed to the accounts the FIKA team opens.
 
 ## The roles today
 
@@ -240,6 +240,8 @@ ledger.
 | The search's date strip shows the travel dates with trips on sale, from the earliest to the latest (`GET /trips/dates`); today stays the default date | Meeting of 18 November 2026. A link with a past date or a traveller count outside 1–6 is brought back within range |
 | Ticket scanning has no time window | Confirmed by you on 23 November 2026 after the meeting: a paid, unused ticket of the company scans at any time; unpaid, already used and other companies' tickets are refused, and every scan is recorded |
 | Booking takes three screens: the travellers (a counter with one name field per traveller), an e-ticket summary to confirm, then Mobile Money | Chosen by you on 27 November 2026, after the tega-one journey. The home page asks only From and To; the results show today's buses (tickets are for the same day), earliest or latest first. Every traveller is named, and each ticket carries its own name. The 60-second seat hold starts only when the passenger pays |
+| "Continue with Google" is for passengers only; the first time, the person confirms a phone number by SMS code | Chosen by you on 27 November 2026. The phone number stays the passenger's identity (tickets, USSD, desks), so the Google account joins the account of the number it proves, or a new one named from Google; afterwards Google signs in at once. Staff, field agents and FIKA admins get their accounts from their leaders and never use Google. OpenID Connect with PKCE (`server/services/google-auth.ts`, `users.google_sub`); the button shows once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set |
+| Accounts the FIKA team opens get their sign-in details by email | Chosen by you on 27 November 2026. An agency's super admin (at onboarding or added later), its branch managers and desk operators added by FIKA, and field agents receive the sign-in address, their login and the first password, and the new one when FIKA resets it, in the FIKA admin's language (`server/services/account-emails.ts`). Accounts an agency opens for its own people get no email: the agency hands them over. Needs `EMAIL_PROVIDER=smtp` and the `SMTP_*` settings; a failed email never undoes the account. The email is how staff learn the secret sign-in address |
 | Every text exists in all three languages, with no English fallback on screen | `tests/i18n.test.ts` fails on a missing text, a lost placeholder or one left in English. About 590 texts of an earlier design, used by no page, were removed |
 
 ## Handled by the agency
@@ -253,6 +255,8 @@ values and accounts.
 - The USSD short code (`*786*X#`) and the aggregator account to point at `/api/v1/ussd`.
 
 ## Waiting on you
+
+- The Google OAuth client (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and the email account (`EMAIL_PROVIDER=smtp`, `SMTP_*`, `EMAIL_FROM`) in Vercel's environment variables.
 
 - A native speaker's check of all the Kinyarwanda, French and Swahili text: screens, SMS and USSD. They were written without one.
 - What the company API keys are for: SRS 2.1 only says FIKA issues them, so nothing accepts them yet.

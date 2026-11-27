@@ -127,6 +127,8 @@ export interface PublicConfigDTO {
   maxPlacesPerBooking: number;
   /** "block" rejects route prices above the RURA cap; "warn" only flags them. */
   fareCapEnforcement: FareCapEnforcement;
+  /** "Continue with Google" is set up (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET). */
+  googleSignIn: boolean;
 }
 
 export interface OperatorLite {

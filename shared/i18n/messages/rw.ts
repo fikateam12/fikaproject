@@ -110,6 +110,10 @@ export const rw: Messages = {
     goHome: "Jya ahabanza",
     switchAccount: "Injira ukoresheje indi konti",
     agreement: "Ukomeje, uba wemeye amategeko n'amabwiriza ya FIKA.",
+    continueWithGoogle: "Komeza na Google",
+    or: "cyangwa",
+    googleTitle: "Intambwe ya nyuma",
+    googleSubtitle: "Emeza nimero yawe ya telefoni. Amatike na SMS bizayoherezwaho.",
   },
   home: {
     whereTo: "Ujya he?",
@@ -1283,6 +1287,9 @@ export const rw: Messages = {
     RATE_LIMITED: "Wagerageje inshuro nyinshi. Tegereza gato wongere ugerageze.",
     OTP_INVALID: "Iyo kode si yo.",
     OTP_EXPIRED: "Iyo kode yararangiye. Saba indi nshya.",
+    GOOGLE_SIGN_IN_FAILED: "Kwinjira na Google ntibyakunze. Ongera ugerageze.",
+    GOOGLE_SESSION_EXPIRED: "Kwinjira na Google byarangiye. Ongera utangire.",
+    GOOGLE_NOT_CONFIGURED: "Kwinjira na Google ntibiraboneka.",
     OTP_TOO_MANY_ATTEMPTS: "Wagerageje inshuro nyinshi. Saba kode nshya.",
     PHONE_INVALID: "Andika nimero ya telefoni yo mu Rwanda.",
     EMAIL_INVALID: "Andika aderesi ya imeri yemewe.",
@@ -1342,6 +1349,12 @@ export const rw: Messages = {
   },
   notifications: {
     otpSms: "Kode yawe ya FIKA ni {code}. Izarangira mu minota {minutes}. Ntuzayihe undi muntu.",
+    accountEmailSubject: "Konti yawe ya FIKA",
+    accountEmailBody:
+      "Muraho {name},\n\nItsinda rya FIKA ryagufunguriye konti: {role}.\n\nInjirira hano: {url}\nIzina ryo kwinjira: {login}\nIjambobanga: {password}\n\nHindura iri jambobanga umaze kwinjira, kandi ntuhe undi muntu iyi aderesi cyangwa ijambobanga ryawe.\n\nFIKA",
+    passwordEmailSubject: "Ijambobanga rishya rya FIKA",
+    passwordEmailBody:
+      "Muraho {name},\n\nItsinda rya FIKA ryashyize ijambobanga rishya kuri konti yawe ({role}). Wasohowe kuri buri gikoresho.\n\nInjirira hano: {url}\nIzina ryo kwinjira: {login}\nIjambobanga rishya: {password}\n\nHindura iri jambobanga umaze kwinjira.\n\nFIKA",
     ticketSms:
       "[FIKA] Yego! Ticket Yabonetse.\nKompanyi: {operator}\nUrugendo: {from} -> {to}\nItariki: {date} | Isaha: {time}\nIntebe: {seat} | Pulake: {plate}\nIgiciro: {fare}\nNimero y'itike: {ticketCode}\nKode yo kwemeza: {validationCode}",
     agentWelcomeSms:

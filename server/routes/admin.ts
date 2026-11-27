@@ -78,7 +78,7 @@ adminRouter.post(
   validate({ body: onboarding }),
   async (req, res) => {
     const { admin, ...company } = body<z.infer<typeof onboarding>>(req);
-    res.status(201).json(await onboardCompany(claimsOf(req), { company, admin }, ip(req)));
+    res.status(201).json(await onboardCompany(claimsOf(req), { company, admin }, ip(req), req.locale));
   },
 );
 
@@ -161,7 +161,9 @@ adminRouter.post(
     }),
   }),
   async (req, res) => {
-    res.status(201).json(await createStaff(claimsOf(req), params(req).id, body(req), ip(req)));
+    res
+      .status(201)
+      .json(await createStaff(claimsOf(req), params(req).id, body(req), ip(req), { locale: req.locale }));
   },
 );
 
@@ -192,6 +194,7 @@ adminRouter.post(
       params(req).id,
       body<{ password: string }>(req).password,
       ip(req),
+      req.locale,
     );
     res.status(204).end();
   },
@@ -298,7 +301,7 @@ adminRouter.post(
     }),
   }),
   async (req, res) => {
-    res.status(201).json(await createAgent(claimsOf(req), body(req), ip(req)));
+    res.status(201).json(await createAgent(claimsOf(req), body(req), ip(req), req.locale));
   },
 );
 
@@ -330,6 +333,7 @@ adminRouter.post(
       params(req).id,
       body<{ password: string }>(req).password,
       ip(req),
+      req.locale,
     );
     res.status(204).end();
   },

@@ -30,6 +30,7 @@ publicRouter.get("/config", async (_req, res) => {
     supportEmail: settings.supportEmail,
     maxPlacesPerBooking: settings.maxBookingSeats,
     fareCapEnforcement: DEFAULT_SETTINGS.fareCapEnforcement,
+    googleSignIn: config.google.enabled,
   };
   res.json(dto);
 });

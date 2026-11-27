@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "../../shared/constants";
 import type { StaffMemberDTO } from "../../shared/types";
 import { db, type Queryable, transaction } from "../db";
 import { slugify } from "../lib/crypto";
@@ -15,6 +16,7 @@ import {
   setStaffPassword,
   updateStaff,
 } from "../models/staff";
+import { emailAccountDetails } from "./account-emails";
 import { type AccessClaims, branchOf } from "./tokens";
 
 // Accounts of bus company staff (SRS 2.1). The Master System Admin manages every company's accounts;
@@ -87,7 +89,12 @@ export async function createStaff(
   companyId: string,
   input: NewStaff,
   ip: string | null,
-  q?: Queryable,
+  options: {
+    /** Inside the caller's transaction: the caller sends the welcome email once it commits. */
+    q?: Queryable;
+    /** Language of the welcome email (the FIKA admin's). */
+    locale?: Locale;
+  } = {},
 ): Promise<StaffMemberDTO> {
   assertMayManage(actor, companyId, input.role, input.stationId);
   if (!input.phone && !input.email) throw invalidField("phone", "Give a phone number or an email address");
@@ -109,10 +116,33 @@ export async function createStaff(
       },
       client,
     );
-    const row = await findStaffById(id, client);
-    return staffDTO(row as StaffRow);
+    return (await findStaffById(id, client)) as StaffRow;
   };
-  return q ? run(q) : transaction(run);
+  if (options.q) return staffDTO(await run(options.q));
+  const created = await transaction(run);
+  emailNewStaff(actor, created, input.password, options.locale);
+  return staffDTO(created);
+}
+
+/** An account the FIKA team opened gets its sign-in details by email (see account-emails.ts). */
+export function emailNewStaff(
+  actor: AccessClaims,
+  staff: Pick<StaffRow, "email" | "full_name" | "role" | "company_name">,
+  password: string,
+  locale: Locale = DEFAULT_LOCALE,
+): boolean {
+  return emailAccountDetails(
+    actor,
+    {
+      to: staff.email,
+      name: staff.full_name,
+      role: staff.role,
+      detail: staff.company_name,
+      password,
+      reason: "created",
+    },
+    locale,
+  );
 }
 
 export async function listCompanyStaff(actor: AccessClaims, companyId: string): Promise<StaffMemberDTO[]> {
@@ -172,9 +202,10 @@ export async function resetStaffPassword(
   staffId: string,
   password: string,
   ip: string | null,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<void> {
   const passwordHash = await hashPassword(password);
-  await transaction(async (client) => {
+  const staff = await transaction(async (client) => {
     const staff = await findStaffById(staffId, client);
     if (!staff) throw notFound();
     assertMayManage(actor, staff.company_id, staff.role, staff.station_id);
@@ -191,5 +222,18 @@ export async function resetStaffPassword(
       },
       client,
     );
+    return staff;
   });
+  emailAccountDetails(
+    actor,
+    {
+      to: staff.email,
+      name: staff.full_name,
+      role: staff.role,
+      detail: staff.company_name,
+      password,
+      reason: "password_reset",
+    },
+    locale,
+  );
 }

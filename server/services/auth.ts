@@ -54,7 +54,7 @@ export interface SignIn {
 /** Two tabs refreshing at once both send the same token; the slower one is not treated as theft. */
 const PARALLEL_REFRESH_SECONDS = 30;
 
-async function openSession(account: Account, meta: RequestMeta, q: Queryable): Promise<SignIn> {
+export async function openSession(account: Account, meta: RequestMeta, q: Queryable): Promise<SignIn> {
   const refreshToken = newRefreshToken(account.dto.type);
   const refreshExpiresAt = new Date(Date.now() + config.refreshTokenTtlDays * 86_400_000);
   await insertSession(
