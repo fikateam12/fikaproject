@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Phone, QrCode, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, Suspense, useEffect, useId, useState } from "react";
 import { CompanyLogo } from "@/components/company-logo";
 import { FlowHeader, SectionLabel, StickyAction } from "@/components/passenger/shell";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -16,14 +16,48 @@ import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { rememberGuestBooking } from "@/lib/guest-bookings";
 import { useI18n } from "@/lib/i18n";
-import { randomKey } from "@/lib/utils";
+import { cn, randomKey } from "@/lib/utils";
 import { MAX_PLACES_PER_BOOKING } from "@/shared/constants";
 import { formatRwf, networkOf, normalizeRwPhone } from "@/shared/money";
 import { formatClock, formatDuration } from "@/shared/time";
 import type { BookingDTO, GuestBookingDTO, TripDTO } from "@/shared/types";
 
-const inlineInput =
-  "mt-0.5 w-full bg-transparent text-[17px] text-ink placeholder:text-faint focus:outline-none aria-[invalid=true]:text-error-ink";
+/** A clearly drawn text box with an icon at its start, so it is plain where to type. */
+function IconInput({
+  icon,
+  invalid,
+  className,
+  ...props
+}: ComponentProps<"input"> & { icon: ReactNode; invalid?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "flex h-12 items-center gap-3 rounded-input border bg-paper px-3.5 transition-colors focus-within:border-ink focus-within:ring-2 focus-within:ring-black/10",
+        invalid ? "border-error-ink" : "border-line",
+        className,
+      )}
+    >
+      <span className="shrink-0 text-muted [&_svg]:size-5" aria-hidden>
+        {icon}
+      </span>
+      <input
+        {...props}
+        aria-invalid={invalid}
+        className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-ink placeholder:text-faint focus:outline-none"
+      />
+    </div>
+  );
+}
+
+/** One line of the summary: what on the left, the value on the right. */
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-3">
+      <dt className="shrink-0 text-sm text-muted">{label}</dt>
+      <dd className="min-w-0 text-right text-[15px] font-semibold">{children}</dd>
+    </div>
+  );
+}
 
 const STEPS = ["passengers", "summary", "pay"] as const;
 type Step = (typeof STEPS)[number];
@@ -203,20 +237,20 @@ function Booking() {
 
             <section>
               <SectionLabel>{t("booking.travelerDetails")}</SectionLabel>
-              <div className="divide-y divide-line rounded-2xl bg-canvas">
+              <div className="space-y-4">
                 {names.map((value, i) => (
                   // One field per traveller: they come and go with the number above.
-                  <div key={`traveler-${i + 1}`} className="px-5 py-3.5">
-                    <label htmlFor={`${nameId}-${i}`} className="block text-sm text-faint">
+                  <div key={`traveler-${i + 1}`}>
+                    <label htmlFor={`${nameId}-${i}`} className="mb-1.5 block text-sm font-medium">
                       {t("booking.otherTraveler", { n: i + 1 })}
                     </label>
-                    <input
+                    <IconInput
                       id={`${nameId}-${i}`}
+                      icon={<UserRound />}
                       value={value}
                       onChange={(e) => setName(i, e.target.value)}
                       autoComplete={i === 0 ? "name" : "off"}
-                      aria-invalid={fieldError === `name-${i}`}
-                      className={inlineInput}
+                      invalid={fieldError === `name-${i}`}
                     />
                   </div>
                 ))}
@@ -238,41 +272,44 @@ function Booking() {
                 {formatDate(tr.departureAt, locale, { weekday: "short" })}
               </p>
             </div>
-            <div className="space-y-5 bg-paper px-5 py-5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="flex min-w-0 items-center gap-2 font-semibold">
-                  <CompanyLogo name={tr.company.name} url={tr.company.logoUrl} size={24} />
-                  <span className="truncate">{tr.company.name}</span>
-                </p>
-                <span className="shrink-0 rounded-full border border-line px-3 py-1 font-mono text-sm">
-                  {tr.plateNumber}
+            <dl className="divide-y divide-line bg-paper px-5">
+              <Row label={t("ticket.operator")}>
+                <span className="inline-flex items-center gap-2">
+                  <CompanyLogo name={tr.company.name} url={tr.company.logoUrl} size={20} />
+                  {tr.company.name}
                 </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <p className="text-2xl font-bold tabular">{formatClock(tr.departureAt)}</p>
-                <span className="flex flex-1 items-center" aria-hidden>
-                  <span className="h-px flex-1 border-t-2 border-dashed border-line" />
-                  {tr.durationMinutes ? (
-                    <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold">
-                      {formatDuration(tr.durationMinutes)}
-                    </span>
-                  ) : null}
-                  <span className="h-px flex-1 border-t-2 border-dashed border-line" />
+              </Row>
+              <Row label={t("ticket.plate")}>
+                <span className="font-mono">{tr.plateNumber}</span>
+              </Row>
+              <Row label={t("ticket.departure")}>{formatClock(tr.departureAt)}</Row>
+              <Row label={t("booking.arrival")}>{tr.arrivalAt ? formatClock(tr.arrivalAt) : "—"}</Row>
+              {tr.durationMinutes ? (
+                <Row label={t("booking.duration")}>{formatDuration(tr.durationMinutes)}</Row>
+              ) : null}
+              <Row label={t("booking.travelers")}>
+                <ul className="space-y-1">
+                  {names.map((n, i) => (
+                    <li key={`summary-${i + 1}`}>{n.trim()}</li>
+                  ))}
+                </ul>
+              </Row>
+              <Row label={t("ticket.fare")}>
+                <span className="tabular">
+                  {seats} × {formatRwf(tr.priceRwf)}
                 </span>
-                <p className="text-2xl font-bold tabular">{tr.arrivalAt ? formatClock(tr.arrivalAt) : "—"}</p>
+              </Row>
+              <div className="flex items-center justify-between gap-4 py-4">
+                <dt className="text-lg font-bold">{t("booking.total")}</dt>
+                <dd className="text-2xl font-bold tabular">{formatRwf(total)}</dd>
               </div>
-              <ul className="space-y-1.5 border-t border-dashed border-line pt-4">
-                {names.map((n, i) => (
-                  <li key={`summary-${i + 1}`} className="flex justify-between gap-3 text-[15px]">
-                    <span className="truncate font-medium">{n.trim()}</span>
-                    <span className="shrink-0 tabular text-muted">{formatRwf(tr.priceRwf)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex items-center justify-between border-t border-dashed border-line pt-4">
-                <span className="text-lg font-bold">{t("booking.total")}</span>
-                <span className="text-2xl font-bold tabular">{formatRwf(total)}</span>
-              </div>
+            </dl>
+            {/* The real QR is on the ticket once paid; a code before that would not scan. */}
+            <div className="flex items-center gap-4 border-t border-dashed border-line bg-canvas px-5 py-4">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line bg-paper text-faint">
+                <QrCode className="size-8" aria-hidden />
+              </span>
+              <p className="text-sm text-muted">{t("booking.qrAfterPayment")}</p>
             </div>
           </section>
         ) : null}
@@ -284,12 +321,13 @@ function Booking() {
               <span className="text-2xl font-bold tabular">{formatRwf(total)}</span>
             </section>
             <section>
-              <div className="rounded-2xl bg-canvas px-5 py-3.5">
-                <label htmlFor={payerId} className="block text-sm text-faint">
+              <div>
+                <label htmlFor={payerId} className="mb-1.5 block text-sm font-medium">
                   {t("booking.payer")}
                 </label>
-                <input
+                <IconInput
                   id={payerId}
+                  icon={<Phone />}
                   value={draft.payer}
                   onChange={(e) => {
                     update({ payer: e.target.value });
@@ -299,11 +337,10 @@ function Booking() {
                   inputMode="tel"
                   autoComplete="tel"
                   placeholder="078 812 3456"
-                  aria-invalid={fieldError === "payer"}
-                  className={inlineInput}
+                  invalid={fieldError === "payer"}
                 />
                 {fieldError === "payer" ? (
-                  <p className="mt-1 text-sm text-error-ink">{t("errors.PHONE_NOT_MOBILE_MONEY")}</p>
+                  <p className="mt-1.5 text-sm text-error-ink">{t("errors.PHONE_NOT_MOBILE_MONEY")}</p>
                 ) : null}
               </div>
               {status === "anonymous" ? (
