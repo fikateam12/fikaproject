@@ -69,7 +69,8 @@ interface Desk {
 
 /** The cashier's company and bus park, from the access token. */
 function deskOf(actor: AccessClaims): Desk {
-  if (actor.typ !== "staff" || !actor.cid || !actor.sid) throw forbidden();
+  if (actor.typ !== "staff" || !actor.cid) throw forbidden("FORBIDDEN", { needed: ["tickets.cash"] });
+  if (!actor.sid) throw forbidden("NO_STATION");
   return { staffId: actor.sub, companyId: actor.cid, stationId: actor.sid };
 }
 
@@ -493,7 +494,7 @@ export async function closeDesk(
 
 /** Every desk of the operator's company on a day (SRS 2.2 "View Station Cash Reconciliation: company"). */
 export async function companyCash(actor: AccessClaims, date?: string): Promise<CompanyCashDTO> {
-  if (!actor.cid) throw forbidden();
+  if (!actor.cid) throw forbidden("NO_COMPANY");
   const day = date ?? kigaliDate();
   // A branch manager sees the desks of their branch only.
   const branch = branchOf(actor);
@@ -534,7 +535,7 @@ export async function companyCash(actor: AccessClaims, date?: string): Promise<C
 
 /** The company's cash ledger between two days as CSV (SRS 2.1 "company-wide financial export"). */
 export async function companyCashCsv(actor: AccessClaims, from: string, to: string): Promise<string> {
-  if (!actor.cid) throw forbidden();
+  if (!actor.cid) throw forbidden("NO_COMPANY");
   if (to < from || addDays(from, 92) < to) throw badRequest();
   const rows = await findCompanyLedger(actor.cid, from, to, undefined, branchOf(actor));
   return toCsv([

@@ -15,7 +15,7 @@ import type { AccessClaims } from "./tokens";
 // Fleet and driver rosters of a bus company (SRS 2.1), managed by its Transport Operator Admin.
 
 export function companyOf(actor: AccessClaims): string {
-  if (!actor.cid) throw forbidden();
+  if (!actor.cid) throw forbidden("NO_COMPANY");
   return actor.cid;
 }
 

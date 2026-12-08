@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowRight, Phone, QrCode, UserRound } from "lucide-react";
+import { ArrowRight, CircleAlert, Phone, QrCode, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { type ComponentProps, type ReactNode, Suspense, useEffect, useId, useState } from "react";
@@ -16,7 +16,7 @@ import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { rememberGuestBooking } from "@/lib/guest-bookings";
 import { useI18n } from "@/lib/i18n";
-import { cn, randomKey } from "@/lib/utils";
+import { cn, homeForRole, randomKey } from "@/lib/utils";
 import { MAX_PLACES_PER_BOOKING } from "@/shared/constants";
 import { formatRwf, networkOf, normalizeRwPhone } from "@/shared/money";
 import { formatClock, formatDuration } from "@/shared/time";
@@ -105,7 +105,10 @@ function Booking() {
   const params = useSearchParams() ?? new URLSearchParams();
   const asked = params.get("step");
   const step: Step = STEPS.includes(asked as Step) ? (asked as Step) : "passengers";
-  const { user, status } = useAuth();
+  const { user, status, signOut } = useAuth();
+  // Staff, agents and admins share this browser session but can't buy passenger tickets (SRS 2.2):
+  // say so before the passenger fills anything in, not when the payment is refused.
+  const wrongAccount = status === "authenticated" && !!user && user.role !== "passenger";
   const payerId = useId();
   const nameId = useId();
 
@@ -124,7 +127,7 @@ function Booking() {
   // A signed-in passenger is the first traveller and pays with their number, unless they change it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: fill once the account is known
   useEffect(() => {
-    if (!user) return;
+    if (!user || user.role !== "passenger") return;
     if (!draft.names[0]) update({ names: [user.name ?? "", ...draft.names.slice(1)] });
     if (!draft.payer && user.phone) update({ payer: user.phone.replace("+250", "0") });
   }, [user]);
@@ -149,7 +152,8 @@ function Booking() {
           passengerNames: names.map((n) => n.trim()),
         },
       };
-      if (status === "authenticated") return (await apiFetch<BookingDTO>("/bookings", request)).id;
+      if (status === "authenticated" && !wrongAccount)
+        return (await apiFetch<BookingDTO>("/bookings", request)).id;
       const guest = await apiFetch<GuestBookingDTO>("/bookings/guest", request);
       rememberGuestBooking({ id: guest.booking.id, token: guest.token });
       return guest.booking.id;
@@ -219,6 +223,32 @@ function Booking() {
         subtitle={t("booking.stepOf", { n: STEPS.indexOf(step) + 1, total: STEPS.length })}
       />
       <main className="space-y-8 px-6 py-6">
+        {wrongAccount && user ? (
+          <section role="alert" className="rounded-2xl border border-line bg-canvas px-5 py-4">
+            <div className="flex gap-3">
+              <CircleAlert className="mt-0.5 size-5 shrink-0 text-error-ink" aria-hidden />
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold">
+                  {t("booking.wrongAccountTitle", {
+                    name: user.name ?? user.email ?? user.phone ?? "",
+                    role: t(`statuses.role.${user.role}`),
+                  })}
+                </p>
+                <p className="mt-1 text-sm text-muted">
+                  {t("booking.wrongAccountBody", { role: t(`statuses.role.${user.role}`) })}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => void signOut()}>
+                    {t("booking.signOutContinue")}
+                  </Button>
+                  <ButtonLink size="sm" variant="outline" href={homeForRole(user.role)}>
+                    {t("booking.openWorkspace")}
+                  </ButtonLink>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
         {step === "passengers" ? (
           <>
             <section className="flex items-center justify-between gap-4 rounded-2xl bg-canvas px-5 py-4">
@@ -379,7 +409,7 @@ function Booking() {
             block
             onClick={pay}
             loading={book.isPending}
-            disabled={tr.seatsAvailable === 0 || status === "loading"}
+            disabled={tr.seatsAvailable === 0 || status === "loading" || wrongAccount}
           >
             {t("booking.payNow", { amount: formatRwf(total) })}
           </Button>

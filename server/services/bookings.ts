@@ -306,7 +306,7 @@ export async function getBooking(actor: AccessClaims, id: string): Promise<Booki
 
 /** A passenger's own bookings, or a field agent's assisted ones. */
 export async function listBookings(actor: AccessClaims): Promise<BookingDTO[]> {
-  if (actor.typ !== "user" && actor.typ !== "agent") throw forbidden();
+  if (actor.typ !== "user" && actor.typ !== "agent") throw forbidden("NO_BOOKING_LIST");
   const rows = await findBookingsFor(
     actor.typ === "user" ? { userId: actor.sub } : { agentId: actor.sub },
     50,

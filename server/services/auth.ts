@@ -430,7 +430,7 @@ export async function updateProfile(
   claims: AccessClaims,
   input: { name?: string; email?: string | null; language?: Locale },
 ): Promise<AccountDTO> {
-  if (claims.typ !== "user") throw forbidden();
+  if (claims.typ !== "user") throw forbidden("PASSENGERS_ONLY");
   await transaction(async (client) => {
     const user = await findUserById(claims.sub, client);
     if (!user) throw unauthorized();

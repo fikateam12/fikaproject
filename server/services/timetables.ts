@@ -374,10 +374,10 @@ export async function createExpressTrip(
   if (input.departureAt.getTime() <= Date.now()) throw badRequest("DEPARTURE_IN_PAST");
   const branch = branchOf(actor);
   // Fares are the agency owner's: a branch manager's trips keep the route's.
-  if (branch && input.priceRwf !== null) throw forbidden();
+  if (branch && input.priceRwf !== null) throw forbidden("BRANCH_FARE_LOCKED");
   return transaction(async (client) => {
     const route = await runnable(actor, input, client);
-    if (branch && route.origin_id !== branch) throw forbidden();
+    if (branch && route.origin_id !== branch) throw forbidden("OUTSIDE_BRANCH");
     const price = input.priceRwf ?? route.price_rwf;
     await assertWithinCap(
       { originId: route.origin_id, destinationId: route.dest_id, stopIds: stopIdsOf(route) },

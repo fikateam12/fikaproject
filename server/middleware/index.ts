@@ -1,6 +1,6 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { ZodError, type ZodType } from "zod";
-import { duplicateText, issueOf, validationText } from "../../shared/form-errors";
+import { duplicateText, forbiddenText, issueOf, validationText } from "../../shared/form-errors";
 import { resolveLocale } from "../../shared/i18n";
 import { getTranslator } from "../../shared/i18n/catalog";
 import { normalizeRwPhone } from "../../shared/money";
@@ -134,7 +134,12 @@ export function claimsOf(req: Request): AccessClaims {
 export function requireScope(...scopes: Scope[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.auth) return next(unauthorized());
-    next(scopes.some((scope) => req.auth?.scp.includes(scope)) ? undefined : forbidden());
+    // The refusal names what was needed, so the person is told what their account can't do.
+    next(
+      scopes.some((scope) => req.auth?.scp.includes(scope))
+        ? undefined
+        : forbidden("FORBIDDEN", { needed: scopes }),
+    );
   };
 }
 
@@ -198,14 +203,21 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return;
   }
   if (err instanceof ApiError) {
+    // A refusal says which account is signed in, so "no permission" is never a mystery.
+    const details =
+      err.code === "FORBIDDEN" && req.auth
+        ? { role: req.auth.role, ...(err.details as object | undefined) }
+        : err.details;
     const specific =
       err.code === "VALIDATION_ERROR"
-        ? validationText(err.details, t)
+        ? validationText(details, t)
         : err.code === "DUPLICATE"
-          ? duplicateText(err.details, t)
-          : null;
+          ? duplicateText(details, t)
+          : err.code === "FORBIDDEN"
+            ? forbiddenText(details, t)
+            : null;
     res.status(err.status).json({
-      error: { code: err.code, message: specific ?? t(`errors.${err.code}`), details: err.details },
+      error: { code: err.code, message: specific ?? t(`errors.${err.code}`), details },
     });
     return;
   }

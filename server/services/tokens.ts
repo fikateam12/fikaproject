@@ -29,7 +29,7 @@ export interface AccessClaims {
 export function branchOf(actor: AccessClaims): string | null {
   if (actor.role !== "branch_manager") return null;
   // Never the whole company by mistake.
-  if (!actor.sid) throw forbidden();
+  if (!actor.sid) throw forbidden("NO_STATION");
   return actor.sid;
 }
 

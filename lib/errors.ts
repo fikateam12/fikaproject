@@ -1,7 +1,14 @@
 "use client";
 
 import { toast } from "sonner";
-import { duplicateText, type FieldIssue, fieldOf, issueText, validationText } from "@/shared/form-errors";
+import {
+  duplicateText,
+  type FieldIssue,
+  fieldOf,
+  forbiddenText,
+  issueText,
+  validationText,
+} from "@/shared/form-errors";
 import type { Translator } from "@/shared/i18n";
 import { ApiError } from "./api";
 
@@ -16,7 +23,9 @@ export function errorMessage(err: unknown, t: Translator): string {
         ? validationText(err.details, t)
         : err.code === "DUPLICATE"
           ? duplicateText(err.details, t)
-          : null;
+          : err.code === "FORBIDDEN"
+            ? forbiddenText(err.details, t)
+            : null;
     if (specific) return specific;
     const key = `errors.${err.code}`;
     const translated = t(key);

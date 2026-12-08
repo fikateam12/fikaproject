@@ -120,7 +120,7 @@ export async function setIncentiveTiers(
 // ── The agent's own dashboard (agent.metrics) ────────────────────────────────
 
 function agentOf(actor: AccessClaims): string {
-  if (actor.typ !== "agent") throw forbidden();
+  if (actor.typ !== "agent") throw forbidden("AGENTS_ONLY");
   return actor.sub;
 }
 
@@ -218,7 +218,7 @@ export async function registerPassenger(
 ): Promise<AgentPassengerDTO> {
   const agentId = agentOf(actor);
   const agent = await findAgentById(agentId);
-  if (!agent?.is_active) throw forbidden();
+  if (!agent?.is_active) throw forbidden("ACCOUNT_SUSPENDED");
   // A number that already has an account was registered before: it isn't a new passenger.
   if (await findUserByPhone(input.phone)) throw conflict("PASSENGER_EXISTS");
   const language = isLocale(input.language) ? input.language : "rw";

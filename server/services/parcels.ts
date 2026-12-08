@@ -171,7 +171,7 @@ interface StaffActor {
 }
 
 function staffOf(actor: AccessClaims): StaffActor {
-  if (actor.typ !== "staff" || !actor.cid) throw forbidden();
+  if (actor.typ !== "staff" || !actor.cid) throw forbidden("STAFF_ONLY");
   return { staffId: actor.sub, companyId: actor.cid, stationId: actor.sid ?? null };
 }
 
@@ -472,7 +472,7 @@ export async function findParcels(
 ): Promise<ParcelDTO[]> {
   if (!query.phone && !query.code) return [];
   const companyId = actor.typ === "admin" ? null : (actor.cid ?? null);
-  if (actor.typ !== "admin" && !companyId) throw forbidden();
+  if (actor.typ !== "admin" && !companyId) throw forbidden("NO_COMPANY");
   const rows = await searchParcels({ companyId, phone: query.phone, code: query.code });
   return rows.map((r) => parcelDTO(r));
 }
@@ -504,8 +504,8 @@ export async function reissueReceipt(
   ctx: { ip: string | null; locale: Locale },
 ): Promise<ParcelReceiptDTO> {
   // SRS 6.3.2: FIKA may look up and resend a receipt, but prints nothing at a desk.
-  if (kind === "reprint" && actor.typ !== "staff") throw forbidden();
-  if (actor.typ !== "staff" && actor.typ !== "admin") throw forbidden();
+  if (kind === "reprint" && actor.typ !== "staff") throw forbidden("REPRINT_AT_DESK_ONLY");
+  if (actor.typ !== "staff" && actor.typ !== "admin") throw forbidden("STAFF_ONLY");
   const row = await visibleParcel(actor, id);
   const stationId = actor.typ === "staff" ? (actor.sid ?? null) : null;
   const event = kind === "reprint" ? "reprinted" : "resent";
@@ -585,7 +585,7 @@ export async function flagDispute(
 
 export async function deskSummary(actor: AccessClaims): Promise<ParcelDeskSummaryDTO> {
   const staff = staffOf(actor);
-  if (!staff.stationId) throw forbidden();
+  if (!staff.stationId) throw forbidden("NO_STATION");
   const today = kigaliDate();
   const [counts, incoming, outgoing, exceptions, rates, closed, station] = await Promise.all([
     findDeskCounts(staff.stationId, staff.staffId, kigaliDayRange(today)),
@@ -614,7 +614,7 @@ export async function deskSummary(actor: AccessClaims): Promise<ParcelDeskSummar
 /** The branch's parcels to hand over, with the hashes to check codes offline, and spare IDs. */
 export async function parcelManifest(actor: AccessClaims): Promise<ParcelManifestDTO> {
   const staff = staffOf(actor);
-  if (!staff.stationId) throw forbidden();
+  if (!staff.stationId) throw forbidden("NO_STATION");
   let reserved = await findReservedCodes(staff.staffId);
   for (let tries = 0; reserved.length < RESERVED_CODES && tries < RESERVED_CODES * 3; tries++) {
     const code = parcelCode();
@@ -667,7 +667,7 @@ export async function syncOffline(
   ip: string | null,
 ): Promise<ParcelSyncResultDTO> {
   const staff = staffOf(actor);
-  if (!staff.stationId) throw forbidden();
+  if (!staff.stationId) throw forbidden("NO_STATION");
   const stationId = staff.stationId;
   const results: ParcelSyncItemResultDTO[] = [];
   await transaction(async (client) => {
@@ -772,7 +772,7 @@ function rateCompany(actor: AccessClaims, companyId?: string): string {
     if (!companyId) throw badRequest();
     return companyId;
   }
-  if (actor.typ !== "staff" || !actor.cid) throw forbidden();
+  if (actor.typ !== "staff" || !actor.cid) throw forbidden("STAFF_ONLY");
   return actor.cid;
 }
 

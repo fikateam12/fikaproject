@@ -23,7 +23,7 @@ import { type AccessClaims, branchOf } from "./tokens";
 export const MAX_REPORT_DAYS = 92;
 
 function companyOf(actor: AccessClaims): string {
-  if (!actor.cid) throw forbidden();
+  if (!actor.cid) throw forbidden("NO_COMPANY");
   return actor.cid;
 }
 

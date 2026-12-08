@@ -145,6 +145,11 @@ export const fr: Messages = {
     notEnoughPlaces: "Pas assez de places pour {count}",
   },
   booking: {
+    wrongAccountTitle: "Vous êtes connecté en tant que {name} ({role})",
+    wrongAccountBody:
+      "Un compte {role} ne peut pas acheter de billets passagers : le paiement serait refusé. Déconnectez-vous pour réserver en tant que passager ; les voyageurs et noms saisis restent remplis.",
+    signOutContinue: "Se déconnecter et continuer",
+    openWorkspace: "Aller à mon espace",
     arrival: "Arrivée",
     duration: "Durée",
     travelers: "Voyageurs",
@@ -1345,6 +1350,60 @@ export const fr: Messages = {
     NETWORK: "Erreur réseau. Vérifiez votre connexion et réessayez.",
     INTERNAL: "Une erreur s'est produite de notre côté. Veuillez réessayer.",
     SERVICE_BUSY: "FIKA est très sollicité en ce moment. Réessayez dans quelques secondes.",
+    NO_COMPANY:
+      "Ce compte n'appartient à aucune compagnie de bus : il n'a pas de données de compagnie à ouvrir.",
+    NO_STATION:
+      "Ce compte n'est encore rattaché à aucune gare. Demandez au Super administrateur de l'agence de lui en attribuer une.",
+    STAFF_ONLY: "Seul le personnel d'une compagnie de bus peut faire cela, depuis sa gare.",
+    AGENTS_ONLY: "Seuls les comptes Agent Fika ont cette page.",
+    PASSENGERS_ONLY:
+      "Seuls les comptes passagers modifient leurs propres informations ici. Celles du personnel sont modifiées par leurs administrateurs.",
+    NO_BOOKING_LIST: "Seuls les comptes passagers et Agent Fika ont une liste de réservations.",
+    REPRINT_AT_DESK_ONLY:
+      "Les reçus se réimpriment au guichet d'une gare. D'ici, vous pouvez le renvoyer par SMS.",
+    OTHER_COMPANY: "Ceci appartient à une autre compagnie de bus.",
+    BRANCH_OWN_DESKS_ONLY: "Un Chef d'agence ne gère que les Opérateurs de guichet de sa propre agence.",
+    CANNOT_MANAGE_ROLE:
+      "Un Super administrateur de l'agence ne peut ajouter et gérer que des Chefs d'agence et des Opérateurs de guichet.",
+    CANNOT_DEACTIVATE_SELF:
+      "Vous ne pouvez pas désactiver votre propre compte. Demandez à un autre administrateur.",
+    BRANCH_FARE_LOCKED:
+      "Un Chef d'agence ne peut pas fixer de tarif : le trajet garde le tarif de la ligne fixé par le Super administrateur de l'agence.",
+    OUTSIDE_BRANCH: "Cette ligne ne part pas de la gare de votre agence.",
+  },
+  access: {
+    signedInAs: "Vous êtes connecté en tant que {role}, et ce compte ne peut pas {action}.",
+    noAction: "Vous êtes connecté en tant que {role}, et ce compte ne peut pas faire cela.",
+    cannot: "Votre compte ne peut pas {action}.",
+    bookingHint: "Déconnectez-vous, puis réservez en tant que passager ou sans compte.",
+    actions: {
+      trips_search: "rechercher de trajets",
+      bookings_self: "acheter de billets passagers",
+      bookings_assisted: "réserver pour des passagers sur place",
+      passengers_register: "inscrire de passagers",
+      tickets_cash: "vendre de billets en espèces au guichet",
+      boarding_verify: "contrôler les billets à l'embarquement",
+      agent_metrics: "voir les résultats d'Agent Fika",
+      parcels_register: "enregistrer de colis",
+      parcels_track: "suivre de colis",
+      parcels_custody: "mettre à jour l'étape de remise d'un colis",
+      fleet_manage: "gérer les bus et les chauffeurs",
+      staff_manage: "gérer les comptes du personnel",
+      timetables_manage: "gérer les horaires et les tarifs des lignes",
+      trips_manage: "gérer les trajets",
+      rura_view: "voir les plafonds tarifaires RURA",
+      rura_manage: "modifier les plafonds tarifaires RURA",
+      reconciliation_desk: "clôturer la caisse d'un guichet",
+      reconciliation_company: "voir le rapprochement de caisse de la compagnie",
+      reconciliation_global: "voir le rapprochement de caisse de toutes les compagnies",
+      companies_onboard: "intégrer ni suspendre de compagnies de bus",
+      agents_manage: "gérer les Agents Fika",
+      commission_manage: "modifier la commission de FIKA",
+      apikeys_manage: "gérer les clés API",
+      finance_clearinghouse: "voir la chambre de compensation et les versements",
+      telemetry_view: "voir la télémétrie API, USSD et SMS",
+      audit_view: "voir le journal d'audit",
+    },
   },
   formErrors: {
     withField: "{field} : {reason}",

@@ -119,3 +119,31 @@ export function issueOf(issue: {
   if (typeof issue.format === "string") out.format = issue.format;
   return out;
 }
+
+/** What the API attaches to a 403 FORBIDDEN: the account's role and the permissions it lacked. */
+export interface ForbiddenDetails {
+  role?: string;
+  needed?: string[];
+}
+
+/**
+ * The message for a 403 FORBIDDEN: which account is signed in and what it can't do ("You're signed
+ * in as Agency Super Admin, and that account can't buy passenger tickets."), or null without details.
+ */
+export function forbiddenText(details: unknown, t: Translator): string | null {
+  if (!details || typeof details !== "object") return null;
+  const { role, needed } = details as ForbiddenDetails;
+  const scope = Array.isArray(needed) && typeof needed[0] === "string" ? needed[0] : null;
+  const actionKey = scope ? `access.actions.${scope.replace(/\./g, "_")}` : null;
+  const action = actionKey && t(actionKey) !== actionKey ? t(actionKey) : null;
+  const roleKey = role ? `statuses.role.${role}` : null;
+  const roleName = roleKey && t(roleKey) !== roleKey ? t(roleKey) : null;
+  if (!action && !roleName) return null;
+  const text = roleName
+    ? action
+      ? t("access.signedInAs", { role: roleName, action })
+      : t("access.noAction", { role: roleName })
+    : t("access.cannot", { action });
+  // Someone signed in to staff work trying to buy a ticket: say how to get it done.
+  return scope === "bookings.self" ? `${text} ${t("access.bookingHint")}` : text;
+}

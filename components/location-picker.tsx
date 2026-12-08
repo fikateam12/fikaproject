@@ -124,24 +124,37 @@ export function LocationPicker({
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={title} side="sheet">
-      <div className="relative mb-3">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-          aria-hidden
-        />
-        <input
-          autoFocus
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("home.searchLocation")}
-          aria-label={t("home.searchLocation")}
-          className="h-12 w-full rounded-card bg-canvas pl-9 pr-3 text-[15px] placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-black/10"
-        />
+    <Dialog open={open} onOpenChange={onOpenChange} title={title} side="sheet" fill>
+      {/* The search box stays in view while the list scrolls under it. */}
+      <div className="sticky top-0 z-10 -mx-5 -mt-4 bg-paper px-5 pt-4 pb-3">
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter takes the first match, so the keyboard never has to be closed to choose.
+              const first = stations[0] ?? others[0];
+              if (e.key === "Enter" && first) {
+                e.preventDefault();
+                pick(first);
+              }
+            }}
+            enterKeyHint="search"
+            autoComplete="off"
+            placeholder={t("home.searchLocation")}
+            aria-label={t("home.searchLocation")}
+            className="h-12 w-full rounded-card bg-canvas pl-9 pr-3 text-[16px] placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-black/10"
+          />
+        </div>
+        {from && reach ? (
+          <p className="mt-3 px-2 text-sm text-muted">{t("home.journeysFrom", { place: from.name })}</p>
+        ) : null}
       </div>
-      {from && reach ? (
-        <p className="mb-3 px-2 text-sm text-muted">{t("home.journeysFrom", { place: from.name })}</p>
-      ) : null}
       {isLoading ? (
         <div className="py-8 text-center">
           <Spinner />

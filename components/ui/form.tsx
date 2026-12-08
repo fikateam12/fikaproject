@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { groupDigits } from "@/shared/money";
 
 const control =
-  "w-full rounded-input border border-line bg-paper px-3 text-[15px] text-ink placeholder:text-faint transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-black/10 disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-error-ink";
+  "w-full rounded-input border border-line bg-paper px-3 text-[16px] sm:text-[15px] text-ink placeholder:text-faint transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-black/10 disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-error-ink";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(control, "h-11", className)} {...props} />;
@@ -211,7 +211,7 @@ export function PhoneInput({ className, ...props }: ComponentProps<"input">) {
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"
-        className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] tabular placeholder:text-faint focus:outline-none"
+        className="h-full min-w-0 flex-1 bg-transparent px-3 text-[16px] sm:text-[15px] tabular placeholder:text-faint focus:outline-none"
         placeholder="788 123 456"
         {...props}
       />

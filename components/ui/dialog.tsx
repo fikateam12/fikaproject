@@ -2,10 +2,40 @@
 
 import { X } from "lucide-react";
 import { Dialog as D } from "radix-ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
+
+/**
+ * The part of a phone screen the on-screen keyboard covers, and the height left above it; null
+ * while no keyboard is open. Browsers leave fixed elements where they were when the keyboard opens
+ * (iOS always, Android by default), so a bottom sheet would end up behind it.
+ */
+function useKeyboard(active: boolean): { inset: number; height: number } | null {
+  const [keyboard, setKeyboard] = useState<{ inset: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = typeof window === "undefined" ? null : window.visualViewport;
+    if (!active || !vv) {
+      setKeyboard(null);
+      return;
+    }
+    const phone = window.matchMedia("(max-width: 639px)");
+    const update = () => {
+      const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      // Under 80 px is the browser toolbar moving, not a keyboard.
+      setKeyboard(phone.matches && inset > 80 ? { inset, height: Math.round(vv.height) } : null);
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [active]);
+  return keyboard;
+}
 
 export function Dialog({
   open,
@@ -16,6 +46,7 @@ export function Dialog({
   footer,
   size = "md",
   side = "center",
+  fill = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -26,8 +57,14 @@ export function Dialog({
   size?: "sm" | "md" | "lg";
   /** "sheet" slides up from the bottom on phones (passenger app). */
   side?: "center" | "sheet";
+  /**
+   * A sheet as tall as the screen allows, whatever its content: a list filtered while typing then
+   * stays right under the search box instead of shrinking down behind the keyboard.
+   */
+  fill?: boolean;
 }) {
   const t = useT();
+  const keyboard = useKeyboard(open && side === "sheet");
   const width = { sm: "sm:max-w-sm", md: "sm:max-w-lg", lg: "sm:max-w-2xl" }[size];
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
@@ -39,8 +76,19 @@ export function Dialog({
             side === "sheet"
               ? "inset-x-0 bottom-0 rounded-t-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card"
               : "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-card max-sm:max-w-[calc(100%-2rem)]",
+            side === "sheet" && fill && "max-sm:h-[92dvh]",
             width,
           )}
+          // With the keyboard open, the sheet sits on top of it and fits in what is left of the screen.
+          style={
+            keyboard
+              ? {
+                  bottom: keyboard.inset,
+                  maxHeight: keyboard.height - 8,
+                  height: fill ? keyboard.height - 8 : undefined,
+                }
+              : undefined
+          }
         >
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div className="min-w-0">
@@ -57,7 +105,7 @@ export function Dialog({
               </Button>
             </D.Close>
           </div>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
           {footer ? (
             <div className="flex justify-end gap-2 border-t border-line px-5 py-3 safe-bottom">{footer}</div>
           ) : null}

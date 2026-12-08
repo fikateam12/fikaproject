@@ -49,12 +49,13 @@ function assertMayManage(
   stationId: string | null,
 ): void {
   if (actor.scp.includes("companies.onboard")) return;
-  if (!actor.scp.includes("staff.manage") || actor.cid !== companyId) throw forbidden();
+  if (!actor.scp.includes("staff.manage")) throw forbidden("FORBIDDEN", { needed: ["staff.manage"] });
+  if (actor.cid !== companyId) throw forbidden("OTHER_COMPANY");
   const branch = branchOf(actor);
   const allowed = branch
     ? role === "station_agent" && stationId === branch
     : role === "station_agent" || role === "branch_manager";
-  if (!allowed) throw forbidden();
+  if (!allowed) throw forbidden(branch ? "BRANCH_OWN_DESKS_ONLY" : "CANNOT_MANAGE_ROLE");
 }
 
 /** Who the actor's staff list shows: FIKA everyone, an operator admin their branch managers and
@@ -146,7 +147,7 @@ export function emailNewStaff(
 }
 
 export async function listCompanyStaff(actor: AccessClaims, companyId: string): Promise<StaffMemberDTO[]> {
-  if (!actor.scp.includes("companies.onboard") && actor.cid !== companyId) throw forbidden();
+  if (!actor.scp.includes("companies.onboard") && actor.cid !== companyId) throw forbidden("OTHER_COMPANY");
   return (await findStaffByCompany(companyId, visibleStaff(actor), db())).map(staffDTO);
 }
 
@@ -166,7 +167,8 @@ export async function changeStaff(
     const before = await findStaffById(staffId, client);
     if (!before) throw notFound();
     assertMayManage(actor, before.company_id, before.role, before.station_id);
-    if (actor.typ === "staff" && actor.sub === staffId && input.active === false) throw forbidden();
+    if (actor.typ === "staff" && actor.sub === staffId && input.active === false)
+      throw forbidden("CANNOT_DEACTIVATE_SELF");
     if (input.stationId !== undefined && before.role !== "operator_admin") {
       // A branch manager can't move a cashier to another branch.
       assertMayManage(actor, before.company_id, before.role, input.stationId);
