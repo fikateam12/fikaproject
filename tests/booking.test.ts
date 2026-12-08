@@ -12,6 +12,7 @@ import type {
   CompanyRouteDTO,
   CompanyTripDTO,
   GuestBookingDTO,
+  LocationConnectionsDTO,
   TicketCheckDTO,
   TripDTO,
 } from "../shared/types";
@@ -127,6 +128,28 @@ before(async () => {
 after(async () => {
   await api.close();
   await stopDatabase();
+});
+
+describe("journeys", () => {
+  it("lists the pairs of stops with a RURA fare, so From and To only offer real journeys", async () => {
+    const client = api.client();
+    const has = (pairs: [string, string][], a: string, b: string) =>
+      pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    const before = await client.request<LocationConnectionsDTO>("GET", "/locations/connections");
+    assert.equal(before.status, 200);
+    assert.ok(has(before.body.pairs, places.kigali, places.musanze));
+    assert.ok(!has(before.body.pairs, places.kigali, places.base), "no fare, no journey");
+
+    const admin = api.client();
+    await signIn(admin, "admin", "boss@fika.test");
+    await admin.request("PUT", "/admin/fare-caps", {
+      originId: places.base,
+      destinationId: places.kigali,
+      capRwf: 2158,
+    });
+    const after = await client.request<LocationConnectionsDTO>("GET", "/locations/connections");
+    assert.ok(has(after.body.pairs, places.kigali, places.base), "a new fare opens the journey at once");
+  });
 });
 
 describe("search", () => {

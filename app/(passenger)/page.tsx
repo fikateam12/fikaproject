@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpDown, ChevronRight, Flag, MapPin, Package, Search, T
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LocationPicker, useLocations } from "@/components/location-picker";
+import { isJourney, LocationPicker, useConnections, useLocations } from "@/components/location-picker";
 import { PassengerShell, SectionLabel } from "@/components/passenger/shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/feedback";
@@ -23,6 +23,7 @@ export default function HomePage() {
   const { status, user } = useAuth();
   const today = kigaliDate();
   const { data: locations } = useLocations();
+  const reach = useConnections();
 
   const [from, setFrom] = useState<LocationLite | null>(null);
   const [to, setTo] = useState<LocationLite | null>(null);
@@ -55,6 +56,7 @@ export default function HomePage() {
   const search = () => {
     if (!from || !to) return setError(t("home.chooseDestination"));
     if (from.id === to.id) return setError(t("home.sameLocation"));
+    if (!isJourney(reach, from.id, to.id)) return setError(t("home.noJourney"));
     router.push(`/search?from=${from.slug}&to=${to.slug}`);
   };
 
@@ -203,8 +205,11 @@ export default function HomePage() {
         onOpenChange={(open) => !open && setPicker(null)}
         title={t("home.selectOrigin")}
         exclude={to?.id}
+        journeys={{}}
         onSelect={(l) => {
           setFrom(l);
+          // A destination no bus reaches from the new departure is cleared, to be chosen again.
+          if (to && !isJourney(reach, l.id, to.id)) setTo(null);
           setError(null);
         }}
       />
@@ -213,6 +218,7 @@ export default function HomePage() {
         onOpenChange={(open) => !open && setPicker(null)}
         title={t("home.selectDestination")}
         exclude={from?.id}
+        journeys={{ from }}
         onSelect={(l) => {
           setTo(l);
           setError(null);

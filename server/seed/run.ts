@@ -9,7 +9,8 @@ import { ruraRegistry } from "./rura";
 //   - Rwanda's provinces and districts
 //   - the stops of the RURA tariff registry with their district and coordinates (data/locations.json,
 //     from OpenStreetMap; stops whose position is not known yet are listed there under "missing")
-//   - the RURA fares between those stops
+//   - the RURA fares between those stops (a fare covers both directions). They also tell the
+//     passenger app which journeys exist: From and To only offer pairs with a fare.
 
 /** Rwanda's provinces and their districts (administrative map since the 2006 reform). */
 const DISTRICTS: Record<string, string[]> = {
@@ -110,7 +111,9 @@ async function seedStopsAndFares(
      from unnest($1::uuid[], $2::uuid[], $3::uuid[], $4::float8[]) as f(origin_id, destination_id, via_id, price)
      where not exists (
        select 1 from location_fares x
-       where x.origin_id = f.origin_id and x.destination_id = f.destination_id and x.via_id is not distinct from f.via_id
+       where least(x.origin_id, x.destination_id) = least(f.origin_id, f.destination_id)
+         and greatest(x.origin_id, x.destination_id) = greatest(f.origin_id, f.destination_id)
+         and x.via_id is not distinct from f.via_id
      )`,
     [
       fares.map((f) => f.origin),

@@ -1,7 +1,8 @@
 import { slugify } from "../lib/crypto";
 import registry from "./data/rura-tariffs.json";
 
-// The RURA intercity tariff registry (537 fares on 8 corridors, carried over from the Tega MVP),
+// The RURA intercity tariff registry: 537 fares on 8 corridors carried over from the Tega MVP, and
+// the 67 fares of the Northern Province corridors from the RURA tariff of 6 April 2026 (rows 1–67),
 // cleaned into places and fare caps ready to load into the database. Names in the source contain
 // typos and "via" variants; they are normalised here so "MUHANGAA" and "Muhanga" become one place.
 

@@ -5,7 +5,7 @@ import { Bus, MapPin, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useT } from "@/lib/i18n";
-import type { LocationDTO, LocationLite } from "@/shared/types";
+import type { LocationConnectionsDTO, LocationDTO, LocationLite } from "@/shared/types";
 import { Dialog } from "./ui/dialog";
 import { EmptyState, Spinner } from "./ui/feedback";
 
@@ -15,6 +15,37 @@ export function useLocations() {
     queryFn: () => apiFetch<LocationDTO[]>("/locations"),
     staleTime: 10 * 60_000,
   });
+}
+
+/**
+ * The journeys that exist (stops with a RURA fare between them), as each stop's reachable stops.
+ * null while loading or if it failed: the pickers then show every stop rather than block booking.
+ */
+export function useConnections(): Map<string, Set<string>> | null {
+  const { data } = useQuery({
+    queryKey: ["locations", "connections"],
+    queryFn: () => apiFetch<LocationConnectionsDTO>("/locations/connections"),
+    staleTime: 10 * 60_000,
+  });
+  return useMemo(() => {
+    if (!data) return null;
+    const reach = new Map<string, Set<string>>();
+    const link = (a: string, b: string) => {
+      const set = reach.get(a) ?? new Set<string>();
+      set.add(b);
+      reach.set(a, set);
+    };
+    for (const [a, b] of data.pairs) {
+      link(a, b);
+      link(b, a);
+    }
+    return reach;
+  }, [data]);
+}
+
+/** Whether a bus may go between the two stops; true while the journeys are unknown. */
+export function isJourney(reach: Map<string, Set<string>> | null, a: string, b: string): boolean {
+  return !reach || !!reach.get(a)?.has(b);
 }
 
 function normalise(s: string): string {
@@ -29,6 +60,7 @@ export function LocationPicker({
   onSelect,
   exclude,
   stationsOnly,
+  journeys,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,25 +68,36 @@ export function LocationPicker({
   onSelect: (location: LocationLite) => void;
   exclude?: string | null;
   stationsOnly?: boolean;
+  /**
+   * Only places a bus may legally go to or from (a RURA fare exists). With `from`, only the places
+   * reachable from that stop: the realistic destinations.
+   */
+  journeys?: { from?: LocationLite | null };
 }) {
   const t = useT();
   const { data, isLoading } = useLocations();
+  const reach = useConnections();
   const [query, setQuery] = useState("");
+  const from = journeys?.from ?? null;
 
-  const { stations, others } = useMemo(() => {
+  const { stations, others, reachable } = useMemo(() => {
     const q = normalise(query.trim());
-    const list = (data ?? []).filter(
+    const possible = (data ?? []).filter(
       (l) =>
         l.active &&
         l.id !== exclude &&
         (!stationsOnly || l.isStation) &&
-        (!q || normalise(l.name).includes(q) || l.aliases.some((a) => normalise(a).includes(q))),
+        (!journeys || !reach || (from ? isJourney(reach, from.id, l.id) : reach.has(l.id))),
+    );
+    const list = possible.filter(
+      (l) => !q || normalise(l.name).includes(q) || l.aliases.some((a) => normalise(a).includes(q)),
     );
     return {
       stations: list.filter((l) => l.isStation),
       others: list.filter((l) => !l.isStation).slice(0, q ? 40 : 25),
+      reachable: possible.length,
     };
-  }, [data, query, exclude, stationsOnly]);
+  }, [data, query, exclude, stationsOnly, journeys, reach, from]);
 
   const pick = (l: LocationDTO) => {
     onSelect({ id: l.id, slug: l.slug, name: l.name });
@@ -96,12 +139,22 @@ export function LocationPicker({
           className="h-12 w-full rounded-card bg-canvas pl-9 pr-3 text-[15px] placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-black/10"
         />
       </div>
+      {from && reach ? (
+        <p className="mb-3 px-2 text-sm text-muted">{t("home.journeysFrom", { place: from.name })}</p>
+      ) : null}
       {isLoading ? (
         <div className="py-8 text-center">
           <Spinner />
         </div>
       ) : stations.length + others.length === 0 ? (
-        <EmptyState icon={<MapPin className="size-5" />} title={t("home.noLocations")} />
+        <EmptyState
+          icon={<MapPin className="size-5" />}
+          title={
+            from && reach && reachable === 0
+              ? t("home.noJourneys", { place: from.name })
+              : t("home.noLocations")
+          }
+        />
       ) : (
         <div className="space-y-4">
           {stations.length ? (

@@ -20,6 +20,21 @@ export async function findLocationById(
   return rows[0] ?? null;
 }
 
+/**
+ * Every pair of active stops with a RURA fare between them, in either direction: the journeys that
+ * exist. Each pair comes once, smaller id first.
+ */
+export async function findConnectedPairs(): Promise<[string, string][]> {
+  const { rows } = await db().query<{ a: string; b: string }>(
+    `select distinct least(f.origin_id, f.destination_id) as a, greatest(f.origin_id, f.destination_id) as b
+     from location_fares f
+     join locations o on o.id = f.origin_id and o.is_active
+     join locations d on d.id = f.destination_id and d.is_active
+     order by a, b`,
+  );
+  return rows.map((r) => [r.a, r.b]);
+}
+
 /** Every stop with its district and province, bus parks first. */
 export async function findAllLocations(): Promise<LocationRow[]> {
   const { rows } = await db().query<LocationRow>(

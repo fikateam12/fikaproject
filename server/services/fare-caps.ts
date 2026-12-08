@@ -16,6 +16,7 @@ import {
   updateCapAmount,
 } from "../models/fare-caps";
 import { findLocationById } from "../models/locations";
+import { invalidateConnections } from "./locations";
 import type { AccessClaims } from "./tokens";
 
 // The RURA price cap matrix (SRS 4.3): Master System Admins maintain the maximum fare between stops
@@ -77,6 +78,17 @@ export async function setCap(
     capRwf: number;
     distanceKm: number | null;
   },
+  ip: string | null,
+): Promise<RuraCapDTO> {
+  const dto = await saveCap(actor, input, ip);
+  // A new pair of stops is a new journey for the passenger app's From and To.
+  invalidateConnections();
+  return dto;
+}
+
+async function saveCap(
+  actor: AccessClaims,
+  input: Parameters<typeof setCap>[1],
   ip: string | null,
 ): Promise<RuraCapDTO> {
   if (input.originId === input.destinationId)

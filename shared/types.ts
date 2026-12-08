@@ -46,6 +46,11 @@ export interface LocationDTO extends LocationLite {
   active: boolean;
 }
 
+/** The journeys that exist: pairs of stop ids with a RURA fare between them, either way round. */
+export interface LocationConnectionsDTO {
+  pairs: [string, string][];
+}
+
 export interface NotificationPrefs {
   sms: boolean;
   email: boolean;

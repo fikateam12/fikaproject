@@ -8,7 +8,7 @@ import { readStoredObject, signedObjectUrl } from "../integrations/storage";
 import { notFound } from "../lib/errors";
 import { validate } from "../middleware";
 import { logoKey } from "../services/companies";
-import { listLocations } from "../services/locations";
+import { listConnections, listLocations } from "../services/locations";
 import { getSettings } from "../services/settings";
 
 export const publicRouter = Router();
@@ -37,6 +37,11 @@ publicRouter.get("/config", async (_req, res) => {
 
 publicRouter.get("/locations", async (_req, res) => {
   res.json(await listLocations());
+});
+
+// The journeys that exist (stops with a RURA fare between them), for the From and To pickers.
+publicRouter.get("/locations/connections", async (_req, res) => {
+  res.json(await listConnections());
 });
 
 // Bus parks, for the departure-board picker.

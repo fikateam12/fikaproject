@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowDownUp, BusFront, CheckCircle2, XCircle } from "lucide-react";
 import { useId, useState } from "react";
-import { LocationPicker } from "@/components/location-picker";
+import { isJourney, LocationPicker, useConnections } from "@/components/location-picker";
 import { TripCard } from "@/components/passenger/trip";
 import { Button } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton, Spinner } from "@/components/ui/feedback";
@@ -100,6 +100,7 @@ export default function AgentBookPage() {
   const [from, setFrom] = useState<LocationLite | null>(null);
   const [to, setTo] = useState<LocationLite | null>(null);
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
+  const reach = useConnections();
   const [date, setDate] = useState(today);
   const [trip, setTrip] = useState<TripDTO | null>(null);
   const [phone, setPhone] = useState("");
@@ -302,7 +303,13 @@ export default function AgentBookPage() {
         onOpenChange={(open) => !open && setPicking(null)}
         title={picking === "to" ? t("agentPortal.book.to") : t("agentPortal.book.from")}
         exclude={picking === "to" ? from?.id : to?.id}
-        onSelect={(place) => (picking === "to" ? setTo(place) : setFrom(place))}
+        // Only journeys a bus may make (a RURA fare exists); the destinations reachable from From.
+        journeys={picking === "to" ? { from } : {}}
+        onSelect={(place) => {
+          if (picking === "to") return setTo(place);
+          setFrom(place);
+          if (to && !isJourney(reach, place.id, to.id)) setTo(null);
+        }}
       />
     </div>
   );
