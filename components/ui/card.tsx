@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/shared/money";
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("rounded-card border border-line bg-paper", className)} {...props} />;
@@ -64,7 +65,9 @@ export function StatCard({
         <p className={cn("text-sm", highlight ? "text-neutral-300" : "text-muted")}>{label}</p>
         {icon ? <span className={highlight ? "text-neutral-400" : "text-faint"}>{icon}</span> : null}
       </div>
-      <p className="mt-2 text-3xl font-bold tracking-tight tabular">{value}</p>
+      <p className="mt-2 text-3xl font-bold tracking-tight tabular">
+        {typeof value === "number" ? formatNumber(value) : value}
+      </p>
       {hint ? <p className={cn("mt-1 text-sm", tone)}>{hint}</p> : null}
     </div>
   );

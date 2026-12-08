@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { formatNumber } from "@/shared/money";
 
 export function TableCard({ className, ...props }: ComponentProps<"div">) {
   return (
@@ -28,9 +29,12 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
   );
 }
 
-export function Td({ className, ...props }: ComponentProps<"td">) {
+/** A table cell; a number in it is grouped by thousands ("12,480"). */
+export function Td({ className, children, ...props }: ComponentProps<"td">) {
   return (
-    <td className={cn("border-b border-line px-5 py-4 align-middle last:border-r-0", className)} {...props} />
+    <td className={cn("border-b border-line px-5 py-4 align-middle last:border-r-0", className)} {...props}>
+      {typeof children === "number" ? formatNumber(children) : children}
+    </td>
   );
 }
 

@@ -3455,7 +3455,7 @@ paths:
           application/json:
             schema:
               type: object
-              required: [originId, destinationId, priceRwf, durationMinutes]
+              required: [originId, destinationId, priceRwf]
               properties:
                 originId: { type: string, format: uuid }
                 destinationId: { type: string, format: uuid }
@@ -3468,7 +3468,7 @@ paths:
                       locationId: { type: string, format: uuid }
                       minutesFromOrigin: { type: integer, nullable: true }
                 priceRwf: { type: integer, minimum: 1 }
-                durationMinutes: { type: integer, minimum: 10 }
+                durationMinutes: { type: integer, minimum: 10, nullable: true, description: Optional }
                 distanceKm: { type: number, nullable: true }
             example:
               originId: "1f254b9f-d73d-4cf1-8ae2-dca98a0d8c20"
@@ -3529,7 +3529,7 @@ paths:
               properties:
                 stops: { type: array, items: { type: object } }
                 priceRwf: { type: integer }
-                durationMinutes: { type: integer }
+                durationMinutes: { type: integer, nullable: true }
                 distanceKm: { type: number, nullable: true }
                 active: { type: boolean }
             example:

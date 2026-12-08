@@ -184,9 +184,11 @@ export default function HomePage() {
                     <span className="block truncate text-[17px]">
                       {r.origin.name} → {r.destination.name}
                     </span>
-                    <span className="block text-[15px] text-faint">
-                      {t("home.approxDuration", { duration: formatDuration(r.durationMinutes) })}
-                    </span>
+                    {r.durationMinutes ? (
+                      <span className="block text-[15px] text-faint">
+                        {t("home.approxDuration", { duration: formatDuration(r.durationMinutes) })}
+                      </span>
+                    ) : null}
                   </span>
                   <ChevronRight className="size-5 shrink-0 text-faint" aria-hidden />
                 </Link>

@@ -8,7 +8,7 @@ import { AgentTabs } from "@/components/portal/agent-tabs";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Alert, EmptyState, PageLoader } from "@/components/ui/feedback";
-import { Input } from "@/components/ui/form";
+import { AmountInput } from "@/components/ui/form";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
@@ -86,9 +86,9 @@ export default function AgentIncentivesPage() {
                 <Tr key={i}>
                   {FIELDS.map((field) => (
                     <Td key={field}>
-                      <Input
+                      <AmountInput
                         placeholder={"0"}
-                        inputMode="numeric"
+                        maxDigits={9}
                         aria-label={t(
                           field === "minBookings"
                             ? "backoffice.agents.incentives.minBookings"
@@ -97,7 +97,7 @@ export default function AgentIncentivesPage() {
                               : "backoffice.agents.incentives.perConversion",
                         )}
                         value={row[field]}
-                        onChange={(e) => set(i, field, e.target.value)}
+                        onValueChange={(digits) => set(i, field, digits)}
                         className="w-32 tabular"
                       />
                     </Td>

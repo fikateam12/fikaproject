@@ -8,6 +8,18 @@ export function formatAmount(amount: number): string {
   return Math.round(amount).toLocaleString("en-US");
 }
 
+/** "12,345" or "1,234.5": any figure of four digits or more is grouped by thousands with commas. */
+export function formatNumber(value: number): string {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+
+/** Groups the digits typed in a field: "1234567" → "1,234,567"; "2500.5" → "2,500.5". */
+export function groupDigits(digits: string): string {
+  const [whole, ...rest] = digits.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return rest.length ? `${grouped}.${rest.join("")}` : grouped;
+}
+
 /** "3,500 RWF" */
 export function formatRwf(amount: number): string {
   return `${formatAmount(amount)} ${CURRENCY}`;

@@ -10,7 +10,7 @@ import { Alert, PageLoader } from "@/components/ui/feedback";
 import { Field, Input, PasswordInput, PhoneInput } from "@/components/ui/form";
 import { ApiError, apiFetch } from "@/lib/api";
 import { saveCodeFlow } from "@/lib/code-flow";
-import { errorMessage, hasFieldError } from "@/lib/errors";
+import { errorMessage, fieldError } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
 import { safeNextPath } from "@/lib/utils";
 import { normalizeRwPhone } from "@/shared/money";
@@ -24,6 +24,24 @@ function Register() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // What is missing or wrong, found before anything is sent: shown under each field.
+  const [checked, setChecked] = useState<Partial<Record<"name" | "phone" | "email" | "password", string>>>(
+    {},
+  );
+
+  const check = () => {
+    const problems: typeof checked = {};
+    if (!name.trim()) problems.name = t("formErrors.required");
+    else if (name.trim().length < 2) problems.name = t("formErrors.tooShort", { min: 2 });
+    if (!phone.trim()) problems.phone = t("formErrors.required");
+    else if (!normalizeRwPhone(phone)) problems.phone = t("errors.PHONE_INVALID");
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      problems.email = t("errors.EMAIL_INVALID");
+    if (!password) problems.password = t("formErrors.required");
+    else if (password.length < 8) problems.password = t("formErrors.tooShort", { min: 8 });
+    setChecked(problems);
+    return Object.keys(problems).length === 0;
+  };
 
   const submit = useMutation({
     mutationFn: () =>
@@ -44,11 +62,12 @@ function Register() {
   });
   const err = submit.error;
   const registered = err instanceof ApiError && err.code === "PHONE_REGISTERED";
+  const emailTaken = err instanceof ApiError && err.code === "EMAIL_REGISTERED";
   const fieldErrors = {
-    name: hasFieldError(err, "name") ? t("errors.VALIDATION_ERROR") : undefined,
-    phone: hasFieldError(err, "phone") ? t("errors.PHONE_INVALID") : undefined,
-    email: hasFieldError(err, "email") ? t("errors.EMAIL_INVALID") : undefined,
-    password: hasFieldError(err, "password") ? t("auth.passwordHint") : undefined,
+    name: checked.name ?? fieldError(err, "name", t),
+    phone: checked.phone ?? fieldError(err, "phone", t),
+    email: checked.email ?? (emailTaken ? t("errors.EMAIL_REGISTERED") : fieldError(err, "email", t)),
+    password: checked.password ?? fieldError(err, "password", t),
   };
   const otherError =
     err && !registered && !Object.values(fieldErrors).some(Boolean) ? errorMessage(err, t) : null;
@@ -76,7 +95,7 @@ function Register() {
         className="mt-6 space-y-5"
         onSubmit={(e) => {
           e.preventDefault();
-          submit.mutate();
+          if (check()) submit.mutate();
         }}
       >
         <Field label={t("auth.nameLabel")} error={fieldErrors.name}>
@@ -84,7 +103,10 @@ function Register() {
             <Input
               {...p}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setChecked(({ name: _, ...rest }) => rest);
+              }}
               autoComplete="name"
               autoFocus
             />
@@ -95,7 +117,10 @@ function Register() {
             <PhoneInput
               {...p}
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/[^\d\s]/g, ""))}
+              onChange={(e) => {
+                setPhone(e.target.value.replace(/[^\d\s]/g, ""));
+                setChecked(({ phone: _, ...rest }) => rest);
+              }}
               placeholder={t("auth.phonePlaceholder")}
             />
           )}
@@ -107,7 +132,10 @@ function Register() {
               type="email"
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setChecked(({ email: _, ...rest }) => rest);
+              }}
               placeholder={t("auth.emailPlaceholder")}
             />
           )}
@@ -119,17 +147,14 @@ function Register() {
               {...p}
               autoComplete="new-password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setChecked(({ password: _, ...rest }) => rest);
+              }}
             />
           )}
         </Field>
-        <Button
-          type="submit"
-          size="xl"
-          block
-          loading={submit.isPending}
-          disabled={name.trim().length < 2 || phone.replace(/\D/g, "").length < 9 || password.length < 8}
-        >
+        <Button type="submit" size="xl" block loading={submit.isPending}>
           {t("auth.register")}
         </Button>
       </form>

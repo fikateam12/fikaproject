@@ -161,6 +161,18 @@ describe("intake and receipt (SRS 6.2.1 stages 1–4)", () => {
     const ok = await logParcel(operator, { originStationId: places.kigali });
     assert.equal(ok.status, 201, "the agency owner has full access (6.3.2)");
   });
+
+  it("refuses a receiver with the sender's own phone number, however it is written", async () => {
+    const number = phone();
+    const local = `0${number.slice(4, 7)} ${number.slice(7, 10)} ${number.slice(10)}`;
+    const res = await logParcel(origin, { senderPhone: number, receiverPhone: local });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "PARCEL_SAME_PHONE");
+    const { rows } = await db().query("select count(*)::int as n from parcels where sender_phone = $1", [
+      number,
+    ]);
+    assert.equal(rows[0].n, 0, "nothing was logged");
+  });
 });
 
 describe("custody and handover (6.2.1 stage 5)", () => {

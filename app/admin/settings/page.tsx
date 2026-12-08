@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, PageHeader } from "@/components/ui/card";
 import { PageLoader } from "@/components/ui/feedback";
-import { Field, Input } from "@/components/ui/form";
+import { AmountInput, Field } from "@/components/ui/form";
 import { Segmented } from "@/components/ui/segmented";
 import { apiFetch } from "@/lib/api";
 import { toastError } from "@/lib/errors";
@@ -79,14 +79,12 @@ export default function AdminSettingsPage() {
               }
             >
               {(p) => (
-                <Input
+                <AmountInput
                   placeholder={"0"}
                   {...p}
-                  inputMode="decimal"
+                  decimal={model === "percent"}
                   value={value}
-                  onChange={(e) =>
-                    setValue(e.target.value.replace(model === "percent" ? /[^\d.]/g : /\D/g, ""))
-                  }
+                  onValueChange={setValue}
                 />
               )}
             </Field>

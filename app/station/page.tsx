@@ -68,6 +68,8 @@ export default function SellPage() {
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [seats, setSeats] = useState(1);
+  // The names of travellers 2, 3, …: each paper ticket carries its own traveller's name.
+  const [others, setOthers] = useState<string[]>([]);
   const [job, setJob] = useState<PrintJob | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,6 +81,9 @@ export default function SellPage() {
   const selected = upcoming.find((trip) => trip.id === selectedId) ?? upcoming[0] ?? null;
   const total = (selected?.priceRwf ?? 0) * seats;
   const maxSeats = Math.max(1, Math.min(MAX_PLACES_PER_BOOKING, selected?.seats.available ?? 1));
+  const otherNames = Array.from({ length: seats - 1 }, (_, i) => others[i] ?? "");
+  /** One name per seat when several are sold; none sent for a single seat (the name stays optional). */
+  const passengerNames = () => (seats > 1 ? [name.trim(), ...otherNames.map((n) => n.trim())] : undefined);
 
   // ↑ ↓ move through the departures from anywhere on the page.
   useEffect(() => {
@@ -102,6 +107,7 @@ export default function SellPage() {
     setPhone("");
     setName("");
     setSeats(1);
+    setOthers([]);
     setError(null);
     phoneRef.current?.focus();
     void queryClient.invalidateQueries({ queryKey: ["desk"] });
@@ -117,6 +123,7 @@ export default function SellPage() {
         seats,
         passengerPhone: input.phone,
         passengerName: name.trim() || null,
+        passengerNames: passengerNames(),
       };
       try {
         return await apiFetch<DeskSaleResultDTO>("/desk/sales", {
@@ -133,6 +140,7 @@ export default function SellPage() {
           seats,
           passengerPhone: input.phone,
           passengerName: name.trim() || null,
+          passengerNames: body.passengerNames,
           amountRwf: input.trip.priceRwf * seats,
           label: `${formatClock(input.trip.departureAt)} ${input.trip.route.origin.name} → ${input.trip.route.destination.name}`,
         });
@@ -177,6 +185,7 @@ export default function SellPage() {
           payerPhone: input.phone,
           passengerPhone: input.phone,
           passengerName: name.trim() || null,
+          passengerNames: passengerNames(),
         },
       });
       const paid = await waitForPayment(booking.id);
@@ -215,6 +224,10 @@ export default function SellPage() {
     const normalized = normalizeRwPhone(phone);
     if (!normalized) return setError(t("errors.PHONE_INVALID"));
     if (method === "momo" && !networkOf(normalized)) return setError(t("errors.PHONE_NOT_MOBILE_MONEY"));
+    // Several seats: every traveller is named, as on the passenger app.
+    if (seats > 1 && [name, ...otherNames].some((n) => n.trim().length < 2)) {
+      return setError(t("desk.sell.namesRequired"));
+    }
     (method === "cash" ? cash : momo).mutate({ trip: selected, phone: normalized });
   };
 
@@ -307,7 +320,9 @@ export default function SellPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor={nameId}>{t("desk.sell.passengerName")}</Label>
+            <Label htmlFor={nameId}>
+              {seats > 1 ? t("booking.otherTraveler", { n: 1 }) : t("desk.sell.passengerName")}
+            </Label>
             <Input id={nameId} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
           </div>
           <div className="flex items-center justify-between">
@@ -320,6 +335,21 @@ export default function SellPage() {
               increaseLabel={t("booking.increase")}
             />
           </div>
+          {otherNames.map((value, i) => (
+            <div key={i} className="space-y-1.5">
+              <Label htmlFor={`${nameId}-${i + 2}`}>{t("booking.otherTraveler", { n: i + 2 })}</Label>
+              <Input
+                id={`${nameId}-${i + 2}`}
+                value={value}
+                onChange={(e) => {
+                  const next = [...otherNames];
+                  next[i] = e.target.value;
+                  setOthers(next);
+                }}
+                autoComplete="off"
+              />
+            </div>
+          ))}
           <div className="flex items-center justify-between border-t border-line pt-4">
             <span className="text-lg font-semibold">{t("desk.sell.total")}</span>
             <span className="text-2xl font-bold tabular">{formatRwf(total)}</span>

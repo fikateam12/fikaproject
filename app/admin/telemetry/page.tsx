@@ -15,6 +15,7 @@ import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { formatNumber } from "@/shared/money";
 import type { ApiTelemetryDTO } from "@/shared/types";
 
 // API monitoring (SRS 2.1 "Real-time API monitoring").
@@ -66,7 +67,7 @@ export default function ApiTelemetryPage() {
             <CardBody>
               <BarChart
                 caption={t("backoffice.telemetry.api.perBucket")}
-                format={String}
+                format={formatNumber}
                 data={d.series.map((s) => ({
                   label: s.at,
                   value: s.requests,

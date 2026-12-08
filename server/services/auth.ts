@@ -92,6 +92,11 @@ export async function register(input: Registration, meta: RequestMeta): Promise<
     const existing = await findUserByPhone(input.phone, client);
     if (existing?.is_verified) throw conflict("PHONE_REGISTERED", { field: "phone" });
     if (existing && !existing.is_active) throw forbidden("ACCOUNT_SUSPENDED");
+    // An email address belongs to one account: say so, rather than a vague "already exists".
+    if (input.email) {
+      const owner = await findUserByEmail(input.email, client);
+      if (owner && owner.id !== existing?.id) throw conflict("EMAIL_REGISTERED", { field: "email" });
+    }
     let id: string;
     if (existing) {
       id = existing.id;

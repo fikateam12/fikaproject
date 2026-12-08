@@ -167,7 +167,8 @@ export interface TripDTO {
 export interface PopularRouteDTO {
   origin: LocationLite;
   destination: LocationLite;
-  durationMinutes: number;
+  /** null when no company gave this route a duration. */
+  durationMinutes: number | null;
   fromPriceRwf: number;
   operators: number;
 }
@@ -1070,7 +1071,8 @@ export interface CompanyRouteDTO {
   priceRwf: number;
   /** The RURA ceiling that applies, or null when RURA has none for these stops (SRS 4.3). */
   capRwf: number | null;
-  durationMinutes: number;
+  /** Optional: null when the company didn't give one. */
+  durationMinutes: number | null;
   distanceKm: number | null;
   active: boolean;
   timetables: number;

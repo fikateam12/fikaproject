@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronDown, Eye, EyeOff, Minus, Plus } from "lucide-react";
-import { type ComponentProps, type ReactNode, useId, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { groupDigits } from "@/shared/money";
 
 const control =
   "w-full rounded-input border border-line bg-paper px-3 text-[15px] text-ink placeholder:text-faint transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-black/10 disabled:bg-subtle disabled:text-muted aria-[invalid=true]:border-error-ink";
@@ -135,6 +136,64 @@ export function Switch({
         />
       </button>
     </div>
+  );
+}
+
+/**
+ * A field for an amount or another figure: what is typed shows grouped by thousands ("12,500")
+ * while `value` and `onValueChange` deal in plain digits ("12500"), so forms read it as before.
+ */
+export function AmountInput({
+  value,
+  onValueChange,
+  decimal,
+  maxDigits,
+  ...props
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "type" | "inputMode"> & {
+  value: string;
+  onValueChange: (digits: string) => void;
+  /** Allows one decimal point (a distance, a percentage). */
+  decimal?: boolean;
+  /** At most this many digits. */
+  maxDigits?: number;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  // Digits before the caret at the last keystroke, to put it back in place once commas move.
+  const caret = useRef<number | null>(null);
+  const allowed = decimal ? /[^\d.]/g : /\D/g;
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const digitsBefore = caret.current;
+    caret.current = null;
+    if (!el || digitsBefore === null || document.activeElement !== el) return;
+    let pos = 0;
+    for (let seen = 0; pos < el.value.length && seen < digitsBefore; pos++) {
+      if (el.value[pos] !== ",") seen++;
+    }
+    el.setSelectionRange(pos, pos);
+  });
+
+  return (
+    <Input
+      {...props}
+      ref={ref}
+      type="text"
+      inputMode={decimal ? "decimal" : "numeric"}
+      autoComplete="off"
+      value={groupDigits(value)}
+      onChange={(e) => {
+        const typed = e.target.value;
+        const at = e.target.selectionStart ?? typed.length;
+        caret.current = typed.slice(0, at).replace(allowed, "").length;
+        let clean = typed.replace(allowed, "");
+        if (decimal) {
+          const dot = clean.indexOf(".");
+          if (dot >= 0) clean = clean.slice(0, dot + 1) + clean.slice(dot + 1).replace(/\./g, "");
+        }
+        onValueChange(maxDigits ? clean.slice(0, maxDigits) : clean);
+      }}
+    />
   );
 }
 

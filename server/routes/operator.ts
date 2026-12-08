@@ -222,7 +222,8 @@ operatorRouter.post(
       destinationId: z.uuid(),
       stops: stops.default([]),
       priceRwf: fare,
-      durationMinutes: minutes,
+      // Optional: without it, trips are given an hour when checking that a bus or driver is free.
+      durationMinutes: minutes.nullable().default(null),
       distanceKm: distance.default(null),
     }),
   }),
@@ -239,7 +240,7 @@ operatorRouter.patch(
     body: z.object({
       stops: stops.optional(),
       priceRwf: fare.optional(),
-      durationMinutes: minutes.optional(),
+      durationMinutes: minutes.nullable().optional(),
       distanceKm: distance.optional(),
       active: z.boolean().optional(),
     }),

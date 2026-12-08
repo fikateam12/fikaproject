@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageLoader } from "@/components/ui/feedback";
-import { Input } from "@/components/ui/form";
+import { AmountInput, Input } from "@/components/ui/form";
 import { apiFetch } from "@/lib/api";
 import { toastError } from "@/lib/errors";
 import { useT } from "@/lib/i18n";
@@ -60,19 +60,13 @@ export function RatesEditor({ path }: { path: string }) {
               maxLength={60}
               onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))}
             />
-            <Input
+            <AmountInput
               placeholder={t("placeholders.amountRwf")}
               aria-label={t("parcels.form.fee")}
-              inputMode="numeric"
+              maxDigits={8}
               className="w-36 tabular"
               value={row.fee}
-              onChange={(e) =>
-                setRows(
-                  rows.map((r, j) =>
-                    j === i ? { ...r, fee: e.target.value.replace(/\D/g, "").slice(0, 8) } : r,
-                  ),
-                )
-              }
+              onValueChange={(fee) => setRows(rows.map((r, j) => (j === i ? { ...r, fee } : r)))}
             />
             <Button
               variant="ghost"

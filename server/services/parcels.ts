@@ -301,6 +301,10 @@ export async function logParcel(
   // A station agent logs at their own bus park; an agency owner chooses the branch.
   const originStationId = staff.stationId ?? input.originStationId;
   if (!originStationId) throw new ApiError(400, "PARCEL_ORIGIN_REQUIRED");
+  // The receiver proves who they are with their own phone number: it can't be the sender's.
+  if (input.senderPhone === input.receiverPhone) {
+    throw new ApiError(400, "PARCEL_SAME_PHONE", [{ path: "receiverPhone", message: "PARCEL_SAME_PHONE" }]);
+  }
   await checkStations(originStationId, input.destinationStationId);
   if (staff.stationId && (await findReconciliation(staff.staffId, kigaliDate()))) {
     throw new ApiError(409, "DESK_CLOSED");

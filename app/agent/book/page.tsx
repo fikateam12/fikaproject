@@ -106,6 +106,8 @@ export default function AgentBookPage() {
   const [name, setName] = useState("");
   const [payer, setPayer] = useState("");
   const [seats, setSeats] = useState(1);
+  // The names of travellers 2, 3, …: each ticket carries its own traveller's name.
+  const [others, setOthers] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [bookingId, setBookingId] = useState<string | null>(null);
   // One key per attempt, so a retried request can't charge twice (SRS 3.3).
@@ -118,6 +120,8 @@ export default function AgentBookPage() {
     refetchInterval: 30_000,
   });
 
+  const otherNames = Array.from({ length: seats - 1 }, (_, i) => others[i] ?? "");
+
   const book = useMutation({
     mutationFn: (input: { passengerPhone: string; payerPhone: string }) =>
       apiFetch<BookingDTO>("/bookings", {
@@ -129,6 +133,8 @@ export default function AgentBookPage() {
           passengerPhone: input.passengerPhone,
           payerPhone: input.payerPhone,
           passengerName: name.trim() || null,
+          // One name per seat when several are booked; a single seat keeps the name optional.
+          passengerNames: seats > 1 ? [name.trim(), ...otherNames.map((n) => n.trim())] : undefined,
         },
       }),
     onSuccess: (booking) => setBookingId(booking.id),
@@ -144,6 +150,7 @@ export default function AgentBookPage() {
     setName("");
     setPayer("");
     setSeats(1);
+    setOthers([]);
     setError(null);
     setBookingId(null);
     setIdempotencyKey(randomKey());
@@ -159,6 +166,9 @@ export default function AgentBookPage() {
       if (!passengerPhone) return setError(t("errors.PHONE_INVALID"));
       const payerPhone = payer.trim() ? normalizeRwPhone(payer) : passengerPhone;
       if (!payerPhone || !networkOf(payerPhone)) return setError(t("errors.PHONE_NOT_MOBILE_MONEY"));
+      if (seats > 1 && [name, ...otherNames].some((n) => n.trim().length < 2)) {
+        return setError(t("desk.sell.namesRequired"));
+      }
       book.mutate({ passengerPhone, payerPhone });
     };
     return (
@@ -187,7 +197,9 @@ export default function AgentBookPage() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={nameId}>{t("agentPortal.book.passengerName")}</Label>
+          <Label htmlFor={nameId}>
+            {seats > 1 ? t("booking.otherTraveler", { n: 1 }) : t("agentPortal.book.passengerName")}
+          </Label>
           <Input id={nameId} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </div>
         <div className="space-y-1.5">
@@ -210,6 +222,21 @@ export default function AgentBookPage() {
             increaseLabel={t("booking.increase")}
           />
         </div>
+        {otherNames.map((value, i) => (
+          <div key={i} className="space-y-1.5">
+            <Label htmlFor={`${nameId}-${i + 2}`}>{t("booking.otherTraveler", { n: i + 2 })}</Label>
+            <Input
+              id={`${nameId}-${i + 2}`}
+              value={value}
+              onChange={(e) => {
+                const next = [...otherNames];
+                next[i] = e.target.value;
+                setOthers(next);
+              }}
+              autoComplete="off"
+            />
+          </div>
+        ))}
         <p className="text-sm text-muted">{t("booking.holdNotice")}</p>
         {error ? <Alert tone="error" title={error} /> : null}
         <Button size="xl" block loading={book.isPending} onClick={submit}>

@@ -9,7 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { formatRwf } from "@/shared/money";
+import { formatNumber, formatRwf } from "@/shared/money";
 import type { AgentDashboardDTO, AgentPerformanceDTO } from "@/shared/types";
 
 // The agent's own results (SRS 2.1 "personalized dashboard"): assisted bookings, passengers
@@ -20,10 +20,10 @@ const percent = (rate: number | null) => (rate === null ? "—" : `${Math.round(
 function Figures({ title, figures }: { title: string; figures: AgentPerformanceDTO }) {
   const { t } = useI18n();
   const items = [
-    [t("agentPortal.home.bookings"), String(figures.bookings)],
-    [t("agentPortal.home.registrations"), String(figures.registrations)],
+    [t("agentPortal.home.bookings"), formatNumber(figures.bookings)],
+    [t("agentPortal.home.registrations"), formatNumber(figures.registrations)],
     [t("agentPortal.home.conversionRate"), percent(figures.conversionRate)],
-    [t("agentPortal.home.activeHours"), String(figures.activeHours)],
+    [t("agentPortal.home.activeHours"), formatNumber(figures.activeHours)],
   ];
   return (
     <section className="rounded-2xl bg-canvas p-5">
@@ -105,7 +105,7 @@ export default function AgentHomePage() {
         </h2>
         <BarChart
           caption={t("agentPortal.home.last14")}
-          format={(v) => String(v)}
+          format={formatNumber}
           height={120}
           maxLabels={7}
           data={days.map((d) => ({

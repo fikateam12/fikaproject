@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, PageHeader, StatCard } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Alert, Badge, EmptyState, PageLoader } from "@/components/ui/feedback";
-import { Field, Input, Textarea } from "@/components/ui/form";
+import { AmountInput, Field, Textarea } from "@/components/ui/form";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
 import { errorMessage, toastError } from "@/lib/errors";
@@ -91,12 +91,12 @@ function CloseDay({ ledger }: { ledger: DeskLedgerDTO }) {
       <CardBody className="space-y-4">
         <Field label={t("desk.cash.counted")}>
           {(p) => (
-            <Input
+            <AmountInput
               placeholder={t("placeholders.cashCounted")}
               {...p}
-              inputMode="numeric"
+              maxDigits={10}
               value={counted}
-              onChange={(e) => setCounted(e.target.value.replace(/\D/g, ""))}
+              onValueChange={setCounted}
               className="h-12 text-xl font-semibold tabular"
             />
           )}

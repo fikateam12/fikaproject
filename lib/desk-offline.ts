@@ -14,6 +14,8 @@ import { randomKey } from "./utils";
 
 export interface QueuedSale extends OfflineSale {
   passengerName: string | null;
+  /** Each traveller's name, one per seat, when several seats were sold. */
+  passengerNames?: string[];
   hash: string;
   /** "08:00 Kigali → Musanze", for the provisional receipt and the queue list. */
   label: string;
@@ -59,6 +61,7 @@ export async function enqueueSale(input: {
   seats: number;
   passengerPhone: string;
   passengerName: string | null;
+  passengerNames?: string[];
   amountRwf: number;
   label: string;
 }): Promise<QueuedSale> {
@@ -73,6 +76,7 @@ export async function enqueueSale(input: {
   const queued: QueuedSale = {
     ...sale,
     passengerName: input.passengerName,
+    passengerNames: input.passengerNames,
     label: input.label,
     hash: await sha256Hex(offlineSaleDigestInput(sale)),
   };
@@ -113,6 +117,7 @@ export async function flushQueue(): Promise<{
           seats: sale.seats,
           passengerPhone: sale.passengerPhone,
           passengerName: sale.passengerName,
+          passengerNames: sale.passengerNames,
           offline: { recordedAt: sale.recordedAt, amountRwf: sale.amountRwf, clientHash: sale.hash },
         },
       });

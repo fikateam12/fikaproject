@@ -41,7 +41,11 @@ const schema = z.object({
   API_PORT: z.coerce.number().int().positive().optional(),
   /** Set by hosts such as Render; API_PORT wins when both are set. */
   PORT: z.coerce.number().int().positive().optional(),
-  WEB_URL: z.string().default("http://localhost:4544"),
+  /** The site's public address, for links in SMS, WhatsApp, emails and QR codes. See publicWebUrl(). */
+  WEB_URL: optionalString,
+  /** Set by Vercel: the production domain (custom domain first) and this deployment's own domain. */
+  VERCEL_PROJECT_PRODUCTION_URL: optionalString,
+  VERCEL_URL: optionalString,
   CORS_ORIGINS: z.string().default("http://localhost:4544,http://127.0.0.1:4544"),
   /** Number of proxies in front of the API; "true" counts as one. */
   TRUST_PROXY: z
@@ -112,6 +116,30 @@ const schema = z.object({
 
 export type AppConfig = ReturnType<typeof buildConfig>;
 
+const LOCAL_WEB_URL = "http://localhost:4544";
+const isLocalUrl = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(url);
+
+/**
+ * The address people open from a QR code, a WhatsApp message, an SMS or an email. WEB_URL wins,
+ * unless it points to this computer while the app runs on Vercel (a copied .env): then, like when
+ * WEB_URL is missing, the site's Vercel domain is used, so no link ever leads to localhost online.
+ */
+export function publicWebUrl(env: {
+  WEB_URL?: string;
+  VERCEL_PROJECT_PRODUCTION_URL?: string;
+  VERCEL_URL?: string;
+}): string {
+  const withScheme = (host: string) => (/^https?:\/\//i.test(host) ? host : `https://${host}`);
+  const vercel = env.VERCEL_PROJECT_PRODUCTION_URL ?? env.VERCEL_URL;
+  const chosen =
+    env.WEB_URL && !(vercel && isLocalUrl(env.WEB_URL))
+      ? env.WEB_URL
+      : vercel
+        ? withScheme(vercel)
+        : (env.WEB_URL ?? LOCAL_WEB_URL);
+  return chosen.replace(/\/+$/, "");
+}
+
 function buildConfig(env: NodeJS.ProcessEnv) {
   const parsed = schema.safeParse(env);
   if (!parsed.success) {
@@ -139,7 +167,7 @@ function buildConfig(env: NodeJS.ProcessEnv) {
     isDev: e.NODE_ENV === "development",
     isTest: e.NODE_ENV === "test",
     port: e.API_PORT ?? e.PORT ?? 4000,
-    webUrl: e.WEB_URL.replace(/\/$/, ""),
+    webUrl: publicWebUrl(e),
     corsOrigins: e.CORS_ORIGINS.split(",")
       .map((o) => o.trim().replace(/\/$/, ""))
       .filter(Boolean),

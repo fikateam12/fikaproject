@@ -16,7 +16,7 @@ import { transaction } from "../db";
 import { background } from "../lib/background";
 import { randomCode, sha256, slugify } from "../lib/crypto";
 import { toCsv } from "../lib/csv";
-import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
+import { ApiError, badRequest, forbidden, invalidField, notFound } from "../lib/errors";
 import { insertAuditLog } from "../models/audit";
 import { findBookingById, holdLowestSeats, insertBooking, insertBookingSeats } from "../models/bookings";
 import {
@@ -136,6 +136,8 @@ export interface CashSaleInput {
   seats: number;
   passengerPhone: string;
   passengerName: string | null;
+  /** Each traveller's name, one per seat; a seat without one carries passengerName. */
+  passengerNames?: (string | null)[];
   /** Present when the sale was recorded while the desk was offline and is being synced now. */
   offline?: { recordedAt: Date; amountRwf: number; clientHash: string } | null;
 }
@@ -150,6 +152,9 @@ export async function sellForCash(
 ): Promise<DeskSaleResultDTO> {
   const desk = deskOf(actor);
   const offline = input.offline ?? null;
+  if ((input.passengerNames?.length ?? 0) > input.seats) {
+    throw invalidField("passengerNames", "At most one name per seat");
+  }
 
   // A retried request or a sale synced twice returns what the first attempt produced.
   const previous = await findPaymentByIdempotencyKey(ctx.idempotencyKey);
@@ -262,7 +267,7 @@ async function bookCashSale(
     await insertBookingSeats(
       id,
       seats.map((s) => s.bus_seat_id),
-      seats.map(() => input.passengerName),
+      seats.map((_, i) => input.passengerNames?.[i]?.trim() || input.passengerName),
       client,
     );
     const paymentId = await insertPayment(

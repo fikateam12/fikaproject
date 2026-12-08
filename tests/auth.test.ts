@@ -235,6 +235,43 @@ describe("passenger registration", () => {
     });
     assert.equal(shortPassword.status, 400);
   });
+
+  it("says which field is wrong and why, in the person's language", async () => {
+    const client = api.client();
+    const res = await client.request<ErrorBody & { error: { message: string } }>(
+      "POST",
+      "/auth/register",
+      { name: "Aline", phone: newPhone(), password: "short" },
+      { "x-fika-locale": "en" },
+    );
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.message, "Password: Use at least 8 characters.");
+    const [issue] = res.body.error.details as unknown as Record<string, unknown>[];
+    assert.equal(issue.path, "password");
+    assert.equal(issue.code, "too_small");
+    assert.equal(issue.minimum, 8);
+    const missing = await client.request<ErrorBody & { error: { message: string } }>(
+      "POST",
+      "/auth/register",
+      { phone: newPhone(), password: PASSWORD },
+      { "x-fika-locale": "fr" },
+    );
+    assert.equal(missing.body.error.message, "Nom complet : Remplissez ce champ.");
+  });
+
+  it("names an email address that already belongs to another account", async () => {
+    const email = `taken-${Date.now()}@example.test`;
+    await register(api.client(), newPhone(), { email });
+    const res = await api.client().request<ErrorBody>("POST", "/auth/register", {
+      name: "Eric Mugisha",
+      phone: local(newPhone()),
+      email: email.toUpperCase(),
+      password: PASSWORD,
+    });
+    assert.equal(res.status, 409);
+    assert.equal(res.body.error.code, "EMAIL_REGISTERED");
+    assert.deepEqual(res.body.error.details, { field: "email" });
+  });
 });
 
 describe("sign-in", () => {

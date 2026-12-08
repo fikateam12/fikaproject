@@ -34,7 +34,7 @@ npm run db:migrate
 | `TICKET_SECRET` | Another random string of 32+ characters (signs the ticket QR codes: keep it once tickets exist) |
 | `CRON_SECRET` | A random string; the scheduler sends it |
 | `TRUST_PROXY` | `1` |
-| `WEB_URL` | `https://fikaproject.vercel.app` (links in SMS) |
+| `WEB_URL` | `https://fikaproject.vercel.app`: the address in QR codes, WhatsApp, SMS and email links. Optional on Vercel: without it (or if it says `localhost`), the project's production domain is used, a custom domain first |
 | `CORS_ORIGINS` | `https://fikaproject.vercel.app` |
 | `STAFF_SIGNIN_PATH`, `ADMIN_SIGNIN_PATH` | Optional: new secret addresses for the staff and admin sign-in pages, such as `/team-k3x9…` (one segment, 8+ letters, digits or dashes). Without them, the ones in `server/lib/signin-paths.ts` apply |
 | `USSD_WEBHOOK_SECRET`, `PAYMENT_WEBHOOK_SECRET` | When the agency connects USSD and Mobile Money |

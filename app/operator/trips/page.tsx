@@ -27,6 +27,7 @@ function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const branch = user?.role === "branch_manager" ? (user.station?.id ?? null) : null;
+  // The trip sells at its route's fare (shown in the list below); fares are changed on the route.
   const routes = useCompanyRoutes();
   const buses = useBuses();
   const drivers = useDrivers();
@@ -36,7 +37,6 @@ function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange
     time: "08:00",
     busId: "",
     driverId: "",
-    fare: "",
   };
   const [form, setForm] = useState(empty);
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the dialog opens
@@ -52,7 +52,6 @@ function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange
           departureAt: kigaliDateTime(form.date, form.time).toISOString(),
           busId: form.busId,
           driverId: form.driverId,
-          priceRwf: form.fare ? Number(form.fare) : null,
         },
       }),
     onSuccess: () => {
@@ -148,24 +147,6 @@ function ExpressTripDialog({ open, onOpenChange }: { open: boolean; onOpenChange
             </Select>
           )}
         </Field>
-        {branch ? null : (
-          <Field
-            label={t("ops.trips.fare")}
-            optional={t("common.optional")}
-            hint={t("ops.trips.fareHint")}
-            className="sm:col-span-2"
-          >
-            {(p) => (
-              <Input
-                placeholder={t("placeholders.amountRwf")}
-                {...p}
-                inputMode="numeric"
-                value={form.fare}
-                onChange={(e) => setForm({ ...form, fare: e.target.value.replace(/\D/g, "") })}
-              />
-            )}
-          </Field>
-        )}
       </div>
     </Dialog>
   );

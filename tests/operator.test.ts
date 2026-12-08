@@ -150,6 +150,28 @@ describe("routes and fares", () => {
     });
     assert.equal(raise.body.error.code, "FARE_ABOVE_CAP");
   });
+
+  it("takes a route without a duration, and lets it be added or cleared later", async () => {
+    const res = await operator.request<CompanyRouteDTO>("POST", "/operator/routes", {
+      originId: places.kigali,
+      destinationId: places.musanze,
+      priceRwf: 2000,
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.durationMinutes, null);
+    const set = await operator.request<CompanyRouteDTO>("PATCH", `/operator/routes/${res.body.id}`, {
+      durationMinutes: 150,
+    });
+    assert.equal(set.body.durationMinutes, 150);
+    const kept = await operator.request<CompanyRouteDTO>("PATCH", `/operator/routes/${res.body.id}`, {
+      priceRwf: 2100,
+    });
+    assert.equal(kept.body.durationMinutes, 150, "left out: unchanged");
+    const cleared = await operator.request<CompanyRouteDTO>("PATCH", `/operator/routes/${res.body.id}`, {
+      durationMinutes: null,
+    });
+    assert.equal(cleared.body.durationMinutes, null);
+  });
 });
 
 describe("timetables and trips", () => {

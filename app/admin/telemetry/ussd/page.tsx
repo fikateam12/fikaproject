@@ -15,6 +15,7 @@ import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { formatNumber } from "@/shared/money";
 import type { UssdTelemetryDTO } from "@/shared/types";
 
 // USSD session telemetry (SRS 2.1; SRS 8.1 allows 1.5 s per answer).
@@ -64,7 +65,7 @@ export default function UssdTelemetryPage() {
               <CardBody>
                 <BarChart
                   caption={t("backoffice.telemetry.ussd.perBucket")}
-                  format={String}
+                  format={formatNumber}
                   data={d.series.map((s) => ({
                     label: s.at,
                     value: s.sessions,
@@ -78,7 +79,7 @@ export default function UssdTelemetryPage() {
               <CardBody>
                 <HBars
                   rows={d.outcomes.map((o) => ({ label: outcomeName(o.outcome), value: o.sessions }))}
-                  format={String}
+                  format={formatNumber}
                 />
               </CardBody>
             </section>

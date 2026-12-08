@@ -84,7 +84,7 @@ export interface RouteInput {
   originId: string;
   destinationId: string;
   priceRwf: number;
-  estMinutes: number;
+  estMinutes: number | null;
   distanceKm: number | null;
 }
 
@@ -127,13 +127,13 @@ export async function replaceRouteStops(
 
 export async function updateRoute(
   id: string,
-  input: { priceRwf?: number; estMinutes?: number; distanceKm?: number | null; active?: boolean },
+  input: { priceRwf?: number; estMinutes?: number | null; distanceKm?: number | null; active?: boolean },
   q: Queryable = db(),
 ): Promise<void> {
   await q.query(
     `update routes set
        price_rwf = coalesce($2, price_rwf),
-       est_minutes = coalesce($3, est_minutes),
+       est_minutes = case when $7 then $3 else est_minutes end,
        distance_km = case when $4 then $5 else distance_km end,
        is_active = coalesce($6, is_active),
        updated_at = now()
@@ -145,6 +145,7 @@ export async function updateRoute(
       input.distanceKm !== undefined,
       input.distanceKm ?? null,
       input.active ?? null,
+      input.estMinutes !== undefined,
     ],
   );
 }

@@ -31,7 +31,7 @@ export function routeDTO(row: RouteRow): CompanyRouteDTO {
     stops: row.stops.map((s) => ({ location: place(s.id, s.name), minutesFromOrigin: s.minutes })),
     priceRwf: row.price_rwf,
     capRwf: row.cap_rwf,
-    durationMinutes: row.est_minutes ?? 0,
+    durationMinutes: row.est_minutes,
     distanceKm: row.distance_km,
     active: row.is_active,
     timetables: row.timetables,
@@ -87,7 +87,8 @@ export interface RouteFields {
   destinationId: string;
   stops: { locationId: string; minutesFromOrigin: number | null }[];
   priceRwf: number;
-  durationMinutes: number;
+  /** Optional (null): the time the trip takes, in minutes. */
+  durationMinutes: number | null;
   distanceKm: number | null;
 }
 

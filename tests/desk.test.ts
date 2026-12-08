@@ -167,6 +167,35 @@ describe("cash sales at the desk (SRS 2.1, 8.2)", () => {
     assert.equal(entries[0].amountRwf, 4000);
   });
 
+  it("prints each traveller's own name on their ticket when several seats are sold", async () => {
+    const t = await trip();
+    const res = await sell(cashier, {
+      tripId: t.id,
+      seats: 3,
+      passengerPhone: "0788123003",
+      passengerName: "Jean Habimana",
+      passengerNames: ["Jean Habimana", "Alice Uwera", ""],
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    if (res.body.status !== "issued") return assert.fail("not issued");
+    const names = res.body.booking.tickets
+      .sort((a, b) => a.seatNumber.localeCompare(b.seatNumber))
+      .map((ticket) => ticket.passengerName);
+    assert.deepEqual(
+      names,
+      ["Jean Habimana", "Alice Uwera", "Jean Habimana"],
+      "a blank name takes the buyer's",
+    );
+
+    const tooMany = await sell(cashier, {
+      tripId: t.id,
+      seats: 1,
+      passengerPhone: "0788123003",
+      passengerNames: ["Jean Habimana", "Alice Uwera"],
+    });
+    assert.equal(tooMany.status, 400);
+  });
+
   it("only sells its company's trips leaving from the cashier's bus park", async () => {
     const t = await trip();
     const elsewhere = await addCashier("0788600200", places.musanze);

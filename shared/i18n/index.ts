@@ -28,11 +28,19 @@ function lookup(messages: unknown, path: string): string | undefined {
   return typeof node === "string" ? node : undefined;
 }
 
+/** Numbers that are identifiers, not quantities: never grouped with commas. */
+const UNGROUPED_VARS = new Set(["seq", "code", "year"]);
+
 function interpolate(template: string, vars?: TranslationVars): string {
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = vars[name];
-    return value === undefined || value === null ? match : String(value);
+    if (value === undefined || value === null) return match;
+    // "1,250 bookings": figures of four digits or more are grouped by thousands.
+    if (typeof value === "number" && !UNGROUPED_VARS.has(name)) {
+      return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+    return String(value);
   });
 }
 

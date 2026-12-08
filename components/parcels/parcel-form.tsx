@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import { Alert } from "@/components/ui/feedback";
-import { Field, Input, PhoneInput, Select } from "@/components/ui/form";
+import { AmountInput, Field, Input, PhoneInput, Select } from "@/components/ui/form";
 import { Chips, Segmented } from "@/components/ui/segmented";
 import { ApiError, apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
@@ -88,6 +88,8 @@ export function ParcelForm({
 
   const senderPhone = normalizeRwPhone(form.senderPhone);
   const receiverPhone = normalizeRwPhone(form.receiverPhone);
+  // The receiver collects with their own phone and pickup code, so it can't be the sender's number.
+  const samePhone = !!senderPhone && senderPhone === receiverPhone;
   const fee = Number(form.fee);
   const ready =
     !deskClosed &&
@@ -97,6 +99,7 @@ export function ParcelForm({
     senderPhone &&
     form.receiverName.trim().length >= 2 &&
     receiverPhone &&
+    !samePhone &&
     form.description.trim().length >= 2 &&
     form.fee !== "" &&
     Number.isInteger(fee) &&
@@ -198,7 +201,10 @@ export function ParcelForm({
                 />
               )}
             </Field>
-            <Field label={t("parcels.form.phone")}>
+            <Field
+              label={t("parcels.form.phone")}
+              error={samePhone ? t("errors.PARCEL_SAME_PHONE") : undefined}
+            >
               {(p) => (
                 <PhoneInput
                   {...p}
@@ -270,12 +276,12 @@ export function ParcelForm({
             ) : null}
             <Field label={t("parcels.form.fee")} hint={t("parcels.form.feeHint")}>
               {(p) => (
-                <Input
+                <AmountInput
                   placeholder={t("placeholders.amountRwf")}
                   {...p}
-                  inputMode="numeric"
+                  maxDigits={8}
                   value={form.fee}
-                  onChange={(e) => set({ fee: e.target.value.replace(/\D/g, "").slice(0, 8) })}
+                  onValueChange={(fee) => set({ fee })}
                   className="max-w-xs text-lg font-semibold tabular"
                 />
               )}

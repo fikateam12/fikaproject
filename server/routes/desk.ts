@@ -39,6 +39,16 @@ const saleBody = z.object({
   seats: z.number().int().min(1).max(20).default(1),
   passengerPhone: phoneSchema,
   passengerName: z.string().trim().min(2).max(120).nullable().default(null),
+  // Each traveller's name, one per seat, in seat order; a blank one takes passengerName.
+  passengerNames: z
+    .array(
+      z.preprocess(
+        (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+        z.string().trim().min(2).max(120).nullable(),
+      ),
+    )
+    .max(20)
+    .optional(),
   offline: z
     .object({
       recordedAt: z.coerce.date(),

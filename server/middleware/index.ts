@@ -1,5 +1,6 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { ZodError, type ZodType } from "zod";
+import { duplicateText, issueOf, validationText } from "../../shared/form-errors";
 import { resolveLocale } from "../../shared/i18n";
 import { getTranslator } from "../../shared/i18n/catalog";
 import { normalizeRwPhone } from "../../shared/money";
@@ -185,26 +186,35 @@ export function notFoundHandler(_req: Request, _res: Response, next: NextFunctio
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   const t = getTranslator(req.locale ?? "en");
   if (err instanceof ZodError) {
+    // Each field at fault and what is wrong with it, e.g. "Password: use at least 8 characters."
+    const details = err.issues.map((i) => issueOf(i as Parameters<typeof issueOf>[0]));
     res.status(400).json({
       error: {
         code: "VALIDATION_ERROR",
-        message: t("errors.VALIDATION_ERROR"),
-        details: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+        message: validationText(details, t) ?? t("errors.VALIDATION_ERROR"),
+        details,
       },
     });
     return;
   }
   if (err instanceof ApiError) {
-    res
-      .status(err.status)
-      .json({ error: { code: err.code, message: t(`errors.${err.code}`), details: err.details } });
+    const specific =
+      err.code === "VALIDATION_ERROR"
+        ? validationText(err.details, t)
+        : err.code === "DUPLICATE"
+          ? duplicateText(err.details, t)
+          : null;
+    res.status(err.status).json({
+      error: { code: err.code, message: specific ?? t(`errors.${err.code}`), details: err.details },
+    });
     return;
   }
   // PostgreSQL unique violation: report the column ("Key (email)=(…) already exists"), never the value.
   if ((err as { code?: string }).code === "23505") {
     const field = /^Key \(([^)]+)\)/.exec((err as { detail?: string }).detail ?? "")?.[1];
+    const details = field ? { field } : undefined;
     res.status(409).json({
-      error: { code: "DUPLICATE", message: t("errors.DUPLICATE"), details: field ? { field } : undefined },
+      error: { code: "DUPLICATE", message: duplicateText(details, t) ?? t("errors.DUPLICATE"), details },
     });
     return;
   }

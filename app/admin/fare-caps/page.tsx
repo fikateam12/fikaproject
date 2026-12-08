@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, Badge, EmptyState, PageLoader } from "@/components/ui/feedback";
-import { Field, Input } from "@/components/ui/form";
+import { AmountInput, Field, Input } from "@/components/ui/form";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
@@ -134,12 +134,12 @@ function CapDialog({
         )}
         <Field label={t("backoffice.fareCaps.cap")}>
           {(p) => (
-            <Input
+            <AmountInput
               placeholder={t("placeholders.amountRwf")}
               {...p}
-              inputMode="numeric"
+              maxDigits={9}
               value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/\D/g, "") })}
+              onValueChange={(amount) => setForm({ ...form, amount })}
               autoFocus={!!cap}
             />
           )}
@@ -147,12 +147,12 @@ function CapDialog({
         {cap ? null : (
           <Field label={t("backoffice.fareCaps.distance")} optional={t("common.optional")}>
             {(p) => (
-              <Input
+              <AmountInput
                 placeholder={t("placeholders.distanceKm")}
                 {...p}
-                inputMode="decimal"
+                decimal
                 value={form.distance}
-                onChange={(e) => setForm({ ...form, distance: e.target.value.replace(/[^\d.]/g, "") })}
+                onValueChange={(distance) => setForm({ ...form, distance })}
               />
             )}
           </Field>

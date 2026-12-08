@@ -58,7 +58,7 @@ export async function popularRoutes(): Promise<PopularRouteDTO[]> {
   return (await findPopularRoutes(8)).map((r) => ({
     origin: place(r.origin_id, r.origin_name),
     destination: place(r.dest_id, r.dest_name),
-    durationMinutes: r.min_minutes ?? 0,
+    durationMinutes: r.min_minutes,
     fromPriceRwf: r.min_price,
     operators: r.companies,
   }));

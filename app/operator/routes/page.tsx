@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, Badge, EmptyState, PageLoader } from "@/components/ui/feedback";
-import { Field, Input } from "@/components/ui/form";
+import { AmountInput, Field, Input } from "@/components/ui/form";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { ApiError, apiFetch } from "@/lib/api";
 import { errorMessage, toastError } from "@/lib/errors";
@@ -61,7 +61,7 @@ function RouteDialog({
       origin: route?.origin.id ?? "",
       destination: route?.destination.id ?? "",
       fare: route ? String(route.priceRwf) : "",
-      duration: route ? String(route.durationMinutes) : "",
+      duration: route?.durationMinutes ? String(route.durationMinutes) : "",
       distance: route?.distanceKm ? String(route.distanceKm) : "",
     });
     setStops(
@@ -81,7 +81,7 @@ function RouteDialog({
             minutesFromOrigin: s.minutes ? Number(s.minutes) : null,
           })),
         priceRwf: Number(form.fare),
-        durationMinutes: Number(form.duration),
+        durationMinutes: form.duration ? Number(form.duration) : null,
         distanceKm: form.distance ? Number(form.distance) : null,
       };
       return route
@@ -103,7 +103,7 @@ function RouteDialog({
     !!form.origin &&
     !!form.destination &&
     Number(form.fare) > 0 &&
-    Number(form.duration) >= 10 &&
+    (!form.duration || Number(form.duration) >= 10) &&
     stops.every((s) => !s.minutes || Number(s.minutes) > 0);
 
   return (
@@ -191,34 +191,34 @@ function RouteDialog({
         </div>
         <Field label={t("ops.routes.fare")}>
           {(p) => (
-            <Input
+            <AmountInput
               placeholder={t("placeholders.amountRwf")}
               {...p}
-              inputMode="numeric"
+              maxDigits={9}
               value={form.fare}
-              onChange={(e) => setForm({ ...form, fare: e.target.value.replace(/\D/g, "") })}
+              onValueChange={(fare) => setForm({ ...form, fare })}
             />
           )}
         </Field>
-        <Field label={t("ops.routes.duration")}>
+        <Field label={t("ops.routes.duration")} optional={t("common.optional")}>
           {(p) => (
-            <Input
+            <AmountInput
               placeholder={t("placeholders.durationMin")}
               {...p}
-              inputMode="numeric"
+              maxDigits={4}
               value={form.duration}
-              onChange={(e) => setForm({ ...form, duration: e.target.value.replace(/\D/g, "") })}
+              onValueChange={(duration) => setForm({ ...form, duration })}
             />
           )}
         </Field>
         <Field label={t("ops.routes.distance")} optional={t("common.optional")}>
           {(p) => (
-            <Input
+            <AmountInput
               placeholder={t("placeholders.distanceKm")}
               {...p}
-              inputMode="decimal"
+              decimal
               value={form.distance}
-              onChange={(e) => setForm({ ...form, distance: e.target.value.replace(/[^\d.]/g, "") })}
+              onValueChange={(distance) => setForm({ ...form, distance })}
             />
           )}
         </Field>
@@ -293,7 +293,9 @@ export default function OperatorRoutesPage() {
                     <Td className="text-right text-sm tabular text-muted">
                       {r.capRwf === null ? t("ops.routes.noCap") : formatRwf(r.capRwf)}
                     </Td>
-                    <Td className="whitespace-nowrap text-sm">{formatDuration(r.durationMinutes)}</Td>
+                    <Td className="whitespace-nowrap text-sm">
+                      {r.durationMinutes ? formatDuration(r.durationMinutes) : "—"}
+                    </Td>
                     <Td className="text-sm">{r.timetables}</Td>
                     <Td>
                       <StatusBadge kind="companyRoute" status={r.active ? "active" : "inactive"} />
