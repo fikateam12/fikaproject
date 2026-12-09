@@ -157,6 +157,23 @@ export async function insertTrip(input: TripInput, q: Queryable = db()): Promise
 }
 
 /**
+ * The future departures (epoch ms) each timetable already has a trip for, cancelled ones included,
+ * so trip generation only works on the days that are new.
+ */
+export async function findTimetableDepartures(q: Queryable = db()): Promise<Map<string, Set<number>>> {
+  const { rows } = await q.query<{ schedule_id: string; departure_time: Date }>(
+    "select schedule_id, departure_time from trips where schedule_id is not null and departure_time > now()",
+  );
+  const out = new Map<string, Set<number>>();
+  for (const row of rows) {
+    const set = out.get(row.schedule_id) ?? new Set<number>();
+    set.add(row.departure_time.getTime());
+    out.set(row.schedule_id, set);
+  }
+  return out;
+}
+
+/**
  * Trips of the bus or the driver that overlap the window, so neither is in two places at once.
  * A trip without an arrival time is taken to last an hour.
  */

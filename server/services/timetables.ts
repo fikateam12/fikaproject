@@ -20,6 +20,7 @@ import {
   deleteOpenFutureTrips,
   findCompanyTrips,
   findOverlappingTrips,
+  findTimetableDepartures,
   findTripById,
   insertTrip,
   type TripRow,
@@ -284,7 +285,14 @@ export async function changeTimetable(
 export async function generateUpcomingTrips(q: Queryable = db()): Promise<number> {
   let created = 0;
   const routes = new Map<string, RouteRow | null>();
+  // Only departures without a trip cost queries, so an hourly run stays short with many timetables.
+  const existing = await findTimetableDepartures(q);
   for (const timetable of await findRunnableTimetables(q)) {
+    const has = existing.get(timetable.id);
+    const missing = upcomingDepartures(timetable.days_of_week, timetable.departure_time).filter(
+      (departure) => !has?.has(departure.getTime()),
+    );
+    if (missing.length === 0) continue;
     if (!routes.has(timetable.route_id))
       routes.set(timetable.route_id, await findRouteById(timetable.route_id, q));
     const route = routes.get(timetable.route_id);
@@ -293,7 +301,7 @@ export async function generateUpcomingTrips(q: Queryable = db()): Promise<number
       logger.warn("Timetable skipped: route fare above the RURA cap", { timetable: timetable.id });
       continue;
     }
-    for (const departure of upcomingDepartures(timetable.days_of_week, timetable.departure_time)) {
+    for (const departure of missing) {
       const trip = {
         busId: timetable.bus_id,
         driverId: timetable.driver_id,

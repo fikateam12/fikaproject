@@ -7,6 +7,7 @@ import { insertDriver } from "../models/drivers";
 import { findCapForPair, insertCap } from "../models/fare-caps";
 import { insertRoute } from "../models/routes";
 import { insertTimetable } from "../models/timetables";
+import { deleteOpenFutureTrips } from "../models/trips";
 import { generateUpcomingTrips } from "../services/timetables";
 
 // SRS 9.1 test data, in the real database by the user's choice, to be removed before real
@@ -14,8 +15,9 @@ import { generateUpcomingTrips } from "../services/timetables";
 //   - accounts: a Master System Admin, a test bus company with its Transport Operator Admin, a
 //     Station Desk Cashier and a Branch Manager at Nyabugogo, and a FIKA Field Agent, sharing
 //     SEED_TEST_PASSWORD
-//   - the company's fleet (29- and 54-seat buses), drivers, routes from Kigali to Musanze, Rubavu
-//     and Huye within the RURA caps, and daily timetables with their trips
+//   - the company's fleet (29- and 54-seat buses), drivers, routes between Kigali and Musanze,
+//     Rubavu and Huye both ways within the RURA caps, and a daily timetable on each: two buses
+//     shuttle back and forth from 05:00 to 23:30, so there are always buses left to book today
 //   npm run db:seed:test     adds what is missing and resets the accounts' password
 //   npm run db:unseed:test   deletes all of it
 
@@ -40,21 +42,80 @@ const TEST_BUSES = [
   { plateNumber: "TEST 001", model: "Coaster (test)", totalSeats: 29 },
   { plateNumber: "TEST 002", model: "Yutong (test)", totalSeats: 54 },
   { plateNumber: "TEST 003", model: "Coaster (test)", totalSeats: 29 },
+  { plateNumber: "TEST 004", model: "Coaster (test)", totalSeats: 29 },
+  { plateNumber: "TEST 005", model: "Yutong (test)", totalSeats: 54 },
+  { plateNumber: "TEST 006", model: "Coaster (test)", totalSeats: 29 },
 ];
 const TEST_DRIVERS = [
   { name: "Test Driver One", phone: "+250780000201", licenseNumber: "TEST-DL-001" },
   { name: "Test Driver Two", phone: "+250780000202", licenseNumber: "TEST-DL-002" },
   { name: "Test Driver Three", phone: "+250780000203", licenseNumber: "TEST-DL-003" },
+  { name: "Test Driver Four", phone: "+250780000204", licenseNumber: "TEST-DL-004" },
+  { name: "Test Driver Five", phone: "+250780000205", licenseNumber: "TEST-DL-005" },
+  { name: "Test Driver Six", phone: "+250780000206", licenseNumber: "TEST-DL-006" },
 ];
 /**
- * The SRS 9.1 routes. The fare is the RURA cap, or the SRS example fare for Musanze; when RURA has no
- * cap for a pair, `sampleCap` is added as a test cap (removed with the test data).
+ * The SRS 9.1 routes, run both ways. The fare is the RURA cap, or the SRS example fare for Musanze;
+ * when RURA has no cap for a pair, `sampleCap` is added as a test cap (removed with the test data).
+ * `shuttles` are [bus, driver] pairs (indexes above): the first starts the day in Kigali, the second
+ * at the other end, and each goes back and forth all day (see `shuttleDepartures`).
  */
 const TEST_ROUTES = [
-  { to: "Musanze", fare: 2000, sampleCap: 2500, minutes: 120, departs: "08:00", bus: 0, driver: 0 },
-  { to: "Rubavu", fare: null, sampleCap: 6500, minutes: 210, departs: "07:00", bus: 1, driver: 1 },
-  { to: "Huye", fare: null, sampleCap: 5000, minutes: 150, departs: "10:00", bus: 2, driver: 2 },
+  {
+    to: "Musanze",
+    fare: 2000,
+    sampleCap: 2500,
+    minutes: 120,
+    shuttles: [
+      [0, 0],
+      [3, 3],
+    ],
+  },
+  {
+    to: "Rubavu",
+    fare: null,
+    sampleCap: 6500,
+    minutes: 210,
+    shuttles: [
+      [1, 1],
+      [4, 4],
+    ],
+  },
+  {
+    to: "Huye",
+    fare: null,
+    sampleCap: 5000,
+    minutes: 150,
+    shuttles: [
+      [2, 2],
+      [5, 5],
+    ],
+  },
 ];
+
+// The test timetable runs every day, so whenever someone tests there are buses left to book today.
+/** First departure of the day, in minutes after midnight (Kigali time). */
+const FIRST_DEPARTURE = 5 * 60;
+/** No departure after this. */
+const LAST_DEPARTURE = 23 * 60 + 30;
+/** Time a bus waits at the end of a trip before it goes back. */
+const TURNAROUND_MINUTES = 30;
+
+const hhmm = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/**
+ * A bus going back and forth on a route from FIRST_DEPARTURE to LAST_DEPARTURE: its departure times
+ * ("HH:MM"), alternately from where it starts and from the other end. A trip is never on the road
+ * while the same bus's previous one is, so trip generation keeps every one of them.
+ */
+function shuttleDepartures(minutes: number): { time: string; outbound: boolean }[] {
+  const out: { time: string; outbound: boolean }[] = [];
+  for (let at = FIRST_DEPARTURE, leg = 0; at <= LAST_DEPARTURE; at += minutes + TURNAROUND_MINUTES, leg++) {
+    out.push({ time: hhmm(at), outbound: leg % 2 === 0 });
+  }
+  return out;
+}
 
 const count = (result: { rowCount: number | null }) => result.rowCount ?? 0;
 
@@ -158,6 +219,23 @@ async function addFleet(client: PoolClient, companyId: string, kigaliId: string)
   let routes = 0;
   let timetables = 0;
   let sampleCaps = 0;
+  /** "route|HH:MM|bus" of every timetable the plan wants. */
+  const planned = new Set<string>();
+
+  async function routeId(originId: string, destinationId: string, fare: number, minutes: number) {
+    const [existing] = await ids(
+      client,
+      "select id from routes where company_id = $1 and origin_id = $2 and dest_id = $3",
+      [companyId, originId, destinationId],
+    );
+    if (existing) return existing;
+    routes += 1;
+    return insertRoute(
+      { companyId, originId, destinationId, priceRwf: fare, estMinutes: minutes, distanceKm: null },
+      client,
+    );
+  }
+
   for (const r of TEST_ROUTES) {
     const destinationId = await placeId(client, r.to);
     let cap = await findCapForPair(kigaliId, destinationId, null, client);
@@ -178,42 +256,58 @@ async function addFleet(client: PoolClient, companyId: string, kigaliId: string)
       sampleCaps += 1;
     }
     const fare = Math.min(r.fare ?? Number.POSITIVE_INFINITY, cap?.base_price_rwf ?? r.sampleCap);
-    let [routeId] = await ids(
-      client,
-      "select id from routes where company_id = $1 and origin_id = $2 and dest_id = $3",
-      [companyId, kigaliId, destinationId],
-    );
-    if (!routeId) {
-      routeId = await insertRoute(
-        {
-          companyId,
-          originId: kigaliId,
-          destinationId,
-          priceRwf: fare,
-          estMinutes: r.minutes,
-          distanceKm: null,
-        },
-        client,
-      );
-      routes += 1;
-    }
-    const [timetableId] = await ids(client, "select id from route_schedules where route_id = $1", [routeId]);
-    if (!timetableId) {
-      await insertTimetable(
-        {
-          routeId,
-          departureTime: r.departs,
+    // RURA caps hold both ways, so the way back has the same fare.
+    const outboundId = await routeId(kigaliId, destinationId, fare, r.minutes);
+    const inboundId = await routeId(destinationId, kigaliId, fare, r.minutes);
+
+    for (const [index, [bus, driver]] of r.shuttles.entries()) {
+      const startsInKigali = index % 2 === 0;
+      for (const leg of shuttleDepartures(r.minutes)) {
+        const fromKigali = leg.outbound === startsInKigali;
+        const timetable = {
+          routeId: fromKigali ? outboundId : inboundId,
+          departureTime: leg.time,
           daysOfWeek: "1234567",
-          busId: busIds[r.bus],
-          driverId: driverIds[r.driver],
-        },
-        client,
-      );
-      timetables += 1;
+          busId: busIds[bus],
+          driverId: driverIds[driver],
+        };
+        planned.add(`${timetable.routeId}|${timetable.departureTime}|${timetable.busId}`);
+        const [existing] = await ids(
+          client,
+          `select id from route_schedules
+           where route_id = $1 and departure_time = $2::time and bus_id = $3`,
+          [timetable.routeId, timetable.departureTime, timetable.busId],
+        );
+        if (existing) {
+          await client.query("update route_schedules set is_active = true, driver_id = $2 where id = $1", [
+            existing,
+            timetable.driverId,
+          ]);
+          continue;
+        }
+        await insertTimetable(timetable, client);
+        timetables += 1;
+      }
     }
   }
+
+  // Test timetables from an earlier plan stop, and their future trips nobody booked go, so they
+  // don't keep the shuttles' buses busy.
+  let retired = 0;
+  const { rows: current } = await client.query<{ id: string; key: string; is_active: boolean }>(
+    `select rs.id, rs.is_active, rs.route_id || '|' || to_char(rs.departure_time, 'HH24:MI') || '|' || rs.bus_id as key
+     from route_schedules rs join routes r on r.id = rs.route_id where r.company_id = $1`,
+    [companyId],
+  );
+  for (const timetable of current) {
+    if (planned.has(timetable.key) || !timetable.is_active) continue;
+    await deleteOpenFutureTrips(timetable.id, client);
+    await client.query("update route_schedules set is_active = false where id = $1", [timetable.id]);
+    retired += 1;
+  }
+
   const trips = await generateUpcomingTrips(client);
-  return { routes, timetables, sampleCaps, trips };
+  return { routes, timetables, retiredTimetables: retired, sampleCaps, trips };
 }
 
 async function addTestData(client: PoolClient, password: string): Promise<Record<string, number>> {

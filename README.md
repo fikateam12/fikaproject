@@ -60,9 +60,11 @@ The test data (`npm run db:seed:test`) contains these accounts, all with the pas
 | FIKA Field Agent | `agent@fika.test`, `0780000103` or its agent code | FIKA field agent |
 | Passenger | `passenger@fika.test` or `0780000104`, at `/auth/login` | (passenger sign-in) |
 
-It also adds "FIKA Test Express" with three buses (plates `TEST 001` to `TEST 003`, 29 and 54 seats),
-three drivers, routes from Kigali to Musanze, Rubavu and Huye, and daily timetables with two weeks of
-trips. Where RURA has no cap for one of these routes, a sample cap marked as test data is added.
+It also adds "FIKA Test Express" with six buses (plates `TEST 001` to `TEST 006`, 29 and 54 seats),
+six drivers, routes between Kigali and Musanze, Rubavu and Huye in both directions, and a daily
+timetable on each: two buses per route shuttle back and forth from 05:00 to 23:30 (Kigali time), so
+there are buses left to book whenever you test. The timetables keep two weeks of trips ahead on their
+own. Where RURA has no cap for one of these routes, a sample cap marked as test data is added.
 
 **Remove the test data before real passengers use the system:** `npm run db:unseed:test`
 (`npm run db:unseed:test -- --dry-run` first shows what it would remove, without changing anything).
