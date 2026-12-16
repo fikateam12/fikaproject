@@ -167,3 +167,35 @@ export async function countCapRoutes(
   );
   return { routes: rows[0].routes, routesAbove: rows[0].above };
 }
+
+/**
+ * Brings down to the cap every active route it applies to that is priced above it, and the trips of
+ * those routes still on sale (SRS 4.3: no seat is sold above the legal fare). Trips priced on their
+ * own (express trips) come down too. Tickets already paid keep their price. Returns each route
+ * lowered with its old price.
+ */
+export async function lowerPricesToCap(
+  capId: string,
+  q: Queryable = db(),
+): Promise<{
+  routes: { route_id: string; company_id: string; old_price: number; cap: number }[];
+  trips: number;
+}> {
+  const applies = `with ${ROUTE_CAPS}
+    select rc.route_id, f.base_price_rwf as cap
+    from route_caps rc join location_fares f on f.id = rc.cap_id where rc.cap_id = $1`;
+  const trips = await q.query(
+    `update trips t set price_rwf = a.cap from (${applies}) a
+     where t.route_id = a.route_id and t.price_rwf > a.cap
+       and t.status in ('scheduled', 'boarding') and t.departure_time > now()`,
+    [capId],
+  );
+  const { rows } = await q.query<{ route_id: string; company_id: string; old_price: number; cap: number }>(
+    `with a as (${applies}), old as (select r.id, r.price_rwf from routes r join a on a.route_id = r.id)
+     update routes r set price_rwf = a.cap from a, old
+     where r.id = a.route_id and old.id = r.id and r.price_rwf > a.cap
+     returning r.id as route_id, r.company_id, old.price_rwf as old_price, a.cap`,
+    [capId],
+  );
+  return { routes: rows, trips: trips.rowCount ?? 0 };
+}

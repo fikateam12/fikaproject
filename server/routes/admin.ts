@@ -1,5 +1,6 @@
 import express, { type Request, Router } from "express";
 import { z } from "zod";
+import { API_KEY_SCOPE_NAMES, type ApiKeyScope } from "../../shared/permissions";
 import type { IncentiveTierDTO } from "../../shared/types";
 import { pageQuery } from "../lib/pagination";
 import { body, claimsOf, query, requireScope, validate } from "../middleware";
@@ -214,9 +215,21 @@ adminRouter.get(
 adminRouter.post(
   "/admin/companies/:id/api-keys",
   requireScope("apikeys.manage"),
-  validate({ params: id, body: z.object({ name: z.string().trim().min(2).max(80) }) }),
+  validate({
+    params: id,
+    body: z.object({
+      name: z.string().trim().min(2).max(80),
+      // What the key reads (read-only); everything when left out.
+      scopes: z
+        .array(z.enum(API_KEY_SCOPE_NAMES as [ApiKeyScope, ...ApiKeyScope[]]))
+        .min(1)
+        .max(3)
+        .optional(),
+    }),
+  }),
   async (req, res) => {
-    const key = await issueApiKey(claimsOf(req), params(req).id, body<{ name: string }>(req).name, ip(req));
+    const input = body<{ name: string; scopes?: ApiKeyScope[] }>(req);
+    const key = await issueApiKey(claimsOf(req), params(req).id, input.name, ip(req), input.scopes);
     res.status(201).json(key);
   },
 );

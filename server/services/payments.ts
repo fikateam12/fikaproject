@@ -273,6 +273,16 @@ export async function expireStaleHolds(): Promise<number> {
       await setBookingStatus(id, "expired", client);
       await releaseHeldSeats(id, client);
       await expirePendingPayment(id, client);
+      await insertAuditLog(
+        {
+          actorType: "system",
+          actorId: null,
+          action: "booking.expired",
+          entityType: "booking",
+          entityId: id,
+        },
+        client,
+      );
     }
     return ids.length;
   });
@@ -308,7 +318,9 @@ export async function pollPendingPayments(): Promise<number> {
 
 /**
  * A provider's callback (SRS 7.1). It is stored as received; live payments are then confirmed with
- * the provider's API, since anyone could post to this URL. Mock payments accept the posted status.
+ * the provider's API rather than trusting the posted status. Simulated payments accept the posted
+ * status on a development machine only (tests post them); in production the simulator settles
+ * them itself, so a posted "SUCCESSFUL" can never make a ticket free.
  */
 export async function handlePaymentCallback(provider: ProviderMethod, payload: unknown): Promise<void> {
   const body = (payload ?? {}) as {
@@ -332,6 +344,8 @@ export async function handlePaymentCallback(provider: ProviderMethod, payload: u
     const status = await impl.checkStatus(payment.provider_ref);
     if (status.status === "success") outcome = { status: "success" };
     else if (status.status === "failed") outcome = { status: "failed", reason: status.reason };
+  } else if (config.isProd) {
+    return;
   } else if (["SUCCESSFUL", "TS"].includes(claimed)) {
     outcome = { status: "success" };
   } else if (["FAILED", "TF", "REJECTED", "EXPIRED"].includes(claimed)) {

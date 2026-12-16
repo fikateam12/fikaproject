@@ -24,7 +24,7 @@ export async function findAgentPerformance(
   const { rows } = await q.query<AgentPerformanceRow>(
     `with b as (
        select agent_id, count(*)::int as bookings, sum(seats_count)::int as seats,
-         sum(total_amount_rwf)::int as value_rwf
+         sum(total_amount_rwf)::bigint as value_rwf
        from bookings
        where agent_id is not null and status = 'confirmed' and booked_at >= $1 and booked_at < $2
        group by agent_id

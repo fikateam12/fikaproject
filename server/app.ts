@@ -1,5 +1,7 @@
 import express from "express";
 import { config } from "./config";
+import { logger } from "./lib/logger";
+import { usesDefaultSigninPaths } from "./lib/signin-paths";
 import {
   authenticate,
   cors,
@@ -19,12 +21,18 @@ import { internalRouter } from "./routes/internal";
 import { meRouter } from "./routes/me";
 import { operatorRouter } from "./routes/operator";
 import { parcelRouter } from "./routes/parcels";
+import { partnerRouter } from "./routes/partner";
 import { publicRouter } from "./routes/public";
 import { telemetryRouter } from "./routes/telemetry";
 import { ussdRouter } from "./routes/ussd";
 
 /** Builds the Express application (also used directly by the integration tests). */
 export function createApp() {
+  if (config.isProd && usesDefaultSigninPaths()) {
+    logger.warn(
+      "The staff or admin sign-in page uses the address written in the code: set STAFF_SIGNIN_PATH and ADMIN_SIGNIN_PATH before launch.",
+    );
+  }
   const app = express();
   app.disable("x-powered-by");
   // Number of proxies in front of the API (the web app's /api proxy, a load balancer), so that
@@ -49,6 +57,7 @@ export function createApp() {
   app.use("/api/v1", deskRouter);
   app.use("/api/v1", agentRouter);
   app.use("/api/v1", parcelRouter);
+  app.use("/api/v1", partnerRouter);
   app.use("/api/v1", financeRouter);
   app.use("/api/v1", telemetryRouter);
   app.use("/api/v1", ussdRouter);

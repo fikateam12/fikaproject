@@ -29,6 +29,7 @@ const SAME_TEXT = new Set([
   "USSD",
   "CSV",
   "Excel",
+  "PDF",
   "Hash",
   "Logo",
   "Mobile Money",

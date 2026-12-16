@@ -33,6 +33,7 @@ import {
   insertLedgerEntry,
   insertReconciliation,
   type LedgerEntryRow,
+  openLedgerDay,
   type ReconciliationRow,
   resolveConflict,
   sumLedger,
@@ -176,6 +177,8 @@ export async function sellForCash(
         passengerPhone: input.passengerPhone,
         amountRwf: offline.amountRwf,
         recordedAt: offline.recordedAt.toISOString(),
+        passengerName: input.passengerName,
+        passengerNames: input.passengerNames,
       }),
     );
     const age = Date.now() - recordedAt.getTime();
@@ -192,10 +195,13 @@ export async function sellForCash(
   // Online, a trip that left can't be sold; offline, what counts is whether it had left when sold.
   const onSale =
     (trip.status === "scheduled" || trip.status === "boarding") && trip.departure_time > recordedAt;
-  const amountRwf = offline?.amountRwf ?? trip.price_rwf * input.seats;
+  // The fare is the server's: an offline sale must have taken exactly the trip's fare for its seats.
+  const fareRwf = trip.price_rwf * input.seats;
+  const amountRwf = offline?.amountRwf ?? fareRwf;
+  const wrongAmount = !!offline && offline.amountRwf !== fareRwf;
 
   if (!onSale && !offline) throw new ApiError(409, "TRIP_NOT_BOOKABLE");
-  if (onSale) {
+  if (onSale && !wrongAmount) {
     try {
       return await bookCashSale(desk, input, {
         trip,
@@ -215,7 +221,7 @@ export async function sellForCash(
     recordedAt,
     clientHash: offline?.clientHash ?? null,
     key: ctx.idempotencyKey,
-    reason: onSale ? "trip_full" : "trip_not_on_sale",
+    reason: !onSale ? "trip_not_on_sale" : wrongAmount ? "amount_mismatch" : "trip_full",
     ip: ctx.ip,
   });
 }
@@ -301,7 +307,7 @@ async function bookCashSale(
     await insertLedgerEntry(
       {
         ...desk,
-        businessDate: kigaliDate(sale.recordedAt),
+        businessDate: await openLedgerDay(desk.staffId, sale.recordedAt, client),
         type: "ticket_sale",
         amountRwf: sale.amountRwf,
         bookingId: id,
@@ -327,7 +333,7 @@ async function recordConflict(
     recordedAt: Date;
     clientHash: string | null;
     key: string;
-    reason: "trip_full" | "trip_not_on_sale";
+    reason: DeskConflictDTO["reason"];
     ip: string | null;
   },
 ): Promise<DeskSaleResultDTO> {
@@ -351,7 +357,7 @@ async function recordConflict(
     await insertLedgerEntry(
       {
         ...desk,
-        businessDate: kigaliDate(c.recordedAt),
+        businessDate: await openLedgerDay(desk.staffId, c.recordedAt, client),
         type: "ticket_sale",
         amountRwf: c.amountRwf,
         conflictId,

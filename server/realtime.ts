@@ -1,5 +1,6 @@
 import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
+import { PARCEL_CODE_PATTERN } from "../shared/parcels";
 import { config } from "./config";
 import { logger } from "./lib/logger";
 import { type AccessClaims, verifyAccessToken } from "./services/tokens";
@@ -19,7 +20,12 @@ export const rooms = {
   parcel: (code: string) => `parcel:${code}`,
 };
 
-const PUBLIC_ROOM = /^(board:[\w-]{1,64}|trip:[\w-]{1,64}|parcel:FP-[0-9A-Z]{8})$/;
+const PUBLIC_ROOM = /^(board:[\w-]{1,64}|trip:[\w-]{1,64})$/;
+
+/** Whether anyone may join this room: departure boards, live trips, and parcels by their printed ID. */
+export function isPublicRoom(room: string): boolean {
+  return PUBLIC_ROOM.test(room) || (room.startsWith("parcel:") && PARCEL_CODE_PATTERN.test(room.slice(7)));
+}
 
 export function initRealtime(server: HttpServer): Server {
   io = new Server(server, {
@@ -46,7 +52,7 @@ export function initRealtime(server: HttpServer): Server {
       if (claims.typ === "admin") socket.join(rooms.admin());
     }
     socket.on("subscribe", (room: unknown) => {
-      if (typeof room === "string" && PUBLIC_ROOM.test(room)) socket.join(room);
+      if (typeof room === "string" && isPublicRoom(room)) socket.join(room);
     });
     socket.on("unsubscribe", (room: unknown) => {
       if (typeof room === "string") socket.leave(room);

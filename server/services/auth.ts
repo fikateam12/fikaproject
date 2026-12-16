@@ -92,17 +92,20 @@ export async function register(input: Registration, meta: RequestMeta): Promise<
     const existing = await findUserByPhone(input.phone, client);
     if (existing?.is_verified) throw conflict("PHONE_REGISTERED", { field: "phone" });
     if (existing && !existing.is_active) throw forbidden("ACCOUNT_SUSPENDED");
-    // An email address belongs to one account: say so, rather than a vague "already exists".
-    if (input.email) {
-      const owner = await findUserByEmail(input.email, client);
-      if (owner && owner.id !== existing?.id) throw conflict("EMAIL_REGISTERED", { field: "email" });
+    // An email address belongs to one account. Sign-up never says whether one is taken, or anyone
+    // could find out who has a FIKA account: a taken address is simply left off this account, and
+    // the passenger can add an email from their profile once signed in.
+    let email = input.email;
+    if (email) {
+      const owner = await findUserByEmail(email, client);
+      if (owner && owner.id !== existing?.id) email = null;
     }
     let id: string;
     if (existing) {
       id = existing.id;
-      await updateUserRegistration(id, { fullName: input.name, email: input.email, passwordHash }, client);
+      await updateUserRegistration(id, { fullName: input.name, email, passwordHash }, client);
     } else {
-      const user = { fullName: input.name, phone: input.phone, email: input.email, passwordHash };
+      const user = { fullName: input.name, phone: input.phone, email, passwordHash };
       id = await insertUser({ ...user, channel: "web" }, client);
     }
     await upsertUserLanguage(id, meta.locale, client);
@@ -436,6 +439,21 @@ export async function updateProfile(
     if (!user) throw unauthorized();
     await updateUserProfile(user.id, { fullName: input.name, email: input.email }, client);
     if (input.language) await upsertUserLanguage(user.id, input.language, client);
+    // Which details changed, not their values: the log keeps no more personal data than it needs.
+    const changed = (["name", "email", "language"] as const).filter((field) => input[field] !== undefined);
+    if (changed.length) {
+      await insertAuditLog(
+        {
+          actorType: "user",
+          actorId: user.id,
+          action: "user.profile_update",
+          entityType: "user",
+          entityId: user.id,
+          newData: { changed },
+        },
+        client,
+      );
+    }
   });
   return currentAccount(claims);
 }

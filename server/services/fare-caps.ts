@@ -13,6 +13,7 @@ import {
   findCapForPair,
   findCaps,
   insertCap,
+  lowerPricesToCap,
   updateCapAmount,
 } from "../models/fare-caps";
 import { findLocationById } from "../models/locations";
@@ -130,6 +131,24 @@ async function saveCap(
       },
       client,
     );
+    // SRS 4.3: once the cap applies, nothing is sold above it. Routes priced higher and their trips
+    // still on sale come down to the cap; each route changed is in the audit log.
+    const lowered = await lowerPricesToCap(id, client);
+    for (const route of lowered.routes) {
+      await insertAuditLog(
+        {
+          actorType: actor.typ,
+          actorId: actor.sub,
+          action: "route.lowered_to_cap",
+          entityType: "route",
+          entityId: route.route_id,
+          oldData: { priceRwf: route.old_price },
+          newData: { priceRwf: route.cap, capId: id, companyId: route.company_id },
+          ip,
+        },
+        client,
+      );
+    }
     const row = (await findCapById(id, client)) as CapRow;
     return capDTO(row, await countCapRoutes(id, client));
   });

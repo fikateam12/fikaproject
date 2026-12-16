@@ -37,3 +37,12 @@ export function routeSignin(pathname: string, paths: SigninPaths): { show: strin
   }
   return null;
 }
+
+/**
+ * True when a sign-in page still answers at its address in this code. The code is in a public
+ * repository, so production should set STAFF_SIGNIN_PATH and ADMIN_SIGNIN_PATH to addresses of its own.
+ */
+export function usesDefaultSigninPaths(env: Record<string, string | undefined> = process.env): boolean {
+  const paths = signinPaths(env);
+  return paths.staff === DEFAULT_PATHS.staff || paths.admin === DEFAULT_PATHS.admin;
+}

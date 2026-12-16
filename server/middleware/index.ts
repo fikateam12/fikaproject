@@ -166,8 +166,12 @@ export function rateLimit(options: {
         return next(new ApiError(429, "RATE_LIMITED", { retryAfter }));
       }
     } catch (err) {
-      // Without the database the request fails further on anyway, with a clearer error.
-      logger.warn("Rate limit check failed", errorFields(err));
+      // Fail closed: a request that couldn't be counted isn't let through, or an outage of the
+      // counters would lift the limits on sign-in, payments and codes (SRS 8.3). The client is told
+      // to come back, as under a surge (SRS 8.4).
+      logger.warn("Rate limit check failed: request refused", errorFields(err));
+      res.setHeader("Retry-After", "3");
+      return next(new ApiError(503, "SERVICE_BUSY", { retryAfter: 3 }));
     }
     next();
   };

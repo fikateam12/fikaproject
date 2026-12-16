@@ -72,6 +72,8 @@ export async function enqueueSale(input: {
     passengerPhone: input.passengerPhone,
     amountRwf: input.amountRwf,
     recordedAt: new Date().toISOString(),
+    passengerName: input.passengerName,
+    passengerNames: input.passengerNames,
   };
   const queued: QueuedSale = {
     ...sale,

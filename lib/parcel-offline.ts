@@ -207,6 +207,8 @@ export async function syncQueue(): Promise<{
  */
 export function useParcelDesk(
   onSynced?: (result: NonNullable<Awaited<ReturnType<typeof syncQueue>>>) => void,
+  /** False for a desk operator whose agency switched parcels off: nothing is fetched or sent. */
+  enabled = true,
 ) {
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
@@ -219,6 +221,7 @@ export function useParcelDesk(
   }, [onSynced]);
 
   const tick = useCallback(async () => {
+    if (!enabled) return;
     setPending((await readQueue()).length);
     if (running.current || !navigator.onLine) return;
     running.current = true;
@@ -240,7 +243,7 @@ export function useParcelDesk(
       setSyncing(false);
       setPending((await readQueue()).length);
     }
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     const update = () => {

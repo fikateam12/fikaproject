@@ -13,7 +13,7 @@ import { apiFetch } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { PARCEL_STATUSES } from "@/shared/parcels";
+import { normalizeParcelCode, PARCEL_STATUSES } from "@/shared/parcels";
 import type { ParcelTrackingDTO } from "@/shared/types";
 
 // Track a parcel by the ID on its receipt (SRS 2.2 "Track Parcel Status"): where it is, nothing
@@ -24,7 +24,9 @@ export default function TrackParcelPage() {
   const [code, setCode] = useState("");
   const track = useMutation({
     mutationFn: () =>
-      apiFetch<ParcelTrackingDTO>(`/parcels/track/${encodeURIComponent(code.trim().toUpperCase())}`),
+      apiFetch<ParcelTrackingDTO>(
+        `/parcels/track/${encodeURIComponent(normalizeParcelCode(code) ?? code.trim())}`,
+      ),
   });
   const parcel = track.data;
   const reached = parcel ? PARCEL_STATUSES.indexOf(parcel.status) : -1;
@@ -36,7 +38,7 @@ export default function TrackParcelPage() {
           className="flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            if (/^FK-?\d{6}$/i.test(code.trim())) track.mutate();
+            if (normalizeParcelCode(code) !== null) track.mutate();
           }}
         >
           <Input
@@ -46,7 +48,7 @@ export default function TrackParcelPage() {
             aria-label={t("parcels.track.placeholder")}
             className="font-mono uppercase"
           />
-          <Button type="submit" disabled={!/^FK-?\d{6}$/i.test(code.trim())} loading={track.isPending}>
+          <Button type="submit" disabled={normalizeParcelCode(code) === null} loading={track.isPending}>
             {t("parcels.track.button")}
           </Button>
         </form>

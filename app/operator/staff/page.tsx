@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, EmptyState, PageLoader } from "@/components/ui/feedback";
-import { Field, Input, PhoneInput, Select } from "@/components/ui/form";
+import { Field, Input, PhoneInput, Select, Switch } from "@/components/ui/form";
 import { Table, TableCard, Td, Th, Tr } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -20,6 +20,7 @@ import { formatDateTime } from "@/lib/format";
 import { useI18n, useT } from "@/lib/i18n";
 import { OPS } from "@/lib/operator";
 import { formatPhone } from "@/shared/money";
+import { DESK_PERMISSION_NAMES, type DeskPermission } from "@/shared/permissions";
 import type { StaffMemberDTO } from "@/shared/types";
 
 const STAFF = [...OPS, "staff"];
@@ -46,6 +47,7 @@ function CashierDialog({
     station: "",
     password: "",
     role: "station_agent",
+    permissions: [...DESK_PERMISSION_NAMES] as DeskPermission[],
   });
   useEffect(() => {
     if (!open) return;
@@ -56,8 +58,10 @@ function CashierDialog({
       station: cashier?.station?.id ?? "",
       password: "",
       role: cashier?.role ?? "station_agent",
+      permissions: cashier?.permissions ?? [...DESK_PERMISSION_NAMES],
     });
   }, [open, cashier]);
+  const desk = form.role === "station_agent";
   const save = useMutation({
     mutationFn: () => {
       const fields = {
@@ -65,6 +69,8 @@ function CashierDialog({
         phone: form.phone,
         email: form.email,
         stationId: branch ? undefined : form.station,
+        // SRS 2.1: what this desk operator may do at the desk.
+        permissions: desk ? form.permissions : undefined,
       };
       return cashier
         ? apiFetch<StaffMemberDTO>(`/operator/staff/${cashier.id}`, { method: "PATCH", body: fields })
@@ -84,6 +90,7 @@ function CashierDialog({
     form.name.trim().length >= 2 &&
     contact &&
     (branch || !!form.station) &&
+    (!desk || form.permissions.length > 0) &&
     (!!cashier || form.password.length >= 8);
   return (
     <Dialog
@@ -153,6 +160,27 @@ function CashierDialog({
             )}
           </Field>
         )}
+        {desk ? (
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-medium">{t("ops.staff.permissions")}</legend>
+            <p className="text-sm text-muted">{t("ops.staff.permissionsHint")}</p>
+            {DESK_PERMISSION_NAMES.map((name) => (
+              <Switch
+                key={name}
+                label={t(`ops.staff.permission.${name}`)}
+                checked={form.permissions.includes(name)}
+                onChange={(on) =>
+                  setForm({
+                    ...form,
+                    permissions: on
+                      ? DESK_PERMISSION_NAMES.filter((n) => n === name || form.permissions.includes(n))
+                      : form.permissions.filter((n) => n !== name),
+                  })
+                }
+              />
+            ))}
+          </fieldset>
+        ) : null}
         {cashier ? null : (
           <Field
             label={t("backoffice.firstPassword")}
@@ -231,6 +259,11 @@ export default function OperatorStaffPage() {
                   <Td className="font-medium">{m.name}</Td>
                   <Td>
                     <StatusBadge kind="role" status={m.role} />
+                    {m.permissions && m.permissions.length < DESK_PERMISSION_NAMES.length ? (
+                      <p className="mt-1 text-xs text-muted">
+                        {m.permissions.map((name) => t(`ops.staff.permission.${name}`)).join(" · ")}
+                      </p>
+                    ) : null}
                   </Td>
                   <Td className="text-sm">{[formatPhone(m.phone), m.email].filter(Boolean).join(" · ")}</Td>
                   <Td className="text-sm">{m.station?.name ?? "—"}</Td>

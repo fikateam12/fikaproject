@@ -259,18 +259,17 @@ describe("passenger registration", () => {
     assert.equal(missing.body.error.message, "Nom complet : Remplissez ce champ.");
   });
 
-  it("names an email address that already belongs to another account", async () => {
+  it("never says whether an email address already has an account, and leaves a taken one off", async () => {
     const email = `taken-${Date.now()}@example.test`;
     await register(api.client(), newPhone(), { email });
-    const res = await api.client().request<ErrorBody>("POST", "/auth/register", {
-      name: "Eric Mugisha",
-      phone: local(newPhone()),
-      email: email.toUpperCase(),
-      password: PASSWORD,
-    });
-    assert.equal(res.status, 409);
-    assert.equal(res.body.error.code, "EMAIL_REGISTERED");
-    assert.deepEqual(res.body.error.details, { field: "email" });
+    const phone = newPhone();
+    // The same answer as any sign-up: nobody can learn from the form who has a FIKA account.
+    await register(api.client(), phone, { email: email.toUpperCase() });
+    const { rows } = await db().query<{ email: string | null }>(
+      "select email from users where phone_number = $1",
+      [phone],
+    );
+    assert.equal(rows[0].email, null, "the address stays with the account that has it");
   });
 });
 

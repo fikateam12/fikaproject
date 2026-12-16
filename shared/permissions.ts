@@ -80,3 +80,37 @@ export const ROLE_SCOPES = {
 export function isScope(value: unknown): value is Scope {
   return typeof value === "string" && (SCOPES as readonly string[]).includes(value);
 }
+
+/**
+ * The parts of the desk operator's role an agency can switch off for one person (SRS 2.1 "manage
+ * internal station cashier permissions"): each name stands for the scopes it removes when off.
+ * Searching trips, tracking parcels and the person's own cash ledger always stay.
+ */
+export const DESK_PERMISSIONS = {
+  tickets: ["tickets.cash", "bookings.self"],
+  boarding: ["boarding.verify"],
+  parcels: ["parcels.register", "parcels.custody"],
+} as const satisfies Record<string, readonly Scope[]>;
+export type DeskPermission = keyof typeof DESK_PERMISSIONS;
+export const DESK_PERMISSION_NAMES = Object.keys(DESK_PERMISSIONS) as DeskPermission[];
+
+/** A desk operator's scopes: the role's, less those of the parts switched off (null: none are). */
+export function deskOperatorScopes(granted: readonly DeskPermission[] | null): Scope[] {
+  if (!granted) return [...ROLE_SCOPES.station_agent];
+  const removed = new Set<Scope>(
+    DESK_PERMISSION_NAMES.filter((name) => !granted.includes(name)).flatMap((name) => DESK_PERMISSIONS[name]),
+  );
+  return ROLE_SCOPES.station_agent.filter((scope) => !removed.has(scope));
+}
+
+/**
+ * What a company API key can read (SRS 2.1 "issue company API keys"), and the scopes behind each.
+ * Keys are read-only: the routes that accept them (/partner) only read.
+ */
+export const API_KEY_SCOPES = {
+  fleet: ["fleet.manage"], // buses and drivers
+  trips: ["timetables.manage", "trips.manage"], // routes, timetables, trips with seat occupancy
+  reports: ["reconciliation.company"], // revenue reports
+} as const satisfies Record<string, readonly Scope[]>;
+export type ApiKeyScope = keyof typeof API_KEY_SCOPES;
+export const API_KEY_SCOPE_NAMES = Object.keys(API_KEY_SCOPES) as ApiKeyScope[];

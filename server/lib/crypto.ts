@@ -26,9 +26,12 @@ export function bookingReference(now = new Date()): string {
   return `FK-${now.getUTCFullYear()}-${randomCode(5)}`;
 }
 
-/** Parcel ID as printed on the receipt, like FK-761932 (SRS 6.2.1). */
+/**
+ * Parcel ID as printed on the receipt, like FK-7H3K9QXM (SRS 6.2.1). Eight characters of the
+ * reference alphabet give over a trillion IDs, so drawing a free one stays a single try for good.
+ */
 export function parcelCode(): string {
-  return `FK-${randomDigits(6)}`;
+  return `FK-${randomCode(8)}`;
 }
 
 export function sha256(value: string): string {

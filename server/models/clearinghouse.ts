@@ -159,7 +159,7 @@ export async function findPendingRefundTotals(
   q: Queryable = db(),
 ): Promise<{ count: number; amount_rwf: number }> {
   const { rows } = await q.query<{ count: number; amount_rwf: number }>(
-    `select count(*)::int as count, round(coalesce(sum(amount_rwf), 0))::int as amount_rwf
+    `select count(*)::bigint as count, round(coalesce(sum(amount_rwf), 0))::bigint as amount_rwf
      from payment_refunds where status = 'pending'`,
   );
   return rows[0];
@@ -198,9 +198,9 @@ export interface BalanceRow {
 }
 
 const BALANCE_SUMS = `count(*)::int as payments,
-  round(coalesce(sum(p.amount_rwf) filter (where p.provider in ('mtn', 'airtel')), 0))::int as momo_rwf,
-  round(coalesce(sum(f.fee_rwf) filter (where p.provider in ('mtn', 'airtel')), 0))::int as momo_fees_rwf,
-  round(coalesce(sum(f.fee_rwf) filter (where p.provider = 'cash'), 0))::int as cash_fees_rwf,
+  round(coalesce(sum(p.amount_rwf) filter (where p.provider in ('mtn', 'airtel')), 0))::bigint as momo_rwf,
+  round(coalesce(sum(f.fee_rwf) filter (where p.provider in ('mtn', 'airtel')), 0))::bigint as momo_fees_rwf,
+  round(coalesce(sum(f.fee_rwf) filter (where p.provider = 'cash'), 0))::bigint as cash_fees_rwf,
   min(f.created_at) as since`;
 
 /** What each company is owed (or owes) for the paid tickets not settled yet, up to `until`. */

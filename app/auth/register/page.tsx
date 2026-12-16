@@ -62,11 +62,10 @@ function Register() {
   });
   const err = submit.error;
   const registered = err instanceof ApiError && err.code === "PHONE_REGISTERED";
-  const emailTaken = err instanceof ApiError && err.code === "EMAIL_REGISTERED";
   const fieldErrors = {
     name: checked.name ?? fieldError(err, "name", t),
     phone: checked.phone ?? fieldError(err, "phone", t),
-    email: checked.email ?? (emailTaken ? t("errors.EMAIL_REGISTERED") : fieldError(err, "email", t)),
+    email: checked.email ?? fieldError(err, "email", t),
     password: checked.password ?? fieldError(err, "password", t),
   };
   const otherError =

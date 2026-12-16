@@ -13,7 +13,8 @@ import { useParcelDesk } from "@/lib/parcel-offline";
 
 const ParcelDeskContext = createContext<ReturnType<typeof useParcelDesk> | null>(null);
 
-export function ParcelDeskProvider({ children }: { children: ReactNode }) {
+/** `enabled` is false for a desk operator without parcel rights: the parcel upkeep then stays off. */
+export function ParcelDeskProvider({ children, enabled = true }: { children: ReactNode; enabled?: boolean }) {
   const t = useT();
   const queryClient = useQueryClient();
   const desk = useParcelDesk(({ results, items }) => {
@@ -32,7 +33,7 @@ export function ParcelDeskProvider({ children }: { children: ReactNode }) {
     }
     void queryClient.invalidateQueries({ queryKey: ["parcels"] });
     void queryClient.invalidateQueries({ queryKey: ["desk"] });
-  });
+  }, enabled);
   return <ParcelDeskContext.Provider value={desk}>{children}</ParcelDeskContext.Provider>;
 }
 

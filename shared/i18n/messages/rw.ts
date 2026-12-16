@@ -323,7 +323,7 @@ export const rw: Messages = {
     },
     search: {
       title: "Inyemezabwishyu yatakaye",
-      placeholder: "07… cyangwa FK-123456",
+      placeholder: "07… cyangwa FK-7H3K9QXM",
       empty: "Nta paki yabonetse.",
       resend: "Ongera wohereze inyemezabwishyu",
       dispute: "Andika ikibazo",
@@ -398,7 +398,7 @@ export const rw: Messages = {
     },
     track: {
       title: "Kurikirana ipaki",
-      placeholder: "Nimero y'ipaki, urugero FK-761932",
+      placeholder: "Nimero y'ipaki, urugero FK-7H3K9QXM",
       button: "Kurikirana",
       notFound: "Nta paki ifite iyi nimero yabonetse.",
       sent: "Yoherejwe",
@@ -537,7 +537,8 @@ export const rw: Messages = {
       accountAdded: "Konti yongeweho",
       accountUpdated: "Konti yahinduwe",
       apiKeys: "Imfunguzo za API",
-      apiKeysHint: "Imfunguzo zemerera sisitemu za kompanyi gukoresha API ya FIKA.",
+      apiKeysHint:
+        "Imfunguzo zemerera sisitemu za kompanyi gusoma bisi zayo, ingendo n'amafaranga yinjiye binyuze kuri API ya FIKA (/api/v1/partner). Ntizishobora guhindura ikintu.",
       issueKey: "Tanga urufunguzo",
       keyName: "Izina ry'urufunguzo",
       keyNamePlaceholder: "urugero: sisitemu yo kugurisha amatike",
@@ -962,6 +963,14 @@ export const rw: Messages = {
       updated: "Amakuru y'umukozi yahinduwe",
       empty: "Nta bakozi bahari.",
       needContact: "Tanga nimero ya telefoni cyangwa imeri yo kwinjiriraho.",
+      permissions: "Ibyo ashobora gukora",
+      permissionsHint:
+        "Buri mukozi wo ku idirishya abona ingendo, akurikirana amapaki kandi agacunga amafaranga ye.",
+      permission: {
+        tickets: "Kugurisha amatike",
+        boarding: "Kugenzura amatike mu kwinjira muri bisi",
+        parcels: "Gucunga amapaki",
+      },
     },
     settings: {
       title: "Igenamiterere",
@@ -977,6 +986,7 @@ export const rw: Messages = {
       to: "Kugeza",
       excel: "Excel",
       csv: "CSV",
+      pdf: "PDF",
       gross: "Amafaranga y'amatike",
       momo: "Mobile Money",
       cash: "Amafaranga mu ntoki",
@@ -1032,8 +1042,7 @@ export const rw: Messages = {
     syncing: "Amagurisha yakozwe nta murandasi arimo koherezwa…",
     synced_one: "Igurisha {count} ryakozwe nta murandasi ryoherejwe",
     synced_other: "Amagurisha {count} yakozwe nta murandasi yoherejwe",
-    conflict:
-      "Igurisha ryakozwe nta murandasi ryasanze bisi yuzuye. Subiza amafaranga mu gice cy'amafaranga.",
+    conflict: "Igurisha ryakozwe nta murandasi ntiryabonye intebe. Subiza amafaranga mu gice cy'amafaranga.",
     syncProblem: "Igurisha ryakozwe nta murandasi ryanzwe: {message}",
     noStation: "Konti yawe nta gare ifite. Saba umuyobozi wa kompanyi yawe kuyishyiraho.",
     sell: {
@@ -1103,7 +1112,7 @@ export const rw: Messages = {
       refundEntry: "Isubizwa",
       conflicts: "Amagurisha yakozwe nta murandasi atabonye intebe",
       conflictsHint:
-        "Bisi yari yuzuye igihe aya magurisha yoherezwaga. Subiza amafaranga, hanyuma ubyandike.",
+        "Aya magurisha ntiyabonye intebe igihe yoherezwaga: bisi yari yuzuye, urugendo rwari rwagiye, cyangwa amafaranga yakiriwe ntiyanganaga n'igiciro. Subiza amafaranga, hanyuma ubyandike.",
       markRefunded: "Amafaranga yasubijwe",
       close: "Funga umunsi",
       counted: "Amafaranga yabazwe (RWF)",
@@ -1304,7 +1313,6 @@ export const rw: Messages = {
     INVALID_CREDENTIALS: "Nimero ya telefoni, imeri cyangwa ijambo ry'ibanga si byo.",
     PHONE_NOT_VERIFIED: "Emeza nimero yawe ukoresheje kode twohereje kuri SMS.",
     PHONE_REGISTERED: "Iyi nimero isanzwe ifite konti ya FIKA. Injira, cyangwa uhindure ijambo ry'ibanga.",
-    EMAIL_REGISTERED: "Iyi imeyili isanzwe ifite konti ya FIKA. Koresha indi imeyili, cyangwa uyireke ubusa.",
     SMS_FAILED: "Ntitwashoboye kohereza SMS. Ongera ugerageze mu kanya.",
     SESSION_REPLACED: "Konti yawe yavuguruwe mu yindi paji. Ongera ugerageze.",
     WRONG_PASSWORD: "Ijambo ry'ibanga usanzwe ukoresha si ryo.",
@@ -1352,6 +1360,10 @@ export const rw: Messages = {
     DEPARTURE_IN_PAST: "Hitamo isaha yo guhaguruka itaragera.",
     TRIP_HAS_BOOKINGS: "Abagenzi baguze amatike y'uru rugendo, ntirushobora guhagarikirwa hano.",
     ROUTE_IN_USE: "Iyi nzira iracyafite ingengabihe zikora. Banza uzihagarike.",
+    ROUTE_DURATION_REQUIRED:
+      "Banza ushyireho igihe uru rugendo rumara: bisi n'umushoferi wayo ntibishobora gutegurirwa urugendo hatazwi igihe rurangirira.",
+    API_KEY_INVALID: "Uru rufunguzo rwa API ntirukora, cyangwa rwarahagaritswe. Saba FIKA urundi.",
+    API_KEY_SCOPE: "Uru rufunguzo rwa API ntirwemerewe gusoma ibi. Saba FIKA urufunguzo rubyemerewe.",
     NETWORK: "Ikibazo cya murandasi. Reba uko uhujwe wongere ugerageze.",
     INTERNAL: "Hari ikitagenze neza kuri twe. Ongera ugerageze.",
     SERVICE_BUSY: "FIKA ifite akazi kenshi ubu. Ongera ugerageze mu masegonda make.",

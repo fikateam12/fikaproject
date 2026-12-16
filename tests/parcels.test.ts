@@ -111,7 +111,7 @@ describe("intake and receipt (SRS 6.2.1 stages 1–4)", () => {
     const res = await logParcel(origin);
     assert.equal(res.status, 201, JSON.stringify(res.body));
     const { parcel, pickupCode } = res.body;
-    assert.match(parcel.code, /^FK-\d{6}$/);
+    assert.match(parcel.code, /^FK-[0-9A-HJKMNP-TV-Z]{8}$/);
     assert.match(pickupCode, /^\d{6}$/);
     assert.equal(parcel.status, "logged");
     assert.equal(parcel.origin.id, places.kigali, "the agent's own bus park");

@@ -34,7 +34,7 @@ import { toCsv } from "../lib/csv";
 import { ApiError, badRequest, forbidden, notFound } from "../lib/errors";
 import { companyLogoUrl } from "../lib/logos";
 import { insertAuditLog } from "../models/audit";
-import { findReconciliation, insertLedgerEntry } from "../models/desk";
+import { findReconciliation, insertLedgerEntry, openLedgerDay } from "../models/desk";
 import {
   addReprint,
   claimReservedCode,
@@ -248,7 +248,7 @@ async function createParcel(
         companyId: staff.companyId,
         stationId: input.originStationId,
         staffId: staff.staffId,
-        businessDate: kigaliDate(ids.loggedAt),
+        businessDate: await openLedgerDay(staff.staffId, ids.loggedAt, client),
         type: "parcel_fee",
         amountRwf: input.feeRwf,
         parcelId: id,

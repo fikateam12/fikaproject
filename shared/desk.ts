@@ -11,10 +11,28 @@ export interface OfflineSale {
   amountRwf: number;
   /** ISO 8601, from Date.prototype.toISOString(). */
   recordedAt: string;
+  /** The buyer's name and each traveller's, as printed on the tickets. */
+  passengerName?: string | null;
+  passengerNames?: (string | null)[] | null;
 }
 
+/** A name as the API keeps it: trimmed, and a blank one is no name. */
+const cleanName = (name: string | null | undefined) => name?.trim() || null;
+
+/**
+ * What is hashed for an offline sale. The names are part of it, so the names printed on the paper
+ * tickets can't be changed before the sale reaches the API; they are written as JSON, so no name
+ * can imitate the separator.
+ */
 export function offlineSaleDigestInput(sale: OfflineSale): string {
-  return [sale.clientId, sale.tripId, sale.seats, sale.passengerPhone, sale.amountRwf, sale.recordedAt].join(
-    "|",
-  );
+  const names = JSON.stringify([cleanName(sale.passengerName), (sale.passengerNames ?? []).map(cleanName)]);
+  return [
+    sale.clientId,
+    sale.tripId,
+    sale.seats,
+    sale.passengerPhone,
+    sale.amountRwf,
+    sale.recordedAt,
+    names,
+  ].join("|");
 }

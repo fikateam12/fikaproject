@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, type Locale } from "../../shared/constants";
+import { DESK_PERMISSION_NAMES, type DeskPermission } from "../../shared/permissions";
 import type { StaffMemberDTO } from "../../shared/types";
 import { db, type Queryable, transaction } from "../db";
 import { slugify } from "../lib/crypto";
@@ -35,6 +36,7 @@ export function staffDTO(row: StaffRow): StaffMemberDTO {
       row.station_id && row.station_name
         ? { id: row.station_id, slug: slugify(row.station_name), name: row.station_name }
         : null,
+    permissions: row.role === "station_agent" ? (row.desk_permissions ?? [...DESK_PERMISSION_NAMES]) : null,
     active: row.is_active,
     lastLoginAt: row.last_login_at?.toISOString() ?? null,
     createdAt: row.created_at.toISOString(),
@@ -75,6 +77,21 @@ async function assertBusPark(stationId: string | null | undefined, q: Queryable)
   if (!station?.is_terminal || !station.is_active) throw invalidField("stationId", "Choose a bus park");
 }
 
+/**
+ * The parts of the desk role a desk operator gets: stored as null when it is all of them, so a part
+ * added to the role later reaches everyone who had the whole role. Only desk operators have them.
+ */
+function deskPermissionsFor(
+  role: StaffRole,
+  permissions: DeskPermission[] | undefined,
+): DeskPermission[] | null {
+  if (permissions === undefined) return null;
+  if (role !== "station_agent") throw invalidField("permissions", "Only desk operators have these");
+  const unique = DESK_PERMISSION_NAMES.filter((name) => permissions.includes(name));
+  if (unique.length === 0) throw invalidField("permissions", "Choose at least one");
+  return unique.length === DESK_PERMISSION_NAMES.length ? null : unique;
+}
+
 export interface NewStaff {
   role: StaffRole;
   name: string;
@@ -83,6 +100,8 @@ export interface NewStaff {
   /** First password, chosen by whoever creates the account; the person can change it after signing in. */
   password: string;
   stationId: string | null;
+  /** Desk operators: the parts of the role they get; all of them when left out. */
+  permissions?: DeskPermission[];
 }
 
 export async function createStaff(
@@ -102,7 +121,12 @@ export async function createStaff(
   const run = async (client: Queryable) => {
     if (input.role !== "operator_admin") await assertBusPark(input.stationId, client);
     const id = await insertStaff(
-      { ...input, companyId, passwordHash: await hashPassword(input.password) },
+      {
+        ...input,
+        companyId,
+        passwordHash: await hashPassword(input.password),
+        deskPermissions: deskPermissionsFor(input.role, input.permissions),
+      },
       client,
     );
     await insertAuditLog(
@@ -112,7 +136,13 @@ export async function createStaff(
         action: "staff.create",
         entityType: "staff",
         entityId: id,
-        newData: { companyId, role: input.role, name: input.name, stationId: input.stationId },
+        newData: {
+          companyId,
+          role: input.role,
+          name: input.name,
+          stationId: input.stationId,
+          permissions: input.permissions,
+        },
         ip,
       },
       client,
@@ -160,6 +190,7 @@ export async function changeStaff(
     email?: string | null;
     stationId?: string;
     active?: boolean;
+    permissions?: DeskPermission[];
   },
   ip: string | null,
 ): Promise<StaffMemberDTO> {
@@ -178,9 +209,18 @@ export async function changeStaff(
     const email = input.email === undefined ? before.email : input.email;
     if (!phone && !email) throw invalidField("phone", "Give a phone number or an email address");
 
-    await updateStaff(staffId, input, client);
-    // A deactivated account is signed out at once (its access token expires within 15 minutes).
-    if (input.active === false) await revokeAccountSessions("staff", staffId, client);
+    const deskPermissions = deskPermissionsFor(before.role, input.permissions);
+    const permissionsChanged =
+      input.permissions !== undefined &&
+      JSON.stringify(deskPermissions) !== JSON.stringify(before.desk_permissions);
+    await updateStaff(
+      staffId,
+      { ...input, deskPermissions: input.permissions === undefined ? undefined : deskPermissions },
+      client,
+    );
+    // A deactivated account is signed out at once (its access token expires within 15 minutes), and
+    // so is one whose permissions changed, so the new ones apply from its next sign-in.
+    if (input.active === false || permissionsChanged) await revokeAccountSessions("staff", staffId, client);
     await insertAuditLog(
       {
         actorType: actor.typ,

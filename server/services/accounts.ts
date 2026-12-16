@@ -1,6 +1,6 @@
 import type { AccountType } from "../../shared/constants";
 import { isLocale } from "../../shared/i18n";
-import { isScope, ROLE_SCOPES } from "../../shared/permissions";
+import { deskOperatorScopes, isScope, ROLE_SCOPES } from "../../shared/permissions";
 import type { AccountDTO, LocationLite } from "../../shared/types";
 import { db, type Queryable } from "../db";
 import { slugify } from "../lib/crypto";
@@ -49,7 +49,9 @@ export function userAccount(row: UserRow): Account {
 }
 
 export function staffAccount(row: StaffRow): Account {
-  const scopes = [...ROLE_SCOPES[row.role]];
+  // A desk operator may have parts of the role switched off by their agency (SRS 2.1).
+  const scopes =
+    row.role === "station_agent" ? deskOperatorScopes(row.desk_permissions) : [...ROLE_SCOPES[row.role]];
   return {
     dto: {
       id: row.id,

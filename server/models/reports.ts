@@ -43,10 +43,10 @@ export async function findRevenue(
   const { rows } = await q.query<RevenueGroupRow>(
     `select ${group.key} as key, ${group.label} as label,
        count(*)::int as bookings, sum(b.seats_count)::int as seats,
-       round(sum(b.total_amount_rwf))::int as gross_rwf,
-       round(coalesce(sum(f.fee_rwf), 0))::int as fees_rwf,
-       round(coalesce(sum(b.total_amount_rwf) filter (where p.provider in ('mtn', 'airtel')), 0))::int as momo_rwf,
-       round(coalesce(sum(b.total_amount_rwf) filter (where p.provider = 'cash'), 0))::int as cash_rwf
+       round(sum(b.total_amount_rwf))::bigint as gross_rwf,
+       round(coalesce(sum(f.fee_rwf), 0))::bigint as fees_rwf,
+       round(coalesce(sum(b.total_amount_rwf) filter (where p.provider in ('mtn', 'airtel')), 0))::bigint as momo_rwf,
+       round(coalesce(sum(b.total_amount_rwf) filter (where p.provider = 'cash'), 0))::bigint as cash_rwf
      from bookings b
      join trips t on t.id = b.trip_id
      join routes r on r.id = t.route_id
@@ -82,14 +82,14 @@ export async function findDeskDays(
 ): Promise<DeskDayRow[]> {
   const { rows } = await q.query<DeskDayRow>(
     `with cash as (
-       select business_date, sum(amount_rwf)::int as cash_rwf, count(distinct staff_id)::int as desks
+       select business_date, sum(amount_rwf)::bigint as cash_rwf, count(distinct staff_id)::bigint as desks
        from cash_ledger_entries
        where company_id = $1 and business_date between $2::date and $3::date
          and ($4::uuid is null or station_id = $4)
        group by business_date
      ), counts as (
-       select business_date, count(*)::int as desks_closed, sum(counted_rwf)::int as counted_rwf,
-         sum(difference_rwf)::int as difference_rwf
+       select business_date, count(*)::bigint as desks_closed, sum(counted_rwf)::bigint as counted_rwf,
+         sum(difference_rwf)::bigint as difference_rwf
        from desk_reconciliations
        where company_id = $1 and business_date between $2::date and $3::date
          and ($4::uuid is null or station_id = $4)

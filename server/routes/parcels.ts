@@ -1,7 +1,7 @@
 import { type Request, Router } from "express";
 import { z } from "zod";
 import { normalizeRwPhone } from "../../shared/money";
-import { PARCEL_CODE_PATTERN, PICKUP_CODE_PATTERN } from "../../shared/parcels";
+import { normalizeParcelCode, PARCEL_CODE_PATTERN, PICKUP_CODE_PATTERN } from "../../shared/parcels";
 import { isValidDateString, kigaliDate } from "../../shared/time";
 import { body, claimsOf, query, requireScope, validate } from "../middleware";
 import {
@@ -134,7 +134,7 @@ parcelRouter.get(
   validate({ query: z.object({ q: z.string().trim().min(3).max(40) }) }),
   async (req, res) => {
     const q = query<{ q: string }>(req).q;
-    const code = /^FK-?\d{6}$/i.test(q) ? `FK-${q.replace(/\D/g, "")}` : null;
+    const code = normalizeParcelCode(q);
     res.json(await findParcels(claimsOf(req), { phone: code ? null : normalizeRwPhone(q), code }));
   },
 );
@@ -314,12 +314,13 @@ parcelRouter.get(
       code: z
         .string()
         .trim()
-        .regex(/^FK-?\d{6}$/i),
+        .max(20)
+        .refine((v) => normalizeParcelCode(v) !== null, "Invalid parcel ID")
+        .transform((v) => normalizeParcelCode(v) as string),
     }),
   }),
   async (req, res) => {
-    const code = (req.valid.params as { code: string }).code;
-    res.json(await trackParcel(`FK-${code.replace(/\D/g, "")}`));
+    res.json(await trackParcel((req.valid.params as { code: string }).code));
   },
 );
 

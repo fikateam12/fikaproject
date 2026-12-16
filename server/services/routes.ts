@@ -131,6 +131,10 @@ export async function changeRoute(
     if (input.active === false && route.timetables > 0) {
       throw new ApiError(409, "ROUTE_IN_USE", { timetables: route.timetables });
     }
+    // Its timetables need the duration to know when each bus and driver is free again.
+    if (input.durationMinutes === null && route.timetables > 0) {
+      throw new ApiError(409, "ROUTE_DURATION_REQUIRED", { field: "durationMinutes" });
+    }
     const stopIds = input.stops ? input.stops.map((s) => s.locationId) : route.stops.map((s) => s.id);
     if (input.stops) await assertStops(route.origin_id, route.dest_id, stopIds, client);
     const price = input.priceRwf ?? route.price_rwf;

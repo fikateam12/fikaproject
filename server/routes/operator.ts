@@ -1,5 +1,6 @@
 import { type Request, Router } from "express";
 import { z } from "zod";
+import { DESK_PERMISSION_NAMES, type DeskPermission } from "../../shared/permissions";
 import { isValidDateString } from "../../shared/time";
 import { body, claimsOf, query, requireAuth, requireScope, validate } from "../middleware";
 import { ownCompany } from "../services/companies";
@@ -51,6 +52,10 @@ operatorRouter.get("/operator/staff", requireScope("staff.manage"), async (req, 
   res.json(await listCompanyStaff(actor, companyOf(actor)));
 });
 
+const deskPermissions = z
+  .array(z.enum(DESK_PERMISSION_NAMES as [DeskPermission, ...DeskPermission[]]))
+  .max(3);
+
 operatorRouter.post(
   "/operator/staff",
   requireScope("staff.manage"),
@@ -63,6 +68,8 @@ operatorRouter.post(
       stationId: z.uuid().optional(),
       password: passwordSchema,
       role: z.enum(["station_agent", "branch_manager"]).default("station_agent"),
+      // Desk operators: the parts of the role this person gets (SRS 2.1); all of them when left out.
+      permissions: deskPermissions.optional(),
     }),
   }),
   async (req, res) => {
@@ -84,6 +91,7 @@ operatorRouter.patch(
       email: z.preprocess(blankToUndefined, emailSchema.nullable().optional()),
       stationId: z.uuid().optional(),
       active: z.boolean().optional(),
+      permissions: deskPermissions.optional(),
     }),
   }),
   async (req, res) => {

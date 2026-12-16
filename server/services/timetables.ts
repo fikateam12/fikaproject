@@ -93,8 +93,17 @@ export function upcomingDepartures(daysOfWeek: string, time: string, now = new D
   return out;
 }
 
-const arrivalOf = (departure: Date, minutes: number | null) =>
-  new Date(departure.getTime() + (minutes ?? 60) * 60_000);
+const arrivalOf = (departure: Date, minutes: number) => new Date(departure.getTime() + minutes * 60_000);
+
+/**
+ * How long a trip on the route takes. A route can be saved without one, but nothing is scheduled on
+ * it then: without an end time, the same bus or driver could be given a second trip before the
+ * first is over.
+ */
+function durationOf(route: RouteRow): number {
+  if (route.est_minutes === null) throw new ApiError(409, "ROUTE_DURATION_REQUIRED", { field: "routeId" });
+  return route.est_minutes;
+}
 
 /** 409 when the bus or the driver already has a trip overlapping this one. */
 async function assertFree(
@@ -102,7 +111,7 @@ async function assertFree(
     busId: string;
     driverId: string;
     departure: Date;
-    minutes: number | null;
+    minutes: number;
     excludeScheduleId?: string;
   },
   q: Queryable,
@@ -151,7 +160,7 @@ async function generateFor(timetable: TimetableRow, route: RouteRow, q: Queryabl
         driverId: timetable.driver_id,
         scheduleId: timetable.id,
         departure,
-        arrival: arrivalOf(departure, route.est_minutes),
+        arrival: arrivalOf(departure, durationOf(route)),
         priceRwf: route.price_rwf,
       },
       q,
@@ -192,7 +201,7 @@ export async function createTimetable(
     );
     const days = daysText(input.daysOfWeek);
     for (const departure of upcomingDepartures(days, input.departureTime)) {
-      await assertFree({ ...input, departure, minutes: route.est_minutes }, client);
+      await assertFree({ ...input, departure, minutes: durationOf(route) }, client);
     }
     const id = await insertTimetable({ ...input, daysOfWeek: days }, client);
     const timetable = (await findTimetableById(id, client)) as TimetableRow;
@@ -245,7 +254,7 @@ export async function changeTimetable(
         client,
       );
       for (const departure of upcomingDepartures(next.days, next.departureTime)) {
-        await assertFree({ ...next, departure, minutes: route.est_minutes, excludeScheduleId: id }, client);
+        await assertFree({ ...next, departure, minutes: durationOf(route), excludeScheduleId: id }, client);
       }
     }
     await updateTimetable(
@@ -301,12 +310,17 @@ export async function generateUpcomingTrips(q: Queryable = db()): Promise<number
       logger.warn("Timetable skipped: route fare above the RURA cap", { timetable: timetable.id });
       continue;
     }
+    if (route.est_minutes === null) {
+      logger.warn("Timetable skipped: route has no duration", { timetable: timetable.id });
+      continue;
+    }
+    const minutes = route.est_minutes;
     for (const departure of missing) {
       const trip = {
         busId: timetable.bus_id,
         driverId: timetable.driver_id,
         departure,
-        minutes: route.est_minutes,
+        minutes,
         excludeScheduleId: timetable.id,
       };
       try {
@@ -322,7 +336,7 @@ export async function generateUpcomingTrips(q: Queryable = db()): Promise<number
           driverId: timetable.driver_id,
           scheduleId: timetable.id,
           departure,
-          arrival: arrivalOf(departure, route.est_minutes),
+          arrival: arrivalOf(departure, minutes),
           priceRwf: route.price_rwf,
         },
         q,
@@ -392,7 +406,7 @@ export async function createExpressTrip(
       price,
       client,
     );
-    await assertFree({ ...input, departure: input.departureAt, minutes: route.est_minutes }, client);
+    await assertFree({ ...input, departure: input.departureAt, minutes: durationOf(route) }, client);
     const id = (await insertTrip(
       {
         routeId: route.id,
@@ -400,7 +414,7 @@ export async function createExpressTrip(
         driverId: input.driverId,
         scheduleId: null,
         departure: input.departureAt,
-        arrival: arrivalOf(input.departureAt, route.est_minutes),
+        arrival: arrivalOf(input.departureAt, durationOf(route)),
         priceRwf: price,
       },
       client,

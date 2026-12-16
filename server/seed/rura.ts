@@ -59,6 +59,7 @@ const KNOWN: Record<
     province: "Northern",
     station: true,
   },
+  GICUMBI: { name: "Gicumbi", aliases: ["BYUMBA"], district: "Gicumbi", province: "Northern", station: true },
   HUYE: { name: "Huye", aliases: ["BUTARE"], district: "Huye", province: "Southern", station: true },
   RUBAVU: { name: "Rubavu", aliases: ["GISENYI"], district: "Rubavu", province: "Western", station: true },
   KARONGI: { name: "Karongi", aliases: ["KIBUYE"], district: "Karongi", province: "Western", station: true },

@@ -79,7 +79,7 @@ export async function findTicketForCheck(
 ): Promise<TicketCheckRow | null> {
   const { rows } = await q.query<TicketCheckRow>(
     `select t.id, t.booking_id, t.ticket_code, t.validation_code, t.qr_code, s.seat_number, bs.passenger_name,
-       t.is_used, t.redeemed_at, t.boarded_at, round(b.total_amount_rwf / b.seats_count)::int as fare_rwf,
+       t.is_used, t.redeemed_at, t.boarded_at, round(b.total_amount_rwf::numeric / b.seats_count)::int as fare_rwf,
        b.status as booking_status, b.passenger_phone, c.id as company_id,
        c.name as company_name, c.logo_url as company_logo, o.name as origin_name, d.name as dest_name, tr.departure_time,
        tr.status as trip_status, bus.plate_number

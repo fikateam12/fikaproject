@@ -391,9 +391,10 @@ export async function handleUssd(req: UssdRequest): Promise<string> {
   // since every database round trip counts against the 1.5 seconds.
   const [row, limit] = await Promise.all([
     findUssdSession(req.sessionId, phone),
+    // Fails closed: a step that couldn't be counted gets the "too many requests" answer.
     consumeRateLimit(`ussd:${phone}`).catch((err) => {
-      logger.warn("Rate limit check failed", errorFields(err));
-      return { allowed: true };
+      logger.warn("Rate limit check failed: USSD step refused", errorFields(err));
+      return { allowed: false };
     }),
   ]);
   // The network repeats a request it got no answer to: it gets the same answer, handled once.

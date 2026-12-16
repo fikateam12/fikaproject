@@ -135,12 +135,13 @@
     margin: 3mm;
   }
 
-  body * {
+  /* Desk tickets and parcel receipts: only the receipt prints, on 80 mm paper. */
+  html:not(.print-report) body * {
     visibility: hidden;
   }
 
-  .print-only,
-  .print-only * {
+  html:not(.print-report) .print-only,
+  html:not(.print-report) .print-only * {
     visibility: visible;
   }
 
@@ -156,5 +157,30 @@
 
   .print-ticket {
     break-after: page;
+  }
+}
+
+/*
+ * Reports saved as PDF (lib/print-report.ts adds .print-report while its print dialog is open): the
+ * page as shown, on A4, without the portal's menus and buttons.
+ */
+@page report {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html.print-report body {
+    page: report;
+    background: #fff;
+  }
+
+  html.print-report .print-hide,
+  html.print-report .print-only {
+    display: none !important;
+  }
+
+  html.print-report .print-flat {
+    padding-left: 0 !important;
   }
 }

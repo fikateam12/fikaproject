@@ -364,9 +364,9 @@ export async function findDeskCounts(
        (select count(*)::int from parcels where destination_station_id = $1 and delivered_at >= $3 and delivered_at < $4)
          as handed_over,
        (select count(*)::int from parcels where destination_station_id = $1 and status <> 'delivered') as pending,
-       (select coalesce(sum(fee_rwf), 0)::int from parcels where logged_by = $2 and payment_method = 'cash'
+       (select coalesce(sum(fee_rwf), 0)::bigint from parcels where logged_by = $2 and payment_method = 'cash'
          and logged_at >= $3 and logged_at < $4) as shift_cash,
-       (select coalesce(sum(fee_rwf), 0)::int from parcels where logged_by = $2 and payment_method = 'momo'
+       (select coalesce(sum(fee_rwf), 0)::bigint from parcels where logged_by = $2 and payment_method = 'momo'
          and logged_at >= $3 and logged_at < $4) as shift_momo,
        (select count(*)::int from parcels where logged_by = $2 and logged_at >= $3 and logged_at < $4) as shift_parcels`,
     [stationId, staffId, day.start, day.end],
@@ -435,9 +435,9 @@ export interface MoneyRow {
   momo_rwf: number;
 }
 
-const MONEY = `count(*)::int as parcels, coalesce(sum(p.fee_rwf), 0)::int as gross_rwf,
-  coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'cash'), 0)::int as cash_rwf,
-  coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'momo'), 0)::int as momo_rwf`;
+const MONEY = `count(*)::bigint as parcels, coalesce(sum(p.fee_rwf), 0)::bigint as gross_rwf,
+  coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'cash'), 0)::bigint as cash_rwf,
+  coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'momo'), 0)::bigint as momo_rwf`;
 
 /** Parcels logged between two instants (at one branch, with stationId), by Kigali day, week or month. */
 export async function findSeries(
@@ -493,11 +493,11 @@ export async function findBranches(
      select s.id as station_id, l.name as station_name,
        (select count(*)::int from parcels p where p.company_id = $1 and p.origin_station_id = s.id
           and p.logged_at >= $2 and p.logged_at < $3) as parcels,
-       (select coalesce(sum(p.fee_rwf), 0)::int from parcels p where p.company_id = $1 and p.origin_station_id = s.id
+       (select coalesce(sum(p.fee_rwf), 0)::bigint from parcels p where p.company_id = $1 and p.origin_station_id = s.id
           and p.logged_at >= $2 and p.logged_at < $3) as gross_rwf,
-       (select coalesce(sum(p.fee_rwf), 0)::int from parcels p where p.company_id = $1 and p.origin_station_id = s.id
+       (select coalesce(sum(p.fee_rwf), 0)::bigint from parcels p where p.company_id = $1 and p.origin_station_id = s.id
           and p.payment_method = 'cash' and p.logged_at >= $2 and p.logged_at < $3) as cash_rwf,
-       (select coalesce(sum(p.fee_rwf), 0)::int from parcels p where p.company_id = $1 and p.origin_station_id = s.id
+       (select coalesce(sum(p.fee_rwf), 0)::bigint from parcels p where p.company_id = $1 and p.origin_station_id = s.id
           and p.payment_method = 'momo' and p.logged_at >= $2 and p.logged_at < $3) as momo_rwf,
        (select count(*)::int from parcels p where p.company_id = $1 and p.destination_station_id = s.id
           and p.logged_at >= $2 and p.logged_at < $3) as received,
@@ -530,11 +530,11 @@ export async function findAgents(
      select a.id as staff_id, s.full_name as staff_name,
        (select count(*)::int from parcels p where p.logged_by = a.id and p.logged_at >= $2 and p.logged_at < $3)
          as parcels,
-       (select coalesce(sum(p.fee_rwf), 0)::int from parcels p where p.logged_by = a.id
+       (select coalesce(sum(p.fee_rwf), 0)::bigint from parcels p where p.logged_by = a.id
           and p.logged_at >= $2 and p.logged_at < $3) as gross_rwf,
-       (select coalesce(sum(p.fee_rwf), 0)::int from parcels p where p.logged_by = a.id and p.payment_method = 'cash'
+       (select coalesce(sum(p.fee_rwf), 0)::bigint from parcels p where p.logged_by = a.id and p.payment_method = 'cash'
           and p.logged_at >= $2 and p.logged_at < $3) as cash_rwf,
-       (select coalesce(sum(p.fee_rwf), 0)::int from parcels p where p.logged_by = a.id and p.payment_method = 'momo'
+       (select coalesce(sum(p.fee_rwf), 0)::bigint from parcels p where p.logged_by = a.id and p.payment_method = 'momo'
           and p.logged_at >= $2 and p.logged_at < $3) as momo_rwf,
        (select count(*)::int from parcels p where p.delivered_by = a.id and p.delivered_at >= $2
           and p.delivered_at < $3) as handovers,
@@ -593,10 +593,10 @@ export async function findAgencies(
   const { rows } = await q.query<AgencyRow>(
     `select c.id as company_id, c.name as company_name,
        count(p.id) filter (where p.logged_at >= $1 and p.logged_at < $2)::int as parcels,
-       coalesce(sum(p.fee_rwf) filter (where p.logged_at >= $1 and p.logged_at < $2), 0)::int as gross_rwf,
-       coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'cash' and p.logged_at >= $1 and p.logged_at < $2), 0)::int
+       coalesce(sum(p.fee_rwf) filter (where p.logged_at >= $1 and p.logged_at < $2), 0)::bigint as gross_rwf,
+       coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'cash' and p.logged_at >= $1 and p.logged_at < $2), 0)::bigint
          as cash_rwf,
-       coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'momo' and p.logged_at >= $1 and p.logged_at < $2), 0)::int
+       coalesce(sum(p.fee_rwf) filter (where p.payment_method = 'momo' and p.logged_at >= $1 and p.logged_at < $2), 0)::bigint
          as momo_rwf,
        count(p.id) filter (where p.delivered_at >= $1 and p.delivered_at < $2)::int as delivered,
        count(p.id) filter (where p.status = 'ready_for_pickup' and p.arrived_at < now() - interval '72 hours')::int

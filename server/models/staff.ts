@@ -1,3 +1,4 @@
+import type { DeskPermission } from "../../shared/permissions";
 import { db, type Queryable } from "../db";
 
 export type StaffRole = "operator_admin" | "branch_manager" | "station_agent";
@@ -14,6 +15,8 @@ export interface StaffRow {
   is_active: boolean;
   station_id: string | null;
   station_name: string | null;
+  /** Desk operators: the parts of the role this person has; null = all of them. */
+  desk_permissions: DeskPermission[] | null;
   company_name: string;
   company_approved: boolean;
   company_suspended: boolean;
@@ -22,7 +25,7 @@ export interface StaffRow {
 }
 
 const SELECT_STAFF = `select s.id, s.company_id, s.role, s.full_name, s.phone_number, s.email, s.password_hash,
-  s.is_active, s.station_id, l.name as station_name, c.name as company_name,
+  s.is_active, s.station_id, l.name as station_name, s.desk_permissions, c.name as company_name,
   c.is_approved as company_approved, c.is_suspended as company_suspended, s.last_login_at, s.created_at
   from company_staff s
   join companies c on c.id = s.company_id
@@ -65,12 +68,13 @@ export interface StaffInput {
   email: string | null;
   passwordHash: string;
   stationId: string | null;
+  deskPermissions?: DeskPermission[] | null;
 }
 
 export async function insertStaff(input: StaffInput, q: Queryable = db()): Promise<string> {
   const { rows } = await q.query<{ id: string }>(
-    `insert into company_staff (company_id, role, full_name, phone_number, email, password_hash, station_id)
-     values ($1, $2, $3, $4, $5, $6, $7) returning id`,
+    `insert into company_staff (company_id, role, full_name, phone_number, email, password_hash, station_id, desk_permissions)
+     values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
     [
       input.companyId,
       input.role,
@@ -79,6 +83,7 @@ export async function insertStaff(input: StaffInput, q: Queryable = db()): Promi
       input.email,
       input.passwordHash,
       input.role === "operator_admin" ? null : input.stationId,
+      input.role === "station_agent" ? (input.deskPermissions ?? null) : null,
     ],
   );
   return rows[0].id;
@@ -93,6 +98,8 @@ export async function updateStaff(
     email?: string | null;
     stationId?: string;
     active?: boolean;
+    /** Desk operators only; null gives back the whole role. */
+    deskPermissions?: DeskPermission[] | null;
   },
   q: Queryable = db(),
 ): Promise<void> {
@@ -103,6 +110,7 @@ export async function updateStaff(
        email = case when $5 then $6 else email end,
        station_id = case when role <> 'operator_admin' then coalesce($7::uuid, station_id) else station_id end,
        is_active = coalesce($8, is_active),
+       desk_permissions = case when $9 and role = 'station_agent' then $10::text[] else desk_permissions end,
        updated_at = now()
      where id = $1`,
     [
@@ -114,6 +122,8 @@ export async function updateStaff(
       input.email ?? null,
       input.stationId ?? null,
       input.active ?? null,
+      input.deskPermissions !== undefined,
+      input.deskPermissions ?? null,
     ],
   );
 }

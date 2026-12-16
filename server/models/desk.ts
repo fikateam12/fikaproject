@@ -1,3 +1,4 @@
+import { addDays, kigaliDate } from "../../shared/time";
 import { db, type Queryable } from "../db";
 
 // The station desk's cash ledger, end-of-day reconciliations and offline-sale conflicts (SRS 3.5,
@@ -86,9 +87,9 @@ export async function sumLedger(
   q: Queryable = db(),
 ): Promise<{ sales: number; parcels: number; refunds: number; tickets: number }> {
   const { rows } = await q.query<{ sales: number; parcels: number; refunds: number; tickets: number }>(
-    `select coalesce(sum(amount_rwf) filter (where entry_type = 'ticket_sale'), 0)::int as sales,
-       coalesce(sum(amount_rwf) filter (where entry_type = 'parcel_fee'), 0)::int as parcels,
-       coalesce(-sum(amount_rwf) filter (where entry_type = 'refund'), 0)::int as refunds,
+    `select coalesce(sum(amount_rwf) filter (where entry_type = 'ticket_sale'), 0)::bigint as sales,
+       coalesce(sum(amount_rwf) filter (where entry_type = 'parcel_fee'), 0)::bigint as parcels,
+       coalesce(-sum(amount_rwf) filter (where entry_type = 'refund'), 0)::bigint as refunds,
        (select count(*)::int from tickets t join cash_ledger_entries x on x.booking_id = t.booking_id
          where x.staff_id = $1 and x.business_date = $2::date) as tickets
      from cash_ledger_entries where staff_id = $1 and business_date = $2::date`,
@@ -119,6 +120,18 @@ export async function findReconciliation(
     [staffId, date],
   );
   return rows[0] ?? null;
+}
+
+/**
+ * The business day a desk entry made at `at` counts in: that day, or, when the cashier has already
+ * closed it (an offline sale or parcel synced after the count), the first day still open, so a
+ * closed count never changes. The entry keeps its own recorded time.
+ */
+export async function openLedgerDay(staffId: string, at: Date, q: Queryable = db()): Promise<string> {
+  let day = kigaliDate(at);
+  // Offline entries are at most a week old, so this looks at a handful of days.
+  while (await findReconciliation(staffId, day, q)) day = addDays(day, 1);
+  return day;
 }
 
 export async function insertReconciliation(
@@ -350,9 +363,9 @@ export interface CompanyCashRow {
 export async function findGlobalCash(date: string, q: Queryable = db()): Promise<CompanyCashRow[]> {
   const { rows } = await q.query<CompanyCashRow>(
     `select c.id as company_id, c.name as company_name,
-       coalesce(sum(e.amount_rwf) filter (where e.entry_type = 'ticket_sale'), 0)::int as sales_rwf,
-       coalesce(sum(e.amount_rwf) filter (where e.entry_type = 'parcel_fee'), 0)::int as parcels_rwf,
-       coalesce(-sum(e.amount_rwf) filter (where e.entry_type = 'refund'), 0)::int as refunds_rwf,
+       coalesce(sum(e.amount_rwf) filter (where e.entry_type = 'ticket_sale'), 0)::bigint as sales_rwf,
+       coalesce(sum(e.amount_rwf) filter (where e.entry_type = 'parcel_fee'), 0)::bigint as parcels_rwf,
+       coalesce(-sum(e.amount_rwf) filter (where e.entry_type = 'refund'), 0)::bigint as refunds_rwf,
        count(distinct e.staff_id)::int as desks,
        (select count(*)::int from desk_reconciliations r where r.company_id = c.id and r.business_date = $1::date)
          as desks_closed,

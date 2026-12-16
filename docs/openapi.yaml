@@ -43,6 +43,11 @@ tags:
     description: Parcel logistics - desk intake, custody, handover, lost receipts, offline sync and the dashboards (SRS 6)
   - name: Telemetry
     description: Master admin telemetry - API monitoring, USSD sessions, SMS delivery - and the audit log (SRS 2.1, 8.2)
+  - name: Partner
+    description: >-
+      Read-only access for a bus company's own systems with the API key FIKA issued it (SRS 2.1), in
+      the X-Api-Key header. Each key reads what its scopes cover - fleet, trips, reports - and nothing
+      here changes data. At most 120 requests a minute per key.
 
 paths:
   /health:
@@ -1848,9 +1853,16 @@ paths:
             schema:
               type: object
               required: [name]
-              properties: { name: { type: string, minLength: 2, maxLength: 80 } }
+              properties:
+                name: { type: string, minLength: 2, maxLength: 80 }
+                scopes:
+                  type: array
+                  minItems: 1
+                  items: { $ref: "#/components/schemas/ApiKeyScope" }
+                  description: What the key reads; all three when left out
             example:
               name: "Ticket office system"
+              scopes: [fleet, trips]
       responses:
         "201":
           description: The new key
@@ -3145,6 +3157,11 @@ paths:
                       format: uuid
                       description: Required, except for a branch manager's cashiers (their branch)
                     role: { type: string, enum: [station_agent, branch_manager], default: station_agent }
+                    permissions:
+                      type: array
+                      minItems: 1
+                      items: { $ref: "#/components/schemas/DeskPermission" }
+                      description: Desk operators only; all of them when left out
             example:
               name: "Grace Cashier"
               phone: "0788900100"
@@ -6068,7 +6085,13 @@ paths:
       tags: [Public]
       summary: Track a parcel by its ID (status only, SRS 2.2)
       parameters:
-        - { name: code, in: path, required: true, schema: { type: string, example: FK-761932 } }
+        - name: code
+          in: path
+          required: true
+          description: >-
+            The parcel ID as printed (FK-7H3K9QXM; parcels logged before December 2026 have 6 digits,
+            FK-761932), in any case, with or without "FK-", spaces or dashes
+          schema: { type: string, example: FK-7H3K9QXM }
       responses:
         "200":
           description: Where the parcel is
@@ -6169,6 +6192,152 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /partner/buses:
+    get:
+      tags: [Partner]
+      summary: The company's buses (API key scope fleet)
+      security: [{ companyApiKey: [] }]
+      responses:
+        "200":
+          description: The company's own data, as the operator portal shows it
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Bus" } }
+        "401":
+          description: No key, an unknown or revoked key, or the company is suspended (API_KEY_INVALID)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The key's scopes don't include fleet (API_KEY_SCOPE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { description: More than 120 requests in a minute with this key (RATE_LIMITED) }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /partner/drivers:
+    get:
+      tags: [Partner]
+      summary: The company's drivers (API key scope fleet)
+      security: [{ companyApiKey: [] }]
+      responses:
+        "200":
+          description: The company's own data, as the operator portal shows it
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Driver" } }
+        "401":
+          description: No key, an unknown or revoked key, or the company is suspended (API_KEY_INVALID)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The key's scopes don't include fleet (API_KEY_SCOPE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { description: More than 120 requests in a minute with this key (RATE_LIMITED) }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /partner/routes:
+    get:
+      tags: [Partner]
+      summary: The company's routes with their fares (API key scope trips)
+      security: [{ companyApiKey: [] }]
+      responses:
+        "200":
+          description: The company's own data, as the operator portal shows it
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CompanyRoute" } }
+        "401":
+          description: No key, an unknown or revoked key, or the company is suspended (API_KEY_INVALID)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The key's scopes don't include trips (API_KEY_SCOPE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { description: More than 120 requests in a minute with this key (RATE_LIMITED) }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /partner/timetables:
+    get:
+      tags: [Partner]
+      summary: The company's timetables (API key scope trips)
+      security: [{ companyApiKey: [] }]
+      responses:
+        "200":
+          description: The company's own data, as the operator portal shows it
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Timetable" } }
+        "401":
+          description: No key, an unknown or revoked key, or the company is suspended (API_KEY_INVALID)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The key's scopes don't include trips (API_KEY_SCOPE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { description: More than 120 requests in a minute with this key (RATE_LIMITED) }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /partner/trips:
+    get:
+      tags: [Partner]
+      summary: The company's trips with seat occupancy (API key scope trips)
+      security: [{ companyApiKey: [] }]
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date }, description: "First day (Kigali), today by default" }
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 31, default: 7 } }
+        - { name: routeId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: The company's own data, as the operator portal shows it
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CompanyTrip" } }
+        "401":
+          description: No key, an unknown or revoked key, or the company is suspended (API_KEY_INVALID)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The key's scopes don't include trips (API_KEY_SCOPE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { description: More than 120 requests in a minute with this key (RATE_LIMITED) }
+        "500": { $ref: "#/components/responses/ServerError" }
+  /partner/reports/revenue:
+    get:
+      tags: [Partner]
+      summary: Revenue by day, route, channel and payment, with FIKA's commission (API key scope reports)
+      security: [{ companyApiKey: [] }]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: The company's own data, as the operator portal shows it
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RevenueReport" }
+        "401":
+          description: No key, an unknown or revoked key, or the company is suspended (API_KEY_INVALID)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: The key's scopes don't include reports (API_KEY_SCOPE)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { description: More than 120 requests in a minute with this key (RATE_LIMITED) }
+        "500": { $ref: "#/components/responses/ServerError" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -6179,6 +6348,11 @@ components:
       type: apiKey
       in: cookie
       name: fika_rt
+    companyApiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+      description: A company API key (fika_live_...), issued by FIKA with scopes fleet, trips and/or reports
 
   headers:
     RefreshCookie:
@@ -6486,6 +6660,11 @@ components:
         email: { type: string, nullable: true }
         stationId: { type: string, format: uuid }
         active: { type: boolean }
+        permissions:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/DeskPermission" }
+          description: Desk operators only; changing them signs the person out so they apply at once
 
     StaffMember:
       type: object
@@ -6497,9 +6676,22 @@ components:
         phone: { type: string, nullable: true }
         email: { type: string, nullable: true }
         station: { allOf: [{ $ref: "#/components/schemas/LocationLite" }], nullable: true }
+        permissions:
+          type: array
+          nullable: true
+          items: { $ref: "#/components/schemas/DeskPermission" }
+          description: Desk operators only - the parts of the role they have; null for other roles
         active: { type: boolean }
         lastLoginAt: { type: string, format: date-time, nullable: true }
         createdAt: { type: string, format: date-time }
+
+    DeskPermission:
+      type: string
+      enum: [tickets, boarding, parcels]
+      description: >-
+        A part of the desk operator's role an agency can switch off for one person (SRS 2.1): tickets
+        (cash and Mobile Money sales, collecting tickets), boarding (ticket checks), parcels (intake
+        and custody). Searching trips, tracking parcels and their own cash ledger always stay.
 
     FieldAgent:
       type: object
@@ -6541,9 +6733,15 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         prefix: { type: string, example: fika_live_x7Gq2K }
+        scopes: { type: array, items: { $ref: "#/components/schemas/ApiKeyScope" } }
         createdAt: { type: string, format: date-time }
         lastUsedAt: { type: string, format: date-time, nullable: true }
         revokedAt: { type: string, format: date-time, nullable: true }
+
+    ApiKeyScope:
+      type: string
+      enum: [fleet, trips, reports]
+      description: "What a key reads: fleet (buses, drivers), trips (routes, timetables, trips), reports (revenue)"
 
     IssuedApiKey:
       allOf:
@@ -6678,7 +6876,10 @@ components:
         passengerName: { type: string, nullable: true }
         passengerPhone: { type: string }
         amountRwf: { type: integer }
-        reason: { type: string, enum: [trip_full, trip_not_on_sale] }
+        reason:
+          type: string
+          enum: [trip_full, trip_not_on_sale, amount_mismatch]
+          description: The bus was full, the trip had left, or the cash taken offline wasn't the trip's fare
         recordedAt: { type: string, format: date-time }
         resolvedAt: { type: string, format: date-time, nullable: true }
         resolution: { type: string, enum: [refunded], nullable: true }

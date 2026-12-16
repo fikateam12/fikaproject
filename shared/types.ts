@@ -17,7 +17,7 @@ import type {
   UserStatus,
   VehicleStatus,
 } from "./constants";
-import type { Scope } from "./permissions";
+import type { ApiKeyScope, DeskPermission, Scope } from "./permissions";
 
 // API data transfer objects (JSON shapes returned by /api/v1). Dates are ISO strings.
 
@@ -253,7 +253,8 @@ export interface DeskConflictDTO {
   /** Masked (SRS 8.3). */
   passengerPhone: string;
   amountRwf: number;
-  reason: "trip_full" | "trip_not_on_sale";
+  /** Why the sale got no seat: the bus filled, the trip had left, or the cash taken wasn't its fare. */
+  reason: "trip_full" | "trip_not_on_sale" | "amount_mismatch";
   recordedAt: string;
   resolvedAt: string | null;
   resolution: "refunded" | null;
@@ -916,6 +917,11 @@ export interface StaffMemberDTO {
   phone: string | null;
   email: string | null;
   station: LocationLite | null;
+  /**
+   * Desk operators: the parts of the role they have (tickets, boarding, parcels), all of them unless
+   * their agency switched some off. Null for other roles.
+   */
+  permissions: DeskPermission[] | null;
   active: boolean;
   lastLoginAt: string | null;
   createdAt: string;
@@ -1028,6 +1034,8 @@ export interface ApiKeyDTO {
   name: string;
   /** First characters of the key, to recognise it. */
   prefix: string;
+  /** What the key reads (read-only): fleet, trips, reports. */
+  scopes: ApiKeyScope[];
   createdAt: string;
   lastUsedAt: string | null;
   revokedAt: string | null;

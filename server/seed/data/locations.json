@@ -1,5 +1,5 @@
 {
-  "attribution": "Coordinates and districts: © OpenStreetMap contributors (ODbL 1.0), looked up with Nominatim and Overpass on 2026-10-26 and checked against the RURA fares. Stop names: RURA intercity tariff registry.",
+  "attribution": "Coordinates and districts: © OpenStreetMap contributors (ODbL 1.0), looked up with Nominatim and Overpass on 2026-10-26 (Northern Province stops on 2026-12-08) and checked against the RURA fares. Stop names: RURA intercity tariff registry.",
   "places": [
     {
       "slug": "karangazi",
@@ -1080,6 +1080,195 @@
       "lng": 29.30967,
       "precision": "exact",
       "source": "node/4708900413 (Pfunda)"
+    },
+    {
+      "slug": "gicumbi",
+      "name": "Gicumbi",
+      "district": "Gicumbi",
+      "lat": -1.57921,
+      "lng": 30.06777,
+      "precision": "exact",
+      "source": "relation/1711209 (Gicumbi District, Byumba)"
+    },
+    {
+      "slug": "rukomo-gicumbi",
+      "name": "Rukomo (Gicumbi)",
+      "district": "Gicumbi",
+      "lat": -1.62916,
+      "lng": 30.1031,
+      "precision": "exact",
+      "source": "node/3645359393 (Rukomo)"
+    },
+    {
+      "slug": "gaseke",
+      "name": "Gaseke",
+      "district": "Gicumbi",
+      "lat": -1.75907,
+      "lng": 30.12455,
+      "precision": "exact",
+      "source": "node/3645360144 (Gaseke)"
+    },
+    {
+      "slug": "miyove",
+      "name": "Miyove",
+      "district": "Gicumbi",
+      "lat": -1.61272,
+      "lng": 29.97773,
+      "precision": "exact",
+      "source": "node/6398179608 (Miyove)"
+    },
+    {
+      "slug": "gatuna",
+      "name": "Gatuna",
+      "district": "Gicumbi",
+      "lat": -1.4336,
+      "lng": 30.01511,
+      "precision": "exact",
+      "source": "node/293813047 (Gatuna)"
+    },
+    {
+      "slug": "kivuye",
+      "name": "Kivuye",
+      "district": "Burera",
+      "lat": -1.44971,
+      "lng": 29.87857,
+      "precision": "approximate",
+      "source": "relation/1738774 (Kivuye sector)"
+    },
+    {
+      "slug": "butaro",
+      "name": "Butaro",
+      "district": "Burera",
+      "lat": -1.39526,
+      "lng": 29.84811,
+      "precision": "approximate",
+      "source": "relation/1736838 (Butaro sector)"
+    },
+    {
+      "slug": "rutare",
+      "name": "Rutare",
+      "district": "Gicumbi",
+      "lat": -1.7394,
+      "lng": 30.1562,
+      "precision": "approximate",
+      "source": "relation/1793996 (Rutare sector)"
+    },
+    {
+      "slug": "burera",
+      "name": "Burera",
+      "district": "Burera",
+      "lat": -1.46088,
+      "lng": 29.8012,
+      "precision": "approximate",
+      "source": "relation/1711194 (Burera District)"
+    },
+    {
+      "slug": "kinigi",
+      "name": "Kinigi",
+      "district": "Musanze",
+      "lat": -1.44882,
+      "lng": 29.58935,
+      "precision": "exact",
+      "source": "node/435599461 (Kinigi)"
+    },
+    {
+      "slug": "cyanika",
+      "name": "Cyanika",
+      "district": "Burera",
+      "lat": -1.34325,
+      "lng": 29.74108,
+      "precision": "approximate",
+      "source": "relation/1714332 (Cyanika sector, Burera)"
+    },
+    {
+      "slug": "vunga",
+      "name": "Vunga",
+      "district": "Nyabihu",
+      "lat": -1.69326,
+      "lng": 29.63278,
+      "precision": "exact",
+      "source": "way/1169656264 (Vunga market)"
+    },
+    {
+      "slug": "kirambo-burera",
+      "name": "Kirambo (Burera)",
+      "district": "Burera",
+      "lat": -1.49389,
+      "lng": 29.83355,
+      "precision": "approximate",
+      "source": "node/12950467987 (Kirambo Health Centre)"
+    },
+    {
+      "slug": "janja",
+      "name": "Janja",
+      "district": "Gakenke",
+      "lat": -1.66613,
+      "lng": 29.71445,
+      "precision": "approximate",
+      "source": "relation/1755763 (Janja sector)"
+    },
+    {
+      "slug": "rushashi",
+      "name": "Rushashi",
+      "district": "Gakenke",
+      "lat": -1.73264,
+      "lng": 29.85794,
+      "precision": "exact",
+      "source": "node/2589746430 (Rushashi)"
+    },
+    {
+      "slug": "ruli",
+      "name": "Ruli",
+      "district": "Gakenke",
+      "lat": -1.81935,
+      "lng": 29.83768,
+      "precision": "approximate",
+      "source": "relation/1755735 (Ruli sector)"
+    },
+    {
+      "slug": "nkumba",
+      "name": "Nkumba",
+      "district": "Burera",
+      "lat": -1.47586,
+      "lng": 29.73942,
+      "precision": "approximate",
+      "source": "way/1471837619 (Nkumba, Burera)"
+    },
+    {
+      "slug": "rushaki",
+      "name": "Rushaki",
+      "district": "Gicumbi",
+      "lat": -1.47492,
+      "lng": 30.11481,
+      "precision": "approximate",
+      "source": "relation/1796131 (Rushaki sector)"
+    },
+    {
+      "slug": "karama",
+      "name": "Karama",
+      "district": "Nyagatare",
+      "lat": -1.36397,
+      "lng": 30.17382,
+      "precision": "approximate",
+      "source": "relation/1718811 (Karama sector, Nyagatare)"
+    },
+    {
+      "slug": "shyorongi",
+      "name": "Shyorongi",
+      "district": "Rulindo",
+      "lat": -1.86129,
+      "lng": 29.97974,
+      "precision": "exact",
+      "source": "relation/5662804 (Shyorongi)"
+    },
+    {
+      "slug": "nyagahanga",
+      "name": "Nyagahanga",
+      "district": "Gatsibo",
+      "lat": -1.60982,
+      "lng": 30.22055,
+      "precision": "approximate",
+      "source": "node/12950467886 (Nyagahanga Health Centre)"
     }
   ],
   "missing": [
@@ -1167,6 +1356,31 @@
       "slug": "gisiza",
       "name": "Gisiza",
       "hint": "near Nkomero and Congo-Nile, Rutsiro district"
+    },
+    {
+      "slug": "tetero-miyove",
+      "name": "Tetero (Miyove)",
+      "hint": "village in Miyove sector, Gicumbi district (Gicumbi 1,188 RWF)"
+    },
+    {
+      "slug": "cyuru",
+      "name": "Cyuru",
+      "hint": "Nyabugogo – Rukomo (Gicumbi) – Nyagatare road (Nyabugogo 2,376 RWF)"
+    },
+    {
+      "slug": "burimbi",
+      "name": "Burimbi",
+      "hint": "Nyabugogo – Rukomo (Gicumbi) – Nyagatare road (Nyabugogo 2,772 RWF)"
+    },
+    {
+      "slug": "buguma",
+      "name": "Buguma",
+      "hint": "Gicumbi – Nyagatare corridor, reached via Cyabayaga"
+    },
+    {
+      "slug": "cyabayaga",
+      "name": "Cyabayaga",
+      "hint": "only used as a 'via' road on the Gicumbi – Nyagatare corridor"
     }
   ]
 }

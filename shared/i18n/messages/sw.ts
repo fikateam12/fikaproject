@@ -317,7 +317,7 @@ export const sw: Messages = {
     },
     search: {
       title: "Risiti iliyopotea",
-      placeholder: "07… au FK-123456",
+      placeholder: "07… au FK-7H3K9QXM",
       empty: "Hakuna kifurushi kilichopatikana.",
       resend: "Tuma tena risiti ya kidijitali",
       dispute: "Andika mgogoro",
@@ -392,7 +392,7 @@ export const sw: Messages = {
     },
     track: {
       title: "Fuatilia kifurushi",
-      placeholder: "Namba ya kifurushi, mfano FK-761932",
+      placeholder: "Namba ya kifurushi, mfano FK-7H3K9QXM",
       button: "Fuatilia",
       notFound: "Hakuna kifurushi chenye namba hii.",
       sent: "Kimetumwa",
@@ -536,7 +536,8 @@ export const sw: Messages = {
       accountAdded: "Akaunti imeongezwa",
       accountUpdated: "Akaunti imesasishwa",
       apiKeys: "Funguo za API",
-      apiKeysHint: "Funguo huruhusu mifumo ya kampuni kutumia API ya FIKA.",
+      apiKeysHint:
+        "Funguo huruhusu mifumo ya kampuni kusoma mabasi, safari na mapato yake kupitia API ya FIKA (/api/v1/partner). Haziwezi kubadilisha chochote.",
       issueKey: "Toa ufunguo",
       keyName: "Jina la ufunguo",
       keyNamePlaceholder: "mfano: mfumo wa ofisi ya tiketi",
@@ -948,6 +949,14 @@ export const sw: Messages = {
       updated: "Mfanyakazi amesasishwa",
       empty: "Bado hakuna wafanyakazi.",
       needContact: "Weka namba ya simu au barua pepe ya kuingilia.",
+      permissions: "Anachoweza kufanya",
+      permissionsHint:
+        "Kila mhudumu wa dirisha huona safari, hufuatilia vifurushi na hushughulikia pesa zake.",
+      permission: {
+        tickets: "Kuuza tiketi",
+        boarding: "Kukagua tiketi wakati wa kupanda",
+        parcels: "Kushughulikia vifurushi",
+      },
     },
     settings: {
       title: "Mipangilio",
@@ -963,6 +972,7 @@ export const sw: Messages = {
       to: "Hadi",
       excel: "Excel",
       csv: "CSV",
+      pdf: "PDF",
       gross: "Mapato ya tiketi",
       momo: "Mobile Money",
       cash: "Pesa taslimu",
@@ -1013,7 +1023,7 @@ export const sw: Messages = {
     syncing: "Mauzo ya nje ya mtandao yanatumwa…",
     synced_one: "Mauzo {count} ya nje ya mtandao yametumwa",
     synced_other: "Mauzo {count} ya nje ya mtandao yametumwa",
-    conflict: "Mauzo ya nje ya mtandao yamekuta basi limejaa. Rejesha pesa kwenye Pesa na kufunga siku.",
+    conflict: "Mauzo ya nje ya mtandao hayakupata kiti. Rejesha pesa kwenye Pesa na kufunga siku.",
     syncProblem: "Mauzo ya nje ya mtandao yamekataliwa: {message}",
     noStation: "Akaunti yako haina stendi. Muombe msimamizi wa kampuni yako aiweke.",
     sell: {
@@ -1083,7 +1093,7 @@ export const sw: Messages = {
       refundEntry: "Rejesho",
       conflicts: "Mauzo ya nje ya mtandao bila kiti",
       conflictsHint:
-        "Basi lilikuwa limejaa mauzo haya yalipotumwa. Rudisha pesa, kisha yaweke kama yamerejeshwa.",
+        "Mauzo haya hayakupata kiti yalipotumwa: basi lilikuwa limejaa, safari ilikuwa imeondoka, au pesa zilizopokelewa hazikulingana na nauli. Rudisha pesa, kisha yaweke kama yamerejeshwa.",
       markRefunded: "Pesa zimerudishwa",
       close: "Funga siku",
       counted: "Pesa zilizohesabiwa (RWF)",
@@ -1292,7 +1302,6 @@ export const sw: Messages = {
     INVALID_CREDENTIALS: "Namba ya simu, barua pepe au nenosiri si sahihi.",
     PHONE_NOT_VERIFIED: "Thibitisha namba yako kwa namba ya siri tuliyotuma kwa SMS.",
     PHONE_REGISTERED: "Namba hii tayari ina akaunti ya FIKA. Ingia, au weka upya nenosiri.",
-    EMAIL_REGISTERED: "Barua pepe hii tayari ina akaunti ya FIKA. Tumia barua pepe nyingine, au iache wazi.",
     SMS_FAILED: "Hatukuweza kutuma SMS. Jaribu tena baada ya muda mfupi.",
     SESSION_REPLACED: "Kikao chako kimesasishwa kwenye kichupo kingine. Jaribu tena.",
     WRONG_PASSWORD: "Nenosiri lako la sasa si sahihi.",
@@ -1341,6 +1350,10 @@ export const sw: Messages = {
     DEPARTURE_IN_PAST: "Chagua saa ya kuondoka ambayo bado haijafika.",
     TRIP_HAS_BOOKINGS: "Abiria wamekata tiketi za safari hii, haiwezi kughairiwa hapa bado.",
     ROUTE_IN_USE: "Njia hii bado ina ratiba zinazofanya kazi. Zisimamishe kwanza.",
+    ROUTE_DURATION_REQUIRED:
+      "Weka kwanza muda wa njia hii: basi na dereva wake hawawezi kupangiwa safari bila kujua inaisha lini.",
+    API_KEY_INVALID: "Ufunguo huu wa API si sahihi, au umebatilishwa. Omba FIKA ufunguo mpya.",
+    API_KEY_SCOPE: "Ufunguo huu wa API hauwezi kusoma hiki. Omba FIKA ufunguo unaojumuisha.",
     NETWORK: "Hitilafu ya mtandao. Angalia muunganisho wako kisha ujaribu tena.",
     INTERNAL: "Kuna hitilafu upande wetu. Tafadhali jaribu tena.",
     SERVICE_BUSY: "FIKA ina shughuli nyingi sasa. Jaribu tena baada ya sekunde chache.",

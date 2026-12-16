@@ -1,4 +1,10 @@
 import pg from "pg";
+
+// Money totals are summed as bigint, so they can pass 2.1 billion RWF (the integer limit). pg returns
+// bigint as text by default; FIKA's amounts stay far below 2^53, so a JavaScript number holds them
+// exactly. (The audit log's bigint sequence is selected as text on purpose.)
+pg.types.setTypeParser(pg.types.builtins.INT8, (value) => Number(value));
+
 import { config } from "./config";
 import { errorFields, logger } from "./lib/logger";
 

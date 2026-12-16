@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CardBody, CardHeader, PageHeader, StatCard } from "@/components/ui/card";
@@ -13,6 +13,7 @@ import { apiFetch, downloadFile } from "@/lib/api";
 import { errorMessage, toastError } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { printReport } from "@/lib/print-report";
 import { formatRwf, formatRwfCompact } from "@/shared/money";
 import { addDays, kigaliDate } from "@/shared/time";
 import type { RevenueLineDTO, RevenueReportDTO } from "@/shared/types";
@@ -127,6 +128,10 @@ export default function OperatorReportsPage() {
             >
               <Download aria-hidden />
               {t("ops.reports.csv")}
+            </Button>
+            <Button variant="ghost" className="print-hide self-end" disabled={!data} onClick={printReport}>
+              <FileText aria-hidden />
+              {t("ops.reports.pdf")}
             </Button>
           </>
         }

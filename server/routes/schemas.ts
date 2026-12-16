@@ -1,6 +1,7 @@
 import type { Request } from "express";
 import { z } from "zod";
 import { normalizeRwPhone } from "../../shared/money";
+import { config } from "../config";
 import { safeEqual } from "../lib/crypto";
 import { badRequest, forbidden } from "../lib/errors";
 
@@ -37,11 +38,15 @@ export function idempotencyKey(req: Request): string {
 }
 
 /**
- * Webhooks from providers (payments, SMS reports, USSD) must carry the shared secret, when one is
- * set, in the X-Webhook-Secret header or as ?secret= in the callback URL.
+ * Webhooks from providers (payments, SMS reports, USSD) must carry the shared secret in the
+ * X-Webhook-Secret header or as ?secret= in the callback URL. In production a webhook whose secret
+ * isn't set is refused: anyone could post to it. On a development machine it is optional.
  */
 export function assertWebhookSecret(req: Request, secret: string | undefined): void {
-  if (!secret) return;
+  if (!secret) {
+    if (config.isProd) throw forbidden();
+    return;
+  }
   const given =
     req.header("x-webhook-secret") ?? (typeof req.query.secret === "string" ? req.query.secret : "");
   if (!safeEqual(given, secret)) throw forbidden();

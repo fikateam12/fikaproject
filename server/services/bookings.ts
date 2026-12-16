@@ -7,6 +7,7 @@ import { background } from "../lib/background";
 import { randomCode, signGuestBooking, slugify, verifyGuestBooking } from "../lib/crypto";
 import { ApiError, badRequest, conflict, forbidden, invalidField, notFound } from "../lib/errors";
 import { companyLogoUrl } from "../lib/logos";
+import { insertAuditLog } from "../models/audit";
 import {
   type BookingChannel,
   type BookingRow,
@@ -248,6 +249,25 @@ export async function placeBooking(
           phone: input.payerPhone,
           amountRwf: total,
           idempotencyKey: ctx.idempotencyKey,
+        },
+        client,
+      );
+      // The booking and the Mobile Money request it starts (SRS 8.2): who booked, for how much, how.
+      await insertAuditLog(
+        {
+          actorType: actor ? actor.typ : "user",
+          actorId: actor ? actor.sub : passenger.userId,
+          action: "booking.create",
+          entityType: "booking",
+          entityId: bookingId,
+          newData: {
+            reference,
+            tripId: trip.id,
+            seats: input.seats,
+            amountRwf: total,
+            channel: passenger.channel,
+            payment: method,
+          },
         },
         client,
       );

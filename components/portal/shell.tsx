@@ -124,7 +124,7 @@ export function PortalShell({
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 lg:block">
+      <aside className="print-hide fixed inset-y-0 left-0 z-30 hidden w-60 lg:block">
         <SidebarNav brandLabel={brandLabel} items={items} settings={settings} root={root} footer={footer} />
       </aside>
 
@@ -152,8 +152,8 @@ export function PortalShell({
         </D.Portal>
       </D.Root>
 
-      <div className="lg:pl-60">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur sm:px-6 lg:px-10">
+      <div className="print-flat lg:pl-60">
+        <header className="print-hide sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-paper/95 px-4 backdrop-blur sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -194,7 +194,7 @@ export function PortalShell({
             </Menu>
           </div>
         </header>
-        {banner}
+        <div className="print-hide">{banner}</div>
         <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">{children}</main>
       </div>
       <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />

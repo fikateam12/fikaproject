@@ -324,7 +324,7 @@ export const fr: Messages = {
     },
     search: {
       title: "Reçu perdu",
-      placeholder: "07… ou FK-123456",
+      placeholder: "07… ou FK-7H3K9QXM",
       empty: "Aucun colis trouvé.",
       resend: "Renvoyer le reçu numérique",
       dispute: "Signaler un litige",
@@ -399,7 +399,7 @@ export const fr: Messages = {
     },
     track: {
       title: "Suivre un colis",
-      placeholder: "N° de colis, ex. FK-761932",
+      placeholder: "N° de colis, ex. FK-7H3K9QXM",
       button: "Suivre",
       notFound: "Aucun colis trouvé avec ce numéro.",
       sent: "Envoyé",
@@ -538,7 +538,8 @@ export const fr: Messages = {
       accountAdded: "Compte ajouté",
       accountUpdated: "Compte mis à jour",
       apiKeys: "Clés API",
-      apiKeysHint: "Les clés permettent aux systèmes de la compagnie d'appeler l'API FIKA.",
+      apiKeysHint:
+        "Les clés permettent aux systèmes de la compagnie de lire ses bus, trajets et recettes via l'API FIKA (/api/v1/partner). Elles ne peuvent rien modifier.",
       issueKey: "Créer une clé",
       keyName: "Nom de la clé",
       keyNamePlaceholder: "ex. Système de billetterie",
@@ -955,6 +956,13 @@ export const fr: Messages = {
       updated: "Membre du personnel mis à jour",
       empty: "Aucun membre du personnel pour l'instant.",
       needContact: "Indiquez un numéro de téléphone ou une adresse e-mail pour la connexion.",
+      permissions: "Ce que cette personne peut faire",
+      permissionsHint: "Chaque agent de guichet voit les départs, suit les colis et tient sa propre caisse.",
+      permission: {
+        tickets: "Vendre des billets",
+        boarding: "Contrôler les billets à l'embarquement",
+        parcels: "Gérer les colis",
+      },
     },
     settings: {
       title: "Paramètres",
@@ -971,6 +979,7 @@ export const fr: Messages = {
       to: "Au",
       excel: "Excel",
       csv: "CSV",
+      pdf: "PDF",
       gross: "Recettes des billets",
       momo: "Mobile Money",
       cash: "Espèces",
@@ -1026,7 +1035,7 @@ export const fr: Messages = {
     syncing: "Envoi des ventes hors ligne…",
     synced_one: "{count} vente hors ligne envoyée",
     synced_other: "{count} ventes hors ligne envoyées",
-    conflict: "Une vente hors ligne a trouvé le bus complet. Remboursez-la dans Caisse et clôture.",
+    conflict: "Une vente hors ligne n'a pas obtenu de place. Remboursez-la dans Caisse et clôture.",
     syncProblem: "Une vente hors ligne a été refusée : {message}",
     noStation: "Votre compte n'a pas de gare. Demandez au responsable de votre compagnie de la définir.",
     sell: {
@@ -1096,7 +1105,7 @@ export const fr: Messages = {
       refundEntry: "Remboursement",
       conflicts: "Ventes hors ligne sans siège",
       conflictsHint:
-        "Le bus était complet à l'envoi de ces ventes. Rendez l'argent, puis marquez-les remboursées.",
+        "Ces ventes n'ont pas obtenu de place à leur envoi : bus complet, trajet déjà parti, ou montant encaissé différent du tarif. Rendez l'argent, puis marquez-les remboursées.",
       markRefunded: "Argent rendu",
       close: "Clôturer la journée",
       counted: "Espèces comptées (RWF)",
@@ -1296,8 +1305,6 @@ export const fr: Messages = {
     INVALID_CREDENTIALS: "Numéro de téléphone, e-mail ou mot de passe incorrect.",
     PHONE_NOT_VERIFIED: "Confirmez votre numéro avec le code envoyé par SMS.",
     PHONE_REGISTERED: "Ce numéro a déjà un compte FIKA. Connectez-vous ou réinitialisez votre mot de passe.",
-    EMAIL_REGISTERED:
-      "Cette adresse e-mail a déjà un compte FIKA. Utilisez une autre adresse, ou laissez le champ vide.",
     SMS_FAILED: "Nous n'avons pas pu envoyer le SMS. Réessayez dans un instant.",
     SESSION_REPLACED: "Votre session vient d'être renouvelée dans un autre onglet. Réessayez.",
     WRONG_PASSWORD: "Votre mot de passe actuel est incorrect.",
@@ -1347,6 +1354,10 @@ export const fr: Messages = {
     DEPARTURE_IN_PAST: "Choisissez une heure de départ à venir.",
     TRIP_HAS_BOOKINGS: "Des passagers ont réservé ce trajet : il ne peut pas encore être annulé ici.",
     ROUTE_IN_USE: "Cette ligne a encore des horaires actifs. Arrêtez-les d'abord.",
+    ROUTE_DURATION_REQUIRED:
+      "Indiquez d'abord la durée de cette ligne : un bus et son chauffeur ne peuvent être planifiés sans savoir quand le trajet se termine.",
+    API_KEY_INVALID: "Cette clé d'API n'est pas valide ou a été révoquée. Demandez-en une nouvelle à FIKA.",
+    API_KEY_SCOPE: "Cette clé d'API ne peut pas lire ceci. Demandez à FIKA une clé qui l'inclut.",
     NETWORK: "Erreur réseau. Vérifiez votre connexion et réessayez.",
     INTERNAL: "Une erreur s'est produite de notre côté. Veuillez réessayer.",
     SERVICE_BUSY: "FIKA est très sollicité en ce moment. Réessayez dans quelques secondes.",

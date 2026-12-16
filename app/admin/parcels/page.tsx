@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { useState } from "react";
 import { ParcelList } from "@/components/parcels/parcel-list";
 import { ParcelLookup } from "@/components/parcels/parcel-lookup";
@@ -15,6 +15,7 @@ import { apiFetch, downloadFile } from "@/lib/api";
 import { errorMessage, toastError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { printReport } from "@/lib/print-report";
 import { formatRwf } from "@/shared/money";
 import { addDays, kigaliDate } from "@/shared/time";
 import type { ParcelOverviewDTO } from "@/shared/types";
@@ -67,6 +68,10 @@ export default function AdminParcelsPage() {
             <Button variant="outline" onClick={() => exportCsv.mutate()} loading={exportCsv.isPending}>
               <Download aria-hidden />
               {t("parcels.report.export")}
+            </Button>
+            <Button variant="ghost" className="print-hide" disabled={!overview.data} onClick={printReport}>
+              <FileText aria-hidden />
+              {t("ops.reports.pdf")}
             </Button>
           </>
         }

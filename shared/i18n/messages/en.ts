@@ -315,7 +315,7 @@ export const en = {
     },
     search: {
       title: "Lost receipt",
-      placeholder: "07… or FK-123456",
+      placeholder: "07… or FK-7H3K9QXM",
       empty: "No parcel found.",
       resend: "Resend digital receipt",
       dispute: "Flag a dispute",
@@ -390,7 +390,7 @@ export const en = {
     },
     track: {
       title: "Track a parcel",
-      placeholder: "Parcel ID, e.g. FK-761932",
+      placeholder: "Parcel ID, e.g. FK-7H3K9QXM",
       button: "Track",
       notFound: "No parcel found with this ID.",
       sent: "Sent",
@@ -529,7 +529,8 @@ export const en = {
       accountAdded: "Account added",
       accountUpdated: "Account updated",
       apiKeys: "API keys",
-      apiKeysHint: "Keys let the company's own systems call the FIKA API.",
+      apiKeysHint:
+        "Keys let the company's own systems read its buses, trips and revenue from the FIKA API (/api/v1/partner). They can't change anything.",
       issueKey: "Issue key",
       keyName: "Key name",
       keyNamePlaceholder: "e.g. Ticket office system",
@@ -939,6 +940,13 @@ export const en = {
       updated: "Staff member updated",
       empty: "No staff yet.",
       needContact: "Give a phone number or an email address to sign in with.",
+      permissions: "What they can do",
+      permissionsHint: "Every desk operator can see departures, track parcels and keep their own cash.",
+      permission: {
+        tickets: "Sell tickets",
+        boarding: "Check tickets at boarding",
+        parcels: "Handle parcels",
+      },
     },
     settings: {
       title: "Settings",
@@ -954,6 +962,7 @@ export const en = {
       to: "To",
       excel: "Excel",
       csv: "CSV",
+      pdf: "PDF",
       gross: "Ticket revenue",
       momo: "Mobile Money",
       cash: "Cash",
@@ -1004,7 +1013,7 @@ export const en = {
     syncing: "Sending offline sales…",
     synced_one: "{count} offline sale sent",
     synced_other: "{count} offline sales sent",
-    conflict: "An offline sale found the bus full. Refund it in Cash & close day.",
+    conflict: "An offline sale got no seat. Refund it in Cash & close day.",
     syncProblem: "An offline sale was refused: {message}",
     noStation: "Your account has no bus park. Ask your company's manager to set it.",
     sell: {
@@ -1074,7 +1083,7 @@ export const en = {
       refundEntry: "Refund",
       conflicts: "Offline sales without a seat",
       conflictsHint:
-        "The bus was full when these sales were sent. Give the cash back, then mark them refunded.",
+        "These sales got no seat when they were sent: the bus was full, the trip had left, or the cash taken wasn't the fare. Give the cash back, then mark them refunded.",
       markRefunded: "Cash given back",
       close: "Close the day",
       counted: "Cash counted (RWF)",
@@ -1273,7 +1282,6 @@ export const en = {
     INVALID_CREDENTIALS: "Wrong phone number, email or password.",
     PHONE_NOT_VERIFIED: "Confirm your phone number with the code we sent by SMS.",
     PHONE_REGISTERED: "This number already has a FIKA account. Sign in, or reset your password.",
-    EMAIL_REGISTERED: "This email address already has a FIKA account. Use another email, or leave it empty.",
     SMS_FAILED: "We couldn't send the SMS. Please try again in a moment.",
     SESSION_REPLACED: "Your session was just renewed in another tab. Please try again.",
     WRONG_PASSWORD: "Your current password is not correct.",
@@ -1320,6 +1328,10 @@ export const en = {
     DEPARTURE_IN_PAST: "Choose a departure time in the future.",
     TRIP_HAS_BOOKINGS: "Passengers have booked this trip, so it can't be cancelled here yet.",
     ROUTE_IN_USE: "This route still has active timetables. Stop them first.",
+    ROUTE_DURATION_REQUIRED:
+      "Give this route a duration first: a bus and its driver can't be scheduled without knowing when the trip ends.",
+    API_KEY_INVALID: "This API key isn't valid, or it was revoked. Ask FIKA for a new one.",
+    API_KEY_SCOPE: "This API key can't read this. Ask FIKA for a key that includes it.",
     NETWORK: "Network error. Check your connection and try again.",
     INTERNAL: "Something went wrong on our side. Please try again.",
     SERVICE_BUSY: "FIKA is very busy right now. Please try again in a few seconds.",
